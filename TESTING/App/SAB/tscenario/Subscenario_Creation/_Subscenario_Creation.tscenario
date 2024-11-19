@@ -1,0 +1,134 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "tsetup",
+      "scenario": "Day=;
+Month=;
+Year=;
+CurrentDate=;",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "subscenario",
+      "name": "CLI_Sub_Consultation_Date_Compatable",
+      "stepName": "Consultation_Date_Compatable",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+      "inputs": {},
+      "outputs": {
+        "day": "Day",
+        "month": "Month",
+        "year": "Year",
+        "": "CurrentDate",
+        "formatted_date": "CurrentDate"
+      }
+    },
+    {
+      "type": "tjython",
+      "name": "This code will help to get the system date.",
+      "description": "This code will help to get the system date.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool",
+      "resultVariable": "",
+      "disabled": true
+    },
+    {
+      "type": "tsetup",
+      "scenario": "Civilté=ASSO;
+Nature_Des_Relation=TIERS CLIENT;
+Agence=0001;
+Responsable_Commercial=D05;
+Date_d'entrée_en_relation=@{var=SystemDate};
+Motif_d'entrée_en_relation=SPONTANEE;
+
+Raison_social=ASSOCIATION NATIONALE DES DOCTEURS;
+Suite_de_la_raison social=ANDES;
+SIREN=000000000;
+Sigle_Usuel=ASSO;
+Code_APE=8891A;
+Code_juridique=1400;
+Numéro_et_nom_de_la_voie=12400;
+Code_postal=01001;
+LOcalité=' L'ABERGEMENT-CLEMENCIAT';
+Numéro_de_registre=123;
+Nom_de_registre='L'ABERGEMENT-CLEMENCIAT';
+Langue_de_communication=FRANCIAS;
+
+Qualité_de_tiers=SNF;
+Pays_de_résidence=FR;
+Cotation_interne=G1;
+
+Catégorie de tiers=SPR;
+Capital social_Entité=1000;
+Devise_Entité=EUR;
+Identifiant_Dirigeant=0000149;
+
+
+
+--Telephone
+indicatif_pays=033;
+coordonnée=1234331111;
+optIn=OUI;
+
+--Variable to be saved
+Numéro_et_nom _de _la_voie=
+Identifiant=;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "subscenario",
+      "name": "CLI_Sub_Entree_A_Relation_Complete",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {},
+      "outputs": {}
+    }
+  ]
+}

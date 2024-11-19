@@ -1,0 +1,110 @@
+{
+  "type": "subscenario",
+  "description": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server and update the same on SAB env.",
+  "versionNumber": 2,
+  "parameters": [],
+  "results": [
+    "day",
+    "month",
+    "year",
+    "formatted_date"
+  ],
+  "steps": [
+    {
+      "type": "tshell",
+      "name": "This remorte shell will get the current date",
+      "description": "",
+      "command": "date +\"%d\"",
+      "serverName": "bes",
+      "stdOutVariable": "currentDate",
+      "disabled": true
+    },
+    {
+      "type": "tshell",
+      "name": "New",
+      "description": "",
+      "command": "date +\"%m\"",
+      "serverName": "bes",
+      "stdOutVariable": "currentMonth",
+      "disabled": true
+    },
+    {
+      "type": "tshell",
+      "name": "New",
+      "description": "",
+      "command": "date +\"%Y\"",
+      "serverName": "bes",
+      "stdOutVariable": "currentYear",
+      "disabled": true
+    },
+    {
+      "type": "tshell",
+      "name": "New",
+      "description": "",
+      "command": "date +\"%d/%m/%Y\"",
+      "serverName": "bes",
+      "stdOutVariable": "systemDate",
+      "disabled": true
+    },
+    {
+      "type": "tjython",
+      "name": "This code will help to get the current month , day and year.",
+      "description": "This code will help to get the current month , day and year.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+    },
+    {
+      "type": "tjython",
+      "name": "This code will help to get the system date.",
+      "description": "This code will help to get the system date.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "Consultation date comptable",
+      "name": "ConsultationDateCompatable"
+    },
+    {
+      "type": "tpause",
+      "description": "",
+      "timeout": 5
+    },
+    {
+      "type": "sab",
+      "name": "Consultation_Date_Compatable"
+    }
+  ]
+}
