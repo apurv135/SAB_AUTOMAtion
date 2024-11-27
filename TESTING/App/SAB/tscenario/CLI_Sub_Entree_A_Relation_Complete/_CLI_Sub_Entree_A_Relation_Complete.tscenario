@@ -46,7 +46,7 @@ For every client type we have have added sperate if conditions to executed on th
     "portable",
     "situation_de_la_famille",
     "capacite_juridique",
-    "nbre_de_personnes_a_charges",
+    "nomDeFamille",
     "commune_de_naissance",
     "paydeNaissance",
     "capitalSocial",
@@ -56,11 +56,16 @@ For every client type we have have added sperate if conditions to executed on th
     "centre_interet",
     "profession",
     "typeIdentifiant",
-    "reference"
+    "reference",
+    "nmbr_of_PersonCharge"
   ],
   "results": [
     "identifiant",
-    "statut"
+    "statut",
+    "numVoie",
+    "codepostal",
+    "localité",
+    "sigusuel"
   ],
   "steps": [
     {
@@ -185,11 +190,23 @@ if __name__ == \"__main__\":
               "type": "if",
               "name": "When Client Type = MR and Type Identifiant is not defined",
               "description": "When Client Type = MR and Type Identifiant is not defined",
-              "condition": "'@{var=typeIdentifiant}' != 'ID Nat PP' && '@{var=typeIdentifiant}' != 'CONCAT'",
+              "condition": "'@{var=typeIdentifiant}' != 'ID Nat PP' && '@{var=typeIdentifiant}' != 'CONCAT' && '@{var=prenom}' != 'OUSSAMA'",
               "groupingSteps": [
                 {
                   "type": "sab",
                   "name": "When_Client_Type_MR_And_Nature_Des_Relation_Is_TIERS_CLIENT"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "When Client Type = MR and Type Identifiant is not defined",
+              "description": "When Client Type = MR and Type Identifiant is not defined",
+              "condition": "'@{var=typeIdentifiant}' != 'ID Nat PP' && '@{var=typeIdentifiant}' != 'CONCAT'  && '@{var=prenom}' == 'OUSSAMA'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "When_Client_Type_MR_And_Nature_Des_Relation_Is_TIERS_CLIENT2"
                 }
               ]
             }
@@ -204,7 +221,7 @@ if __name__ == \"__main__\":
           "groupingSteps": [
             {
               "type": "sab",
-              "name": "New2"
+              "name": "When_Client_Type_MR_And_Nature_Des_Relation_Is_PROSPECT"
             }
           ]
         }
@@ -217,7 +234,7 @@ if __name__ == \"__main__\":
       "groupingSteps": [
         {
           "type": "sab",
-          "name": "New1"
+          "name": "When_Client_Type_EIMR"
         }
       ]
     }
