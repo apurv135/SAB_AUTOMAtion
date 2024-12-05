@@ -2,6 +2,23 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "018_EER PP_Prospect
+
+The user chooses the browser (CHROME)\t\t
+The user opens theURL : (http://dlnxsabu20xat624.marc.fr.ssg:9087/CCLCom/Welcome.jsp?samewindow=yes) \t\t
+The user logs in with the login (QA002) and password (QA02002)\t\t
+The user opens the menu and submenu (Menu Saisie Tiers -> Menu Gestion Tiers -> Entrée en relation complète)\t\t
+The user enters the data  :\t| Civilté / Forme | Nature des relation       |\t | MR      | PROSPECT|
+The user enters the data  :\t| Agence      | Responsable commercial | Date d'entrée en relation  | Motif d'entrée en relation | Motif d'entrée en relation      |\t| 0001   | D01  | 20/08/2021               | SPONTANEE  |  SPONTANEE  |
+The user clicks on the button ENTER (FldCoda)\t\t
+The user enters the data  :\t| Nom de famille | Prénom | Date de naissance | agence |\t| MICHEL          | DUPON  | 20/10/2000  |0001   |
+The user clicks on the button :\t| Recherche doublons |\t| Recherche doublons |
+The user clicks on the button :\t| Créer le tiers |\t
+The user enters the data  :  \t| Pays de naissance  | Portable | \t| FR                 |  9999 |
+The user clicks on the button :\t| Valider |\t
+The user disconnects from the application\t\t
+The user closes the browser\t\t
+",
   "versionNumber": 2,
   "steps": [
     {
@@ -11,32 +28,44 @@
       "name": "Login to SAB Application"
     },
     {
-      "type": "tsetup",
-      "scenario": "EmptyVar=;",
-      "campaign": "",
-      "name": "",
-      "file": ""
-    },
-    {
-      "type": "subscenario",
-      "name": "CLI_Sub_Consultation_Date_Compatable",
-      "stepName": "Consultation_Date_Compatable",
-      "application": "SAB",
-      "technicalGroup": "SAB",
-      "parentDescription": "This sub scenario will update the date of the env to the system date. 
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
 It will pull the latest date from unix server  and update the same on SAB env.",
-      "inputs": {},
-      "outputs": {
-        "day": "Day",
-        "month": "Month",
-        "year": "Year",
-        "": "CurrentDate",
-        "formatted_date": "CurrentDate"
-      }
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
     },
     {
-      "type": "tsetup",
-      "scenario": "--Input Variables
+      "type": "section",
+      "name": "Creation of MR type of client",
+      "description": "Creation of MR type of client",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
 Civilte=MR;
 Nature_Des_Relation=PROSPECT;
 
@@ -119,58 +148,60 @@ Pays_De_Nationnalite=;
 
 
 ",
-      "campaign": "",
-      "name": "",
-      "file": ""
-    },
-    {
-      "type": "subscenario",
-      "name": "CLI_Sub_Entree_A_Relation_Complete",
-      "stepName": "Creation of MR type of client",
-      "application": "SAB",
-      "technicalGroup": "SAB",
-      "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create a new client.",
-      "inputs": {
-        "activite": "@{var=EmptyVar}",
-        "agence": "@{var=Agence}",
-        "capitalsocialEntite": "@{var=Capital_Social_Entite}",
-        "categorieTiers": "@{var=Categorie_De_Tiers}",
-        "civilte": "@{var=Civilte}",
-        "codeAPE": "@{var=Code_APE}",
-        "codeJuridique": "@{var=Code_juridique}",
-        "codePostal": "@{var=Code_postal}",
-        "coordonnee": "@{var=EmptyVar}",
-        "cotationInterne": "@{var=Cotation_interne}",
-        "date_dentree_en_relation": "@{var=Date_dentree_en_relation}",
-        "deviseEntite": "@{var=Devise_Entite}",
-        "identifiantDirigeant": "@{var=Identifiant_Dirigeant}",
-        "indicatif_pays": "@{var=EmptyVar}",
-        "languedeCommunication": "@{var=Langue_de_communication}",
-        "localite": "@{var=Localite}",
-        "motifdentreeenRelation": "@{var=Motif_dentree_en_relation}",
-        "naturedesRelation": "@{var=Nature_Des_Relation}",
-        "nomDeFamille": "@{var=Nom_de_famille}",
-        "nomDeRegistre": "@{var=Nom_de_registre}",
-        "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
-        "numerodeRegistre": "@{var=Numero_de_registre}",
-        "optIn": "@{var=EmptyVar}",
-        "paydeNationalite": "@{var=Pays_de_Residence}",
-        "paysResidence": "@{var=Pays_de_Residence}",
-        "portable": "@{var=Portable}",
-        "prenom": "@{var=Prenom}",
-        "qualiteTiers": "@{var=Qualite_de_tiers}",
-        "raisonSocial": "@{var=Raison_social}",
-        "responsableCommercial": "@{var=Responsable_Commercial}",
-        "secteur_geoghraphique": "@{var=EmptyVar}",
-        "sigleUsuel": "@{var=Sigle_Usuel}",
-        "siren": "@{var=SIREN}",
-        "suiteRaisonSocial": "@{var=Suite_De_La_Raison_Social}",
-        "typeIdentifiant": "@{var=EmptyVar}",
-        "ville_de_registre": "@{var=EmptyVar}"
-      },
-      "outputs": {
-        "identifant": "Identifiant"
-      }
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Entree_A_Relation_Complete",
+          "stepName": "Creation of MR type of client",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create a new client.",
+          "inputs": {
+            "activite": "@{var=EmptyVar}",
+            "agence": "@{var=Agence}",
+            "capitalsocialEntite": "@{var=Capital_Social_Entite}",
+            "categorieTiers": "@{var=Categorie_De_Tiers}",
+            "civilte": "@{var=Civilte}",
+            "codeAPE": "@{var=Code_APE}",
+            "codeJuridique": "@{var=Code_juridique}",
+            "codePostal": "@{var=Code_postal}",
+            "coordonnee": "@{var=EmptyVar}",
+            "cotationInterne": "@{var=Cotation_interne}",
+            "date_dentree_en_relation": "@{var=Date_dentree_en_relation}",
+            "deviseEntite": "@{var=Devise_Entite}",
+            "identifiantDirigeant": "@{var=Identifiant_Dirigeant}",
+            "indicatif_pays": "@{var=EmptyVar}",
+            "languedeCommunication": "@{var=Langue_de_communication}",
+            "localite": "@{var=Localite}",
+            "motifdentreeenRelation": "@{var=Motif_dentree_en_relation}",
+            "naturedesRelation": "@{var=Nature_Des_Relation}",
+            "nomDeFamille": "@{var=Nom_de_famille}",
+            "nomDeRegistre": "@{var=Nom_de_registre}",
+            "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
+            "numerodeRegistre": "@{var=Numero_de_registre}",
+            "optIn": "@{var=EmptyVar}",
+            "paydeNationalite": "@{var=Pays_de_Residence}",
+            "paysResidence": "@{var=Pays_de_Residence}",
+            "portable": "@{var=Portable}",
+            "prenom": "@{var=Prenom}",
+            "qualiteTiers": "@{var=Qualite_de_tiers}",
+            "raisonSocial": "@{var=Raison_social}",
+            "responsableCommercial": "@{var=Responsable_Commercial}",
+            "secteur_geoghraphique": "@{var=EmptyVar}",
+            "sigleUsuel": "@{var=Sigle_Usuel}",
+            "siren": "@{var=SIREN}",
+            "suiteRaisonSocial": "@{var=Suite_De_La_Raison_Social}",
+            "typeIdentifiant": "@{var=EmptyVar}",
+            "ville_de_registre": "@{var=EmptyVar}"
+          },
+          "outputs": {
+            "identifant": "Identifiant"
+          }
+        }
+      ]
     }
   ]
 }
