@@ -1,0 +1,233 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "section",
+      "name": "Date_Compatable",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "tsetup",
+      "scenario": "--Input Variables
+Civilte=MR;
+Nature_Des_Relation=TIERS CLIENT;
+
+Agence=0001;
+Responsable_Commercial=D01;
+Date_dentree_en_relation=;
+Motif_dentree_en_relation=SPONTANEE;
+
+Nom_de_famille=MICHEL;
+Prenom=DUPON;
+Date_de_naissance=20/10/2000;
+
+Raison_social=ASSOCIATION NATIONALE DES DOCTEURS;
+Suite_De_La_Raison_Social=ANDES;
+SIREN=000000000;
+
+Sigle_Usuel=ASSO;
+Code_APE=8891A;
+Code_juridique=1400;
+
+Numero_et_nom_de_la_voie=1233 LAVOIZINE;
+Code_postal=01001;
+Localite= L'ABERGEMENT-CLEMENCIAT;
+Numero_de_registre=123;
+Nom_de_registre=@{var=EmptyVar};
+--Langue_de_communication=FRANCAIS;
+
+
+Pays_de_Residence=FR;
+Qualite_de_tiers=PAR;
+Pay_de_naissance=FR;
+Commune_de_naissance=LANFAINS;
+Portable=@{var=EmptyVar};
+Cotation_interne=G1;
+
+
+Categorie_De_Tiers=SPR;
+Capital_Social_Entite=1000;
+Devise_Entite=EUR;
+Identifiant_Dirigeant=0000149;
+
+
+
+--Telephone
+Indicatif_pays=033;
+Coordonnee=1234331111;
+OptIn=OUI;
+
+Pays_de_residence=@{var=EmptyVar};
+
+Centre_interet=1;
+Profession=004;
+Identifiant_Dirigeant=@{var=EmptyVar};
+
+--Output Variable
+--Numero_EtNom_De_La_Voie=;
+Identifiant=;
+Situation_de_la_famille_retrieved=;
+Nombre_de_personnes_charges_retrieved=;
+IdentiteDestinataire_retrieved=;
+Capacite_juridique__retrieved=;
+Sigle_Usuel_retrieved=;
+Langue_de_communication_retrieved=;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "subscenario",
+      "name": "CLI_Sub_Entree_A_Relation_Simplifie",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {
+        "agence": "@{var=Agence}",
+        "centre_interet": "@{var=Centre_interet}",
+        "civilte": "@{var=Civilte}",
+        "codePostal": "@{var=Code_postal}",
+        "commune_de_naissance": "@{var=Commune_de_naissance}",
+        "day": "@{var=Day}",
+        "localite": "@{var=Localite}",
+        "month": "@{var=Month}",
+        "motifdentreeenRelation": "@{var=Motif_dentree_en_relation}",
+        "naturedesRelation": "@{var=Nature_Des_Relation}",
+        "nomDeFamille": "@{var=Nom_de_famille}",
+        "nom_de_famille": "@{var=Nom_de_famille}",
+        "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
+        "paydeNaissance": "@{var=Pay_de_naissance}",
+        "paysResidence": "@{var=Pays_de_Residence}",
+        "prenom": "@{var=Prenom}",
+        "profession": "@{var=Profession}",
+        "qualiteTiers": "@{var=Qualite_de_tiers}",
+        "responsableCommercial": "@{var=Responsable_Commercial}",
+        "year": "@{var=Year}"
+      },
+      "outputs": {
+        "profession": "Profession",
+        "identifiant_retrieved": "Identifiant_retrieved",
+        "situatfamil_retrieved": "Situation_de_la_famille_retrieved",
+        "sigusuel_retrieved": "Sigle_Usuel_retrieved",
+        "capaciteJur_retrieved": "Capacite_juridique__retrieved",
+        "nbrcharg_retrieved": "Nombre_de_personnes_charges_retrieved",
+        "languecom_retrieved": "Langue_de_communication_retrieved",
+        "identiteDest_retrieved": "IdentiteDestinataire_retrieved",
+        "identifiant": "Identifiant"
+      },
+      "disabled": true
+    },
+    {
+      "type": "subscenario",
+      "name": "CLI_Sub_Entree_A_Relation_Complete",
+      "stepName": "Creation of client",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create a new client.",
+      "inputs": {
+        "agence": "@{var=Agence}",
+        "capitalsocialEntite": "@{var=Capital_Social_Entite}",
+        "categorieTiers": "@{var=Categorie_De_Tiers}",
+        "centre_interet": "@{var=Centre_interet}",
+        "civilte": "@{var=Civilte}",
+        "codeAPE": "@{var=Code_APE}",
+        "codeJuridique": "@{var=Code_juridique}",
+        "codePostal": "@{var=Code_postal}",
+        "commune_de_naissance": "@{var=Commune_de_naissance}",
+        "cotationInterne": "@{var=Cotation_interne}",
+        "date_dentree_en_relation": "@{var=Date_dentree_en_relation}",
+        "deviseEntite": "@{var=Devise_Entite}",
+        "identifiantDirigeant": "@{var=Identifiant_Dirigeant}",
+        "languedeCommunication": "@{var=Langue_de_communication}",
+        "localite": "@{var=Localite}",
+        "motifdentreeenRelation": "@{var=Motif_dentree_en_relation}",
+        "naturedesRelation": "@{var=Nature_Des_Relation}",
+        "nomDeFamille": "@{var=Nom_de_famille}",
+        "nomDeRegistre": "@{var=Nom_de_registre}",
+        "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
+        "numerodeRegistre": "@{var=Numero_de_registre}",
+        "paydeNaissance": "@{var=Pay_de_naissance}",
+        "paysResidence": "@{var=Pays_de_Residence}",
+        "prenom": "@{var=Prenom}",
+        "profession": "@{var=Profession}",
+        "qualiteTiers": "@{var=Qualite_de_tiers}",
+        "raisonSocial": "@{var=Raison_social}",
+        "reference": "@{var=EmptyVar}",
+        "responsableCommercial": "@{var=Responsable_Commercial}",
+        "sigleUsuel": "@{var=Sigle_Usuel}",
+        "siren": "@{var=SIREN}",
+        "suiteRaisonSocial": "@{var=Suite_De_La_Raison_Social}",
+        "typeIdentifiant": "@{var=EmptyVar}"
+      },
+      "outputs": {
+        "identifant": "Identifiant",
+        "identifiant": "Identifiant",
+        "numVoie": "NumVoie",
+        "codepostal": "CodePostal",
+        "localité": "Localite",
+        "codeprofession": "CodeProfession"
+      }
+    },
+    {
+      "type": "subscenario",
+      "name": "CLI_Sub_Consultation_Tiers",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {},
+      "outputs": {}
+    }
+  ]
+}
