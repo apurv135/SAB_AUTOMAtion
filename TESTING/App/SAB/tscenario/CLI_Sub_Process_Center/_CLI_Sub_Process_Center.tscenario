@@ -31,7 +31,15 @@ The user checks the data.
     "categorieDeTiers",
     "devise",
     "produitsPrestations",
-    "civilte"
+    "civilte",
+    "codeAPE",
+    "codePostal",
+    "cotationInterne",
+    "localite",
+    "numero_de_registre",
+    "numeroetNomdelaVoie",
+    "paysResidence",
+    "qualiteTiers"
   ],
   "results": [],
   "steps": [
@@ -68,12 +76,34 @@ if __name__ == \"__main__\":
     },
     {
       "type": "if",
-      "name": "Process_Center '@{var=Civilte}' == 'EIMR'",
+      "name": "When Client Type = ASSO",
+      "condition": "'@{var=civilte}' == 'ASSO'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Client_Type_Is_ASSO"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Client Type = EIMR",
       "condition": "'@{var=civilte}' == 'EIMR'",
       "groupingSteps": [
         {
           "type": "sab",
           "name": "Process_Center_-_Validation_Du_Tiers"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Client Type = TCO",
+      "condition": "'@{var=civilte}' == 'TCO'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Process_Center_-_Validation_Du_Tiers1"
         }
       ]
     }

@@ -77,6 +77,19 @@ Capital_Social_Entite=1000;
 Devise_Entite=EUR;
 Identifiant_Dirigeant=0000149;
 
+Ville_de_registre=@{var=EmptyVar};
+Pays_nationnalite=@{var=EmptyVar};
+Situation_de_la_famille=@{var=EmptyVar};
+Pays_nationnalite=@{var=EmptyVar};
+Situation_de_la_famille=@{var=EmptyVar};
+Capacite_juridique=@{var=EmptyVar};
+Secteur_geoghraphique=@{var=EmptyVar};
+Activite=@{var=EmptyVar};
+Produits_et_prestations=@{var=EmptyVar};
+Secteur_dactivite=@{var=EmptyVar};
+Capital_Social=@{var=EmptyVar};
+Nbre_personnes_charges=@{var=EmptyVar};
+
 
 
 --Telephone
@@ -84,15 +97,13 @@ Indicatif_pays=033;
 Coordonnee=1234331111;
 OptIn=OUI;
 
-Pays_de_residence=@{var=EmptyVar};
-
 Centre_interet=1;
 Profession=004;
-Identifiant_Dirigeant=@{var=EmptyVar};
 
 --Output Variable
 --Numero_EtNom_De_La_Voie=;
 Identifiant=;
+Status_Retrieved=;
 
 
 
@@ -161,23 +172,26 @@ Identifiant=;
         "ville_de_registre": "@{var=Ville_de_registre}"
       },
       "outputs": {
-        "identifiant": "Identifiant"
+        "identifiant": "Identifiant",
+        "statut_retrieved": "Status_Retrieved"
       }
     },
     {
       "type": "tsetup",
       "scenario": "--Verify Variables
-Sigle_usuel=DEXION;
+Sigle_usuel=ASSO;
+Code_APE=8891A;
 Pays_naissance=FR;
-Pays_nationnalite=FR;
-Situation_de_la_famille=CÉLIBATAIRE;
-Capacite_juridique=MAJEUR CAPABLE;
-Nbre_personnes_charges=3;
-Lieu_de_naissance=CLASSIFICAT° MÉTROPOLE;
+Pays_nationnalite=;
+Situation_de_la_famille=;
+Capacite_juridique=;
+Nbre_personnes_charges=;
+Lieu_de_naissance=;
 Langue_communication=FRANCAIS;
-Forme=Entrepreneur individuel;
+Forme=1400;
 Identite_destinataire=DEXION SARL;
 Ville_de_registre=L'ABERGEMENT-CLEMENCIAT;
+Numero_de_registre=123;
 Secteur_geoghraphique=EUR;
 Activite=> OU = À 750 MILLIONS D'EUROS;
 Status= Statut : Attente pour validation;
@@ -186,22 +200,22 @@ CodeAgence=0001;
 Libelle_pays_naissance=;
 Motif=SPONTANEE;
 Produits_et_prestations=OUI;
-Categorie_De_Tiers=EI;
 Secteur_dactivite=SER;
-Capital_Social=100;
+Capital_Social=1.000;
 Devise=EUR;
-
-
-
-",
+Raison_social=ASSOCIATION NATIONALE DES DOCTEURS;
+Pays_de_Residence=FR;
+Code_postal=01001;
+Categorie_De_Tiers=SPR;
+Cotation_interne=G1;",
       "campaign": "",
-      "name": "Verify values from Consulation du Tiers",
+      "name": "Verify values",
       "file": ""
     },
     {
       "type": "subscenario",
       "name": "CLI_Sub_Process_Center",
-      "stepName": "New",
+      "stepName": "Process_Center",
       "application": "SAB",
       "technicalGroup": "SAB",
       "inputs": {
@@ -209,18 +223,27 @@ Devise=EUR;
         "capacite_juridique": "@{var=Capacite_juridique}",
         "capitalSocial": "@{var=Capital_Social}",
         "categorieDeTiers": "@{var=Categorie_De_Tiers}",
+        "civilte": "@{var=Civilte}",
+        "codeAPE": "@{var=Code_APE}",
+        "codePostal": "@{var=Code_postal}",
         "codeagence": "@{var=CodeAgence}",
+        "cotationInterne": "@{var=Cotation_interne}",
         "currency": "@{var=Capital_Social_Entite}",
         "devise": "@{var=Devise}",
         "forme": "@{var=Forme}",
         "identifiant": "@{var=Identifiant}",
         "language_de_Communication": "@{var=Langue_communication}",
         "lieu_de_Naissance": "@{var=Lieu_de_naissance}",
+        "localite": "@{var=Localite}",
         "motif": "@{var=Motif_dentree_en_relation}",
         "nbre_personnes_charges": "@{var=Nbre_personnes_charges}",
+        "numero_de_registre": "@{var=Numero_de_registre}",
+        "numeroetNomdelaVoie": "@{var=Numero_et_nom_de_la_voie}",
         "paydeNaissance": "@{var=Pays_naissance}",
         "paydeNationalite": "@{var=Pays_nationnalite}",
+        "paysResidence": "@{var=Pays_de_Residence}",
         "produitsPrestations": "@{var=Produits_et_prestations}",
+        "qualiteTiers": "@{var=Qualite_de_tiers}",
         "raisionSociale": "@{var=Raison_social}",
         "responsbaleCommercial": "@{var=Responsable_Commercial}",
         "secteur_geoghraphique": "@{var=Secteur_geoghraphique}",
@@ -234,9 +257,10 @@ Devise=EUR;
     {
       "type": "tsetup",
       "scenario": "Statut=Statut : Client validé;
-Motif=Motif : SPONTANEE;
-Nature_Des_Relation=Nature de relation : TIERS CLIENT;
-Entrepreneur=Entrepreneur individuel DEXION SARL ;",
+Motif=@{var=EmptyVar};
+Nature_Des_Relation=@{var=EmptyVar};
+Entrepreneur=@{var=EmptyVar};
+",
       "campaign": "",
       "name": "",
       "file": ""
@@ -248,6 +272,7 @@ Entrepreneur=Entrepreneur individuel DEXION SARL ;",
       "application": "SAB",
       "technicalGroup": "SAB",
       "inputs": {
+        "civilte": "@{var=Civilte}",
         "entrepreneur": "@{var=Entrepreneur}",
         "identifiant": "@{var=Identifiant}",
         "motif": "@{var=Motif}",
