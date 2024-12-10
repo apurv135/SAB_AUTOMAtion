@@ -10,14 +10,18 @@ Consult the data.",
     "naturedeRelation",
     "entrepreneur",
     "civilte",
-    "consultation_des_données",
+    "consultationDesDonnees",
     "socRaisSoc",
     "suiteRais",
     "codeagence",
     "categorie",
     "coderesponsable",
     "langue",
-    "numvoie"
+    "numvoie",
+    "codepostal",
+    "localite",
+    "paysNat",
+    "evenement"
   ],
   "results": [],
   "steps": [
@@ -58,8 +62,37 @@ if __name__ == \"__main__\":
       "condition": "'@{var=civilte}' == 'MR'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Consultation_Tiers_MR"
+          "type": "if",
+          "name": "When tested for consultationDesDonnees are 'L'état civil'.",
+          "condition": "\"@{var=consultationDesDonnees}\" == \"L'état civil\"  && '@{var=evenement}' == 'Création du tiers'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Tiers_MR1"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When tested for consultationDesDonnees are 'L'état civil'.",
+          "condition": "\"@{var=consultationDesDonnees}\" == \"L'état civil\" && '@{var=evenement}' != 'Création du tiers'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Tiers_MR11"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When not tested for consultationDesDonnees are 'L'état civil'.",
+          "condition": "\"@{var=consultationDesDonnees}\" != \"L'état civil\" && '@{var=evenement}' != 'Création du tiers'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Tiers_MR"
+            }
+          ]
         }
       ]
     },
@@ -95,6 +128,12 @@ if __name__ == \"__main__\":
           "name": "Consultation_Tiers1"
         }
       ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
+      "name": ""
     }
   ]
 }

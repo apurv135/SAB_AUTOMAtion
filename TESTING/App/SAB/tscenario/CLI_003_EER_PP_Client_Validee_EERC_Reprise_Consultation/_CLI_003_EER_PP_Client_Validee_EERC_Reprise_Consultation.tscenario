@@ -78,32 +78,44 @@ The user clicks on the button :\t| Annuler |\t
       "name": "Login to SAB Application"
     },
     {
-      "type": "tsetup",
-      "scenario": "EmptyVar=;",
-      "campaign": "",
-      "name": "",
-      "file": ""
-    },
-    {
-      "type": "subscenario",
-      "name": "CLI_Sub_Consultation_Date_Compatable",
-      "stepName": "Consultation_Date_Compatable",
-      "application": "SAB",
-      "technicalGroup": "SAB",
-      "parentDescription": "This sub scenario will update the date of the env to the system date. 
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
 It will pull the latest date from unix server  and update the same on SAB env.",
-      "inputs": {},
-      "outputs": {
-        "day": "Day",
-        "month": "Month",
-        "year": "Year",
-        "": "CurrentDate",
-        "formatted_date": "CurrentDate"
-      }
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
     },
     {
-      "type": "tsetup",
-      "scenario": "--Input Variables
+      "type": "section",
+      "name": "Entrée en relation complète",
+      "description": "Entrée en relation complète",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
 Civilte=MR;
 Nature_Des_Relation=TIERS CLIENT;
 
@@ -121,7 +133,7 @@ SIREN=@{var=EmptyVar};
 Sigle_Usuel=@{var=EmptyVar};
 Code_APE=@{var=EmptyVar};
 Code_juridique=@{var=EmptyVar};
-Numero_et_nom_de_la_voie=1233 lavoizine;
+Numero_et_nom_de_la_voie=1233 LAVOIZINE;
 Code_postal=01001;
 Localite= L'ABERGEMENT-CLEMENCIAT;
 Numero_de_registre=@{var=EmptyVar};
@@ -188,52 +200,116 @@ CodeProfession=;
 
 
 ",
-      "campaign": "",
-      "name": "",
-      "file": ""
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Menu Saisie Tiers -> Entrée en relation complète",
+          "name": "Entrée en relation complète"
+        },
+        {
+          "type": "sab",
+          "name": "Hen_Client_Type_MR_And_Nature_Des_Relation_Is_TIERS_CLIENT"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
+          "name": ""
+        }
+      ]
     },
     {
-      "type": "tmenubar",
-      "menu": "sab",
-      "item": "Menu Saisie Tiers -> Entrée en relation complète",
-      "name": ""
-    },
-    {
-      "type": "sab",
-      "name": "Hen_Client_Type_MR_And_Nature_Des_Relation_Is_TIERS_CLIENT"
-    },
-    {
-      "type": "tmenubar",
-      "menu": "sab",
-      "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
-      "name": ""
-    },
-    {
-      "type": "tsetup",
-      "scenario": "OPTIN=OUI;
+      "type": "section",
+      "name": "Reprise de la création d'un tiers",
+      "description": "Reprise de la création d'un tiers",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "OPTIN=OUI;
 TOP_MURCEF=OUI;
 Contact_Prefere=OUI;
 Email_Zone1=duponMich;
 Email_Zone2=gmail;
 Email_Zone3=com;
+CheckNationality=Pays de nationalité : FRANCE;
+Statut=Statut : Client enregistré;
+IdentifiantDerigant=0000149;
 
 
 
 
 ",
-      "campaign": "",
-      "name": "",
-      "file": ""
+          "campaign": "",
+          "name": "Input variables for sub scenario -Reprise de la création d'un tiers",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Reprise_De_La_Creation_D_Un_Tiers",
+          "stepName": "Reprise_De_La_Creation_D_Un_Tiers",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Resumption of the creation of a third party",
+          "inputs": {
+            "centreInteret": "@{var=Centre_interet}",
+            "checkNationality": "@{var=CheckNationality}",
+            "checkStatus": "@{var=Statut}",
+            "codePostal": "@{var=Code_postal}",
+            "emailZone1": "@{var=Email_Zone1}",
+            "emailZone2": "@{var=Email_Zone2}",
+            "emailZone3": "@{var=Email_Zone3}",
+            "identifiant": "@{var=Identifiant}",
+            "identifiantDerigant": "@{var=IdentifiantDerigant}",
+            "localite": "@{var=Localite}",
+            "numVoie": "@{var=Numero_et_nom_de_la_voie}",
+            "optIn": "@{var=OPTIN}",
+            "paysNat": "@{var=Pays_de_Residence}",
+            "pays_de_Residence": "@{var=Pays_de_Residence}",
+            "profession": "@{var=Profession}",
+            "qualite_de_tiers": "@{var=Qualite_de_tiers}",
+            "typeCoordonee": "E-MAIL DU BUREAU"
+          },
+          "outputs": {}
+        }
+      ]
     },
     {
-      "type": "tmenubar",
-      "menu": "sab",
-      "item": "Menu Saisie Tiers -> Reprise de la création d'un tiers",
-      "name": ""
-    },
-    {
-      "type": "sab",
-      "name": "New"
+      "type": "section",
+      "name": "Consultation_Tiers",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Consultation_des_donnees=L'état civil;
+Statut=Statut : Client validé;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Tiers",
+          "stepName": "Consultation_Tiers MR Client",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "civilte": "@{var=Civilte}",
+            "codepostal": "@{var=Code_postal}",
+            "consultationDesDonnees": "@{var=Consultation_des_donnees}",
+            "evenement": "@{var=EmptyVar}",
+            "identifiant": "@{var=Identifiant}",
+            "localite": "@{var=Localite}",
+            "numvoie": "@{var=Numero_et_nom_de_la_voie}",
+            "paysNat": "@{var=Pays_de_Residence}",
+            "statut": "@{var=Statut}"
+          },
+          "outputs": {}
+        }
+      ]
     }
   ]
 }
