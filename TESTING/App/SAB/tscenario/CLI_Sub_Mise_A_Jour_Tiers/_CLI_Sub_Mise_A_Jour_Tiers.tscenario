@@ -1,0 +1,90 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "identifiant",
+    "civilte",
+    "naturedesRelation",
+    "customMode",
+    "index1",
+    "index2"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "emptyVar=;
+Index1=Mise à jour des données;
+Index2=Les liens;
+customMode=;
+",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "Menu Saisie Tiers -> Mise à jour tiers",
+      "name": "Mise a jour tiers"
+    },
+    {
+      "type": "if",
+      "name": "MR & TIERS CLIENT",
+      "condition": "'@{var=civilte}' == 'MR' && '@{var=naturedesRelation}'== 'TIERS CLIENT'  && '@{var=customMode}' == '@{var=emptyVar}'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Mise à jour des données",
+          "description": "Mise à jour des données",
+          "condition": "@{var=index1} == 'Mise à jour des données'",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "Les liens",
+              "condition": "@{var=index1} == 'Mise à jour des données' && @{var=index2} == 'Les liens'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Mise_A_Jour_Tiers1"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "L'état civil",
+              "description": "L'état civil",
+              "condition": "@{var=index1} == 'Mise à jour des données'  && '@{var=index2}' == 'L'état civil'",
+              "groupingSteps": []
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Custom Mode - Update",
+          "condition": "'@{var=civilte}' == 'MR' && '@{var=naturedesRelation}'== 'TIERS CLIENT'  &&  ('@{var=customMode}' == 'U' || '@{var=customMode}' == 'u')",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "languageCommunication_Update to ANGLAIS",
+              "condition": "'@{var=languageCommunication_Update}' == 'ANGLAIS' && '@{var=naturedesRelation_Update}' == '@{var=emptyVar}'",
+              "groupingSteps": []
+            },
+            {
+              "type": "if",
+              "name": "naturedesRelation_Update is PARTICULIER",
+              "condition": "'@{var=naturedesRelation_Update}' == 'PARTICULIER'  &&  '@{var=languageCommunication_Update}' == '@{var=emptyVar}'",
+              "groupingSteps": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "MR & Prospect",
+      "condition": "'@{var=civilte}' == 'MR' && '@{var=naturedesRelation}'== 'PROSPECT' && '@{var=customMode}' == '@{var=emptyVar}'",
+      "groupingSteps": []
+    }
+  ]
+}
