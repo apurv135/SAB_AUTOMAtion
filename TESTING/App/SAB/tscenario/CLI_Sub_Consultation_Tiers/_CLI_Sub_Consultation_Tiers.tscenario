@@ -10,7 +10,7 @@ Consult the data.",
     "naturedeRelation",
     "entrepreneur",
     "civilte",
-    "consultation_des_données",
+    "consultationDesDonnees",
     "socRaisSoc",
     "suiteRais",
     "codeagence",
@@ -26,7 +26,11 @@ Consult the data.",
     "naturedesRelation",
     "categorieDuTiers",
     "civilte_forme",
-    "check_statut"
+    "check_statut",
+    "codepostal",
+    "localite",
+    "paysNat",
+    "evenement"
   ],
   "results": [],
   "steps": [
@@ -80,8 +84,18 @@ if ttool.getVariable('naturedesRelation') is None:
         {
           "type": "if",
           "name": "When tested for consultationDesDonnees are 'L'état civil'.",
-          "description": "When tested for consultationDesDonnees are 'L'état civil'.",
-          "condition": "\"@{var=consultationDesDonnees}\" == \"L'état civil\"",
+          "condition": "\"@{var=consultationDesDonnees}\" == \"L'état civil\"  && '@{var=evenement}' == 'Création du tiers'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Tiers_MR1"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When tested for consultationDesDonnees are 'L'état civil'.",
+          "condition": "\"@{var=consultationDesDonnees}\" == \"L'état civil\" && '@{var=evenement}' != 'Création du tiers'",
           "groupingSteps": [
             {
               "type": "sab",
@@ -90,11 +104,17 @@ if ttool.getVariable('naturedesRelation') is None:
           ]
         },
         {
-          "type": "sab",
-          "name": "Consultation_Tiers_MR",
-          "disabled": true
+          "type": "if",
+          "name": "When not tested for consultationDesDonnees are 'L'état civil'.",
+          "condition": "\"@{var=consultationDesDonnees}\" != \"L'état civil\" && '@{var=evenement}' != 'Création du tiers'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Tiers_MR"
+            }
+          ]
         },
-        {
+		{
           "type": "if",
           "name": "When Client Type = MR and NatureDesRelation is PROSPECT",
           "condition": "'@{var=naturedesRelation}' == 'PROSPECT'",
