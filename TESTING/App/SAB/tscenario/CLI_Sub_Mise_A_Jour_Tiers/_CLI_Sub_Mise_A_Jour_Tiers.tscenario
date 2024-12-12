@@ -16,9 +16,9 @@
     {
       "type": "tsetup",
       "scenario": "emptyVar=;
-index1=Mise à jour des données;
-index2=Les liens;
-customMode=;
+--index1=Mise à jour des données;
+--index2=Les liens;
+--customMode=;
 ",
       "campaign": "",
       "name": "",
@@ -39,12 +39,12 @@ customMode=;
           "type": "if",
           "name": "Mise à jour des données",
           "description": "Mise à jour des données",
-          "condition": "@{var=index1} == 'Mise à jour des données'",
+          "condition": "'@{var=index1}' == 'Mise à jour des données'",
           "groupingSteps": [
             {
               "type": "if",
               "name": "Les liens",
-              "condition": "@{var=index2} == 'Les liens'",
+              "condition": "'@{var=index2}' == 'Les liens'",
               "groupingSteps": [
                 {
                   "type": "sab",
@@ -56,7 +56,7 @@ customMode=;
               "type": "if",
               "name": "L'état civil",
               "description": "L'état civil",
-              "condition": "'@{var=index2}' == 'L'état civil'",
+              "condition": "'@{var=index2}' != 'Les liens'",
               "groupingSteps": []
             }
           ]
@@ -79,12 +79,6 @@ customMode=;
               "groupingSteps": []
             }
           ]
-        },
-        {
-          "type": "tmenubar",
-          "menu": "sab",
-          "item": "Mise à jour tiers -> Menu Saisie Tiers",
-          "name": ""
         }
       ]
     },
@@ -93,6 +87,12 @@ customMode=;
       "name": "MR & Prospect",
       "condition": "'@{var=civilte}' == 'MR' && '@{var=naturedesRelation}'== 'PROSPECT' && '@{var=customMode}' == '@{var=emptyVar}'",
       "groupingSteps": []
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "Mise à jour tiers -> Menu Saisie Tiers",
+      "name": ""
     }
   ]
 }
