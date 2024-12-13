@@ -21,7 +21,8 @@ Consult the data.",
     "codepostal",
     "localite",
     "paysNat",
-    "evenement"
+    "evenement",
+    "modificationTiers"
   ],
   "results": [],
   "steps": [
@@ -86,11 +87,22 @@ if __name__ == \"__main__\":
         {
           "type": "if",
           "name": "When not tested for consultationDesDonnees are 'L'état civil'.",
-          "condition": "\"@{var=consultationDesDonnees}\" != \"L'état civil\" && '@{var=evenement}' != 'Création du tiers'",
+          "condition": "\"@{var=consultationDesDonnees}\" != \"L'état civil\" && '@{var=evenement}' != 'Création du tiers' && \"@{var=modificationTiers}\" != \"Notification d'acceptation\" ",
           "groupingSteps": [
             {
               "type": "sab",
               "name": "Consultation_Tiers_MR"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When not tested for consultationDesDonnees are 'L'état civil'.",
+          "condition": "\"@{var=consultationDesDonnees}\" != \"L'état civil\" && '@{var=evenement}' != 'Création du tiers' && \"@{var=modificationTiers}\" == \"Notification d'acceptation\"",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Tiers_MR2"
             }
           ]
         }

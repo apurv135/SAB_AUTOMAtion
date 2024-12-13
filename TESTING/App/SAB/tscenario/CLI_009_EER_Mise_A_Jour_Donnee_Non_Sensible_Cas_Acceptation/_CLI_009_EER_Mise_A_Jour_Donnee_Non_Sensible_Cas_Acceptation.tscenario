@@ -95,6 +95,7 @@ Taux_De_Repartition=100;
 Nombre_De_Parts=1;
 Status=Client enregistré;
 Statut=Statut : Client enregistré;
+Evenement = Création du tiers;
 
 --Output Variable
 Identifiant=;
@@ -193,7 +194,12 @@ Etape_DEN=L'état civil;
 Ancienne_valeur_DEN=@{var=EmptyVar};
 Nouvelle_valeur_DEN=@{var=EmptyVar};
 Operation_DEN=Mise à jour;
-",
+Code_PAN=PAN;
+Donnee_PAN=Pays de naissance;
+Etape_PAN=L'état civil;
+Ancienne_valeur_PAN=FRANCE;
+Nouvelle_valeur_PAN=ALGERIE;
+Operation_PAN=Mise à jour;",
       "campaign": "",
       "name": "Define the input values",
       "file": ""
@@ -210,8 +216,10 @@ Operation_DEN=Mise à jour;
         "civilte": "@{var=Civilte}",
         "code": "@{var=Code}",
         "code_DEN": "@{var=Code_DEN}",
+        "customMode": "@{var=EmptyVar}",
         "donnee": "@{var=Donnee}",
         "donnee_DEN": "@{var=Donnee_DEN}",
+        "emptyVar": "@{var=EmptyVar}",
         "etape": "@{var=Etape}",
         "etape_DEN": "@{var=Etape_DEN}",
         "identifiant": "@{var=Identifiant_Retrieved}",
@@ -227,13 +235,70 @@ Operation_DEN=Mise à jour;
       "outputs": {}
     },
     {
+      "type": "tsetup",
+      "scenario": "Modification_Tiers=Notification d'acceptation;",
+      "campaign": "",
+      "name": "Define the input values",
+      "file": ""
+    },
+    {
       "type": "subscenario",
       "name": "CLI_Sub_Process_Center",
       "stepName": "New",
       "application": "SAB",
       "technicalGroup": "SAB",
-      "inputs": {},
+      "inputs": {
+        "ancienne_Valeur": "@{var=Ancienne_valeur}",
+        "ancienne_Valeur_DEN": "@{var=Ancienne_valeur_DEN}",
+        "ancienne_Valeur_PAN": "@{var=Ancienne_valeur_PAN}",
+        "civilte": "@{var=Civilte}",
+        "code": "@{var=Code}",
+        "code_DEN": "@{var=Code_DEN}",
+        "code_PAN": "@{var=Code_PAN}",
+        "donnee": "@{var=Donnee}",
+        "donnee_DEN": "@{var=Donnee_DEN}",
+        "donnee_PAN": "@{var=Donnee_PAN}",
+        "etape": "@{var=Etape}",
+        "etape_DEN": "@{var=Etape_DEN}",
+        "etape_PAN": "@{var=Etape_PAN}",
+        "identifiant": "@{var=Identifiant_Retrieved}",
+        "modificationTiers": "@{var=Modification_Tiers}",
+        "nouvelle_Valeur": "@{var=Nouvelle_valeur}",
+        "nouvelle_Valeur_DEN": "@{var=Nouvelle_valeur_DEN}",
+        "nouvelle_Valeur_PAN": "@{var=Nouvelle_valeur_PAN}",
+        "operation": "@{var=Operation}",
+        "operation_DEN": "@{var=Operation_DEN}",
+        "operation_PAN": "@{var=Operation_PAN}"
+      },
       "outputs": {}
+    },
+    {
+      "type": "section",
+      "name": "CLI_Consultation_Tiers_MR",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Evenement=Création du tiers;
+Sous_evenement=;
+Nature=;
+Date=@{var=CurrentDate};
+Utilisateur=QA002;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Menu Saisie Tiers -> Consultation tiers",
+          "name": ""
+        },
+        {
+          "type": "sab",
+          "name": "Consultation_Tiers_MR"
+        }
+      ]
     },
     {
       "type": "subscenario",
@@ -241,7 +306,12 @@ Operation_DEN=Mise à jour;
       "stepName": "New",
       "application": "SAB",
       "technicalGroup": "SAB",
-      "inputs": {},
+      "inputs": {
+        "consultationDesDonnees": "@{var=DropDownHeader2}",
+        "evenement": "@{var=Evenement}",
+        "identifiant": "@{var=Identifiant_Retrieved}",
+        "modificationTiers": "@{var=Modification_Tiers}"
+      },
       "outputs": {},
       "disabled": true
     }
