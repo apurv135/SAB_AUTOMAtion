@@ -3,7 +3,21 @@
   "versionNumber": 2,
   "parameters": [
     "identifiant",
+    "nature_de_relation",
+    "categorie_du_tiers",
+    "produits_prestations",
+    "option_de_saisie",
     "civilte",
+    "naturedesRelation",
+    "statut",
+    "mise_a_jour_des_donnees1",
+    "mise_a_jour_des_donnees2",
+    "code",
+    "donnee",
+    "etape",
+    "operation",
+    "donnee_sensible",
+    "civilite",
     "naturedesRelation",
     "customMode",
     "index1",
@@ -15,6 +29,13 @@
   ],
   "results": [],
   "steps": [
+    {
+      "type": "tjython",
+      "name": "New",
+      "description": "",
+      "script": "if ttool.getVariable('civilte') is None:
+\tttool.setVariable('civilte', '')"
+    },
     {
       "type": "tsetup",
       "scenario": "emptyVar=;
@@ -88,7 +109,12 @@
       "type": "if",
       "name": "MR & Prospect",
       "condition": "'@{var=civilte}' == 'MR' && '@{var=naturedesRelation}'== 'PROSPECT' && '@{var=customMode}' == '@{var=emptyVar}'",
-      "groupingSteps": []
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Mise_A_Jour_Tiers_Client_Type_MR_And_Nature_Desr_Relation_PR"
+        }
+      ]
     },
     {
       "type": "tmenubar",
