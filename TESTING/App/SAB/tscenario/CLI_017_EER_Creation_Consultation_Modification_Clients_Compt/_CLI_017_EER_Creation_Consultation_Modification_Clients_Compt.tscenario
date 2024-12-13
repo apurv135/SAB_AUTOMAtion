@@ -1,0 +1,151 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {
+            "formatted_date": "CurrentDate",
+            "month": "Month",
+            "year": "Year",
+            "day": "Day"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Creation CAV",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+Code_Compte=CAV;
+Client=0004310;
+Compte_Principal=Non;
+
+--Output Variables
+Plan=;
+Numcpt=;
+Rubrique=;
+Agence=;
+Devise1=;
+Lorinos=;
+Classec=;
+Succession=;
+Codfonct=;
+CptMultiple1=;
+Respcpt=;
+CptPrincp=;
+InterditBanc=;
+
+--Check Variables
+Check_Compte=001;
+Check_Rubrique=251190;
+Check_Num_Titulaires=0004310;
+",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Creation_Client_Comptes",
+          "stepName": "Creation of CAV type Client",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "check_compte": "@{var=Check_Compte}",
+            "check_num_titulaires": "@{var=Check_Num_Titulaires}",
+            "check_rubrique": "@{var=Check_Rubrique}",
+            "client": "@{var=Client}",
+            "code_compte": "@{var=Code_Compte}",
+            "compte_principal": "@{var=Compte_Principal}"
+          },
+          "outputs": {
+            "numcpt": "Numcpt",
+            "plan": "Plan",
+            "rubrique": "Rubrique",
+            "agence": "Agence",
+            "classec": "Classec",
+            "succession": "Succession",
+            "codfonct": "Codfonct",
+            "respcpt": "Respcpt",
+            "cptprincp": "CptPrincp",
+            "interditbanc": "InterditBanc",
+            "devise1": "Devise1",
+            "cptmultiple1": "CptMultiple1"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation CAV",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Clients_Comptes",
+          "stepName": "Consultation of CAV type Client",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "check_agence": "@{var=Agence}",
+            "check_classec": "@{var=Classec}",
+            "check_codfonct": "@{var=Codfonct}",
+            "check_cptmultiple": "@{var=CptMultiple1}",
+            "check_cptprincp": "@{var=CptPrincp}",
+            "check_devise": "@{var=Devise1}",
+            "check_interditbanc": "@{var=InterditBanc}",
+            "check_lorinos": "@{var=Lorinos}",
+            "check_numcpt": "@{var=Numcpt}",
+            "check_plan": "@{var=Plan}",
+            "check_respcpt": "@{var=Respcpt}",
+            "check_rubrique": "@{var=Rubrique}",
+            "check_succession": "@{var=Succession}",
+            "compte": "@{var=Numcpt}",
+            "plan": "@{var=Plan}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}
