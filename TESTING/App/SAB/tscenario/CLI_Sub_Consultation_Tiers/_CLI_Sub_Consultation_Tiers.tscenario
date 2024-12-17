@@ -10,14 +10,27 @@ Consult the data.",
     "naturedeRelation",
     "entrepreneur",
     "civilte",
-    "consultation_des_données",
+    "consultationDesDonnees",
     "socRaisSoc",
     "suiteRais",
     "codeagence",
     "categorie",
     "coderesponsable",
     "langue",
-    "numvoie"
+    "numvoie",
+    "consultationDesDonnees",
+    "sous_evenement",
+    "nature",
+    "utilsateur",
+    "naturedesRelation",
+    "categorieDuTiers",
+    "civilte_forme",
+    "check_statut",
+    "codepostal",
+    "localite",
+    "paysNat",
+    "evenement",
+    "check_evenement"
   ],
   "results": [],
   "steps": [
@@ -47,6 +60,17 @@ if __name__ == \"__main__\":
     ttool.setVariable('year', year)  # Set the variable in your tool"
     },
     {
+      "type": "tjython",
+      "name": "Default variable",
+      "description": "",
+      "script": "if ttool.getVariable('statut') is None:
+\tttool.setVariable('statut', '')
+if ttool.getVariable('consultationDesDonnees') is None:
+\tttool.setVariable('consultationDesDonnees', '')
+if ttool.getVariable('naturedesRelation') is None:
+\tttool.setVariable('naturedesRelation', '')"
+    },
+    {
       "type": "tmenubar",
       "menu": "sab",
       "item": "Menu Saisie Tiers -> Consultation tiers",
@@ -58,8 +82,48 @@ if __name__ == \"__main__\":
       "condition": "'@{var=civilte}' == 'MR'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Consultation_Tiers_MR"
+          "type": "if",
+          "name": "When tested for consultationDesDonnees are 'L'état civil'.",
+          "condition": "\"@{var=consultationDesDonnees}\" == \"L'état civil\" && \"@{var=evenement}\" == \"Création du tiers\"",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Tiers_MR1"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When tested for consultationDesDonnees are 'L'état civil'.",
+          "condition": "\"@{var=consultationDesDonnees}\" == \"L'état civil\" && \"@{var=evenement}\" != \"Création du tiers\"",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Client_Type_MR"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When not tested for consultationDesDonnees are 'L'état civil'.",
+          "condition": "\"@{var=consultationDesDonnees}\" != \"L'état civil\" && \"@{var=evenement}\" != \"Création du tiers\" && \"@{var=naturedesRelation}\" ==\"TIERS CLIENT\"",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Tiers_MR"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When Client Type = MR and NatureDesRelation is PROSPECT",
+          "condition": "'@{var=naturedesRelation}' == 'PROSPECT'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Tiers_MR_And_PROSPECT"
+            }
+          ]
         }
       ]
     },
@@ -95,6 +159,12 @@ if __name__ == \"__main__\":
           "name": "Consultation_Tiers1"
         }
       ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "Consultation_tiers -> Menu Saisie Tiers",
+      "name": ""
     }
   ]
 }

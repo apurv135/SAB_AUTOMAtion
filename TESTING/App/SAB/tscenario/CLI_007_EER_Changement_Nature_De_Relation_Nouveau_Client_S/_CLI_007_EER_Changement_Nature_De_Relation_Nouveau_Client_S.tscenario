@@ -73,7 +73,7 @@
     {
       "type": "section",
       "name": "Date_Compatable",
-      "description": "",
+      "description": "This section will update the date of the env to the system date. ",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -134,7 +134,7 @@ Code_postal=01001;
 Localite= L'ABERGEMENT-CLEMENCIAT;
 Numero_de_registre=123;
 Nom_de_registre=@{var=EmptyVar};
---Langue_de_communication=FRANCAIS;
+Langue_de_communication=;
 
 
 Pays_de_Residence=FR;
@@ -191,7 +191,7 @@ Langue_de_communication_retrieved=;
 
 ",
           "campaign": "",
-          "name": "",
+          "name": "Input Variables of Creation Of MR type of client",
           "file": ""
         },
         {
@@ -200,6 +200,7 @@ Langue_de_communication_retrieved=;
           "stepName": "Creation of MR type of client",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create a new client for client MR.",
           "inputs": {
             "agence": "@{var=Agence}",
             "capitalsocialEntite": "@{var=Capital_Social_Entite}",
@@ -242,13 +243,14 @@ Langue_de_communication_retrieved=;
     {
       "type": "section",
       "name": "Mise_A_Jour_Tiers",
-      "description": "",
+      "description": "This section updates the value of client for some fields",
       "groupingSteps": [
         {
           "type": "tsetup",
           "scenario": "Statut=Statut : Client validé;
 Evenement_de_mis_jour=Changement nature de relation;
-Nature_Des_Relation1=PARTICULIER;",
+Nature_Des_Relation1=PARTICULIER;
+CustomMode=U;",
           "campaign": "",
           "name": "verify values for MR Client",
           "file": ""
@@ -259,19 +261,21 @@ Nature_Des_Relation1=PARTICULIER;",
           "stepName": "Process_Control",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario updates the value of nature Des Relation.",
           "inputs": {
+            "": "@{var=}",
             "civilte": "@{var=Civilte}",
-            "code": "@{var=Code}",
-            "donnee": "@{var=Donnee}",
-            "etape": "@{var=Etape}",
+            "customMode": "@{var=CustomMode}",
             "evenement_de_mise_jour": "@{var=Evenement_de_mis_jour}",
             "identifiant": "@{var=Identifiant}",
+            "index1": "@{var=EmptyVar}",
+            "languageCommunication_Update": "@{var=EmptyVar}",
             "langue_de_communication": "@{var=Langue_de_communication}",
-            "langue_de_communication1": "@{var=Langue_de_communication1}",
-            "mise_a_jour_des_donnees1": "@{var=Mise_A_Jour_Des_Donnees1}",
-            "mise_a_jour_des_donnees2": "@{var=Mise_A_Jour_Des_Donnees2}",
-            "nature_de_relation1": "@{var=Nature_Des_Relation1}",
-            "operation": "@{var=Operation}",
+            "langue_de_communication1": "@{var=EmptyVar}",
+            "mise_a_jour_des_donnees1": "@{var=EmptyVar}",
+            "mise_a_jour_des_donnees2": "@{var=EmptyVar}",
+            "naturedesRelation": "@{var=Nature_Des_Relation}",
+            "naturedesRelation_Update": "@{var=Nature_Des_Relation1}",
             "statut": "@{var=Statut}"
           },
           "outputs": {}
@@ -280,13 +284,18 @@ Nature_Des_Relation1=PARTICULIER;",
     },
     {
       "type": "tsetup",
-      "scenario": "Suivi_du_tiers=Piste d'audit;
+      "scenario": "--Input Values
+Suivi_du_tiers=Piste d'audit;
 Evenement=Création du tiers;
 Utilisateur=QA002;
 Civilte_Check=Monsieur;
+Categorie_du_tiers_Check=Particulier;
+Statut_check=Client validé;
+
+
 ",
       "campaign": "",
-      "name": "",
+      "name": "Input values for Consultation Tiers",
       "file": ""
     },
     {
@@ -298,6 +307,12 @@ Civilte_Check=Monsieur;
     {
       "type": "sab",
       "name": "Consultation_Tiers_MR1"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
+      "name": ""
     }
   ]
 }
