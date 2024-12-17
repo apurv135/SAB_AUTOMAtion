@@ -4,7 +4,6 @@
 Consult the data.",
   "versionNumber": 2,
   "parameters": [
-    "identifiant",
     "statut",
     "motif",
     "naturedeRelation",
@@ -30,7 +29,9 @@ Consult the data.",
     "localite",
     "paysNat",
     "evenement",
-    "check_evenement"
+    "modificationTiers",
+    "check_evenement",
+    "identifiant"
   ],
   "results": [],
   "steps": [
@@ -68,7 +69,7 @@ if __name__ == \"__main__\":
 if ttool.getVariable('consultationDesDonnees') is None:
 \tttool.setVariable('consultationDesDonnees', '')
 if ttool.getVariable('naturedesRelation') is None:
-\tttool.setVariable('naturedesRelation', '')"
+\tttool.setVariable('naturedesRelation', 'TIERS CLIENT')"
     },
     {
       "type": "tmenubar",
@@ -106,7 +107,7 @@ if ttool.getVariable('naturedesRelation') is None:
         {
           "type": "if",
           "name": "When not tested for consultationDesDonnees are 'L'état civil'.",
-          "condition": "\"@{var=consultationDesDonnees}\" != \"L'état civil\" && \"@{var=evenement}\" != \"Création du tiers\" && \"@{var=naturedesRelation}\" ==\"TIERS CLIENT\"",
+          "condition": "\"@{var=consultationDesDonnees}\" != \"L'état civil\" && \"@{var=evenement}\" != \"Création du tiers\" && '@{var=naturedesRelation}' =='TIERS CLIENT'",
           "groupingSteps": [
             {
               "type": "sab",
