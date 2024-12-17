@@ -44,15 +44,19 @@ The user checks the data.
     "paysdeResidence",
     "identiteDestinataire",
     "profession",
+    "note_de_refus",
     "code",
     "ape",
     "donnee",
     "operation",
+    "modification_Tiers1",
+    "modification_Tiers2",
     "emptyVar",
     "modificationTiers2",
     "numeroTiers",
     "tauxdeRepartition",
     "nombredeParts",
+    "donnee_sensible",
     "code",
     "etape",
     "donnee",
@@ -69,8 +73,7 @@ The user checks the data.
     "etape_PAN",
     "donnee_PAN",
     "nouvelle_Valeur_PAN",
-    "ancienne_Valeur_PAN",
-    "operation_PAN"
+    "ancienne_Valeur_PAN"
   ],
   "results": [],
   "steps": [
@@ -100,6 +103,14 @@ if __name__ == \"__main__\":
     ttool.setVariable('year', year)  # Set the variable in your tool"
     },
     {
+      "type": "tjython",
+      "name": "New",
+      "description": "",
+      "script": "if ttool.getVariable('modification_Tiers2') is None:
+\tttool.setVariable('modification_Tiers2', '')
+\t"
+    },
+    {
       "type": "tmenubar",
       "menu": "sab",
       "item": "Process Center",
@@ -108,6 +119,7 @@ if __name__ == \"__main__\":
     {
       "type": "if",
       "name": "When Client Type = MR",
+      "description": "When the Client Type is MR",
       "condition": "'@{var=civilte}' == 'MR'",
       "groupingSteps": [
         {
@@ -135,6 +147,7 @@ if __name__ == \"__main__\":
         {
           "type": "if",
           "name": "When not tested with tested for modificationTiers are 'Validation données sensibles'.",
+          "description": "When not tested with tested for modificationTiers are 'Validation données sensibles'.",
           "condition": "\"@{var=modificationTiers}\" == \"Validation client\"",
           "groupingSteps": [
             {
@@ -158,11 +171,33 @@ if __name__ == \"__main__\":
           "type": "if",
           "name": "When tested for modification tier Validation de MAJ Tiers",
           "description": "When tested for modification tier Validation de MAJ Tiers",
-          "condition": "\"@{var=modificationTiers}\" == \"Validation de MAJ Tiers\"",
+          "condition": "\"@{var=modificationTiers}\" == \"Validation de MAJ Tiers\" && \"@{var=modification_Tiers2}\"!=\"Notification de refus\"",
           "groupingSteps": [
             {
               "type": "sab",
               "name": "Validation_De_MAJ_Tiers"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When tested for modificationTiers are 'Validation de MAJ Tierss'.",
+          "description": "When tested for modificationTiers are 'Validation de MAJ Tierss' and 'Notification de refus'",
+          "condition": "'@{var=modificationTiers}' == 'Validation de MAJ Tiers'  && \"@{var=modification_Tiers2}\"==\"Notification de refus\"",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Client_Type_MR1"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Process Center",
+              "name": ""
+            },
+            {
+              "type": "sab",
+              "name": "Client_Type_MR11"
             }
           ]
         }
