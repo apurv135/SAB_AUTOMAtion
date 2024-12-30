@@ -1,0 +1,55 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "tsetup",
+      "scenario": "Agence=9999;
+Service=MP;
+Sous_service=MP;",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "section",
+      "name": "New Section",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU CHANGE/TRANSFERT -> Comptabilisation des opérations",
+          "name": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "Sub_Comptabilisation_Des_Operations",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "agence": "@{var=Agence}",
+            "service": "@{var=Service}",
+            "sous-Service": "@{var=Sous_service}"
+          },
+          "outputs": {}
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU COMPTABILISATION CHANGE -> MENU CHANGE/TRANSFERT",
+          "name": ""
+        }
+      ]
+    }
+  ]
+}
