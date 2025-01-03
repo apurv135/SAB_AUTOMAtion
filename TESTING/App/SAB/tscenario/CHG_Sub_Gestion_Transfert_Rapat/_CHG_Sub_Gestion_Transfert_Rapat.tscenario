@@ -1,0 +1,118 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "type_d_ordre",
+    "devise_de_transfert",
+    "montant",
+    "devise_de_change",
+    "ordre",
+    "ordre_compte",
+    "beneficiaire",
+    "beneficiaire_compte",
+    "frais",
+    "vos_references",
+    "code_produit_credit",
+    "compte_credit",
+    "day",
+    "month",
+    "year",
+    "exoneration_credit",
+    "check_montant",
+    "check_compte",
+    "check_frais",
+    "check_nature_d_operation",
+    "check_statut",
+    "customMode",
+    "customSwitch",
+    "fullModeSwitch"
+  ],
+  "results": [
+    "numOperation"
+  ],
+  "steps": [
+    {
+      "type": "section",
+      "name": "Full Mode",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Custom Mode - Create",
+          "description": "Creation of Transfer/ Retrieval Record",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'C' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU CHANGE/TRANSFERT -> MENU GESTION TRANSFERT/RAPAT. -> Création Transfert/rapat. enreg",
+              "name": "Création Transfert/rapat. enreg"
+            },
+            {
+              "type": "if",
+              "name": "Order Type is Transfer",
+              "description": "When Order type is Transfer",
+              "condition": "'@{var=type_d_ordre}' == 'Transfert'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Creation_Transfer_Repat_Record"
+                }
+              ]
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION TRANSFERT/RAPAT. -> MENU CHANGE/TRANSFERT",
+              "name": ""
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Custom Mode - Update",
+          "description": "Modification and validation",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'U' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU CHANGE/TRANSFERT -> MENU GESTION TRANSFERT/RAPAT. -> Modification - validation",
+              "name": "Modification - validation"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION TRANSFERT/RAPAT. -> MENU CHANGE/TRANSFERT",
+              "name": ""
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Custom Mode - Retrieve",
+          "description": "Consultation",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'R' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU CHANGE/TRANSFERT -> MENU GESTION TRANSFERT/RAPAT. -> Consultation",
+              "name": "Consultation"
+            },
+            {
+              "type": "sab",
+              "name": "Consultation"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION TRANSFERT/RAPAT. -> MENU CHANGE/TRANSFERT",
+              "name": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
