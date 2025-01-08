@@ -31,7 +31,24 @@ For every transfer/rapat record type we have have added sperate if conditions to
     "customMode",
     "type_banque_d_o",
     "banque_d_o",
-    "type_ordre"
+    "type_ordre",
+    "operation",
+    "numero_de_operation",
+    "check_devise_de_transfert",
+    "check_ordre",
+    "check_ordre_compte",
+    "check_beneficiaire",
+    "check_beneficiaire_compte",
+    "check_vos_references",
+    "check_code_produit_credit",
+    "check_compte_credit",
+    "check_exoneration_credit",
+    "check_devise_de_change",
+    "check_taux",
+    "check_type_ordre",
+    "check_code_produit_debit",
+    "check_compte_debit",
+    "check_exoneration_debit"
   ],
   "results": [
     "numOperation"
@@ -51,6 +68,31 @@ For every transfer/rapat record type we have have added sperate if conditions to
         "customSwitch": "customSwitch",
         "fullModeSwitch": "fullModeSwitch"
       }
+    },
+    {
+      "type": "tjython",
+      "name": "This code will help to get the current month , day and year.",
+      "description": "This code will help to get the current month , day and year.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
     },
     {
       "type": "section",
@@ -139,6 +181,54 @@ For every transfer/rapat record type we have have added sperate if conditions to
               "name": "Modification - validation"
             },
             {
+              "type": "if",
+              "name": "Order Type is Transfer",
+              "condition": "'@{var=type_d_ordre}' == 'Transfert'",
+              "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "Nature of Operation is TRF",
+                  "condition": "'@{var=operation}' == 'TRF'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Modification_Validation_Transfer_Rapat_Record_Transfer_TRF"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "Nature of Operation is CPT",
+                  "condition": "'@{var=operation}' == 'CPT'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Modification_Validation_Transfer_Rapat_Record_Transfer_CPT"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Order Type is Repatriation",
+              "description": "When Order type is Repatriation",
+              "condition": "'@{var=type_d_ordre}' == 'Rapatriement'",
+              "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "Nature of Operation is TRF",
+                  "condition": "'@{var=operation}' == 'TRF'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Modification_Validation_Transfer_Rapat_Repatriation_TRF"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
               "type": "tmenubar",
               "menu": "sab",
               "item": "MENU GESTION TRANSFERT/RAPAT. -> MENU CHANGE/TRANSFERT",
@@ -168,7 +258,8 @@ For every transfer/rapat record type we have have added sperate if conditions to
               "item": "MENU GESTION TRANSFERT/RAPAT. -> MENU CHANGE/TRANSFERT",
               "name": ""
             }
-          ]
+          ],
+          "disabled": true
         }
       ]
     }
