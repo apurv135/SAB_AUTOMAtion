@@ -1,5 +1,12 @@
 {
   "type": "subscenario",
+  "description": "This sub scenario aims to update values for Création Transfert/rapat. enreg screen flow to create a new transfer/retrieval record based on Order Type and Nature of Operation.
+Transfer/ Retrieval Record can be created for different 
+Order Types
+  Transfert
+  Rapatriement
+Transfert has 2 types of Nature of Operation - TRF or CPT
+For every transfer/rapat record type we have have added sperate if conditions to executed on the basis of Order type and Nature of Operation.",
   "versionNumber": 2,
   "parameters": [
     "type_d_ordre",
@@ -14,18 +21,17 @@
     "vos_references",
     "code_produit_credit",
     "compte_credit",
-    "day",
-    "month",
-    "year",
     "exoneration_credit",
     "check_montant",
     "check_compte",
     "check_frais",
     "check_nature_d_operation",
     "check_statut",
+    "check_nature_operation",
     "customMode",
-    "customSwitch",
-    "fullModeSwitch"
+    "type_banque_d_o",
+    "banque_d_o",
+    "type_ordre"
   ],
   "results": [
     "numOperation"
@@ -70,8 +76,45 @@
               "condition": "'@{var=type_d_ordre}' == 'Transfert'",
               "groupingSteps": [
                 {
-                  "type": "sab",
-                  "name": "Creation_Transfer_Repat_Record"
+                  "type": "if",
+                  "name": "Nature of Operation is TRF",
+                  "condition": "'@{var=check_nature_d_operation}' == 'TRF'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Creation_Transfer_Rapat_Record_Transfer_TRF_Type"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "Nature of Operation is CPT",
+                  "condition": "'@{var=check_nature_d_operation}' == 'CPT'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Creation_Transfer_Rapat_Record_Transfer_CPT_Type"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Order Type is Repatriation",
+              "description": "When Order type is Repatriation",
+              "condition": "'@{var=type_d_ordre}' == 'Rapatriement'",
+              "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "Nature of Operation is TRF",
+                  "condition": "'@{var=check_nature_d_operation}' == 'TRF'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Creation_Transfer_Rapat_Record_Repatriation_TRF_Type"
+                    }
+                  ]
                 }
               ]
             },
