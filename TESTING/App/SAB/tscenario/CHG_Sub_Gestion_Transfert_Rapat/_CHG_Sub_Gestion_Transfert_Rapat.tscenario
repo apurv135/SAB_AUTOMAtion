@@ -249,6 +249,35 @@ if __name__ == \"__main__\":
               "name": "Consultation"
             },
             {
+              "type": "if",
+              "name": "Order Type is Transfer",
+              "condition": "'@{var=type_d_ordre}' == 'Transfert'",
+              "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "Nature of Operation is TRF",
+                  "condition": "'@{var=operation}' == 'TRF'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Transfer_Rapat_Record_Transfer_TRF"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "Nature of Operation is CPT",
+                  "condition": "'@{var=operation}' == 'CPT'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Transfer_Rapat_Record_Transfer_CPT"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
               "type": "sab",
               "name": "Consultation"
             },
@@ -258,8 +287,7 @@ if __name__ == \"__main__\":
               "item": "MENU GESTION TRANSFERT/RAPAT. -> MENU CHANGE/TRANSFERT",
               "name": ""
             }
-          ],
-          "disabled": true
+          ]
         }
       ]
     }
