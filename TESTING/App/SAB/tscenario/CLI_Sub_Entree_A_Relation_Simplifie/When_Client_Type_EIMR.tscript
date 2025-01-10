@@ -145,6 +145,15 @@
             "type": "sbflinkbutton",
             "name": "Etape suivante > (link)"
           },
+          "beforeControl": {
+            "stores": [
+              {
+                "type": "field",
+                "variableName": "forme",
+                "expression": "//h2[text()='Dénomination']/following::span[text()='Forme :']/following::span[contains(@class,'x3Static')][1]"
+              }
+            ]
+          },
           "closure": {
             "stores": [
               {
@@ -200,6 +209,23 @@
             "type": "sbflinkbutton",
             "name": "Etape suivante > (link)"
           },
+          "controls": [
+            {
+              "type": "field",
+              "locator": "//h2[text()='Dénomination']/following::span[text()='Forme :']/following::span[contains(@class,'x3Static')][1]",
+              "value": "@{var=forme}"
+            },
+            {
+              "type": "field",
+              "locator": "//h2[text()='Immatriculation']/following::span[text()='Pays de nationalité :']/following::input[contains(@class,'x3Text')][1]",
+              "value": "@{var=paydeNationalite}"
+            },
+            {
+              "type": "field",
+              "locator": "//h2[text()='Adresse legale/fiscale']/following::span[text()='Identité destinataire :']/following::input[contains(@class,'x3Text')][1]",
+              "value": "@{var=raisonSocial}"
+            }
+          ],
           "closure": {
             "stores": [
               {
@@ -331,7 +357,14 @@
           "validatePage": {
             "type": "sbflinkbutton",
             "name": "Terminer (link)"
-          }
+          },
+          "controls": [
+            {
+              "type": "field",
+              "locator": "//span[contains(text(),'Statut') and contains(@class,'x3Static')][1]",
+              "value": "Client enregistré "
+            }
+          ]
         }
       ]
     },
