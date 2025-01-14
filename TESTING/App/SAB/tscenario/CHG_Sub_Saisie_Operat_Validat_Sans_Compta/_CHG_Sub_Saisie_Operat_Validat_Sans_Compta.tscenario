@@ -1,11 +1,49 @@
 {
   "type": "subscenario",
+  "description": "This subscenario aims at the collection of all the details required to transfer money from one account to another.
+There can be 3 cases as follows:
+1. If the code operation is 'TRF'.
+2. If the code operation is 'CPT' and Sens De Operation is 'Vente'.
+3. If the code operation is 'CPT' and Sens De Operation is 'Achat'.
+",
   "versionNumber": 2,
   "parameters": [
     "code_operation",
-    "nature_operation"
+    "nature_operation",
+    "sens_de_operation",
+    "nom",
+    "devise",
+    "montant",
+    "codeBDF",
+    "code_pays",
+    "identifiant",
+    "compte_C",
+    "reglement_C",
+    "check_detail_operation",
+    "check_CodeBDF",
+    "vos_references",
+    "nos_references",
+    "beneficiaire",
+    "nom_beneficiaire",
+    "check_Compte",
+    "check_Reglement_nom",
+    "detail_operation",
+    "devise2",
+    "code_autorisation",
+    "cours",
+    "type_bque_donneur_dordre",
+    "nom_bque_donneur_dordre",
+    "type_donneur_dordre",
+    "nom_donneur_dordre",
+    "compte_donneur_dordre",
+    "identifiant_donneur_dordre",
+    "dd",
+    "mm",
+    "yy"
   ],
-  "results": [],
+  "results": [
+    "numero_de_operation"
+  ],
   "steps": [
     {
       "type": "tmenubar",
@@ -14,8 +52,56 @@
       "name": ""
     },
     {
-      "type": "sab",
-      "name": "New"
+      "type": "tjython",
+      "name": "New",
+      "description": "",
+      "script": ""
+    },
+    {
+      "type": "if",
+      "name": "If Code operation is TRF",
+      "condition": "'@{var=code_operation}' =='TRF'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "To_Create_Operations_For_Money_Transfer"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If Code operation is CPT",
+      "condition": "'@{var=code_operation}' == 'CPT' ",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "If Sens de Operation is Vente",
+          "condition": "'@{var=sens_de_operation}' =='Vente'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "To_Create_Operations_For_Money_Transfer1"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "If Sens de Operation is Achat",
+          "condition": "'@{var=sens_de_operation}' =='Achat'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "To_Create_Operations_For_Money_Transfer11"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU GESTION CHANGE -> MENU CHANGE/TRANSFERT",
+      "name": ""
     }
   ]
 }
