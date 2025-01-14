@@ -32,6 +32,17 @@
       "iterations": [
         {
           "_iteration": "________ iteration ________",
+          "name": "Iteration 2",
+          "inputs": [
+            {
+              "type": "select",
+              "locator": "//*[@title='COMB_FMB_SENOP_R07C026' and @class='x3Combo']",
+              "value": "@{var=sens_de_operation}"
+            }
+          ]
+        },
+        {
+          "_iteration": "________ iteration ________",
           "name": "Iteration 0",
           "inputs": [
             {
@@ -62,18 +73,9 @@
             {
               "type": "simple",
               "locator": "//*[@title='TFLD_FMB_GEOGR_R12C044' and @class='x3Text']",
-              "value": "@{var=code_pays}"
-            },
-            {
-              "type": "select",
-              "locator": "//*[@title='COMB_FMB_SENOP_R07C026' and @class='x3Combo']",
-              "value": "@{var=sens_de_operation}"
+              "value": "@{var=code_pays}++PressEnter"
             }
           ],
-          "validatePage": {
-            "type": "sbflinkbutton",
-            "name": "ABTN_ActionF19_Ecransuivant (link)"
-          },
           "controls": [
             {
               "type": "field",
@@ -90,7 +92,33 @@
               "locator": "//*[@title='STAT_FMB_LIBNA_R03C029' and @class='x3Static']",
               "value": "@{var=check_detail_operation}"
             }
-          ]
+          ],
+          "closure": {
+            "stores": [
+              {
+                "type": "field",
+                "variableName": "detail_operation",
+                "expression": "//*[@title='STAT_FMB_LIBNA_R03C029' and @class='x3Static']"
+              }
+            ]
+          }
+        },
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 1",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF19_Ecransuivant (link)"
+          },
+          "closure": {
+            "stores": [
+              {
+                "type": "field",
+                "variableName": "check_CodeBDF",
+                "expression": "//*[@title='STAT_FMB_ABBDF_R11C069' and @class='x3Static']"
+              }
+            ]
+          }
         }
       ]
     },
