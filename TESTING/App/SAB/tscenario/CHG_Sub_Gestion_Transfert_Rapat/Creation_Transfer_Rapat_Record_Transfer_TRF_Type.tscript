@@ -64,16 +64,31 @@
               "type": "select",
               "locator": "//*[@title='COMB_FMA_TYFRA_R15C079' and @class='x3Combo']",
               "value": "@{var=frais}"
-            },
+            }
+          ]
+        },
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 1",
+          "inputs": [
             {
               "type": "simple",
               "locator": "//*[@title='TFLD_FMA_DEVTR_R05C011' and @class='x3Text']",
-              "value": "@{var=devise_de_transfert}"
+              "value": "@{var=devise_de_transfert}++PressEnter"
             }
           ],
           "validatePage": {
             "type": "sbflinkbutton",
             "name": "ABTN_ActionF19_Ecransuivant (link)"
+          },
+          "closure": {
+            "stores": [
+              {
+                "type": "field",
+                "variableName": "retrieve_montant",
+                "expression": "//*[@title='TFLD_FMA_MTTRF_R05C015' and @class='x3Text']"
+              }
+            ]
           }
         }
       ]
@@ -138,7 +153,7 @@
             {
               "type": "field",
               "locator": "//*[@title='STAT_FMB_MTTRF_R05C015' and @class='x3Static']",
-              "value": "@{var=check_montant}"
+              "value": "@{var=retrieve_montant}"
             },
             {
               "type": "field",
