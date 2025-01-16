@@ -1,0 +1,65 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "user"
+  ],
+  "results": [
+    "accountingDate",
+    "day1after",
+    "day2after",
+    "day1before",
+    "day2before"
+  ],
+  "steps": [
+    {
+      "type": "tsoap",
+      "name": "Date_Comptable",
+      "description": "Get Accounting Date",
+      "connexionData": {
+        "channelSwitch": {
+          "channel": "SAB",
+          "profile": "webservice",
+          "name": "",
+          "isActivated": true
+        },
+        "isChannelSwitch": true
+      },
+      "wsdl": {
+        "application": "sab",
+        "name": "DateComptableService"
+      },
+      "binding": {
+        "binding": "DateComptablePortTypeSoapBinding"
+      },
+      "action": {
+        "operation": "getAccountingDate"
+      }
+    },
+    {
+      "type": "tsetup",
+      "scenario": "currentDay = @{date=day($accountingDate)};
+day1after=@{number=calculate($currentDay+1)};
+day2after=@{number=calculate($currentDay+2)};
+day1before=@{number=calculate($currentDay-1)};
+day2before=@{number=calculate($currentDay-2)};
+--day1after=@{date=after($currentDay, 1)};
+--day2after=@{date=after($currentDay, 2)};
+CurrentYear=@{date=year($accountingDate)};
+timeStamp=@{date=timestamp()};
+
+",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "tsetup",
+      "scenario": "--formattedDate=@{date=convertfromto($accountingDate,input,dd/MM/yyyy)};
+formattedDate=@{date=convertfromto($accountingDate,input,output)};",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    }
+  ]
+}
