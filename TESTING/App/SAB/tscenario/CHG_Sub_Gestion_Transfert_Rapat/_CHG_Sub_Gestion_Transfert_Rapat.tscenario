@@ -6,7 +6,16 @@ Order Types
   Transfert
   Rapatriement
 Transfert has 2 types of Nature of Operation - TRF or CPT
-For every transfer/rapat record type we have have added sperate if conditions to executed on the basis of Order type and Nature of Operation.",
+For every transfer/rapat record type we have have added sperate if conditions to executed on the basis of Order type and Nature of Operation.
+
+This subscenario has 2 modes full mode, custom mode and three operations
+Create - Creation
+Sign - Modification-Validation
+Retrieve - Consultation
+If the customMode is specified (C,S,R), the customSwitch will be activated and the fullModeSwitch will be forced at \"N\".
+If the customMode is empty, the fullModeSwitch will not be modified.
+
+This subscenario has validationModeSwitch which is used in Custom Mode, based on its value whether Y or N Sign - Modification-Validation will be executed.",
   "versionNumber": 2,
   "parameters": [
     "type_d_ordre",
@@ -108,6 +117,13 @@ if __name__ == \"__main__\":
     ttool.setVariable('year', year)  # Set the variable in your tool"
     },
     {
+      "type": "tjython",
+      "name": "This code will help to set the value for variables which are undefined",
+      "description": "",
+      "script": "if ttool.getVariable('check_etat') is None:
+\tttool.setVariable('check_etat', '')"
+    },
+    {
       "type": "section",
       "name": "Full Mode",
       "description": "",
@@ -170,6 +186,17 @@ if __name__ == \"__main__\":
                       "name": "Creation_Transfer_Rapat_Record_Repatriation_TRF_Type"
                     }
                   ]
+                },
+                {
+                  "type": "if",
+                  "name": "Nature of Operation is CPT",
+                  "condition": "'@{var=check_nature_d_operation}' == 'TRF'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Creation_Transfer_Rapat_Record_Repatriation_CPT"
+                    }
+                  ]
                 }
               ]
             },
@@ -182,7 +209,8 @@ if __name__ == \"__main__\":
             {
               "type": "if",
               "name": "Custom Mode - Sign",
-              "description": "Validation of data during Modification",
+              "description": "Validation of data during Modification
+If validationModeSwitch is Y then it is executed otherwise not.",
               "condition": "'@{var=validationModeSwitch}' == 'Y'",
               "groupingSteps": [
                 {
@@ -234,6 +262,17 @@ if __name__ == \"__main__\":
                         {
                           "type": "sab",
                           "name": "Modification_Validation_Transfer_Rapat_Repatriation_TRF"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "if",
+                      "name": "Nature of Operation is CPT",
+                      "condition": "'@{var=operation}' == 'TRF'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Modification_Validation_Transfer_Rapat_Repatriation_CPT"
                         }
                       ]
                     }

@@ -1,7 +1,44 @@
 {
   "type": "subscenario",
+  "description": "This subscenario aims to retreive the operation details.
+There can be 3 following cases:
+1. If Code Operation is TRF and nature operation is CLT.
+2. If Code Operation is TRF and nature operation is BQE.
+3. If Code Operation is CPT. ",
   "versionNumber": 2,
-  "parameters": [],
+  "parameters": [
+    "numOperation",
+    "check_CodeBDF",
+    "check_detail_operation",
+    "check_codepays",
+    "check_devise",
+    "check_montant",
+    "check_identifiant",
+    "check_nature_operation",
+    "check_nom",
+    "check_sens_de_operation",
+    "check_Compte",
+    "check_Reglement",
+    "check_beneficiaire",
+    "check_nom_Beneficiaire",
+    "check_nos_reference",
+    "check_vos_reference",
+    "check_exonerat",
+    "code_operation",
+    "check_devise2",
+    "check_codeBDF",
+    "check_compte_C",
+    "check_compte_D",
+    "check_identifiant_donne_dorder",
+    "check_compte_donne_dorder",
+    "check_nom_donne_dorder",
+    "check_type_donne_dorder",
+    "check_reglement_C",
+    "check_reglement_D",
+    "check_type_Bque_donneur_dordre",
+    "check_codepays_BQE",
+    "check_nom_Bque_donneur_dordre"
+  ],
   "results": [],
   "steps": [
     {
@@ -11,8 +48,43 @@
       "name": ""
     },
     {
-      "type": "sab",
-      "name": "New"
+      "type": "if",
+      "name": "If Code Operation is TRF and nature operation is CLT.",
+      "condition": "'@{var=code_operation}'=='TRF' && '@{var=check_nature_operation}'=='CLT'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Interrogation_Des_Operation_TRF_CLT"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If Code Operation is TRF and nature operation is BQE.",
+      "condition": "'@{var=code_operation}'=='TRF' && '@{var=check_nature_operation}'=='BQE'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Interrogation_Des_Operation_TRF_BQE"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If code operation is CPT",
+      "condition": "'@{var=code_operation}'=='CPT'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Interrogation_Des_Operation_CPT_BRO"
+        }
+      ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU GESTION CHANGE -> MENU CHANGE/TRANSFERT",
+      "name": ""
     }
   ]
 }

@@ -1,0 +1,81 @@
+{
+  "type": "subscenario",
+  "description": "This subsceanrio is validating the operations which is already validated.",
+  "versionNumber": 2,
+  "parameters": [
+    "code_Operation",
+    "nature_Operation",
+    "numoperation",
+    "check_operation_code"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "check_details_d_Operation=VIREMENT AGENCE AVEC AGENCE;
+check_sens_de_Operation=Vente;
+check_devise=USD;
+check_devise2=EUR;
+check_montant=155,00;
+check_type_Contrepartie=;
+check_identifiant=0000280;
+check_raison_Sociale=HAMON L;
+check_code_BDF=033;
+check_cambiste=;
+check_code_Pays=FR;
+check_compte_Reception_C=010000345CA;
+check_reglement_Reception_C=CCO;
+check_compte_Reception_D=010000280CA;
+check_reglement_Reception_D=CCO;
+check_donneur_d_Ordre=0000280;
+check_zone_compte_Reception_C=;
+check_zone_compte_Reception_D=;
+
+",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "tjython",
+      "name": "This code will help to get the current month , day and year.",
+      "description": "This code will help to get the current month , day and year.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU CHANGE/TRANSFERT -> MENU GESTION CHANGE -> Visualisation des opérations",
+      "name": ""
+    },
+    {
+      "type": "sab",
+      "name": "New"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU GESTION CHANGE -> MENU CHANGE/TRANSFERT",
+      "name": ""
+    }
+  ]
+}

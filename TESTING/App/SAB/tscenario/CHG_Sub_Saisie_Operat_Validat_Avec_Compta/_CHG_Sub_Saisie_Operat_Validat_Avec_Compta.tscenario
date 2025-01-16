@@ -1,0 +1,156 @@
+{
+  "type": "subscenario",
+  "description": "This sub scenario aims to update and validate values for Saisie opérat.- Validat.avec compta screen flow to update/verify record on the basis of transfer of funds based on Operation Code , Nature of Operation and Direction of flow.
+Validation/Accounting Record can be created for different 
+Operation Code
+  CPT
+  TRF 
+CPT has 2 types of Direction of flow - Vente(Sale) or Achat(Purchase)
+CPT has below mentioned Nature of operations
+    BRO - Tansfer of cash between two agencies
+
+TRF has 2 type of Direction of flow - REÇU(Recieved) or Emis(Issued)
+TRF has below mentioned Nature of operations
+    BQE - Tansfer from one bank account to another bank account electronically (Interbank transfer transfer)
+",
+  "versionNumber": 2,
+  "parameters": [
+    "code_operation",
+    "nature_operation",
+    "check_code_operation",
+    "check_sens_de_operation",
+    "check_nom_raison_sociale",
+    "check_nature_operation",
+    "check_detail_d_operation",
+    "check_devise",
+    "check_devise2",
+    "check_montant",
+    "check_identifiant",
+    "check_code_bdf",
+    "check_code_pays",
+    "check_cours",
+    "check_compte_reception_c",
+    "check_reglement_reception_c",
+    "check_compte_reception_d",
+    "check_reglement_reception_d",
+    "check_donneur_d_ordre",
+    "check_reglement_compte1",
+    "check_reglement_devise1",
+    "check_reglement_compte2",
+    "check_reglement_devise2",
+    "devise",
+    "montant",
+    "identifiant",
+    "nom_raison_sociale",
+    "code_bdf",
+    "code_pays",
+    "compte_reception_c",
+    "compte_reception_d",
+    "reglement_reception_c",
+    "reglement_reception_d",
+    "vos_references",
+    "nos_references",
+    "type_donneur_ordre",
+    "identifiant_donneur_ordre",
+    "nom_raison_sociale_donneur_ordre",
+    "compte_donneur_ordre",
+    "sens_de_operation",
+    "check_compte",
+    "check_compte_donneur_ordre",
+    "check_identifiant_donneur_ordre",
+    "check_nom_raison_sociale_bque",
+    "check_nom_raison_sociale_donneur_ordre",
+    "check_nos_references",
+    "check_type_bque_donneur_ordre",
+    "check_type_donneur_ordre",
+    "check_vos_references",
+    "code_autorisation"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tjython",
+      "name": "This code will help to get the current month , day and year.",
+      "description": "This code will help to get the current month , day and year.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU CHANGE/TRANSFERT -> MENU GESTION CHANGE -> Saisie opérat.- Validat.avec compta",
+      "name": ""
+    },
+    {
+      "type": "if",
+      "name": "Operation code(Code opération) is CPT",
+      "condition": "'@{var=code_operation}' == 'CPT'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Direction of Operation(Sens de l'opération) is Vente",
+          "condition": "'@{var=sens_de_operation}' == 'Vente'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Validat_Avec_Compta_CPT_Vente"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Direction of Operation(Sens de l'opération) is Achat",
+          "condition": "'@{var=sens_de_operation}' == 'Achat'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Validat_Avec_Compta_CPT_Achat"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Operation code(Code opération) is TRF",
+      "condition": "'@{var=code_operation}' == 'TRF'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Direction of Operation(Sens de l'opération) is Recu",
+          "condition": "'@{var=sens_de_operation}' == 'Reçu'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Validat_Avec_Compta_TRF_Recu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU GESTION CHANGE -> MENU CHANGE/TRANSFERT",
+      "name": ""
+    }
+  ]
+}
