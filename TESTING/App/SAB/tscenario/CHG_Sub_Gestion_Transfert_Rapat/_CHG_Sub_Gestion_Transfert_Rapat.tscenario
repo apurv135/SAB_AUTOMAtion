@@ -1,6 +1,6 @@
 {
   "type": "subscenario",
-  "description": "This sub scenario aims to update values for Création Transfert/rapat. enreg screen flow to create a new transfer/retrieval record based on Order Type and Nature of Operation.
+  "description": "This sub scenario aims to update values for Création Transfert/rapat. enreg screen, Verify and update values for Modification - validation screen and Verify values for Consulation screen flow to create, modify-validate and consult a new transfer/retrieval record based on Order Type and Nature of Operation.
 Transfer/ Retrieval Record can be created for different 
 Order Types
   Transfert
@@ -69,7 +69,9 @@ This subscenario has validationModeSwitch which is used in Custom Mode, based on
     "pays",
     "code_produit_debit",
     "compte_debit",
-    "exoneration_debit"
+    "exoneration_debit",
+    "numOperation",
+    "format_inconnu"
   ],
   "results": [
     "numOperation"
@@ -78,12 +80,12 @@ This subscenario has validationModeSwitch which is used in Custom Mode, based on
     {
       "type": "subscenario",
       "name": "FWK_Sub_Custom_Mode_Selection",
-      "stepName": "New",
+      "stepName": "Custom Mode Selection",
       "application": "SAB",
       "technicalGroup": "SAB",
+      "parentDescription": "This subscenario defines the value of customSwitch and fullModeSwitch based on customMode.",
       "inputs": {
-        "customMode": "@{var=customMode}",
-        "fullModeSwitch": "@{var=fullModeSwitch}"
+        "customMode": "@{var=customMode}"
       },
       "outputs": {
         "customSwitch": "customSwitch",
@@ -190,7 +192,7 @@ if __name__ == \"__main__\":
                 {
                   "type": "if",
                   "name": "Nature of Operation is CPT",
-                  "condition": "'@{var=check_nature_d_operation}' == 'TRF'",
+                  "condition": "'@{var=check_nature_d_operation}' == 'CPT'",
                   "groupingSteps": [
                     {
                       "type": "sab",
@@ -204,7 +206,7 @@ if __name__ == \"__main__\":
               "type": "tmenubar",
               "menu": "sab",
               "item": "MENU GESTION TRANSFERT/RAPAT. -> MENU CHANGE/TRANSFERT",
-              "name": ""
+              "name": "Close"
             },
             {
               "type": "if",
@@ -217,7 +219,7 @@ If validationModeSwitch is Y then it is executed otherwise not.",
                   "type": "tmenubar",
                   "menu": "sab",
                   "item": "MENU CHANGE/TRANSFERT -> MENU GESTION TRANSFERT/RAPAT. -> Modification - validation",
-                  "name": ""
+                  "name": "Modification - validation Transfert/rapat. enreg"
                 },
                 {
                   "type": "if",
@@ -268,7 +270,7 @@ If validationModeSwitch is Y then it is executed otherwise not.",
                     {
                       "type": "if",
                       "name": "Nature of Operation is CPT",
-                      "condition": "'@{var=operation}' == 'TRF'",
+                      "condition": "'@{var=operation}' == 'CPT'",
                       "groupingSteps": [
                         {
                           "type": "sab",
@@ -282,7 +284,7 @@ If validationModeSwitch is Y then it is executed otherwise not.",
                   "type": "tmenubar",
                   "menu": "sab",
                   "item": "MENU GESTION TRANSFERT/RAPAT. -> MENU CHANGE/TRANSFERT",
-                  "name": ""
+                  "name": "Close"
                 }
               ]
             }
@@ -308,7 +310,7 @@ If validationModeSwitch is Y then it is executed otherwise not.",
                 {
                   "type": "if",
                   "name": "Nature of Operation is TRF",
-                  "condition": "'@{var=operation}' == 'TRF'",
+                  "condition": "'@{var=operation}' == 'TRF' && '@{var=check_etat}' != 'COMPTABILISE' && '@{var=check_etat}' != 'ANNULE'",
                   "groupingSteps": [
                     {
                       "type": "sab",
@@ -319,7 +321,7 @@ If validationModeSwitch is Y then it is executed otherwise not.",
                 {
                   "type": "if",
                   "name": "Nature of Operation is CPT",
-                  "condition": "'@{var=operation}' == 'CPT'",
+                  "condition": "'@{var=operation}' == 'CPT' && '@{var=check_etat}' != 'COMPTABILISE' && '@{var=check_etat}' != 'ANNULE'",
                   "groupingSteps": [
                     {
                       "type": "sab",
@@ -347,8 +349,8 @@ If validationModeSwitch is Y then it is executed otherwise not.",
               "groupingSteps": [
                 {
                   "type": "if",
-                  "name": "Nature of Operation is TRF",
-                  "condition": "true",
+                  "name": "If State is COMPTABILISE or ANNULE",
+                  "condition": "'@{var=check_etat}' == 'COMPTABILISE' || '@{var=check_etat}' == 'ANNULE'",
                   "groupingSteps": [
                     {
                       "type": "sab",
@@ -362,7 +364,7 @@ If validationModeSwitch is Y then it is executed otherwise not.",
               "type": "tmenubar",
               "menu": "sab",
               "item": "MENU GESTION TRANSFERT/RAPAT. -> MENU CHANGE/TRANSFERT",
-              "name": ""
+              "name": "Close"
             }
           ]
         }
