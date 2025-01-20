@@ -21,7 +21,7 @@ CurrentDate=;",
     },
     {
       "type": "subscenario",
-      "name": "CHG_Sub_Gestion_Transfert_Rapat",
+      "name": "CHG_Sub_Changement_Agence",
       "stepName": "New",
       "application": "SAB",
       "technicalGroup": "SAB",
@@ -30,7 +30,7 @@ CurrentDate=;",
     },
     {
       "type": "subscenario",
-      "name": "CHG_Sub_Maj_Cours_A_Zero_CPT_Agence_S_Ss",
+      "name": "CHG_Sub_Annulation",
       "stepName": "New",
       "application": "SAB",
       "technicalGroup": "SAB",
@@ -38,22 +38,34 @@ CurrentDate=;",
       "outputs": {}
     },
     {
-      "type": "subscenario",
-      "name": "CHG_Sub_Gestion_Du_Fixing",
-      "stepName": "New",
-      "application": "SAB",
-      "technicalGroup": "SAB",
-      "inputs": {},
-      "outputs": {}
+      "type": "tsetup",
+      "scenario": "AccountingDate=;",
+      "campaign": "",
+      "name": "",
+      "file": ""
     },
     {
-      "type": "subscenario",
-      "name": "CHG_Sub_Comptabilisation_Des_Operations",
-      "stepName": "New",
-      "application": "SAB",
-      "technicalGroup": "SAB",
-      "inputs": {},
-      "outputs": {}
+      "type": "tsoap",
+      "name": "New2",
+      "connexionData": {
+        "channelSwitch": {
+          "channel": "SAB",
+          "profile": "officer",
+          "name": "",
+          "isActivated": true
+        },
+        "isChannelSwitch": true
+      },
+      "wsdl": {
+        "application": "sab",
+        "name": "DateComptableService"
+      },
+      "binding": {
+        "binding": "DateComptablePortTypeSoapBinding"
+      },
+      "action": {
+        "operation": "getAccountingDate"
+      }
     },
     {
       "type": "subscenario",
@@ -158,6 +170,19 @@ Identifiant=;
       "name": "",
       "file": "",
       "disabled": true
+    },
+    {
+      "type": "subscenario",
+      "name": "FWK_Date_Comptable",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {
+        "user": "QA002"
+      },
+      "outputs": {
+        "accountingDate": "AccountingDate"
+      }
     },
     {
       "type": "subscenario",
