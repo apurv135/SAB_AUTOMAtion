@@ -29,7 +29,6 @@ There can be 3 following cases:
     "check_codeBDF",
     "check_compte_C",
     "check_compte_D",
-    "check_identifiant_donne_dorder",
     "check_compte_donne_dorder",
     "check_nom_donne_dorder",
     "check_type_donne_dorder",
@@ -50,23 +49,30 @@ There can be 3 following cases:
     },
     {
       "type": "if",
-      "name": "If Code Operation is TRF and nature operation is CLT.",
-      "condition": "'@{var=code_operation}'=='TRF' && '@{var=check_nature_operation}'=='CLT'",
+      "name": "If Code Operation is TRF",
+      "condition": "'@{var=code_operation}'=='TRF'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Interrogation_Des_Operation_TRF_CLT"
-        }
-      ]
-    },
-    {
-      "type": "if",
-      "name": "If Code Operation is TRF and nature operation is BQE.",
-      "condition": "'@{var=code_operation}'=='TRF' && '@{var=check_nature_operation}'=='BQE'",
-      "groupingSteps": [
+          "type": "if",
+          "name": "If Nature operation is CLT",
+          "condition": "'@{var=check_nature_operation}'=='CLT'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Interrogation_Des_Operation_TRF_CLT"
+            }
+          ]
+        },
         {
-          "type": "sab",
-          "name": "Interrogation_Des_Operation_TRF_BQE"
+          "type": "if",
+          "name": "If Nature operation is BQE",
+          "condition": "'@{var=check_nature_operation}'=='BQE'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Interrogation_Des_Operation_TRF_BQE"
+            }
+          ]
         }
       ]
     },
@@ -90,7 +96,8 @@ There can be 3 following cases:
           "type": "sab",
           "name": "New1"
         }
-      ]
+      ],
+      "disabled": true
     },
     {
       "type": "tmenubar",
