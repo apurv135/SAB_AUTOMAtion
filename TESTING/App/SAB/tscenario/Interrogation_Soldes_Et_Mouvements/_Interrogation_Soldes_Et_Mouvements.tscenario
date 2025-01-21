@@ -1,0 +1,98 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "Code_Operation = TRF;
+Nature_Operation = BQE;
+NumOperation=420;
+Devise = EUR;
+Montant = 2300,00;
+Identifiant = 0000331;
+--Nom_Raison_Sociale = DUPONDALEX;
+Code_Bdf = 033;
+Code_Pays = FR;
+Compte_Reception_C = NOSEUR00007;
+Reglement_Reception_C = CCO;
+Compte_Reception_D = NOSEUR00007;
+Reglement_Reception_D = SWF;
+Vos_references = TRANSFERT REÇU;
+Nos_references = TRANSFERT REÇU;
+Type_Banque_Donneur_Ordre=BIC;
+Nom_Banque_Donneur_Ordre=AGRIFRPP836;
+Type_Donneur_Ordre = Client de passage;
+Identifiant_Donneur_Ordre = 0000013;
+Nom_Raison_Sociale_Donneur_Ordre = M AURELIEN M;
+Compte_Donneur_Ordre = FR7630004008130002173771051;
+
+--Verify Variables
+Sens_de_operation = Reçu;
+Detail_operation = TRANSFERT INTERBANCAIRE;
+Check_Devise1 = EUR;
+Check_Montant =  2.300,00;
+Check_Identifiant = 0000331;
+Check_Code_Bdf = NON DECLARAB;
+Check_Code_Pays = FRANCE;
+Check_Compte = 010000331CA;
+Check_Identifiant = 0000280;",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "subscenario",
+      "name": "CHG_Sub_Changement_Agence",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {},
+      "outputs": {}
+    },
+    {
+      "type": "subscenario",
+      "name": "CHG_Sub_Interrogation_Des_Operation",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {
+        "check_CodeBDF": "@{var=Check_Code_Bdf}",
+        "check_Compte": "@{var=Check_Compte}",
+        "check_codeBDF": "@{var=Check_Code_Bdf}",
+        "check_codeBDF_BQE": "@{var=Check_Code_Bdf}",
+        "check_codepays": "@{var=Code_Pays}",
+        "check_codepays_BQE": "@{var=Check_Code_Pays}",
+        "check_compte_C": "@{var=Compte_Reception_C}",
+        "check_compte_D": "@{var=Compte_Reception_D}",
+        "check_compte_donne_dorder": "@{var=Compte_Donneur_Ordre}",
+        "check_detail_operation": "@{var=Detail_operation}",
+        "check_devise": "@{var=Devise}",
+        "check_devise2": "@{var=Devise1}",
+        "check_exonerat": "@{var=}",
+        "check_identifiant": "@{var=Check_Identifiant}",
+        "check_montant": "@{var=Check_Montant}",
+        "check_nature_operation": "@{var=Nature_Operation}",
+        "check_nom": "@{var=}",
+        "check_nom_Beneficiaire": "@{var=che}",
+        "check_nom_Bque_donneur_dordre": "@{var=Nom_Banque_Donneur_Ordre}",
+        "check_nos_reference": "@{var=Nos_references}",
+        "check_reglement_C": "@{var=Reglement_Reception_C}",
+        "check_reglement_D": "@{var=Reglement_Reception_D}",
+        "check_sens_de_operation": "@{var=Sens_de_operation}",
+        "check_type_Bque_donneur_dordre": "@{var=Type_Banque_Donneur_Ordre}",
+        "check_type_donne_dorder": "@{var=Type_Donneur_Ordre}",
+        "check_vos_reference": "@{var=Vos_references}",
+        "code_operation": "@{var=Code_Operation}",
+        "numOperation": "416"
+      },
+      "outputs": {}
+    }
+  ]
+}
