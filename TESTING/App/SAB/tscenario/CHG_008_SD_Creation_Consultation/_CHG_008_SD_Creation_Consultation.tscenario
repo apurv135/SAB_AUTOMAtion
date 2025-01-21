@@ -151,7 +151,9 @@ Check_Compte = 010000331CA;
             "type_donneur_ordre": "@{var=Type_Donneur_Ordre}",
             "vos_references": "@{var=Vos_references}"
           },
-          "outputs": {}
+          "outputs": {
+            "numoperation": "NumOperation"
+          }
         }
       ]
     },
@@ -161,12 +163,69 @@ Check_Compte = 010000331CA;
       "description": "",
       "groupingSteps": [
         {
+          "type": "tsetup",
+          "scenario": "--Input Variables--
+Code_Operation = TRF;
+NumOperation=420;
+
+--Verify Variables--
+Nature_Operation = BQE;
+Sens_de_operation = Reçu;
+Detail_operation = TRANSFERT INTERBANCAIRE;
+Devise = EUR;
+Check_Montant =  2.300,00;
+Identifiant = 0000331;
+Check_Code_Bdf = NON DECLARAB;
+Check_Code_Pays = FRANCE;
+Compte_Reception_C=NOSEUR00007;
+Reglement_Reception_C = CCO;
+Compte_Reception_D = 010000331CA;
+Reglement_Reception_D = SWF;
+Vos_references = TRANSFERT REÇU;
+Nos_references = TRANSFERT REÇU;
+Type_Banque_Donneur_Ordre=BIC;
+Nom_Banque_Donneur_Ordre=AGRIFRPP836;
+Type_Donneur_Ordre = Client de passage;
+Identifiant_Donneur_Ordre = 0000013;
+Compte_Donneur_Ordre = FR7630004008130002173771051;
+Exonerat_Reception_D = Non;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
           "type": "subscenario",
           "name": "CHG_Sub_Interrogation_Des_Operation",
           "stepName": "New",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "check_codeBDF": "@{var=Check_Code_Bdf}",
+            "check_codeBDF_BQE": "@{var=Check_Code_Bdf}",
+            "check_codepays": "@{var=Check_Code_Pays}",
+            "check_codepays_BQE": "@{var=Check_Code_Pays}",
+            "check_compte_C": "@{var=Compte_Reception_C}",
+            "check_compte_D": "@{var=Compte_Reception_D}",
+            "check_compte_donne_dorder": "@{var=Compte_Donneur_Ordre}",
+            "check_compte_reception_C": "@{var=Compte_Reception_C}",
+            "check_detail_operation": "@{var=Detail_operation}",
+            "check_devise": "@{var=Devise}",
+            "check_devise2": "@{var=Devise}",
+            "check_exonerat": "@{var=Exonerat_Reception_D}",
+            "check_identifiant": "@{var=Identifiant}",
+            "check_identifiant_donne_dorder": "@{var=Identifiant_Donneur_Ordre}",
+            "check_montant": "@{var=Check_Montant}",
+            "check_nature_operation": "@{var=Nature_Operation}",
+            "check_nom_Bque_donneur_dordre": "@{var=Nom_Banque_Donneur_Ordre}",
+            "check_nos_reference": "@{var=Nos_references}",
+            "check_reglement_reception_C": "@{var=Reglement_Reception_C}",
+            "check_sens_de_operation": "@{var=Sens_de_operation}",
+            "check_type_Bque_donneur_dordre": "@{var=Type_Banque_Donneur_Ordre}",
+            "check_type_donne_dorder": "@{var=Type_Donneur_Ordre}",
+            "check_vos_reference": "@{var=Vos_references}",
+            "code_operation": "@{var=Code_Operation}",
+            "numoperation": "@{var=NumOperation}"
+          },
           "outputs": {}
         }
       ]
@@ -177,12 +236,30 @@ Check_Compte = 010000331CA;
       "description": "",
       "groupingSteps": [
         {
+          "type": "tsetup",
+          "scenario": "-- Verify Variables
+Compte = 010000331CA;
+Code_Exoneration = Non;
+Check_Schema = TRANSFERT INT;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
           "type": "subscenario",
           "name": "CHG_Sub_Interrogation_Soldes_Et_Mouvements",
           "stepName": "New",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "check_code_exoneration": "@{var=Code_Exoneration}",
+            "check_code_operation": "@{var=Code_Operation}",
+            "check_devise": "@{var=Devise}",
+            "check_montant": "@{var=Check_Montant}",
+            "check_schema": "@{var=Check_Schema}",
+            "compte": "@{var=Compte}",
+            "numoperation": "@{var=NumOperation}"
+          },
           "outputs": {}
         }
       ]
