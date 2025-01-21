@@ -71,7 +71,8 @@ This subscenario has validationModeSwitch which is used in Custom Mode, based on
     "compte_debit",
     "exoneration_debit",
     "numOperation",
-    "format_inconnu"
+    "format_inconnu",
+    "taux"
   ],
   "results": [
     "numOperation"
@@ -347,6 +348,17 @@ If validationModeSwitch is Y then it is executed otherwise not.",
               "name": "Order Type is Repatriation",
               "condition": "'@{var=type_d_ordre}' == 'Rapatriement'",
               "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "Nature of Operation is CPT",
+                  "condition": "'@{var=operation}' == 'CPT' && '@{var=check_etat}' != 'COMPTABILISE' && '@{var=check_etat}' != 'ANNULE'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Transfer_Rapat_Record_Repatriation_CPT"
+                    }
+                  ]
+                },
                 {
                   "type": "if",
                   "name": "If State is COMPTABILISE or ANNULE",
