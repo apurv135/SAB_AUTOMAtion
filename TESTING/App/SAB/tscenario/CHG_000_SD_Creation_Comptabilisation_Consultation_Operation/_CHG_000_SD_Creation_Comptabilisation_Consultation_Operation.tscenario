@@ -1,0 +1,238 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Changement_Agence",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Changement_Agence",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Saisie_opérat.- Validat.sans_compta)",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+Code_Operation=TRF;
+Nature_Operation=CLT;
+Devise=EUR;
+Montant=123;
+Sens_De_Operation=Emis;
+Identifiant=0000009;
+Nom=GLOAGUEN;
+CodeBDF=033;
+--Check_CodeBDF=NON DECLARAB;
+Code_Pays=FR;
+Compte_Reception_C=CAV0211EUR3;
+Check_Compte=CAV0211EUR2;
+Check_Reglement_Nom=Mme Anna GLOAGUEN;
+Reglement_Reception_C=CCO;
+--Detail_Operation=TRSFER CLIENT DETAILLE;
+Vos_References=TRANSFERT4;
+Nos_References=TRANSFERT4;
+Identifiant_Beneficiaire=0000013;
+Nom_beneficiaire=BK OCEANE;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Saisie_Operat_Validat_Sans_Compta",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario aims to gather all the necessary details required to transfer money from one account to another when the Code Operation is TRF i.e the money is transferred from one account to another in the same currency.",
+          "inputs": {
+            "beneficiaire": "@{var=Identifiant_Beneficiaire}",
+            "check_compte": "@{var=Check_Compte}",
+            "check_reglement_nom": "@{var=Check_Reglement_Nom}",
+            "codeBDF": "@{var=CodeBDF}",
+            "code_operation": "@{var=Code_Operation}",
+            "code_pays": "@{var=Code_Pays}",
+            "compte_reception_C": "@{var=Compte_Reception_C}",
+            "devise": "@{var=Devise}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "nature_operation": "@{var=Nature_Operation}",
+            "nom": "@{var=Nom}",
+            "nom_beneficiaire": "@{var=Nom_beneficiaire}",
+            "nos_references": "@{var=Nos_References}",
+            "reglement_reception_C": "@{var=Reglement_Reception_C}",
+            "sens_de_operation": "@{var=Sens_De_Operation}",
+            "vos_references": "@{var=Vos_References}"
+          },
+          "outputs": {
+            "check_codeBDF": "Check_CodeBDF",
+            "check_detail_operation": "Check_Detail_Operation",
+            "numoperation": "NumOperation",
+            "retreive_montant": "Retreive_Montant"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Comptabilisation des opérations",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+Agence=9999;
+Service=MP;
+Sous_Service=MP;
+",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Comptabilisation_Des_Operations",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario will add the transaction of type TRF in the accounting queue ",
+          "inputs": {
+            "agence": "@{var=Agence}",
+            "service": "@{var=Service}",
+            "sous-Service": "@{var=Sous_Service}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Interrogation des opérations",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+Check_Exonerat=Non;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Interrogation_Des_Operation",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "check_beneficiaire": "@{var=Identifiant_Beneficiaire}",
+            "check_codeBDF": "@{var=Check_CodeBDF}",
+            "check_codepays": "@{var=Code_Pays}",
+            "check_compte_emission_D": "@{var=Check_Compte}",
+            "check_compte_reception_C": "@{var=Check_Compte}",
+            "check_detail_operation": "@{var=Check_Detail_Operation}",
+            "check_devise": "@{var=Devise}",
+            "check_exonerat": "@{var=Check_Exonerat}",
+            "check_identifiant": "@{var=Identifiant}",
+            "check_montant": "@{var=Retreive_Montant}",
+            "check_nature_operation": "@{var=Nature_Operation}",
+            "check_nom": "@{var=Nom}",
+            "check_nom_Beneficiaire": "@{var=Nom_beneficiaire}",
+            "check_nos_reference": "@{var=Nos_References}",
+            "check_reglement_emission_D": "@{var=Reglement_Reception_C}",
+            "check_reglement_reception_C": "@{var=Reglement_Reception_C}",
+            "check_sens_de_operation": "@{var=Sens_De_Operation}",
+            "check_vos_reference": "@{var=Vos_References}",
+            "code_operation": "@{var=Code_Operation}",
+            "numOperation": "@{var=NumOperation}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Interrogation soldes et mouvements ",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+Check_Schema=TRANSFERT INT;
+",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Interrogation_Soldes_Et_Mouvements",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to retrieve the account details for an account based on its operation number. \"Compte\" refers to the account number, and \"NumOperation\" is the unique number assigned to each operation associated with that account.",
+          "inputs": {
+            "check_code_exoneration": "@{var=Check_Exonerat}",
+            "check_code_operation": "@{var=Code_Operation}",
+            "check_devise": "@{var=Devise}",
+            "check_montant": "@{var=Retreive_Montant}",
+            "check_schema": "@{var=Check_Schema}",
+            "compte": "@{var=Check_Compte}",
+            "numoperation": "@{var=NumOperation}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}

@@ -8,7 +8,6 @@ There can be 3 following cases:
   "versionNumber": 2,
   "parameters": [
     "numOperation",
-    "check_CodeBDF",
     "check_detail_operation",
     "check_codepays",
     "check_devise",
@@ -17,9 +16,7 @@ There can be 3 following cases:
     "check_nature_operation",
     "check_nom",
     "check_sens_de_operation",
-    "check_Compte",
     "check_Reglement",
-    "check_beneficiaire",
     "check_nom_Beneficiaire",
     "check_nos_reference",
     "check_vos_reference",
@@ -27,17 +24,21 @@ There can be 3 following cases:
     "code_operation",
     "check_devise2",
     "check_codeBDF",
+    "check_identifiant_donne_dorder",
     "check_compte_C",
     "check_compte_D",
     "check_compte_donne_dorder",
     "check_nom_donne_dorder",
     "check_type_donne_dorder",
-    "check_reglement_C",
-    "check_reglement_D",
     "check_type_Bque_donneur_dordre",
     "check_codepays_BQE",
     "check_nom_Bque_donneur_dordre",
-    "check_codeBDF_BQE"
+    "check_codeBDF_BQE",
+    "check_compte_reception_C",
+    "check_compte_emission_D",
+    "check_reglement_emission_D",
+    "check_reglement_reception_C",
+    "check_beneficiaire"
   ],
   "results": [],
   "steps": [
@@ -46,6 +47,31 @@ There can be 3 following cases:
       "menu": "sab",
       "item": "MENU CHANGE/TRANSFERT -> MENU GESTION CHANGE -> Interrogation des opération",
       "name": ""
+    },
+    {
+      "type": "tjython",
+      "name": "This code will help to get the current month , day and year.",
+      "description": "",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
     },
     {
       "type": "if",
