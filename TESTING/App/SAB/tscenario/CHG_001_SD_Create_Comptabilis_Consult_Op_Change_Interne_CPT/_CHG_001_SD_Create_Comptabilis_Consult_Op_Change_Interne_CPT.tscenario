@@ -2,7 +2,8 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
-  "description": "The user chooses the browser (CHROME)\t\t
+  "description": "Featue File : - CHG_001_SD_CreationComptabilisationConsultationOperationChangeInterneCPTVente_Synchronize
+The user chooses the browser (CHROME)\t\t
 The user opens theURL : (http://dlnxsabu20xat624.marc.fr.ssg:9087/CCLCom)\t\t
 The user logs in with the login (QA014) et and password (QA02014)\t\t
 The user opens the menu and submenu (Consultation date comptable)\t\t
@@ -118,7 +119,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     {
       "type": "section",
       "name": " Saisie opérat.- Validat.sans compta",
-      "description": " Saisie opérat.- Validat.sans compta",
+      "description": "MENU CHANGE/TRANSFERT ->  MENU GESTION CHANGE -> Saisie opérat.- Validat.sans compta",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -166,7 +167,6 @@ Check_Detail_Operation=;
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
-            "beneficiaire": "@{var=Nom_beneficiaire}",
             "check_compte": "@{var=Check_Compte}",
             "check_reglement_nom": "@{var=Check_Reglement_Nom}",
             "codeBDF": "@{var=CodeBDF}",
@@ -181,10 +181,8 @@ Check_Detail_Operation=;
             "montant": "@{var=Montant}",
             "nature_operation": "@{var=Nature_Operation}",
             "nom": "@{var=Nom}",
-            "nom_beneficiaire": "@{var=Nom_beneficiaire}",
             "reglement_reception_C": "@{var=Reglement_Reception_C}",
-            "sens_de_operation": "@{var=Sens_De_Operation}",
-            "vos_references": "@{var=Vos_References}"
+            "sens_de_operation": "@{var=Sens_De_Operation}"
           },
           "outputs": {
             "retreive_montant": "Retrieve_Montant",
@@ -198,12 +196,16 @@ Check_Detail_Operation=;
     {
       "type": "section",
       "name": "Visualisation des opérations",
-      "description": "",
+      "description": "MENU CHANGE/TRANSFERT ->  MENU GESTION CHANGE -> Visualisation des opérations",
       "groupingSteps": [
         {
           "type": "tsetup",
           "scenario": "Detail_Operation=VIREMENT AGENCE AVEC AGENCE;
-Type_Contrepartie=HAMON L ;",
+Check_Raison_Sociale=HAMON L;
+Type_Contrepartie=;
+Check_Montant=155,00;
+check_compte_Reception_D=010000280CA
+",
           "campaign": "",
           "name": "Input Variables",
           "file": ""
@@ -215,13 +217,21 @@ Type_Contrepartie=HAMON L ;",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
+            "check_code_BDF": "@{var=CodeBDF}",
+            "check_code_Pays": "@{var=Code_Pays}",
+            "check_compte_Reception_C": "@{var=Compte_Reception_C}",
+            "check_compte_Reception_D": "@{var=Check_Compte}",
             "check_details_d_Operation": "@{var=Detail_Operation}",
             "check_devise": "@{var=Devise}",
             "check_devise2": "@{var=Devise2}",
+            "check_donneur_d_Ordre": "@{var=Identifiant}",
             "check_identifiant": "@{var=Identifiant}",
             "check_montant": "@{var=Retrieve_Montant}",
+            "check_operation_code": "@{var=Code_Operation}",
+            "check_raison_Sociale": "@{var=Check_Raison_Sociale}",
+            "check_reglement_Reception_C": "@{var=Reglement_Reception_C}",
+            "check_reglement_Reception_D": "@{var=Reglement_Reception_C}",
             "check_sens_de_Operation": "@{var=Sens_De_Operation}",
-            "check_type_Contrepartie": "@{var=Type_Contrepartie}",
             "code_Operation": "@{var=Code_Operation}",
             "nature_Operation": "@{var=Nature_Operation}",
             "numoperation": "@{var=NumOperation}"
@@ -236,19 +246,38 @@ Type_Contrepartie=HAMON L ;",
       "description": "MENU CHANGE/TRANSFERT ->  MENU GESTION CHANGE -> Saisie opérat.- Validat.avec compta",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
-        {
           "type": "subscenario",
           "name": "CHG_Sub_Saisie_Operat_Validat_Avec_Compta",
           "stepName": "Saisie opérat.- Validat.avec compta",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "check_code_bdf": "@{var=CodeBDF}",
+            "check_code_operation": "@{var=Code_Operation}",
+            "check_code_pays": "@{var=Code_Pays}",
+            "check_compte_reception_c": "@{var=Compte_Reception_C}",
+            "check_compte_reception_d": "@{var=Check_Compte}",
+            "check_cours": "@{var=Cours}",
+            "check_detail_d_operation": "@{var=Detail_Operation}",
+            "check_devise": "@{var=Devise}",
+            "check_devise2": "@{var=Devise2}",
+            "check_donneur_d_ordre": "@{var=Identifiant}",
+            "check_identifiant": "@{var=Identifiant}",
+            "check_montant": "@{var=Retrieve_Montant}",
+            "check_nature_operation": "@{var=Nature_Operation}",
+            "check_nom_raison_sociale": "@{var=Check_Raison_Sociale}",
+            "check_reglement_compte1": "@{var=Check_Compte}",
+            "check_reglement_compte2": "@{var=Compte_Reception_C}",
+            "check_reglement_devise1": "@{var=Devise2}",
+            "check_reglement_devise2": "@{var=Devise}",
+            "check_reglement_reception_c": "@{var=Reglement_Reception_C}",
+            "check_reglement_reception_d": "@{var=Reglement_Reception_C}",
+            "check_sens_de_operation": "@{var=Sens_De_Operation}",
+            "code_operation": "@{var=Code_Operation}",
+            "nature_operation": "@{var=Nature_Operation}",
+            "numoperation": "@{var=NumOperation}",
+            "sens_de_operation": "@{var=Sens_De_Operation}"
+          },
           "outputs": {}
         }
       ]
@@ -260,9 +289,10 @@ Type_Contrepartie=HAMON L ;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "Code_exoneration=Non;
+Schema=S.A LA TRINITAINE;",
           "campaign": "",
-          "name": "",
+          "name": "Input Variables",
           "file": ""
         },
         {
@@ -271,7 +301,15 @@ Type_Contrepartie=HAMON L ;",
           "stepName": "Interrogation_Soldes_Et_Mouvements",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "check_code_exoneration": "@{var=Code_exoneration}",
+            "check_code_operation": "@{var=Code_Operation}",
+            "check_devise": "@{var=Devise}",
+            "check_montant": "@{var=Retrieve_Montant}",
+            "check_schema": "@{var=Schema}",
+            "compte": "@{var=Compte_Reception_C}",
+            "numoperation": "@{var=NumOperation}"
+          },
           "outputs": {}
         }
       ]
