@@ -1,0 +1,66 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario aims to create a transaction of type either an external single transfer order or external single direct debit OOFF based on the Code Operation and Nature of Operation.
+Code Operation can be of 2 types: A0V or A0P.
+    A0V: external single transfer order
+    A0P: external single direct debit OOFF
+Nature of Operation is EXT",
+  "versionNumber": 2,
+  "parameters": [
+    "code_Operation",
+    "nature_D_Operation",
+    "compte",
+    "montant",
+    "destinataire_Pays_Interne",
+    "destinataire_Chiffre_Code",
+    "destinataire_IBAN",
+    "code_BIC",
+    "nom",
+    "identifiant_Creancier",
+    "reference_Mandat",
+    "day",
+    "month",
+    "year"
+  ],
+  "results": [
+    "numOperation"
+  ],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU SEPA -> MENU DE GESTION SEPA -> Saisie des ordres EUP",
+      "name": "Saisie des ordres EUP"
+    },
+    {
+      "type": "if",
+      "name": "Code Operation is A0P",
+      "description": "Code Operation is of type A0P",
+      "condition": "'@{var=code_Operation}' == 'A0P'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Saisie_Des_Ordres_EUP_A0P"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Code Operation is A0V",
+      "description": "Code Operation is of type A0V",
+      "condition": "'@{var=code_Operation}' == 'A0V'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Saisie_Des_Ordres_EUP_A0V"
+        }
+      ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU DE GESTION SEPA -> MENU SEPA",
+      "name": "Close"
+    }
+  ]
+}
