@@ -1,0 +1,87 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "Code_Operation=A0V;
+Nature_d_operation=EXT;
+Compte=010000149CA;
+Montant=15,00;
+Destinataire_Pays=DE;
+Destinataire_Chiffre=28;
+Destinataire_IBAN=100196100000000001;
+Code_BIC=AKBKDEFFXXX;
+Nom=MAITRE DUMAS;
+",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "subscenario",
+      "name": "CHG_Sub_Changement_Agence",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {},
+      "outputs": {}
+    },
+    {
+      "type": "subscenario",
+      "name": "SEPA_Sub_Saisie_Des_Ordres_EUP",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {
+        "code_BIC": "@{var=Code_BIC}",
+        "code_Operation": "@{var=Code_Operation}",
+        "compte": "@{var=Compte}",
+        "destinataire_Chiffre_Code": "@{var=Destinataire_Chiffre}",
+        "destinataire_IBAN": "@{var=Destinataire_IBAN}",
+        "destinataire_Pays_Interne": "@{var=Destinataire_Pays}",
+        "montant": "@{var=Montant}",
+        "nature_D_Operation": "@{var=Nature_d_operation}",
+        "nom": "@{var=Nom}"
+      },
+      "outputs": {
+        "numOperation": "NumOperation"
+      }
+    },
+    {
+      "type": "section",
+      "name": "New Section",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Code_Traitement=JOURB1;
+Numero_d_option=8490;
+Option_Traiter_En_Batch=Oui;
+Periodicite_Controler=Non;
+
+",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Batch_Execution",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}
