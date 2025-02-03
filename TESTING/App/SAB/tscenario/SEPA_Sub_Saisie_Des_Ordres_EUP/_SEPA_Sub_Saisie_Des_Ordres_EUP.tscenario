@@ -40,7 +40,39 @@ Nature of Operation is EXT",
       "groupingSteps": [
         {
           "type": "sab",
-          "name": "Saisie_Des_Ordres_EUP_A0P"
+          "name": "Saisie_Des_Ordres_EUP_A0P_01"
+        },
+        {
+          "type": "tpause",
+          "description": "Wait",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Saisie_Des_Ordres_EUP_A0P_02"
+        },
+        {
+          "type": "section",
+          "name": "Verification of Results using SQL A0P",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "Retrieve the operation number",
+              "description": "",
+              "script": "EUPG9ANUM=select EUPG9ANUM from sabstd.ZEUPG9A0 where EUPG9ACRI='A0P';
+
+",
+              "variableResult": ""
+            },
+            {
+              "type": "tjython",
+              "name": "Verify the operation number",
+              "description": "",
+              "script": "assert ttool.getVariable('NumOperation').lstrip('0') == ttool.getVariable('EUPG9ANUM')",
+              "resultVariable": ""
+            }
+          ]
         }
       ]
     },
@@ -52,7 +84,50 @@ Nature of Operation is EXT",
       "groupingSteps": [
         {
           "type": "sab",
-          "name": "Saisie_Des_Ordres_EUP_A0V"
+          "name": "Saisie_Des_Ordres_EUP_A0V_01"
+        },
+        {
+          "type": "tpause",
+          "description": "Wait",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Saisie_Des_Ordres_EUP_A0V_02"
+        },
+        {
+          "type": "section",
+          "name": "Verification of Results using SQL A0V",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "Retrieve the operation number",
+              "description": "",
+              "script": "EUPG9ANUM=select EUPG9ANUM from sabstd.ZEUPG9A0 where EUPG9ACRI='A0V';
+
+ZEUPG2A0_DB=select COUNT(*) from sabstd.ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = 'A0V' and EUPG2ANUM = @{var=EUPG9ANUM};
+
+ZEUPH2A0_DB=select COUNT(*) FROM sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2ACOP = 'A0V' and EUPH2AEVE = 'CREATI' and EUPH2ANUM = @{var=EUPG9ANUM} ;
+
+",
+              "variableResult": ""
+            },
+            {
+              "type": "tjython",
+              "name": "Verify the operation number",
+              "description": "",
+              "script": "assert ttool.getVariable('numOperation').lstrip('0') == ttool.getVariable('EUPG9ANUM')",
+              "resultVariable": ""
+            },
+            {
+              "type": "tsql",
+              "name": "New",
+              "description": "",
+              "script": "assert '@{var=ZEUPG2A0_DB}' == '1';
+assert '@{var=ZEUPH2A0_DB}' == '1';"
+            }
+          ]
         }
       ]
     },
