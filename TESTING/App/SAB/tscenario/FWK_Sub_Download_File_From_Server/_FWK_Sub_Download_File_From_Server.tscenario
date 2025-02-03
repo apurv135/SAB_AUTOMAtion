@@ -1,0 +1,36 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "numOperation",
+    "file"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tjython",
+      "name": "New",
+      "description": "",
+      "script": "ttool.setVariable('test', ttool.getVariable('numOperation').lstrip('0'))"
+    },
+    {
+      "type": "tsql",
+      "name": "New",
+      "description": "",
+      "script": "date = SELECT CONCAT('1', TO_CHAR(SYSDATE, 'YYMMDD')) AS TODAYDATE FROM DUAL ;"
+    },
+    {
+      "type": "tdownfile",
+      "name": "New",
+      "description": "",
+      "server": "bes",
+      "remoteFilePath": "@{config=server.bes.path.fichier.out}",
+      "variablePath": "path",
+      "criteria": {
+        "fileContent": "@{var=numOperation}",
+        "nameContent": "@{var=file}_@{var=date}*.txt"
+      },
+      "isBinaryTransfer": true
+    }
+  ]
+}
