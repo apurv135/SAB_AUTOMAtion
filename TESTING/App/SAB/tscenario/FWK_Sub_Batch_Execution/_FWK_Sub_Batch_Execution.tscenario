@@ -6,7 +6,9 @@
     "code_Traitement",
     "numero_D_Option",
     "periodicite_Controler",
-    "option_Traiter_En_Batch"
+    "option_Traiter_En_Batch",
+    "code_Operation",
+    "numOperation"
   ],
   "results": [],
   "steps": [
@@ -27,28 +29,83 @@
       "name": "Close"
     },
     {
+      "type": "subscenario",
+      "name": "FWK_Sub_Check_Status_Batch_Execution",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {
+        "numero_D_Option": "@{var=retrieve_Numero_D_Option}"
+      },
+      "outputs": {}
+    },
+    {
       "type": "if",
       "name": "Scheduler tasks EU3 8490 – PREPARATION ENVOI EUP",
       "condition": "'@{var=numero_D_Option}' == '8490'",
-      "groupingSteps": []
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "EU3 8490",
+          "description": "",
+          "script": "ZEUPH2A0_DB = select COUNT(*) from sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2ACOP = '@{var=code_Operation}' and EUPH2ANUM = '@{var=numOperation}' and EUPH2AEVE = 'PREPAR' and EUPH2ACTA = 1 ;
+
+assert '@{var=ZEUPH2A0_DB}' == '1' "
+        }
+      ]
     },
     {
       "type": "if",
       "name": "Scheduler tasks EU4 8495 – ENVOI EUP ",
       "condition": "'@{var=numero_D_Option}' == '8495'",
-      "groupingSteps": []
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "EU4 8495",
+          "description": "",
+          "script": "ZEUPH2A0_DB = select COUNT(*) from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=code_Operation}' AND EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=numOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 1 ;
+
+assert '@{var=ZEUPH2A0_DB}' == '1';
+"
+        }
+      ]
     },
     {
       "type": "if",
       "name": "Scheduler tasks EU5 8497 – VALIDATION ENVOI EUP",
       "condition": "'@{var=numero_D_Option}' == '8497'",
-      "groupingSteps": []
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "EU5 8497",
+          "description": "",
+          "script": "ZEUPH2A0_DB = select COUNT(*) FROM sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=code_Operation}' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=numOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 2 ;
+
+EUPG3CSEA_DB = select EUPG3CSEA from sabstd.ZEUPG3C0, sabstd.ZEUPH2A0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=code_Operation}' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=numOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 2 ) ;
+
+
+assert '@{var=ZEUPH2A0_DB}' == '1';
+"
+        }
+      ]
     },
     {
       "type": "if",
       "name": "Scheduler tasks EU6 8500 – COMPTABILITÉ ÉCHÉANCES ALLER EUP ",
       "condition": "'@{var=numero_D_Option}' == '8500'",
-      "groupingSteps": []
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "EU6 8500",
+          "description": "",
+          "script": "ZEUPG3C0_DB = select COUNT(*) from sabstd.ZEUPG3C0, sabstd.ZEUPH2A0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=code_Operation}' and EUPH2ACOP = EUPG3COPE AND EUPH2ANUM = '@{var=numOperation}' AND EUPH2AEVE = 'COMPTA' and EUPH2ACTA = 4 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 4 ;
+
+ZSCHCRE0_DB = select COUNT(*) from sabstd.ZSCHCRE0 where SAB_MBR = 'ZSCHCRE0' and SCHCREETA = 1 and SCHCREOPE = '@{var=code_Operation}' and SCHCREEVE = 'CLI' and SCHCRENUM = '@{var=numOperation}';
+
+assert '@{var=ZEUPG3C0_DB}' == '1';
+assert '@{var=ZSCHCRE0_DB}' == '6';"
+        }
+      ]
     },
     {
       "type": "if",

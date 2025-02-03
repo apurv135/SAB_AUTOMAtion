@@ -30,11 +30,6 @@
           "name": "Iteration 0",
           "inputs": [
             {
-              "type": "simple",
-              "locator": "//*[@title='NFLD_FMB_NUMER_R08C034' and @class='x3Text']",
-              "value": "@{var=numero_D_Option}"
-            },
-            {
               "type": "select",
               "locator": "//*[@title='COMB_FMB_PERIO_R11C038' and @class='x3Combo']",
               "value": "@{var=periodicite_Controler}"
@@ -44,10 +39,30 @@
               "locator": "//*[@title='COMB_FMB_BATCH_R14C038' and @class='x3Combo']",
               "value": "@{var=option_Traiter_En_Batch}"
             }
+          ]
+        },
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 1",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='NFLD_FMB_NUMER_R08C034' and @class='x3Text']",
+              "value": "@{var=numero_D_Option}++PressEnter"
+            }
           ],
           "validatePage": {
             "type": "sbflinkbutton",
             "name": "ABTN_ActionF5_Valider (link)"
+          },
+          "closure": {
+            "stores": [
+              {
+                "type": "field",
+                "variableName": "retrieve_Numero_D_Option",
+                "expression": "//*[@title='STAT_FMB_OPTIO_R08C040' and @class='x3Static']"
+              }
+            ]
           }
         }
       ]
