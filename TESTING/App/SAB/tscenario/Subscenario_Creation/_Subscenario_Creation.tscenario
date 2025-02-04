@@ -20,6 +20,23 @@ CurrentDate=;",
       "file": ""
     },
     {
+      "type": "subscenario",
+      "name": "CLI_Sub_Consultation_Date_Compatable",
+      "stepName": "Consultation_Date_Compatable",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+      "inputs": {},
+      "outputs": {
+        "day": "Day",
+        "month": "Month",
+        "year": "Year",
+        "": "CurrentDate",
+        "formatted_date": "CurrentDate"
+      }
+    },
+    {
       "type": "tsetup",
       "scenario": "",
       "campaign": "",
@@ -249,6 +266,51 @@ Identifiant=;
       "name": "",
       "file": "",
       "disabled": true
+    },
+    {
+      "type": "tsetup",
+      "scenario": "timeStamp=@{date=timestamp()};",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "tjython",
+      "name": "New",
+      "description": "",
+      "script": "original_string = ttool.getVariable('timeStamp')
+substring = original_string[2:]
+print(substring)  # Output: Hello
+ttool.setVariable('DateTimeStamp', substring)"
+    },
+    {
+      "type": "txmlgen",
+      "xsdFileName": "FIToFICustomerCreditTransferV08.xsd",
+      "header": "",
+      "name": "FI_To_FI_Customer_Credit_Transfer_V08_Xsd"
+    },
+    {
+      "type": "txmlgen",
+      "xsdFileName": "CustomerCreditTransferInitiationV09.xsd",
+      "header": "",
+      "name": "Customer_Credit_Transfer_Initiation_V09_Xsd"
+    },
+    {
+      "type": "txmlgen",
+      "xsdFileName": "CustomerDirectDebitInitiationV08.xsd",
+      "header": "",
+      "name": "Customer_Direct_Debit_Initiation_V08_Xsd"
+    },
+    {
+      "type": "txmlgen",
+      "xsdFileName": "FIToFICustomerDirectDebitV08.xsd",
+      "header": "",
+      "name": "FI_To_FI_Customer_Direct_Debit_V08_Xsd"
+    },
+    {
+      "type": "txmlvalidator",
+      "name": "New",
+      "xmlFile": "path"
     },
     {
       "type": "subscenario",

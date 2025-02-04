@@ -5,8 +5,35 @@
   "versionNumber": 2,
   "steps": [
     {
-      "type": "tsetup",
-      "scenario": "Code_Operation=A0V;
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "section",
+      "name": "Changement Agence",
+      "description": "Change of Agence",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Changement_Agence",
+          "stepName": "Changement Agence",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario will change the agence value",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Entering the operation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Code_Operation=A0V;
 Nature_d_operation=EXT;
 Compte=010000149CA;
 Montant=15,00;
@@ -15,30 +42,13 @@ Destinataire_Chiffre=28;
 Destinataire_IBAN=100196100000000001;
 Code_BIC=AKBKDEFFXXX;
 Nom=MAITRE DUMAS;
+
+DB_NumOPeration=;
 ",
-      "campaign": "",
-      "name": "",
-      "file": ""
-    },
-    {
-      "type": "tswitch",
-      "channel": "SAB",
-      "profile": "officer"
-    },
-    {
-      "type": "subscenario",
-      "name": "CHG_Sub_Changement_Agence",
-      "stepName": "New",
-      "application": "SAB",
-      "technicalGroup": "SAB",
-      "inputs": {},
-      "outputs": {}
-    },
-    {
-      "type": "section",
-      "name": "Entering the operation",
-      "description": "",
-      "groupingSteps": [
+          "campaign": "",
+          "name": "Input Variables",
+          "file": ""
+        },
         {
           "type": "subscenario",
           "name": "SEPA_Sub_Saisie_Des_Ordres_EUP",
@@ -57,7 +67,8 @@ Nom=MAITRE DUMAS;
             "nom": "@{var=Nom}"
           },
           "outputs": {
-            "numOperation": "NumOperation"
+            "numOperation": "NumOperation",
+            "EUPG9ANUM": "DB_NumOPeration"
           }
         }
       ]
@@ -83,7 +94,7 @@ OutputFileName=;
 
 ",
               "campaign": "",
-              "name": "",
+              "name": "Input Variables",
               "file": ""
             },
             {
@@ -95,7 +106,7 @@ OutputFileName=;
               "inputs": {
                 "code_Operation": "@{var=Code_Operation}",
                 "code_Traitement": "@{var=Code_Traitement}",
-                "numOperation": "@{var=NumOperation}",
+                "numOperation": "@{var=DB_NumOPeration}",
                 "numero_D_Option": "@{var=Numero_d_option}",
                 "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
                 "periodicite_Controler": "@{var=Periodicite_Controler}"
@@ -109,9 +120,10 @@ OutputFileName=;
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
+                "fichierPath": "OUT",
                 "file": "@{var=File}",
                 "fileIdentifier_Name": "Y",
-                "numOperation": "@{var=NumOperation}",
+                "numOperation": "@{var=DB_NumOPeration}",
                 "outputFileName": "@{var=OutputFileName}"
               },
               "outputs": {}
@@ -134,7 +146,7 @@ File2 = PGFANOP1;
 OutputFileName=;
 ",
               "campaign": "",
-              "name": "",
+              "name": "Input Variables",
               "file": ""
             },
             {
@@ -160,9 +172,10 @@ OutputFileName=;
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
+                "fichierPath": "OUT",
                 "file": "@{var=File1}",
                 "fileIdentifier_Name": "Y",
-                "numOperation": "@{var=NumOperation}",
+                "numOperation": "@{var=DB_NumOPeration}",
                 "outputFileName": "@{var=OutputFileName}"
               },
               "outputs": {}
@@ -170,11 +183,11 @@ OutputFileName=;
             {
               "type": "tshell",
               "name": "Retrieving the Latest File generated - PGFANOP1_*.txt",
-              "description": "1738327867 /data/sab/sabcore/prints/PRT01/PGFANOP1_1250131125945262687288.txt",
+              "description": "This Process will get the latest file generated with name starting with PGFANOP1_%.txt",
               "command": "find /data/sab/sabcore/prints/PRT01 -type f -name \"PGFANOP1_*.txt\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
               "variableResult": "Status",
               "serverName": "bes",
-              "stdOutVariable": "OutputFileName"
+              "stdOutVariable": "PGFileName"
             },
             {
               "type": "subscenario",
@@ -183,18 +196,19 @@ OutputFileName=;
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
+                "fichierPath": "OUT",
                 "file": "@{var=File2}",
                 "fileIdentifier_Name": "N",
-                "numOperation": "@{var=NumOperation}",
-                "outputFileName": "@{var=OutputFileName}"
+                "numOperation": "@{var=DB_NumOPeration}",
+                "outputFileName": "@{var=PGFileName}"
               },
               "outputs": {}
             },
             {
               "type": "tsql",
-              "name": "New",
-              "description": "",
-              "script": "OutputFileName1= select EUPG3CRF1 from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = 'A0V' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 1 ;"
+              "name": "Get the XML File name from Database generated against Num d Operation",
+              "description": "Get the XML File name from Database generated against Num d Operation",
+              "script": "XMLFileName= select EUPG3CRF1 from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = 'A0V' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 1 ;"
             },
             {
               "type": "subscenario",
@@ -203,12 +217,54 @@ OutputFileName=;
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
-                "file": "@{var=File2}",
-                "fileIdentifier_Name": "N",
-                "numOperation": "@{var=NumOperation}",
-                "outputFileName": "@{var=OutputFileName1}"
+                "fichierPath": "IN",
+                "numOperation": "@{var=DB_NumOPeration}",
+                "outputFileName": "@{var=XMLFileName}"
               },
               "outputs": {}
+            },
+            {
+              "type": "txmlvalidator",
+              "name": "New",
+              "disabled": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Accounting of the operation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
             }
           ]
         },
@@ -227,7 +283,7 @@ File=EUPED008P1;
 
 ",
               "campaign": "",
-              "name": "",
+              "name": "Input Variables",
               "file": ""
             },
             {
@@ -253,10 +309,10 @@ File=EUPED008P1;
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
-                "file": "@{var=File2}",
+                "fichierPath": "OUT",
+                "file": "@{var=File}",
                 "fileIdentifier_Name": "Y",
-                "numOperation": "@{var=NumOperation}",
-                "outputFileName": "@{var=OutputFileName}"
+                "numOperation": "@{var=XMLFileName}"
               },
               "outputs": {}
             }
@@ -277,7 +333,7 @@ File1=EUPED008P3;
 File2=EUPED014P1;
 ",
               "campaign": "",
-              "name": "",
+              "name": "Input Variables",
               "file": ""
             },
             {
@@ -303,10 +359,10 @@ File2=EUPED014P1;
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
+                "fichierPath": "OUT",
                 "file": "@{var=File1}",
-                "fileIdentifier_Name": "N",
-                "numOperation": "@{var=NumOperation}",
-                "outputFileName": "@{var=OutputFileName}"
+                "fileIdentifier_Name": "Y",
+                "numOperation": "@{var=XMLFileName}"
               },
               "outputs": {}
             },
@@ -317,46 +373,16 @@ File2=EUPED014P1;
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
+                "fichierPath": "OUT",
                 "file": "@{var=File2}",
                 "fileIdentifier_Name": "Y",
-                "numOperation": "@{var=NumOperation}",
-                "outputFileName": "@{var=OutputFileName}"
+                "numOperation": "@{var=DB_NumOPeration}"
               },
               "outputs": {}
             }
           ]
         }
       ]
-    },
-    {
-      "type": "section",
-      "name": "Download File",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "File=EUPED005P1;
-OutputFileName=;
-",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "FWK_Sub_Download_File_From_Server",
-          "stepName": "New",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {
-            "file": "@{var=File}",
-            "fileIdentifier_Name": "Y",
-            "outputFileName": "@{var=OutputFileName}"
-          },
-          "outputs": {}
-        }
-      ],
-      "disabled": true
     }
   ]
 }
