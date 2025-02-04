@@ -68,28 +68,263 @@ Nom=MAITRE DUMAS;
       "description": "",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Code_Traitement=JOURB1;
+          "type": "section",
+          "name": "EU3",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Code_Traitement=JOURB1;
 Numero_d_option=8490;
 Option_Traiter_En_Batch=Oui;
 Periodicite_Controler=Non;
+File=EUPED005P1;
+OutputFileName=;
 
 ",
-          "campaign": "",
-          "name": "",
-          "file": ""
+              "campaign": "",
+              "name": "",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Batch_Execution",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "code_Operation": "@{var=Code_Operation}",
+                "code_Traitement": "@{var=Code_Traitement}",
+                "numOperation": "@{var=NumOperation}",
+                "numero_D_Option": "@{var=Numero_d_option}",
+                "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
+                "periodicite_Controler": "@{var=Periodicite_Controler}"
+              },
+              "outputs": {}
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Download_File_From_Server",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "file": "@{var=File}",
+                "fileIdentifier_Name": "Y",
+                "numOperation": "@{var=NumOperation}",
+                "outputFileName": "@{var=OutputFileName}"
+              },
+              "outputs": {}
+            }
+          ]
         },
         {
-          "type": "subscenario",
-          "name": "FWK_Sub_Batch_Execution",
-          "stepName": "New",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {
-            "code_Traitement": "@{var=Code_Traitement}",
-            "numero_D_Option": "@{var=Numero_d_option}"
-          },
-          "outputs": {}
+          "type": "section",
+          "name": "EU4",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Code_Traitement=JOURB1;
+Numero_d_option=8495;
+Option_Traiter_En_Batch=Oui;
+Periodicite_Controler=Non;
+File1 = EUPED010P1;
+File2 = PGFANOP1;
+OutputFileName=;
+",
+              "campaign": "",
+              "name": "",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Batch_Execution",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "code_Operation": "@{var=Code_Operation}",
+                "code_Traitement": "@{var=Code_Traitement}",
+                "numOperation": "@{var=NumOperation}",
+                "numero_D_Option": "@{var=Numero_d_option}",
+                "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
+                "periodicite_Controler": "@{var=Periodicite_Controler}"
+              },
+              "outputs": {}
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Download_File_From_Server",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "file": "@{var=File1}",
+                "fileIdentifier_Name": "Y",
+                "numOperation": "@{var=NumOperation}",
+                "outputFileName": "@{var=OutputFileName}"
+              },
+              "outputs": {}
+            },
+            {
+              "type": "tshell",
+              "name": "Retrieving the Latest File generated - PGFANOP1_*.txt",
+              "description": "1738327867 /data/sab/sabcore/prints/PRT01/PGFANOP1_1250131125945262687288.txt",
+              "command": "find /data/sab/sabcore/prints/PRT01 -type f -name \"PGFANOP1_*.txt\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
+              "variableResult": "Status",
+              "serverName": "bes",
+              "stdOutVariable": "OutputFileName"
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Download_File_From_Server",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "file": "@{var=File2}",
+                "fileIdentifier_Name": "N",
+                "numOperation": "@{var=NumOperation}",
+                "outputFileName": "@{var=OutputFileName}"
+              },
+              "outputs": {}
+            },
+            {
+              "type": "tsql",
+              "name": "New",
+              "description": "",
+              "script": "OutputFileName1= select EUPG3CRF1 from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = 'A0V' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 1 ;"
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Download_File_From_Server",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "file": "@{var=File2}",
+                "fileIdentifier_Name": "N",
+                "numOperation": "@{var=NumOperation}",
+                "outputFileName": "@{var=OutputFileName1}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "EU5",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Code_Traitement=JOURB1;
+Numero_d_option=8497;
+Option_Traiter_En_Batch=Oui;
+Periodicite_Controler=Non;
+File=EUPED008P1;
+
+",
+              "campaign": "",
+              "name": "",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Batch_Execution",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "code_Operation": "@{var=Code_Operation}",
+                "code_Traitement": "@{var=Code_Traitement}",
+                "numOperation": "@{var=NumOperation}",
+                "numero_D_Option": "@{var=Numero_d_option}",
+                "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
+                "periodicite_Controler": "@{var=Periodicite_Controler}"
+              },
+              "outputs": {}
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Download_File_From_Server",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "file": "@{var=File2}",
+                "fileIdentifier_Name": "Y",
+                "numOperation": "@{var=NumOperation}",
+                "outputFileName": "@{var=OutputFileName}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "EU6",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Code_Traitement=JOURB1;
+Numero_d_option=8500;
+Option_Traiter_En_Batch=Oui;
+Periodicite_Controler=Non;
+File1=EUPED008P3;
+File2=EUPED014P1;
+",
+              "campaign": "",
+              "name": "",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Batch_Execution",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "code_Operation": "@{var=Code_Operation}",
+                "code_Traitement": "@{var=Code_Traitement}",
+                "numOperation": "@{var=NumOperation}",
+                "numero_D_Option": "@{var=Numero_d_option}",
+                "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
+                "periodicite_Controler": "@{var=Periodicite_Controler}"
+              },
+              "outputs": {}
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Download_File_From_Server",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "file": "@{var=File1}",
+                "fileIdentifier_Name": "N",
+                "numOperation": "@{var=NumOperation}",
+                "outputFileName": "@{var=OutputFileName}"
+              },
+              "outputs": {}
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Download_File_From_Server",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "file": "@{var=File2}",
+                "fileIdentifier_Name": "Y",
+                "numOperation": "@{var=NumOperation}",
+                "outputFileName": "@{var=OutputFileName}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
@@ -100,7 +335,9 @@ Periodicite_Controler=Non;
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "File=EUPED005P1;",
+          "scenario": "File=EUPED005P1;
+OutputFileName=;
+",
           "campaign": "",
           "name": "",
           "file": ""
@@ -113,11 +350,13 @@ Periodicite_Controler=Non;
           "technicalGroup": "SAB",
           "inputs": {
             "file": "@{var=File}",
-            "numOperation": "@{var=NumOperation}"
+            "fileIdentifier_Name": "Y",
+            "outputFileName": "@{var=OutputFileName}"
           },
           "outputs": {}
         }
-      ]
+      ],
+      "disabled": true
     }
   ]
 }

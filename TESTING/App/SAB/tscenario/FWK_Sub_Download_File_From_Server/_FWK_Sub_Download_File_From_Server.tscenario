@@ -2,8 +2,10 @@
   "type": "subscenario",
   "versionNumber": 2,
   "parameters": [
-    "numOperation",
-    "file"
+    "file",
+    "fileIdentifier_Name",
+    "outputFileName",
+    "numOperation"
   ],
   "results": [],
   "steps": [
@@ -11,7 +13,7 @@
       "type": "tjython",
       "name": "New",
       "description": "",
-      "script": "ttool.setVariable('test', ttool.getVariable('numOperation').lstrip('0'))"
+      "script": "ttool.setVariable('operation', ttool.getVariable('numOperation').lstrip('0'))"
     },
     {
       "type": "tsql",
@@ -20,17 +22,43 @@
       "script": "date = SELECT CONCAT('1', TO_CHAR(SYSDATE, 'YYMMDD')) AS TODAYDATE FROM DUAL ;"
     },
     {
-      "type": "tdownfile",
-      "name": "New",
-      "description": "",
-      "server": "bes",
-      "remoteFilePath": "@{config=server.bes.path.fichier.out}",
-      "variablePath": "path",
-      "criteria": {
-        "fileContent": "@{var=numOperation}",
-        "nameContent": "@{var=file}_@{var=date}*.txt"
-      },
-      "isBinaryTransfer": true
+      "type": "if",
+      "name": "Download file based on search criteria",
+      "description": "Download file based on search criteria",
+      "condition": "'@{var=fileIdentifier_Name}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "tdownfile",
+          "name": "Based on search criteria",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{config=server.bes.path.fichier.out}",
+          "variablePath": "path",
+          "criteria": {
+            "fileContent": "@{var=operation}",
+            "nameContent": "@{var=file}_@{var=date}*.txt"
+          },
+          "isBinaryTransfer": true
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Download file based on File Name",
+      "description": "Download file based on File Name",
+      "condition": "'@{var=fileIdentifier_Name}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "tdownfile",
+          "name": "Based on File Name",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{config=server.bes.path.fichier.in}/ISOALOPT",
+          "variablePath": "path",
+          "fileName": "@{var=outputFileName}",
+          "isBinaryTransfer": true
+        }
+      ]
     }
   ]
 }
