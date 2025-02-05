@@ -1,0 +1,304 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login into SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+Day=;
+Month=;
+Year=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Changement Agence",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Change Agency",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Changement_Agence",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Transaction entry",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Saisie des ordres EUP",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+Code_Operation = A0P;
+Nature_D_Operation = EXT;
+Compte = 010000149CA;
+Identifiant_Creancier = FR04ZZZ243117;
+Montant = 16,00;
+Reference_Mandat = FR04ZZZ243117-20250203-M1;
+Destinataire_Pays_Interne = FR;
+Destinataire_Chiffre_Code = 76;
+Destinataire_IBAN = 12548029982349873429314;
+Code_BIC = AXABFRPPXXX;
+Nom = CREANCIER STAR;
+
+--Output Variables
+NumOperation=;
+DB_NumOperation=;",
+              "campaign": "",
+              "name": "Define input and output variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "SEPA_Sub_Saisie_Des_Ordres_EUP",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "code_BIC": "@{var=Code_BIC}",
+                "code_Operation": "@{var=Code_Operation}",
+                "compte": "@{var=Compte}",
+                "day": "@{var=Day}",
+                "destinataire_Chiffre_Code": "@{var=Destinataire_Chiffre_Code}",
+                "destinataire_IBAN": "@{var=Destinataire_IBAN}",
+                "destinataire_Pays_Interne": "@{var=Destinataire_Pays_Interne}",
+                "identifiant_Creancier": "@{var=Identifiant_Creancier}",
+                "montant": "@{var=Montant}",
+                "month": "@{var=Month}",
+                "nature_D_Operation": "@{var=Nature_D_Operation}",
+                "nom": "@{var=Nom}",
+                "reference_Mandat": "@{var=Reference_Mandat}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {
+                "numOperation": "NumOperation",
+                "EUPG9ANUM": "DB_NumOperation"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Processing of the operation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "EU3",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Code_Traitement=JOURB1;
+Numero_d_option=8490;
+Option_Traiter_En_Batch=Oui;
+Periodicite_Controler=Non;
+File=EUPED005P1;
+OutputFileName=;
+
+",
+              "campaign": "",
+              "name": "Input Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Batch_Execution",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "code_Operation": "@{var=Code_Operation}",
+                "code_Traitement": "@{var=Code_Traitement}",
+                "numOperation": "@{var=DB_NumOperation}",
+                "numero_D_Option": "@{var=Numero_d_option}",
+                "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
+                "periodicite_Controler": "@{var=Periodicite_Controler}"
+              },
+              "outputs": {}
+            },
+            {
+              "type": "tsql",
+              "name": "EU3 8490",
+              "description": "",
+              "script": "ZEUPH2A0_DB = select COUNT(*) from sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ANUM = '@{var=DB_NumOperation}' and EUPH2AEVE = 'PREPAR' and EUPH2ACTA = 1 ;
+
+assert '@{var=ZEUPH2A0_DB}' == '1' "
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Download_File_From_Server",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "fichierPath": "OUT",
+                "file": "@{var=File}",
+                "fileIdentifier_Name": "Y",
+                "numOperation": "@{var=DB_NumOperation}",
+                "outputFileName": "@{var=OutputFileName}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "EU4",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Code_Traitement=JOURB1;
+Numero_d_option=8495;
+Option_Traiter_En_Batch=Oui;
+Periodicite_Controler=Non;
+File1 = EUPED010P1;
+File2 = PGFANOP1;
+OutputFileName=;
+XSD_Name = FIToFICustomerDirectDebitV08;",
+              "campaign": "",
+              "name": "Input Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Batch_Execution",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "code_Operation": "@{var=Code_Operation}",
+                "code_Traitement": "@{var=Code_Traitement}",
+                "numOperation": "@{var=NumOperation}",
+                "numero_D_Option": "@{var=Numero_d_option}",
+                "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
+                "periodicite_Controler": "@{var=Periodicite_Controler}"
+              },
+              "outputs": {}
+            },
+            {
+              "type": "tsql",
+              "name": "EU4 8495",
+              "description": "",
+              "script": "ZEUPH2A0_DB = select COUNT(*) from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_Operation}' AND EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=DB_NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 1 ;
+
+assert '@{var=ZEUPH2A0_DB}' == '1';
+"
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Download_File_From_Server",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "fichierPath": "OUT",
+                "file": "@{var=File1}",
+                "fileIdentifier_Name": "Y",
+                "numOperation": "@{var=DB_NumOperation}",
+                "outputFileName": "@{var=OutputFileName}"
+              },
+              "outputs": {}
+            },
+            {
+              "type": "tshell",
+              "name": "Retrieving the Latest File generated - PGFANOP1_*.txt",
+              "description": "This Process will get the latest file generated with name starting with PGFANOP1_%.txt",
+              "command": "find /data/sab/sabcore/prints/PRT01 -type f -name \"PGFANOP1_*.txt\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
+              "variableResult": "Status",
+              "serverName": "bes",
+              "stdOutVariable": "PGFileName"
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Download_File_From_Server",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "fichierPath": "OUT",
+                "file": "@{var=File2}",
+                "fileIdentifier_Name": "N",
+                "numOperation": "@{var=DB_NumOperation}",
+                "outputFileName": "@{var=PGFileName}"
+              },
+              "outputs": {}
+            },
+            {
+              "type": "tsql",
+              "name": "Get the XML File name from Database generated against Num d Operation",
+              "description": "Get the XML File name from Database generated against Num d Operation",
+              "script": "XMLFileName= select EUPG3CRF1 from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 1 ;
+Path=;"
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Download_File_From_Server",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "fichierFolderName": "ISOALLE6",
+                "fichierPath": "IN",
+                "numOperation": "@{var=DB_NumOperation}",
+                "outputFileName": "@{var=XMLFileName}"
+              },
+              "outputs": {
+                "path": "Path"
+              }
+            },
+            {
+              "type": "txmlvalidator",
+              "name": "Validate generated XML with XSD",
+              "xmlFile": "@{var=Path}",
+              "xsdFile": "C:/Git Repository/sab-automation/TESTING/Extension/xsd/@{var=XSD_Name}.xsd"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
