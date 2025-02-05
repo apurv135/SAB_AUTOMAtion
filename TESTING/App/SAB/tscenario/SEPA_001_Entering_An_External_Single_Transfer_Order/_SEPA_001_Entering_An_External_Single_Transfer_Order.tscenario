@@ -170,9 +170,10 @@ OutputFileName=;
             {
               "type": "subscenario",
               "name": "FWK_Sub_Batch_Execution",
-              "stepName": "New",
+              "stepName": "8490 Batch Execution for File creation - EUPED005P1",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "8490 Batch Execution for File creation - EUPED005P1",
               "inputs": {
                 "code_Operation": "@{var=Code_Operation}",
                 "code_Traitement": "@{var=Code_Traitement}",
@@ -187,16 +188,17 @@ OutputFileName=;
               "type": "tsql",
               "name": "EU3 8490",
               "description": "",
-              "script": "ZEUPH2A0_DB = select COUNT(*) from sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ANUM = '@{var=NumOperation}' and EUPH2AEVE = 'PREPAR' and EUPH2ACTA = 1 ;
+              "script": "ZEUPH2A0_DB = select COUNT(*) from sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = '1' and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ANUM = '@{var=DB_NumOPeration}' and EUPH2AEVE = 'PREPAR' and EUPH2ACTA = '1' ;
 
 assert '@{var=ZEUPH2A0_DB}' == '1' "
             },
             {
               "type": "subscenario",
               "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "New",
+              "stepName": "EUPED005P1 - File Download",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "EUPED005P1 - File Download",
               "inputs": {
                 "fichierPath": "OUT",
                 "file": "@{var=File}",
@@ -230,7 +232,7 @@ OutputFileName=;
             {
               "type": "subscenario",
               "name": "FWK_Sub_Batch_Execution",
-              "stepName": "New",
+              "stepName": "8495 Batch Execution for File creation - EUPED010P1",
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
@@ -255,7 +257,7 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
             {
               "type": "subscenario",
               "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "New",
+              "stepName": "EUPED010P1 - File Download",
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
@@ -279,7 +281,7 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
             {
               "type": "subscenario",
               "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "New",
+              "stepName": "PGFANOP1 - File Download",
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
@@ -301,7 +303,7 @@ Path=;"
             {
               "type": "subscenario",
               "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "New",
+              "stepName": "Download PCAS8 - File generated - XML file",
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
@@ -317,7 +319,14 @@ Path=;"
               "type": "txmlvalidator",
               "name": "Validate generated XML with XSD",
               "xmlFile": "@{var=Path}",
-              "xsdFile": "C:/Git_Repository/sab-automation/TESTING/Extension/xsd/FIToFICustomerCreditTransferV08.xsd"
+              "xsdFile": "C:/Git_Repository/sab-automation/TESTING/Extension/xsd/FIToFICustomerCreditTransferV08.xsd",
+              "variableResult": "XML_Validation_Status"
+            },
+            {
+              "type": "tsql",
+              "name": "Assert XML Validation Status",
+              "description": "Assert XML Validation Status",
+              "script": "assert '@{var=XML_Validation_Status}' == 'Success'"
             }
           ]
         }
@@ -349,7 +358,7 @@ File=EUPED008P1;
             {
               "type": "subscenario",
               "name": "FWK_Sub_Batch_Execution",
-              "stepName": "New",
+              "stepName": "8497 Batch Execution for File creation - EUPED008P1",
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
@@ -411,7 +420,7 @@ File2=EUPED014P1;
             {
               "type": "subscenario",
               "name": "FWK_Sub_Batch_Execution",
-              "stepName": "New",
+              "stepName": "8500 Batch Execution for File creation - EUPED008P3 and EUPED014P1",
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
@@ -438,7 +447,7 @@ assert '@{var=ZSCHCRE0_DB}' == '6';"
             {
               "type": "subscenario",
               "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "New",
+              "stepName": "EUPED008P3 - File Download",
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
@@ -452,7 +461,7 @@ assert '@{var=ZSCHCRE0_DB}' == '6';"
             {
               "type": "subscenario",
               "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "New",
+              "stepName": "EUPED014P1 - File Download",
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
