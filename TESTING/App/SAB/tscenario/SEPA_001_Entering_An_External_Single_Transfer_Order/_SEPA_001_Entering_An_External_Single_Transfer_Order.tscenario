@@ -2,6 +2,45 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "This scenario aims to create the External single transfer order transaction based on transaction code i.e. A0V and transaction type i.e. EXT and then processing and accouting the created operation by running the batches.
+
+It includes 3 steps:
+Step1:  Transaction entry 
+a. MENU SEPA --> MENU DE GESTION SEPA --> Saisie des ordres EUP
+b. Entry “A0V” in the field “Code operation”. Entry “EXT” in the field “Nature d’opération”. Click on « Soumettre » button.
+c. Entry “010000149CA” in the field “Compte”. Entry “15,00” in the field “Montant”. Entry “DE”, “28”, “100196100000000001” in the fields “Destinataire”. Entry “AKBKDEFFXXX” in the field “Code BIC”. Entry “MAITRE DUMAS” in the field “Nom”. Click on « Valider » button.
+d. Retrieve the operation number “00000nnnn” for checks via SQL query.
+
+Step 2 : Processing of the operation
+a. MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
+b. Launching the scheduler tasks « EU3 – PREPARATION ENVOI EUP ». This processing allows you to process validated operations with the good status and date.
+c. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
+d. Entry “8490” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on « Soumettre button.
+e. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. Verifying that the operation is write on EUPED005P1 edition with the number nnnnnnnnn.
+f. MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
+g. Launching the scheduler tasks « EU4 – ENVOI EUP ». This processing allows the sending of external operations prepared by the EU3 task.
+h. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
+i. Entry “8495” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on « Soumettre »button.
+j. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. Verifying that the operation is write on EUPED010P1 edition with the number nnnnnnnnn. Checking the generation of the outgoing flow on the PGFANOP1 edition. Generating the file A0P-000000934-1250129 in the directory given in PGFANOP1 i.e. /data/sab/sabcore/SABSTD/fichiers_externes/EUP/ALL/ISOALLE6
+k. Validation of the flow generated via the EPC .xsd
+
+3. Accounting the operation
+a. MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
+b. Launching the scheduler tasks « EU5 – VALIDATION ENVOI EUP ». This processing allows the validation of sending the file and the global accounting of the file to be carried out.
+c. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
+d. Entry “8497” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on Soumettre button.
+e. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. Checking flow support (bank remittance) on EUPED008P1 edition. Modification the environment date with the accounting date to be able to account the operation. 
+f. Enter the EUPG3CSEA value returned by the SQL query in the “Date de traitement comptable” field. Click on « Valider button.
+g. MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
+h. Launching the scheduler tasks « EU6 – COMPTABILITÉ ÉCHÉANCES ALLER EUP ». 
+i. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
+j. Entry “8500” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on Soumettre button.
+k. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. 
+l. Checking flow support (bank remittance) on EUPED008P3 edition
+m. Checking flow support (bank remittance) on EUPED014P1 edition
+n. Modification of the environment date with the accounting date to be able to system date.
+o. Enter the TODAYDATE value returned by the SQL query in the “Date de traitement comptable” field. Click on « Valider » button.
+",
   "versionNumber": 2,
   "steps": [
     {
@@ -145,6 +184,14 @@ OutputFileName=;
               "outputs": {}
             },
             {
+              "type": "tsql",
+              "name": "EU3 8490",
+              "description": "",
+              "script": "ZEUPH2A0_DB = select COUNT(*) from sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ANUM = '@{var=NumOperation}' and EUPH2AEVE = 'PREPAR' and EUPH2ACTA = 1 ;
+
+assert '@{var=ZEUPH2A0_DB}' == '1' "
+            },
+            {
               "type": "subscenario",
               "name": "FWK_Sub_Download_File_From_Server",
               "stepName": "New",
@@ -195,6 +242,15 @@ OutputFileName=;
                 "periodicite_Controler": "@{var=Periodicite_Controler}"
               },
               "outputs": {}
+            },
+            {
+              "type": "tsql",
+              "name": "EU4 8495",
+              "description": "",
+              "script": "ZEUPH2A0_DB = select COUNT(*) from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_Operation}' AND EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 1 ;
+
+assert '@{var=ZEUPH2A0_DB}' == '1';
+"
             },
             {
               "type": "subscenario",
@@ -261,8 +317,7 @@ Path=;"
               "type": "txmlvalidator",
               "name": "Validate generated XML with XSD",
               "xmlFile": "@{var=Path}",
-              "xsdFile": "C:/Git Repository/sab-automation/TESTING/Extension/xsdFIToFICustomerCreditTransferV08.xsd",
-              "variableResult": "XML_Validation_Status"
+              "xsdFile": "C:/Git_Repository/sab-automation/TESTING/Extension/xsd/FIToFICustomerCreditTransferV08.xsd"
             }
           ]
         }
@@ -306,6 +361,18 @@ File=EUPED008P1;
                 "periodicite_Controler": "@{var=Periodicite_Controler}"
               },
               "outputs": {}
+            },
+            {
+              "type": "tsql",
+              "name": "EU5 8497",
+              "description": "",
+              "script": "ZEUPH2A0_DB = select COUNT(*) FROM sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 2 ;
+
+EUPG3CSEA_DB = select EUPG3CSEA from sabstd.ZEUPG3C0, sabstd.ZEUPH2A0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 2;
+
+
+assert '@{var=ZEUPH2A0_DB}' == '1';
+"
             },
             {
               "type": "subscenario",
@@ -356,6 +423,17 @@ File2=EUPED014P1;
                 "periodicite_Controler": "@{var=Periodicite_Controler}"
               },
               "outputs": {}
+            },
+            {
+              "type": "tsql",
+              "name": "EU6 8500",
+              "description": "",
+              "script": "ZEUPG3C0_DB = select COUNT(*) from sabstd.ZEUPG3C0, sabstd.ZEUPH2A0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ACOP = EUPG3COPE AND EUPH2ANUM = '@{var=NumOperation}' AND EUPH2AEVE = 'COMPTA' and EUPH2ACTA = 4 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 4 ;
+
+ZSCHCRE0_DB = select COUNT(*) from sabstd.ZSCHCRE0 where SAB_MBR = 'ZSCHCRE0' and SCHCREETA = 1 and SCHCREOPE = '@{var=Code_Operation}' and SCHCREEVE = 'CLI' and SCHCRENUM = '@{var=NumOperation}';
+
+assert '@{var=ZEUPG3C0_DB}' == '1';
+assert '@{var=ZSCHCRE0_DB}' == '6';"
             },
             {
               "type": "subscenario",
