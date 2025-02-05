@@ -28,6 +28,37 @@
     },
     {
       "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Entering the operation",
       "description": "",
       "groupingSteps": [
@@ -208,7 +239,8 @@ OutputFileName=;
               "type": "tsql",
               "name": "Get the XML File name from Database generated against Num d Operation",
               "description": "Get the XML File name from Database generated against Num d Operation",
-              "script": "XMLFileName= select EUPG3CRF1 from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = 'A0V' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 1 ;"
+              "script": "XMLFileName= select EUPG3CRF1 from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = 'A0V' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 1 ;
+Path=;"
             },
             {
               "type": "subscenario",
@@ -221,12 +253,16 @@ OutputFileName=;
                 "numOperation": "@{var=DB_NumOPeration}",
                 "outputFileName": "@{var=XMLFileName}"
               },
-              "outputs": {}
+              "outputs": {
+                "path": "Path"
+              }
             },
             {
               "type": "txmlvalidator",
-              "name": "New",
-              "disabled": true
+              "name": "Validate generated XML with XSD",
+              "xmlFile": "@{var=Path}",
+              "xsdFile": "C:/Git Repository/sab-automation/TESTING/Extension/xsdFIToFICustomerCreditTransferV08.xsd",
+              "variableResult": "XML_Validation_Status"
             }
           ]
         }
@@ -237,37 +273,6 @@ OutputFileName=;
       "name": "Accounting of the operation",
       "description": "",
       "groupingSteps": [
-        {
-          "type": "section",
-          "name": "Consultation_Date_Compatable",
-          "description": "Consultation_Date_Compatable",
-          "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "EmptyVar=;",
-              "campaign": "",
-              "name": "Define the input values",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "CLI_Sub_Consultation_Date_Compatable",
-              "stepName": "Consultation_Date_Compatable",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This sub scenario will update the date of the env to the system date. 
-It will pull the latest date from unix server  and update the same on SAB env.",
-              "inputs": {},
-              "outputs": {
-                "day": "Day",
-                "month": "Month",
-                "year": "Year",
-                "": "CurrentDate",
-                "formatted_date": "CurrentDate"
-              }
-            }
-          ]
-        },
         {
           "type": "section",
           "name": "EU5",
