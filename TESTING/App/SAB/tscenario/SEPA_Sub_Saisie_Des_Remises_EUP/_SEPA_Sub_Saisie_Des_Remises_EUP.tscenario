@@ -41,7 +41,8 @@ Nature of Operation is LSP",
     "year"
   ],
   "results": [
-    "numOperation"
+    "numOperation",
+    "EUPG9ANUM_3"
   ],
   "steps": [
     {
@@ -63,11 +64,48 @@ Nature of Operation is LSP",
         {
           "type": "tpause",
           "description": "Wait for screen to reload",
-          "timeout": 2
+          "timeout": 15
         },
         {
           "type": "sab",
           "name": "Saisie_Des_Remises_EUP_A0P_2"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Verification of Results using SQL A0P",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Retrieve Results",
+          "description": "",
+          "script": "EUPG9ANUM_3=select EUPG9ANUM-3 from SABSTD.ZEUPG9A0 where EUPG9ACRI = '@{var=code_Operation}' ;
+
+ZEUPG2A0_DB=select COUNT(*) from SABSTD.ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = '@{var=code_Operation}' and EUPG2ANUM = @{var=numOperation} ;
+
+ZEUPH2A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPH2A0 WHERE SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2ACOP = '@{var=code_Operation}' AND EUPH2AEVE = 'CREATI' AND EUPH2ANUM = @{var=numOperation} ;
+
+ZEUPG3A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPG3A0 WHERE SAB_MBR = 'ZEUPG3A0' AND EUPG3AETB = 1 AND EUPG3AOPE = '@{var=code_Operation}' AND EUPG3ANUM = @{var=numOperation} ;
+
+ZEUPH3A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPH3A0 WHERE SAB_MBR = 'ZEUPH3A0' AND EUPH3AETB = 1 AND EUPH3AOPE = '@{var=code_Operation}' AND EUPH3AEVE = 'CREATI' AND EUPH3ANUM = @{var=numOperation} ;"
+        },
+        {
+          "type": "tjython",
+          "name": "New",
+          "description": "",
+          "script": "assert ttool.getVariable('numOperation').lstrip('0') == ttool.getVariable('EUPG9ANUM_3')"
+        },
+        {
+          "type": "tsql",
+          "name": "Assert Results",
+          "description": "",
+          "script": "assert '@{var=ZEUPG2A0_DB}' == '1';
+assert '@{var=ZEUPH2A0_DB}' == '1';
+assert '@{var=ZEUPG3A0_DB}' == '3';
+assert '@{var=ZEUPH3A0_DB}' == '3';
+"
         }
       ]
     },
