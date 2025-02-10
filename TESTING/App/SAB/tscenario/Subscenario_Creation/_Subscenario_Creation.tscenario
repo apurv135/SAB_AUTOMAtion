@@ -38,7 +38,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     },
     {
       "type": "tsetup",
-      "scenario": "",
+      "scenario": "businesDate=@{date=convertfromto($CurrentDate,input,output)};",
       "campaign": "",
       "name": "",
       "file": ""
@@ -269,7 +269,16 @@ Identifiant=;
     },
     {
       "type": "tsetup",
-      "scenario": "timeStamp=@{date=timestamp()};",
+      "scenario": "timeStamp=@{date=timestamp()};
+currentDate=@{date=_today};
+currentDay = @{date=day($currentDate)};
+day1after=@{date=after($currentDate,1)};
+day1before=@{date=before($currentDate,1)};
+day2after=@{date=after($currentDate, 2)};
+CurrentYear=@{date=year($currentDate)};
+ 
+formattedDate=@{date=convertfromto($currentDate,input,output)};
+",
       "campaign": "",
       "name": "",
       "file": ""
@@ -282,12 +291,6 @@ Identifiant=;
 substring = original_string[2:]
 print(substring)  # Output: Hello
 ttool.setVariable('DateTimeStamp', substring)"
-    },
-    {
-      "type": "txmlgen",
-      "xsdFileName": "FIToFICustomerCreditTransferV08.xsd",
-      "header": "",
-      "name": "FI_To_FI_Customer_Credit_Transfer_V08_Xsd"
     },
     {
       "type": "txmlgen",
@@ -308,9 +311,45 @@ ttool.setVariable('DateTimeStamp', substring)"
       "name": "FI_To_FI_Customer_Direct_Debit_V08_Xsd"
     },
     {
-      "type": "txmlvalidator",
-      "name": "New",
-      "xmlFile": "path"
+      "type": "tsetup",
+      "scenario": "--currentDate=@{date=_today};
+NumberOfPayments=1;
+Amount=100;
+InstgAgt=PSSTFRPPMAR;
+InstdAgt=BOCEFRPPXXX;
+DbtrNm=Mr Debtor-SCT1-C1;
+DbtrAcct=FR7620041010080000001234518;
+DbtrAgt=PSSTFRPPMAR;
+CdtrAgt=BOCEFRPPXXX;
+CdtrNM=Mr Creditor-SCT1-C1;
+CdtrAcct=FR921558956941010000012CA25;
+
+
+",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "subscenario",
+      "name": "SEPA_Sub_PG_Process_PGV10",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {
+        "amount": "@{var=Amount}",
+        "cdtrAcct": "@{var=CdtrAcct}",
+        "cdtrBICFI": "@{var=CdtrAgt}",
+        "cdtrNm": "@{var=CdtrNM}",
+        "dbtrAcct": "@{var=DbtrAcct}",
+        "dbtrBICFI": "@{var=DbtrAgt}",
+        "debtorNm": "@{var=DbtrNm}",
+        "instdAgt": "@{var=InstdAgt}",
+        "instgAgt": "@{var=InstgAgt}",
+        "instrId": "@{var=}",
+        "numberOfPayments": "@{var=NumberOfPayments}"
+      },
+      "outputs": {}
     },
     {
       "type": "subscenario",
