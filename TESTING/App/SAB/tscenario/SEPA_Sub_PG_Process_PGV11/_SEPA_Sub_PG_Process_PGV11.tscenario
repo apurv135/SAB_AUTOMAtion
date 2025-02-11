@@ -1,0 +1,60 @@
+{
+  "type": "subscenario",
+  "description": "The aim of this subscenario is to generate and upload XML file pain.001.01.09 in the incoming directory i.e. /data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6/ on the server with the name API.PGV11. It is used in SEPA Credit Transfers (SCT) to initiate credit transfers between banks within the SEPA zone. It’s a standard format that ensures uniformity and efficiency in cross-border payments in euros.
+It contains details about the debtor (who is sending the money), creditor (who is receiving the money), and the amount to be transferred, along with other relevant transaction details.",
+  "versionNumber": 2,
+  "parameters": [
+    "remotePath",
+    "nbOfTxs",
+    "ctrlSum",
+    "anyBIC",
+    "pmtMtd",
+    "btchBookg",
+    "instrPrty",
+    "svcLvlCd",
+    "dbtrNm",
+    "dbtrIBAN",
+    "dbtrCcy",
+    "dbtrBICFI",
+    "chrgBr",
+    "[instdAmt]",
+    "[cdtrBICFI]",
+    "[cdtrNm]",
+    "[cdtrIBAN]",
+    "[instrId]"
+  ],
+  "results": [
+    "fileName"
+  ],
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "--timeHHMMSS = @{string=replace($timeStamp,$businessDate_internal,$blank)};
+fileName=API.PGV11.xml;
+currentDate=SELECT TO_CHAR(SYSDATE, 'YYYY-MM-DD') FROM DUAL;
+timeStamp=SELECT TO_CHAR(SYSDATE, 'HH24MISS') FROM DUAL;
+currentDate_TimeStamp=SELECT TO_CHAR(SYSDATE, 'HH24:MI:SS') FROM DUAL;
+formattedCurrentDate = @{date=convertfromto($currentDate,input,output)};
+randomNumber=@{number=random(0000,9999)};",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "txmlgen",
+      "xsdFileName": "CustomerCreditTransferInitiationV09.xsd",
+      "header": "",
+      "name": "Customer_Credit_Transfer_Initiation_V09_XSD",
+      "fileName": "@{var=fileName}",
+      "varPath": "path"
+    },
+    {
+      "type": "tupfile",
+      "name": "Upload_PAIN9",
+      "server": "bes",
+      "localFilepath": "@{var=path}",
+      "remoteFilePath": "@{var=remotePath}",
+      "variableResult": "UploadPAIN9"
+    }
+  ]
+}

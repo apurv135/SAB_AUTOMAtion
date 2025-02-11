@@ -1,0 +1,50 @@
+{
+  "type": "subscenario",
+  "description": "",
+  "versionNumber": 2,
+  "parameters": [
+    "code_Operation",
+    "nature_D_Operation",
+    "code_Rejet_Interne",
+    "numOperation",
+    "selectionne",
+    "type_D_erreur"
+  ],
+  "results": [
+    "retrieveNumero"
+  ],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU SEPA -> MENU DE GESTION SEPA -> Génération connexe /opé.émise   EUP",
+      "name": "Generation Connexe Ope Emise EUP"
+    },
+    {
+      "type": "sab",
+      "name": "RECALL_SCT_ALLER_A3V_EXT"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU DE GESTION SEPA -> MENU SEPA",
+      "name": "Close"
+    },
+    {
+      "type": "tjython",
+      "name": "Retrieve Num Operation",
+      "description": "",
+      "script": "
+input_string = ttool.getVariable('retrieve_Operation_Number')
+
+# Find the last index of space
+last_space_index = input_string.rfind(' ')
+last_dot_index = input_string.rfind('.')
+
+# Extract the substring after the last space
+extracted_number = input_string[last_space_index + 1:last_dot_index]
+
+ttool.setVariable('retrieveNumero', extracted_number)"
+    }
+  ]
+}
