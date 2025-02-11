@@ -1,0 +1,52 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "amount",
+    "dbtrAcct",
+    "dbtrBICFI",
+    "debtorNm",
+    "cdtrAcct",
+    "cdtrBICFI",
+    "cdtrNm",
+    "instdAgt",
+    "instgAgt",
+    "numberOfPayments",
+    "uploadPath",
+    "instrId",
+    "PrvtId"
+  ],
+  "results": [
+    "fileName"
+  ],
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "--timeHHMMSS = @{string=replace($timeStamp,$businessDate_internal,$blank)};
+fileName=API.PGV30.xml;
+currentDate=SELECT TO_CHAR(SYSDATE, 'YYYY-MM-DD') FROM DUAL;
+timeStamp=SELECT TO_CHAR(SYSDATE, 'HH24MISS') FROM DUAL;
+currentDate_TimeStamp=SELECT TO_CHAR(SYSDATE, 'HH24:MI:SS') FROM DUAL;
+randomNumber=@{number=random(0000,9999)};",
+      "campaign": "",
+      "name": "Input Variables For Date",
+      "file": ""
+    },
+    {
+      "type": "txmlgen",
+      "xsdFileName": "FIToFICustomerDirectDebitV08.xsd",
+      "header": "",
+      "name": "FI_To_FI_Customer_Direct_Debit_V08_Xsd",
+      "fileName": "@{var=fileName}",
+      "varPath": "path"
+    },
+    {
+      "type": "tupfile",
+      "name": "Upload_Pacs_003_01_08",
+      "server": "bes",
+      "localFilepath": "@{var=path}",
+      "remoteFilePath": "@{var=uploadPath}",
+      "variableResult": ""
+    }
+  ]
+}
