@@ -1,0 +1,275 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "section",
+      "name": "Generate XML and upload on Server",
+      "description": "Deposit the pain.008.01.08.xml file in the incoming directory « /data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6 ».",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "CurrentDate=@{date=_today};
+NumberOfPayments=4;
+CtrlSum=100;
+InitgPty_Nm=InitgPty-Nm-P2;
+CdtrAgt_BIC=BOCEFRPPXXX;
+[DbtrAcct]=FR7620041010080000001234518,FR941558956941010000010CA43,FR7630003000200000000300058,DE28100196100000000001;
+[DbtrAgt]=PSSTFRPPMAR,BOCEFRPPXXX,SOGEFRPPXXX,AKBKDEFFXXX;
+CdtrNm=Mr Creditor-P2;
+CdtrAcct_Id=FR921558956941010000012CA25;
+CdtrAcct_Ccy=EUR;
+CdtrSchmeId_Id=FR04ZZZ243117;
+CdtrSchmeId_SchmeNm=SEPA;
+[InstrId]=1,2,3,4;
+[InstdAmt]=10,20,30,40;
+[ElctrncSgntr]=1,2,3,4;
+[UltmtCdtr]=1,2,3,4;
+XML_File=;
+
+Upload_Path=/data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "SEPA_Sub_PG_Process_PGV31",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "[dbtrAcct]": "[DbtrAcct]",
+            "[dbtrAgt]": "[DbtrAgt]",
+            "[elctrncSgntr]": "[ElctrncSgntr]",
+            "[instdAmt]": "[InstdAmt]",
+            "[instrId]": "[InstrId]",
+            "[ultmtCdtr]": "[UltmtCdtr]",
+            "cdtrAcct_Id": "@{var=CdtrAcct_Id}",
+            "cdtrAgt_BIC": "@{var=CdtrAgt_BIC}",
+            "cdtrNm": "@{var=CdtrNm}",
+            "cdtrSchmeId_Id": "@{var=CdtrSchmeId_Id}",
+            "cdtrSchmeId_SchmeNm": "@{var=CdtrSchmeId_SchmeNm}",
+            "ctrlSum": "@{var=CtrlSum}",
+            "currentDate": "@{var=CurrentDate}",
+            "initgPty_Nm": "@{var=InitgPty_Nm}",
+            "nbOfPayments": "@{var=NumberOfPayments}",
+            "uploadPath": "@{var=Upload_Path}"
+          },
+          "outputs": {
+            "fileName": "XML_File"
+          }
+        }
+      ]
+    },
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "section",
+      "name": "Flow Integration",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Changement Agence",
+          "description": "Change of Agency",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CHG_Sub_Changement_Agence",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {},
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Updating Date to current date",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {},
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Payment Processing",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Code_Flux=MLTCLI6;
+Selectionne=Oui;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "SEPA_Sub_Integration_D_Un_Flux_Entrant",
+              "stepName": "Validate the incoming SCT file - PAIN8",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "code_Flux": "@{var=Code_Flux}",
+                "fichier": "@{var=XML_File}",
+                "selectionne": "@{var=Selectionne}"
+              },
+              "outputs": {}
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 10
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Check_Status_Batch_Execution",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "numero_D_Option": "0020565"
+              },
+              "outputs": {}
+            },
+            {
+              "type": "section",
+              "name": "Download files and assert the values in database",
+              "description": "Download files and assert the values in database",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "Retrieve the Num Operation",
+                  "description": "Retrieve the Num Operation",
+                  "script": "DB_NumOperation=SELECT EUPG9ANUM-4 FROM SABSTD.ZEUPG9A0 WHERE EUPG9ACRI = 'A0P' ;"
+                },
+                {
+                  "type": "tsetup",
+                  "scenario": "File_Name=EUPED011P1;
+File_Name1=PGFANOP1;
+File_Name2=MDTED001P1;
+
+DB_NumOPeration_Plus1=;",
+                  "campaign": "",
+                  "name": "Provide the name of file to be downloaded ",
+                  "file": ""
+                },
+                {
+                  "type": "tjython",
+                  "name": "New",
+                  "description": "",
+                  "script": "DB_NumOPeration_Plus1=int(ttool.getVariable('DB_NumOperation'))+1;
+ttool.setVariable('DB_NumOPeration_Plus1',str(DB_NumOPeration_Plus1));
+ttool.print(DB_NumOPeration_Plus1);"
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Download_File_From_Server",
+                  "stepName": "EUPED004P1-Download file",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "EUPED004P1-Download file",
+                  "inputs": {
+                    "fichierPath": "OUT",
+                    "file": "@{var=File_Name}",
+                    "fileIdentifier_Name": "Y",
+                    "numOperation": "@{var=DB_NumOperation}"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Download_File_From_Server",
+                  "stepName": "PGFANOP1 - File Download",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "PGFANOP1 - File Download based on XML File name uploaded on server.",
+                  "inputs": {
+                    "fichierPath": "OUT",
+                    "file": "@{var=File_Name1}",
+                    "fileIdentifier_Name": "Y",
+                    "numOperation": "@{var=XML_File}"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Download_File_From_Server",
+                  "stepName": "MDTED001P1 - File Download",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "inputs": {
+                    "fichierPath": "OUT",
+                    "file": "@{var=File_Name2}",
+                    "fileIdentifier_Name": "Y",
+                    "numOperation": "@{var=DB_NumOPeration_Plus1}"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "tsql",
+                  "name": "Fetch status from DB based on num operation",
+                  "description": "Fetch status from DB based on num operation",
+                  "script": "DB_ZEUPG2A0=SELECT COUNT(*) FROM SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0, SABSTD.ZEUPG5A0, SABSTD.ZPGFVAR0 WHERE ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPG5A0.SAB_MBR = 'ZEUPG5A0' AND ZPGFVAR0.SAB_MBR = 'ZPGFVAR0' AND EUPG2AETB = 1 AND EUPG3AETB = 1 AND EUPG5AETB = 1 AND EUPG2AOPE = 'A0P' AND EUPG2AOPE = EUPG3AOPE AND EUPG2ANUM = EUPG3ANUM AND EUPG5AOPE = EUPG2AOPE AND EUPG2ANUM = EUPG5ANUM AND EUPG5ACOD = 'REFPGF' AND PGFVARETA = 1 AND PGFVARRFL = EUPG5AREF AND PGFVARSTA = '04' AND EUPG3ANUM = @{var=DB_NumOperation} ;"
+                },
+                {
+                  "type": "tsql",
+                  "name": "Assert the querry results",
+                  "description": "",
+                  "script": "assert '@{var=DB_ZEUPG2A0}' == '4';
+"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Validatation of the mandates and operation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Identifiant_du_creancier=FR18ZZZ223174;
+Reference_du_mandat=MNDTID-@{var=CurrentDate}-P2C1 ",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "SEPA_Sub_Gestion_Des_Mandats_Creanciers_MDT",
+          "stepName": "New",
+          "application": "sab",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}

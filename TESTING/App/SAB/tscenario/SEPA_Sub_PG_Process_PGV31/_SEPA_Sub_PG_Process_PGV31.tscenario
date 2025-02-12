@@ -1,0 +1,55 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "cdtrAgt_BIC",
+    "initgPty_Nm",
+    "nbOfPayments",
+    "currentDate",
+    "cdtrNm",
+    "cdtrAcct_Id",
+    "ctrlSum",
+    "cdtrSchmeId_Id",
+    "cdtrSchmeId_SchmeNm",
+    "[instdAmt]",
+    "[dbtrAcct]",
+    "[dbtrAgt]",
+    "[ultmtCdtr]",
+    "[instrId]",
+    "[elctrncSgntr]",
+    "uploadPath"
+  ],
+  "results": [
+    "fileName"
+  ],
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "--timeHHMMSS = @{string=replace($timeStamp,$businessDate_internal,$blank)};
+fileName=API.PGV31.xml;
+currentDate=SELECT TO_CHAR(SYSDATE, 'YYYY-MM-DD') FROM DUAL;
+timeStamp=SELECT TO_CHAR(SYSDATE, 'HH24MISS') FROM DUAL;
+currentDate_TimeStamp=SELECT TO_CHAR(SYSDATE, 'HH24:MI:SS') FROM DUAL;
+randomNumber=@{number=random(0000,9999)};",
+      "campaign": "",
+      "name": "Input variables for Date",
+      "file": ""
+    },
+    {
+      "type": "txmlgen",
+      "xsdFileName": "CustomerDirectDebitInitiationV08.xsd",
+      "header": "",
+      "name": "Customer_Direct_Debit_Initaition_V08_Xsd",
+      "description": "",
+      "fileName": "@{var=fileName}",
+      "varPath": "path"
+    },
+    {
+      "type": "tupfile",
+      "name": "Upload_Pain8",
+      "server": "bes",
+      "localFilepath": "@{var=path}",
+      "remoteFilePath": "@{var=uploadPath}"
+    }
+  ]
+}
