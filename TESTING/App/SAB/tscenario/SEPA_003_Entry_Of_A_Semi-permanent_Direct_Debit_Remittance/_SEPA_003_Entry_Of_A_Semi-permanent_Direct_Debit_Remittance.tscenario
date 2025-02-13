@@ -48,7 +48,8 @@ o. Enter the TODAYDATE value returned by the SQL query in the “Date de traitem
     {
       "type": "tswitch",
       "channel": "SAB",
-      "profile": "officer"
+      "profile": "officer",
+      "name": "Login to SAB "
     },
     {
       "type": "section",
@@ -58,7 +59,7 @@ o. Enter the TODAYDATE value returned by the SQL query in the “Date de traitem
         {
           "type": "subscenario",
           "name": "CHG_Sub_Changement_Agence",
-          "stepName": "New",
+          "stepName": "Changement_Agence",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {},
@@ -74,7 +75,7 @@ o. Enter the TODAYDATE value returned by the SQL query in the “Date de traitem
         {
           "type": "subscenario",
           "name": "CLI_Sub_Consultation_Date_Compatable",
-          "stepName": "New",
+          "stepName": "Consultation_Date_Compatable",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {},
@@ -127,13 +128,13 @@ tdate = @{date=_today};
 
 ",
           "campaign": "",
-          "name": "",
+          "name": "Input Variables",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "SEPA_Sub_Saisie_Des_Remises_EUP",
-          "stepName": "New",
+          "stepName": "Saisie_Des_Remises_EUP",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
@@ -181,7 +182,7 @@ tdate = @{date=_today};
     {
       "type": "section",
       "name": "Processing of the operation",
-      "description": "",
+      "description": "Processing of the operation",
       "groupingSteps": [
         {
           "type": "section",
@@ -203,7 +204,7 @@ OutputFileName=;",
             {
               "type": "subscenario",
               "name": "FWK_Sub_Batch_Execution",
-              "stepName": "New",
+              "stepName": "8490 Batch Execution for File creation - EUPED005P1",
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
@@ -227,7 +228,7 @@ assert '@{var=ZEUPH2A0_DB}' == '1' "
             {
               "type": "subscenario",
               "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "New",
+              "stepName": "EUPED005P1 - File Download",
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
@@ -264,7 +265,7 @@ DB_NumOPeration_Plus1=;
             {
               "type": "subscenario",
               "name": "FWK_Sub_Batch_Execution",
-              "stepName": "New",
+              "stepName": "8495 Batch Execution for File creation - EUPED010P1",
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
@@ -289,7 +290,7 @@ assert '@{var=ZEUPH2A0_DB}' == '3';"
             },
             {
               "type": "tjython",
-              "name": "New",
+              "name": "Incrementing NumOperation value by 1",
               "description": "",
               "script": "DB_NumOPeration_Plus1=int('1234')+1;
 ttool.setVariable('DB_NumOPeration_Plus1',str(DB_NumOPeration_Plus1));
@@ -298,7 +299,7 @@ ttool.print(DB_NumOPeration_Plus1);"
             {
               "type": "subscenario",
               "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "New",
+              "stepName": "EUPED010P1 - File Download",
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
@@ -322,7 +323,7 @@ ttool.print(DB_NumOPeration_Plus1);"
             {
               "type": "subscenario",
               "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "New",
+              "stepName": "PGFANOP1 - File Download",
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
@@ -346,7 +347,7 @@ Path=;"
             {
               "type": "subscenario",
               "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "New",
+              "stepName": "Download A0P - File generated - XML file",
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
@@ -379,7 +380,7 @@ Path=;"
     {
       "type": "section",
       "name": "Accounting of the operation",
-      "description": "",
+      "description": "Accounting of the operation",
       "groupingSteps": [
         {
           "type": "section",
@@ -402,7 +403,7 @@ File=EUPED008P1;
             {
               "type": "subscenario",
               "name": "FWK_Sub_Batch_Execution",
-              "stepName": "New",
+              "stepName": "8497 Batch Execution for File creation - EUPED008P1",
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
@@ -429,7 +430,7 @@ assert '@{var=ZEUPH2A0_DB}' == '3';
             {
               "type": "subscenario",
               "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "New",
+              "stepName": "EUPED008P1 - File Download",
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
@@ -463,7 +464,7 @@ File2=EUPED014P1;
             {
               "type": "subscenario",
               "name": "FWK_Sub_Batch_Execution",
-              "stepName": "New",
+              "stepName": "8500 Batch Execution for File creation - EUPED008P3 and EUPED014P1",
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
@@ -494,7 +495,7 @@ ZSCHCRE0_DB=SELECT COUNT(*) FROM SABSTD.ZSCHCRE0 WHERE SAB_MBR = 'ZSCHCRE0' AND 
             {
               "type": "subscenario",
               "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "New",
+              "stepName": "EUPED008P3 - File Download",
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
@@ -508,7 +509,7 @@ ZSCHCRE0_DB=SELECT COUNT(*) FROM SABSTD.ZSCHCRE0 WHERE SAB_MBR = 'ZSCHCRE0' AND 
             {
               "type": "subscenario",
               "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "New",
+              "stepName": "EUPED014P1 - File Download",
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
