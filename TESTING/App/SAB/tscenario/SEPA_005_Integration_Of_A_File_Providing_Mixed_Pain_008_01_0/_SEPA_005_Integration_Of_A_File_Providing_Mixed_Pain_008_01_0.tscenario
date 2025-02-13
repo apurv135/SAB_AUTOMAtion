@@ -171,6 +171,7 @@ Selectionne=Oui;",
                   "scenario": "File_Name=EUPED011P1;
 File_Name1=PGFANOP1;
 File_Name2=MDTED001P1;
+File_Name3=EUPED011P2;
 
 DB_NumOPeration_Plus1=;",
                   "campaign": "",
@@ -218,6 +219,20 @@ ttool.print(DB_NumOPeration_Plus1);"
                 {
                   "type": "subscenario",
                   "name": "FWK_Sub_Download_File_From_Server",
+                  "stepName": "EUPED011P2 - File Download",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "EUPED011P2 - File Download based on XML File name uploaded on server.",
+                  "inputs": {
+                    "fichierPath": "OUT",
+                    "file": "@{var=File_Name3}",
+                    "fileIdentifier_Name": "N"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Download_File_From_Server",
                   "stepName": "MDTED001P1 - File Download",
                   "application": "SAB",
                   "technicalGroup": "SAB",
@@ -256,18 +271,34 @@ ttool.print(DB_NumOPeration_Plus1);"
         {
           "type": "tsetup",
           "scenario": "Identifiant_du_creancier=FR18ZZZ223174;
-Reference_du_mandat=MNDTID-@{var=CurrentDate}-P2C1 ",
+[Reference_du_mandat]=MNDTID-@{var=CurrentDate}-P2C1,MNDTID-@{var=CurrentDate}-P2C2,MNDTID-@{var=CurrentDate}-P2C3,MNDTID-@{var=CurrentDate}-P2C4;
+",
           "campaign": "",
           "name": "",
           "file": ""
         },
         {
-          "type": "subscenario",
-          "name": "SEPA_Sub_Gestion_Des_Mandats_Creanciers_MDT",
-          "stepName": "New",
-          "application": "sab",
-          "inputs": {},
-          "outputs": {}
+          "type": "loop",
+          "name": "My Statement",
+          "variableCurrentElement": "reference_du_Mandat",
+          "condition": "true",
+          "array": "Reference_du_mandat",
+          "startIndexNumber": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "SEPA_Sub_Gestion_Des_Mandats_Creanciers_MDT",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "[referencee_du_Mandat]": "[Reference_du_mandat]",
+                "identifiant_du_Creancier": "@{var=Identifiant_du_creancier}",
+                "reference": "@{var=reference_du_Mandat}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     }
