@@ -2,8 +2,50 @@
   "subType": "Regression Test",
   "timeBased": true,
   "dataDriven": false,
+  "description": "This scenario aims to integrate a file providing mixed pacs.003.001.008 (SDD) based on transaction code i.e. R0V followed by processing, accouting and then processing of the internal operation.
+
+It includes 4 steps:
+Step1: Flow integration
+a. Deposit the pacs.003.01.08.xml file in the incoming directory « /data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/ISOREOP1/ ».
+b. PLATEFORME DE GESTION DES FLUX -> MENU GESTION PGF -> Intégration d’un flux entrant
+c. Entry « ISOREOP » in the filed “Code flux”.
+Check the line with the column “Code flux” = “ISOREOP”.
+Click on the button “Demande de prise en charge ».
+The column “Sélectionné” displays the value “Oui”.
+Click on the button “Valider”
+d. Click on the button “Confirmer la validation”.
+e. SQL checks should only be done when processing is complete.
+f. Edition EUPED004P1
+g. Edition MDTED001P1
+h. Edition PGFANOP1
+i. SQL query to retrieve the operation number
+j. SQL query to confirm the end of the processing
+Step 2 : Processing of the operation
+a. MENU ORDONNANCEUR EXPLOITATION -> MENU ORDONNANCEUR – GESTION -> Lancement d’une opération d’exploitation
+b. Launching the scheduler tasks « EU1 – VALIDATION DES REMISES RECUES EUP ».
+This processing allows the validation of the internal operation.
+c. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
+d. Entry “8520” in field “Numéro d’option”.
+Select « Non” on combo box “Périodicité à contrôler ».
+Select « Oui” on combo box “Option à traiter en batch ».
+Click on « Soumettre » button.
+e. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing.
+
+3. Accounting the operation
+a. MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
+b. Launching the scheduler tasks « EU2 – COMPTABILITÉ ÉCHÉANCES RETOUR EUP ».
+This processing allows the accounting of the internal operation.
+c. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
+d.Entry “8530” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on « Soumettre » button.
+e. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. Checking flow operation on EUPED006P1 edition. Modification the environment date with the accounting date to be able to system date.",
   "versionNumber": 2,
   "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login into SAB Application"
+    },
     {
       "type": "section",
       "name": "Generate XML and Upload On Server",
@@ -38,7 +80,7 @@ uploadPath=/data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/ISOREOP1;",
           "stepName": "PGV30 Generation and Uploading",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This subscenario generates and desposit the pacs.003.001.08.xml in the incoming directory (/data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/ISOREOP1/) on the server with the name API.PGV30.xml",
+          "parentDescription": "This subscenario generates and desposit the pacs.003.001.008.xml in the incoming directory (/data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/ISOREOP1/) on the server with the name API.PGV30.xml",
           "inputs": {
             "": "@{var=TxId}",
             "amount": "@{var=Amount}",
@@ -61,12 +103,6 @@ uploadPath=/data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/ISOREOP1;",
           }
         }
       ]
-    },
-    {
-      "type": "tswitch",
-      "channel": "SAB",
-      "profile": "officer",
-      "name": "Login into SAB Application"
     },
     {
       "type": "section",

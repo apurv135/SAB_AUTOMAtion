@@ -1,0 +1,49 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "codeOperation",
+    "numOperation",
+    "selectionne"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU SEPA -> MENU DE GESTION SEPA -> Validation des remises EUP",
+      "name": ""
+    },
+    {
+      "type": "sab",
+      "name": "New"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU DE GESTION SEPA -> MENU SEPA",
+      "name": ""
+    },
+    {
+      "type": "section",
+      "name": "Verification of Results using SQL A0P",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Retrieve Results",
+          "description": "",
+          "script": "DB_ZEUPG2A0=SELECT COUNT(*) FROM SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0, SABSTD.ZEUPG5A0, SABSTD.ZPGFVAR0 WHERE ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPG5A0.SAB_MBR = 'ZEUPG5A0' AND ZPGFVAR0.SAB_MBR = 'ZPGFVAR0' AND EUPG2AETB = 1 AND EUPG3AETB = 1 AND EUPG5AETB = 1 AND EUPG2AOPE = '@{var=codeOperation}' AND EUPG2AOPE = EUPG3AOPE AND EUPG2ANUM = EUPG3ANUM AND EUPG5AOPE = EUPG2AOPE AND EUPG2ANUM = EUPG5ANUM AND EUPG5ACOD = 'REFPGF' AND PGFVARETA = 1 AND PGFVARRFL = EUPG5AREF AND PGFVARSTA = '05' AND EUPG2AETA = 2 AND EUPG3ANUM = @{var=numOperation} ;
+
+"
+        },
+        {
+          "type": "tsql",
+          "name": "Assert the querry results",
+          "description": "",
+          "script": "assert '@{var=DB_ZEUPG2A0}' == '4';"
+        }
+      ]
+    }
+  ]
+}
