@@ -11,7 +11,8 @@
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "CurrentDate=@{date=_today};
+          "scenario": "--Input Variables
+CurrentDate=@{date=_today};
 NumberOfPayments=1;
 Amount=100;
 PrvtId=FR22ZZZ000002;
@@ -25,19 +26,19 @@ CdtrNM=Mr Creditor-SDD1-C1;
 CdtrAcct=FR7620041010080000001234518;
 EndToEndId=E2EPGSCT-SC008-@{date=timestamp()};
 TxId=TXIDPGSCT-SC008-@{date=timestamp()};
-
 XML_File=;
 uploadPath=/data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/ISOREOP1;",
           "campaign": "",
-          "name": "",
+          "name": "Define Input Variables",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "SEPA_Sub_PG_Process_PGV30",
-          "stepName": "New",
+          "stepName": "PGV30 Generation and Uploading",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario generates and desposit the pacs.003.001.08.xml in the incoming directory (/data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/ISOREOP1/) on the server with the name API.PGV30.xml",
           "inputs": {
             "": "@{var=TxId}",
             "amount": "@{var=Amount}",
@@ -64,7 +65,8 @@ uploadPath=/data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/ISOREOP1;",
     {
       "type": "tswitch",
       "channel": "SAB",
-      "profile": "officer"
+      "profile": "officer",
+      "name": "Login into SAB Application"
     },
     {
       "type": "section",
@@ -127,12 +129,13 @@ It will pull the latest date from unix server  and update the same on SAB env.",
           "groupingSteps": [
             {
               "type": "tsetup",
-              "scenario": "Code_Flux=ISOREOP;
+              "scenario": "--Input Variables
+Code_Flux=ISOREOP;
 Selectionne=Oui;
 
 ",
               "campaign": "",
-              "name": "",
+              "name": "Define input variables",
               "file": ""
             },
             {
@@ -151,7 +154,7 @@ Selectionne=Oui;
             },
             {
               "type": "tpause",
-              "description": "",
+              "description": "Wait for file availability",
               "timeout": 10
             },
             {
@@ -171,14 +174,9 @@ Selectionne=Oui;
               "description": "Download files and assert the values in database",
               "groupingSteps": [
                 {
-                  "type": "tsql",
-                  "name": "Retrieve the Num Operation",
-                  "description": "Retrieve the Num Operation",
-                  "script": "DB_NumOperation=SELECT EUPG9ANUM FROM SABSTD.ZEUPG9A0 WHERE EUPG9ATYP = 'NUOPE' AND EUPG9ACRI = 'R0P' ;"
-                },
-                {
                   "type": "tsetup",
-                  "scenario": "File_Name=EUPED004P1;
+                  "scenario": "--Input Variables
+File_Name=EUPED004P1;
 File_Name1=MDTED001P1;
 File_Name2=PGFANOP1;",
                   "campaign": "",
@@ -186,12 +184,18 @@ File_Name2=PGFANOP1;",
                   "file": ""
                 },
                 {
+                  "type": "tsql",
+                  "name": "Retrieve the Num Operation",
+                  "description": "Retrieve the Num Operation",
+                  "script": "DB_NumOperation=SELECT EUPG9ANUM FROM SABSTD.ZEUPG9A0 WHERE EUPG9ATYP = 'NUOPE' AND EUPG9ACRI = 'R0P' ;"
+                },
+                {
                   "type": "subscenario",
                   "name": "FWK_Sub_Download_File_From_Server",
-                  "stepName": "EUPED004P1-Download file",
+                  "stepName": "EUPED004P1-Download Text File",
                   "application": "SAB",
                   "technicalGroup": "SAB",
-                  "parentDescription": "EUPED004P1-Download file",
+                  "parentDescription": "This subscenario downloads a text file naming EUPED004P1. It contains operation number and the transaction information which was present in the pacs.003.001.08 xml file uploaded on the server in the incoming directory.",
                   "inputs": {
                     "fichierPath": "OUT",
                     "file": "@{var=File_Name}",
@@ -203,10 +207,12 @@ File_Name2=PGFANOP1;",
                 {
                   "type": "subscenario",
                   "name": "FWK_Sub_Download_File_From_Server",
-                  "stepName": "MDTED001P1 - File Download",
+                  "stepName": "MDTED001P1 - Download Text File",
                   "application": "SAB",
                   "technicalGroup": "SAB",
-                  "parentDescription": "MDTED001P1 - File Download based on XML File name uploaded on server.",
+                  "parentDescription": "This subscenario downloads a text file naming MDTED001P1. It contains operation number and the transaction information.
+
+MDTED001P1 is used to notify relevant stakeholders about direct debit activities, helping streamline the process of handling payments in the financial ecosystem, especially in regions where direct debits are a significant method of payment (such as SEPA countries in Europe).",
                   "inputs": {
                     "fichierPath": "OUT",
                     "file": "@{var=File_Name1}",
@@ -218,10 +224,12 @@ File_Name2=PGFANOP1;",
                 {
                   "type": "subscenario",
                   "name": "FWK_Sub_Download_File_From_Server",
-                  "stepName": "PGFANOP1 - File Download",
+                  "stepName": "PGFANOP1 - Download Text File",
                   "application": "SAB",
                   "technicalGroup": "SAB",
-                  "parentDescription": "PGFANOP1 - File Download based on XML File name uploaded on server.",
+                  "parentDescription": "This subscenario downloads a text file naming PGFANOP1. It contains fichier and the transaction information.
+
+The PGFANOP1 message is specifically designed for use in automated payment systems and relates to the status or notification of a payment or financial transaction. It typically contains data related to the outcome or updates of a payment and helps facilitate the communication between involved parties (e.g., banks, payment processors, and clients).",
                   "inputs": {
                     "fichierPath": "OUT",
                     "file": "@{var=File_Name2}",
@@ -257,19 +265,20 @@ assert '@{var=DB_ZEUPG5A0}' == '6';
     },
     {
       "type": "section",
-      "name": "Processing of the operation - EU1",
+      "name": "EU1 8520 VALIDATION DES REMISES RECUES",
       "description": "Processing of the operation - EU1",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Code_Traitement=JOURB1;
+          "scenario": "--Input Variables
+Code_Traitement=JOURB1;
 Numero_d_option=8520;
 Option_Traiter_En_Batch=Oui;
 Periodicite_Controler=Non;
 
 ",
           "campaign": "",
-          "name": "Input Variables",
+          "name": "Define Input Variables",
           "file": ""
         },
         {
@@ -278,7 +287,7 @@ Periodicite_Controler=Non;
           "stepName": "8520 Batch Execution",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "8490 Batch Execution",
+          "parentDescription": "This sub-scenario executes batch 8520 EU1 VALIDATION DES REMISES RECUES for VALIDATION OF DISCOUNTS RECEIVED on SEPA direct debit payment, where Processing Code is JOURB1 i.e. it is a kind of operation perfomed on daily basis.",
           "inputs": {
             "code_Traitement": "@{var=Code_Traitement}",
             "numero_D_Option": "@{var=Numero_d_option}",
@@ -311,7 +320,7 @@ assert '@{var=ZEUPG1C0_EU1_DB}' == '1';"
     },
     {
       "type": "section",
-      "name": "Accounting of the operation - EU2",
+      "name": "EU2 8530 COMPTABILITÉ ECHEANCES RETOUR",
       "description": "Accounting of the operation - EU2",
       "groupingSteps": [
         {
@@ -343,7 +352,7 @@ Periodicite_Controler=Non;
         },
         {
           "type": "tpause",
-          "description": "",
+          "description": "Wait for batch execution",
           "timeout": 10
         },
         {
@@ -384,9 +393,12 @@ assert '@{var=ZEUPG1C0_EU2_DB}' == '1';"
             {
               "type": "subscenario",
               "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "EUPED006P1- File Download",
+              "stepName": "EUPED006P1-Download Text File",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "This subscenario downloads a text file naming EUPED006P1.
+
+EUPED006P1 message serves as an error notification for direct debits, ensuring transparency in payment processing and enabling institutions to resolve issues or take appropriate actions when transactions are rejected or returned.",
               "inputs": {
                 "fichierPath": "OUT",
                 "fileIdentifier_Name": "N",
