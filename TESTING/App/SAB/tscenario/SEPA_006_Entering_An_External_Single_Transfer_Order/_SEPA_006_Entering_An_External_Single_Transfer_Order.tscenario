@@ -311,7 +311,7 @@ Path=;"
                   "type": "txmlvalidator",
                   "name": "Validate generated XML with XSD",
                   "xmlFile": "@{var=Path}",
-                  "xsdFile": "C:/gitRepo/sab-automation/TESTING/Extension/xsd/FIToFICustomerCreditTransferV08.xsd",
+                  "xsdFile": "C:\\Git_Repository\\sab-automation\\TESTING\\Extension\\xsd\\FIToFICustomerCreditTransferV08.xsd",
                   "variableResult": "XML_Validation_Status"
                 },
                 {
@@ -340,6 +340,9 @@ Nature_d_operation=EXT;
 Code_Rejet_Interne=RC01;
 Type_D_erreur=Banque;
 Selectionne=Oui;
+
+--Outgoing Variable
+RecallOperation=;
 ",
           "campaign": "",
           "name": "Define Input Variables",
@@ -359,7 +362,9 @@ Selectionne=Oui;
             "selectionne": "@{var=Selectionne}",
             "type_D_erreur": "@{var=Type_D_erreur}"
           },
-          "outputs": {}
+          "outputs": {
+            "recallOperation": "RecallOperation"
+          }
         }
       ]
     },
@@ -407,7 +412,7 @@ OutputFileName=;
               "type": "tsql",
               "name": "EU4 8495 ENVOI",
               "description": "EU4 8495 ENVOI",
-              "script": "ZEUPH2A0_DB = SELECT COUNT(*) FROM SABSTD.ZEUPH2A0, SABSTD.ZEUPG3C0 WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = 'A3V' AND EUPH2ACOP = EUPG3COPE AND EUPH2ANUM = '@{var=NumOperation}' AND EUPH2AEVE = 'ENVOYE' AND EUPH2ACTA = 3 AND EUPG3CREM = EUPH2AREM AND EUPG3CETA = 1 ;
+              "script": "ZEUPH2A0_DB = SELECT COUNT(*) FROM SABSTD.ZEUPH2A0, SABSTD.ZEUPG3C0 WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = 'A3V' AND EUPH2ACOP = EUPG3COPE AND EUPH2ANUM = '@{var=RecallOperation}' AND EUPH2AEVE = 'ENVOYE' AND EUPH2ACTA = 3 AND EUPG3CREM = EUPH2AREM AND EUPG3CETA = 1 ;
 
 assert '@{var=ZEUPH2A0_DB}' == '1';
 "
@@ -457,18 +462,18 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
               "type": "tsql",
               "name": "Get the XML File name from Database generated against Num d Operation",
               "description": "Get the XML File name from Database generated against Num d Operation",
-              "script": "XMLFileName= select EUPG3CRF1 from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = 'A0V' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 1 ;
+              "script": "XMLFileName= select EUPG3CRF1 from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = 'A3V' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=RecallOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 1 ;
 Path=;"
             },
             {
               "type": "subscenario",
               "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "PCAS8 - File Download",
+              "stepName": "CAMT56 - File Download",
               "application": "SAB",
               "technicalGroup": "SAB",
               "parentDescription": "This subscenario aims to download file PCAS8 (generated xml file).",
               "inputs": {
-                "fichierFolderName": "ISOALOPT",
+                "fichierFolderName": "ISOALLE6",
                 "fichierPath": "IN",
                 "numOperation": "@{var=DB_NumOPeration}",
                 "outputFileName": "@{var=XMLFileName}"
@@ -482,14 +487,14 @@ Path=;"
               "name": "Validate generated XML with XSD",
               "description": "Validate generated XML with XSD",
               "xmlFile": "@{var=Path}",
-              "xsdFile": "C:/gitRepo/sab-automation/TESTING/Extension/xsd/FIToFICustomerCreditTransferV08.xsd",
-              "variableResult": "XML_Validation_Status"
+              "xsdFile": "C:\\Git_Repository\\sab-automation\\TESTING\\Extension\\xsd\\FIToFIPaymentCancellationRequestV08.xsd",
+              "variableResult": "Return_XML_Validation_Status"
             },
             {
               "type": "tsql",
               "name": "Assert XML Validation Status",
               "description": "Assert XML Validation Status",
-              "script": "assert '@{var=XML_Validation_Status}' == 'Success'",
+              "script": "assert '@{var=Return_XML_Validation_Status}' == 'Success'",
               "variableResult": "XML_Validation_Status"
             }
           ]
@@ -539,7 +544,7 @@ File=EUPED008P1;
               "type": "tsql",
               "name": "EU5 8497",
               "description": "EU5 8497",
-              "script": "ZEUPH2A0_DB = SELECT COUNT(*) FROM SABSTD.ZEUPH2A0, SABSTD.ZEUPG3C0 WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = 'A3V' AND EUPH2ACOP = EUPG3COPE AND EUPH2ANUM = '@{var=NumOperation}' AND EUPH2AEVE = 'ENVOYE' AND EUPH2ACTA = 3 AND EUPG3CREM = EUPH2AREM AND EUPG3CETA = 2 ;
+              "script": "ZEUPH2A0_DB = SELECT COUNT(*) FROM SABSTD.ZEUPH2A0, SABSTD.ZEUPG3C0 WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = 'A3V' AND EUPH2ACOP = EUPG3COPE AND EUPH2ANUM = '@{var=RecallOperation}' AND EUPH2AEVE = 'ENVOYE' AND EUPH2ACTA = 3 AND EUPG3CREM = EUPH2AREM AND EUPG3CETA = 2 ;
 
 assert '@{var=ZEUPH2A0_DB}' == '1';
 "
