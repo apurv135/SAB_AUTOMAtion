@@ -2,6 +2,67 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "This scenario aims to integrate a file providing mixed pain.008.01.08 (SDD) followed by validating mandates and operation, processing, accouting and then processing of the internal operation.
+
+It includes 5 steps:
+Step 1 : Flow integration
+a. Deposit the pain.008.01.08.xml file in the incoming directory « /data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLI6/.
+b. PLATEFORME DE GESTION DES FLUX -> MENU GESTION PGF -> Intégration d’un flux entrant
+c. Entry \"MLTCLI6\" in the filed “Code flux”. Check the line with the column “Code flux” = “MLTCLI6”. Click on the button “Demande de prise en charge\". The column “Sélectionné” displays the value “Oui”. Click on the button “Valider”.
+d. Click on the button “Confirmer la validation”.
+e. Check the end of the processing via SQL query. Retrieve the operation number “nnnnnnnnn” for checks via SQL query. Check the end of the processing via SQL query. 
+f. Verifying that the operation is write on EUPED011P1 edition with the number nnnnnnnnn. Checking the generation of the outgoing flow on the PGFANOP1 edition. Generating the file MDTED001P1 with reference mandat
+
+Step 2 : Validatation of the mandates and operation
+a. MENU MANDAT --> MENU DE GESTION MANDAT --> Gestion des mandats créanciers MDT
+b. To validate the mandates, use reference mandat in MDTED001P1 file. Enter “Identifiant du créancier” and “Référence du mandat\" Click on « Soumettre » button. Select « Oui” on combo box “Validité du mandat vérifiée ». Click on « Valider » button.
+c. Now validate the operation MENU SEPA --> MENU DE GESTION SEPA --> Modification des remises EUP
+d. Entry “A0P” in field “Code opération”. Entry « nnnnnnnnn » in field “Numéro d’opération ». This number will change with each test. Click on « Soumettre » button. Click on « Détails » button. Click on « Enregistrer » button.
+e. MENU SEPA  MENU DE GESTION SEPA  Validation des remises EUP 
+f. Entry “A0P” in field “Code opération”. Entry « nnnnnnnnn » in field “Numéro d’opération ». This number will change with each test. Click on « Soumettre » button. Check the line. Click on the button “Sélectionner ». The column “Sélectionné” displays the value “Oui”. Click on the button “Valider”.
+g. Check the end of the processing via SQL query. 
+
+Step 3 : Processing of the operation
+a. MENU ORDONNANCEUR EXPLOITATION -> MENU ORDONNANCEUR – GESTION -> Lancement d’une opération d’exploitation
+b. Launching the scheduler tasks « EU3 – PREPARATION ENVOI EUP ». This processing allows you to process validated operations with the good status and date.
+c. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
+d. Entry “8490” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on « Soumettre button.
+e. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. Verifying that the operation is write on EUPED005P1 edition with the number nnnnnnnnn.
+f. MENU ORDONNANCEUR EXPLOITATION -> MENU ORDONNANCEUR – GESTION -> Lancement d’une opération d’exploitation
+g. Launching the scheduler tasks « EU4 – ENVOI EUP ». This processing allows the sending of external operations prepared by the EU3 task.
+h. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
+i. Entry “8495” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on « Soumettre »button.
+j. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. Verifying that the operation is write on EUPED010P1 edition with the number nnnnnnnnn. Checking the generation of the outgoing flow on the PGFANOP1 edition. Generating the file A0V-000001472-1250205 in the directory given in PGFANOP1 i.e. /data/sab/sabcore/SABSTD/fichiers_externes/EUP/ALL/ISOALLE6
+k. Validation of the flow generated via the EPC .xsd
+
+Step 4 : Accounting of the operation
+a. MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
+b. Launching the scheduler tasks « EU5 – VALIDATION ENVOI EUP ». This processing allows the validation of sending the file and the global accounting of the file to be carried out.
+c. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
+d. Entry “8497” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on Soumettre button.
+e. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. Checking flow support (bank remittance) on EUPED008P1 edition. Modification the environment date with the accounting date to be able to account the operation. 
+f. Enter the EUPG3CSEA value returned by the SQL query in the “Date de traitement comptable” field. Click on « Valider button.
+g. MENU ORDONNANCEUR EXPLOITATION -> MENU ORDONNANCEUR – GESTION -> Lancement d’une opération d’exploitation
+h. Launching the scheduler tasks « EU6 – COMPTABILITÉ ÉCHÉANCES ALLER EUP ». 
+i. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
+j. Entry “8500” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on Soumettre button.
+k. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. 
+l. Checking flow support (bank remittance) on EUPED008P3 edition
+m. Checking flow support (bank remittance) on EUPED014P1 edition
+n. Modification of the environment date with the accounting date to be able to system date.
+o. Enter the TODAYDATE value returned by the SQL query in the “Date de traitement comptable” field. Click on « Valider » button.
+
+Step 5 : Processing of the internal operation
+a. MENU ORDONNANCEUR EXPLOITATION -> MENU ORDONNANCEUR – GESTION -> Lancement d’une opération d’exploitation
+b. Launching the scheduler tasks « EU1 – VALIDATION DES REMISES RECUES EUP ». This processing allows the validation of the internal operation.
+c. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
+d. Entry “8520” in field “Numéro d’option”. Select \"Non” on combo box “Périodicité à contrôler\". Select \"Oui” on combo box “Option à traiter en batch\". Click on \"Soumettre\" button. 
+e. Now run the SQL checks when processing is complete.
+f. MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
+g. Launching the scheduler tasks \"EU2 – COMPTABILITÉ ÉCHÉANCES RETOUR EUP\". This processing allows the accounting of the internal operation.
+h. Entry “JOURB1” in field “Code traitement”. Click on « S
+
+",
   "versionNumber": 2,
   "steps": [
     {
@@ -35,7 +96,7 @@ FormattedDate=@{date=convertfromto($CurrentDate,input,output)};
 
 Upload_Path=/data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6;",
           "campaign": "",
-          "name": "",
+          "name": "Input Variables",
           "file": ""
         },
         {
@@ -44,6 +105,7 @@ Upload_Path=/data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6;",
           "stepName": "New",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario generates API.PGV31.xml file and desposit it in the incoming directory \"/data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6\" on the server.",
           "inputs": {
             "[dbtrAcct]": "[DbtrAcct]",
             "[dbtrAgt]": "[DbtrAgt]",
@@ -73,12 +135,14 @@ Upload_Path=/data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6;",
     {
       "type": "tswitch",
       "channel": "SAB",
-      "profile": "officer"
+      "profile": "officer",
+      "name": "Login to SAB application"
     },
     {
       "type": "section",
       "name": "Flow Integration",
-      "description": "",
+      "description": "PLATEFORME DE GESTION DES FLUX -> MENU GESTION PGF -> Intégration d’un flux entrant
+",
       "groupingSteps": [
         {
           "type": "section",
@@ -91,6 +155,7 @@ Upload_Path=/data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6;",
               "stepName": "New",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "This subscenario will change the agence value.",
               "inputs": {},
               "outputs": {}
             }
@@ -114,6 +179,8 @@ Upload_Path=/data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6;",
               "stepName": "New",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server and update the same on SAB env.",
               "inputs": {},
               "outputs": {}
             }
@@ -138,6 +205,7 @@ Selectionne=Oui;",
               "stepName": "Validate the incoming SCT file - PAIN8",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "This subscenario validates the incoming SCT file - pain.008.01.08.xml in order to ensure compliance with SEPA standards and reduce errors during payment initiation.",
               "inputs": {
                 "code_Flux": "@{var=Code_Flux}",
                 "fichier": "@{var=XML_File}",
@@ -156,6 +224,7 @@ Selectionne=Oui;",
               "stepName": "New",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "The aim of this scenario is to check that an operation is correctly executed after batch execution. For that purpose, table SABSTD.ZMNUTRT0 is scanned for a specific operation reference 0020565.",
               "inputs": {
                 "numero_D_Option": "0020565"
               },
@@ -198,7 +267,7 @@ ttool.print(DB_NumOPeration_Plus1);"
                   "stepName": "EUPED011P1-Download file",
                   "application": "SAB",
                   "technicalGroup": "SAB",
-                  "parentDescription": "EUPED011P1-Download file",
+                  "parentDescription": "EUPED011P1-Download file. It contains Operation number and the transaction information which was present in the pain.001.01.09 xml file uploaded on the server in the incoming directory.",
                   "inputs": {
                     "fichierPath": "OUT",
                     "file": "@{var=File_Name}",
@@ -228,6 +297,7 @@ ttool.print(DB_NumOPeration_Plus1);"
                   "stepName": "MDTED001P1 - File Download",
                   "application": "SAB",
                   "technicalGroup": "SAB",
+                  "parentDescription": "This subsceanrio downlaods MDTED001P1 file. It should contain the four unique reference mandats .",
                   "inputs": {
                     "fichierPath": "OUT",
                     "file": "@{var=File_Name2}",
@@ -258,7 +328,7 @@ ttool.print(DB_NumOPeration_Plus1);"
     {
       "type": "section",
       "name": "Validatation of the mandates and operation",
-      "description": "",
+      "description": "Validatation of the mandates and operation",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -268,7 +338,7 @@ Selectionne=Oui;
 
 ",
           "campaign": "",
-          "name": "",
+          "name": "Input Variables",
           "file": ""
         },
         {
@@ -290,6 +360,7 @@ Selectionne=Oui;
                   "stepName": "New",
                   "application": "SAB",
                   "technicalGroup": "SAB",
+                  "parentDescription": "This subscenario aims to validate the mandates and operation generated in MDTED001P1 file.",
                   "inputs": {
                     "identifiant_du_Creancier": "@{var=Identifiant_du_creancier}",
                     "reference": "@{var=Reference_du_Mandat}"
@@ -303,7 +374,7 @@ Selectionne=Oui;
         {
           "type": "section",
           "name": "Validation of operation",
-          "description": "",
+          "description": "MENU MANDAT > MENU DE GESTION MANDAT > Gestion des mandats créanciers MDT",
           "groupingSteps": [
             {
               "type": "subscenario",
@@ -311,6 +382,7 @@ Selectionne=Oui;
               "stepName": "New",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "This subsceanrio is checking and saving deatils based on Numero d option in EUPED011P1 file",
               "inputs": {
                 "codeOperation": "@{var=Code_operation}",
                 "numOperation": "@{var=DB_NumOperation}"
@@ -323,6 +395,7 @@ Selectionne=Oui;
               "stepName": "New",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "This is to validated the operation MENU SEPA -> MENU DE GESTION SEPA -> Modification des remises EUP",
               "inputs": {
                 "codeOperation": "@{var=Code_operation}",
                 "numOperation": "@{var=DB_NumOperation}",
@@ -337,12 +410,12 @@ Selectionne=Oui;
     {
       "type": "section",
       "name": "Processing of the operation",
-      "description": "",
+      "description": "Processing of the operation",
       "groupingSteps": [
         {
           "type": "section",
           "name": "EU3 8490 PREPARATION ENVOI",
-          "description": "",
+          "description": "Scheduler Task- « EU3 – PREPARATION ENVOI EUP »",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -445,7 +518,7 @@ SELECT COUNT(*) FROM SABSTD.ZEUPG1C0, SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0 , SABSTD.
         {
           "type": "section",
           "name": "EU4 8495 ENVOI",
-          "description": "",
+          "description": "Scheduler Task « EU4 – ENVOI EUP »",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -521,7 +594,7 @@ ttool.print(DB_NumOPeration_Plus1);"
               "type": "tshell",
               "name": "Retrieving the Latest File generated - PGFANOP1_*.txt",
               "description": "This Process will get the latest file generated with name starting with PGFANOP1_%.txt",
-              "command": "find /data/sab/sabcore/prints/PRT01 -type f -name \"PGFANOP1_*.txt\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
+              "command": "find @{config=server.bes.path.fichier.out} -type f -name \"PGFANOP1_*.txt\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
               "variableResult": "Status",
               "serverName": "bes",
               "stdOutVariable": "PGFileName"
@@ -580,12 +653,12 @@ ttool.print(DB_NumOPeration_Plus1);"
     {
       "type": "section",
       "name": "Accounting of the operation",
-      "description": "",
+      "description": "Accounting of the operation",
       "groupingSteps": [
         {
           "type": "section",
           "name": "EU5 8497 VALIDATION ENVOI",
-          "description": "",
+          "description": "Scheduler task « EU5 – VALIDATION ENVOI EUP »",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -647,7 +720,7 @@ assert '@{var=ZEUPH2A0_DB}' == '3';
         {
           "type": "section",
           "name": "EU6 8500 COMPTABILITÉ ÉCHÉANCES ALLER",
-          "description": "",
+          "description": "Scheduler task  « EU6 – COMPTABILITÉ ÉCHÉANCES ALLER EUP »",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -731,7 +804,7 @@ assert '@{var=ZSCHCRE0_DB}' == '6';"
     {
       "type": "section",
       "name": "Processing of the internal operation",
-      "description": "",
+      "description": "Processing of the internal operation",
       "groupingSteps": [
         {
           "type": "section",
