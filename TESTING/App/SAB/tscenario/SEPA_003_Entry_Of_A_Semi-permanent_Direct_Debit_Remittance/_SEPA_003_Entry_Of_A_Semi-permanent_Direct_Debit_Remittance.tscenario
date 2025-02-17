@@ -62,6 +62,7 @@ o. Enter the TODAYDATE value returned by the SQL query in the “Date de traitem
           "stepName": "Changement_Agence",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario will change the agence value.",
           "inputs": {},
           "outputs": {}
         }
@@ -78,6 +79,8 @@ o. Enter the TODAYDATE value returned by the SQL query in the “Date de traitem
           "stepName": "Consultation_Date_Compatable",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server and update the same on SAB env.",
           "inputs": {},
           "outputs": {
             "year": "Year",
@@ -122,7 +125,6 @@ Destinataire_IBAN3=20041010080000001234518;
 BIC3=PSSTFRPPMAR;
 Nom3=DEBTOR THREE;
 Libelle3=LABEL THREE;
-tdate = @{date=_today};
 
 
 
@@ -138,6 +140,7 @@ tdate = @{date=_today};
           "stepName": "Saisie_Des_Remises_EUP",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario aims to create a transaction of type  semi-permanent direct debit remittance where Code Operation is \"A0P\" and \"Nature of Operation is LSP\"",
           "inputs": {
             "bic1": "@{var=BIC1}",
             "bic2": "@{var=BIC2}",
@@ -188,7 +191,7 @@ tdate = @{date=_today};
         {
           "type": "section",
           "name": "EU3",
-          "description": "",
+          "description": "Scheduler Task- « EU3 – PREPARATION ENVOI EUP »",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -248,7 +251,7 @@ assert '@{var=ZEUPH2A0_DB}' == '1' "
         {
           "type": "section",
           "name": "EU4",
-          "description": "",
+          "description": "Scheduler Task « EU4 – ENVOI EUP »",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -320,7 +323,7 @@ ttool.print(DB_NumOPeration_Plus1);"
               "type": "tshell",
               "name": "Retrieving the Latest File generated - PGFANOP1_*.txt",
               "description": "This Process will get the latest file generated with name starting with PGFANOP1_%.txt",
-              "command": "find /data/sab/sabcore/prints/PRT01 -type f -name \"PGFANOP1_*.txt\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
+              "command": "find @{config=server.bes.path.fichier.out} -type f -name \"PGFANOP1_*.txt\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
               "variableResult": "Status",
               "serverName": "bes",
               "stdOutVariable": "PGFileName"
@@ -392,7 +395,7 @@ Path=;"
         {
           "type": "section",
           "name": "EU5",
-          "description": "",
+          "description": "Scheduler task « EU5 – VALIDATION ENVOI EUP »",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -455,7 +458,7 @@ assert '@{var=ZEUPH2A0_DB}' == '3';
         {
           "type": "section",
           "name": "EU6",
-          "description": "",
+          "description": "Scheduler task  « EU6 – COMPTABILITÉ ÉCHÉANCES ALLER EUP »",
           "groupingSteps": [
             {
               "type": "tsetup",
