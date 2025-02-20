@@ -120,6 +120,49 @@ DB_NumOPeration=;
           "file": ""
         },
         {
+          "type": "tsoap",
+          "name": "Get_Current_Balance_By_Account",
+          "description": "getCurrentBalanceByAccount",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "sab",
+            "name": "AccountKeepingService"
+          },
+          "binding": {
+            "binding": "AccountKeepingPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getCurrentBalanceByAccount"
+          }
+        },
+        {
+          "type": "if",
+          "name": "My Statement",
+          "condition": "'@{var=accountBalance}' < '5000'",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CHG_Sub_Add_Money",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "compte": "@{var=Compte}",
+                "montant": "5000"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
           "type": "subscenario",
           "name": "SEPA_Sub_Saisie_Des_Ordres_EUP",
           "stepName": "New",
