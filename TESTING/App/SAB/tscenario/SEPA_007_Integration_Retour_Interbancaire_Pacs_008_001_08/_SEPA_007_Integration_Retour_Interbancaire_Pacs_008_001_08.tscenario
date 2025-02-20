@@ -2,6 +2,44 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "SEPA scenario 007 - Intégration retour interbancaire pacs.008.001.08 (SCT)
+
+Step 1 : Flow integration
+Deposit the pacs.008.01.08.xml file in the incoming directory « /data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/ISOREOP1/ ».
+PLATEFORME DE GESTION DES FLUX  MENU GESTION PGF  Intégration d’un flux entrant
+
+Screen 1
+Entry « ISOREOP » in the filed “Code flux”.
+Check the line with the column “Code flux” = “ISOREOP”.
+Click on the button “Demande de prise en charge ».
+The column “Sélectionné” displays the value “Oui”.
+Click on the button “Valider”
+
+Screen 2
+Click on the button “Confirmer la validation”
+The following SQL checks should only be done when processing is complete.
+Download files 
+-> EUPED004P1 
+-> PGFANOP1
+
+Step 2 : Processing of the operation
+MENU ORDONNANCEUR EXPLOITATION -> MENU ORDONNANCEUR – GESTION -> Lancement d’une opération d’exploitation
+Launching the scheduler tasks « EU1 – VALIDATION DES REMISES RECUES EUP. >>
+c) Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button. Entry “8520” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on « Soumettre » button.
+d) SQL query to confirm the end of the processing.
+
+Step3: Accounting of the operation
+
+Launching the scheduler tasks « EU2 – COMPTABILITÉ ÉCHÉANCES RETOUR EUP ».
+a) Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button. Entry “8530” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on « Soumettre » button.
+b) SQL query to confirm the end of the processing.
+c) EUPED006P1- File Download
+
+
+
+
+
+",
   "versionNumber": 2,
   "steps": [
     {
@@ -38,9 +76,10 @@ XML_File=;
         {
           "type": "subscenario",
           "name": "SEPA_Sub_PG_Process_PGV10",
-          "stepName": "New",
+          "stepName": "Create XML and upload the pacs.008.01.08.xml",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "Deposit the pacs.008.01.08.xml file in the incoming directory -- « /data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/ISOREOP1/ ».",
           "inputs": {
             "amount": "@{var=Amount}",
             "cdtrAcct": "@{var=CdtrAcct}",
@@ -162,6 +201,7 @@ Selectionne=Oui;
               "stepName": "Loop until Query execute to get correct results based on Num d Operation",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "Get correct results based on Num d Operation",
               "inputs": {
                 "numero_D_Option": "0020565"
               },
@@ -274,7 +314,7 @@ Periodicite_Controler=Non;
           "stepName": "8520 Batch Execution",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "8490 Batch Execution",
+          "parentDescription": "8520 Batch Execution",
           "inputs": {
             "code_Traitement": "@{var=Code_Traitement}",
             "numero_D_Option": "@{var=Numero_d_option}",
@@ -334,7 +374,7 @@ Periodicite_Controler=Non;
           "stepName": "8530 Batch Execution",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "8490 Batch Execution",
+          "parentDescription": "8430 Batch Execution",
           "inputs": {
             "code_Traitement": "@{var=Code_Traitement}",
             "numero_D_Option": "@{var=Numero_d_option}",
@@ -383,7 +423,15 @@ assert '@{var=ZEUPG1C0_EU2_DB}' == '1';"
               "command": "find /data/sab/sabcore/prints/PRT01 -type f -name \"EUPED006P1_*.txt\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
               "variableResult": "Status",
               "serverName": "bes",
-              "stdOutVariable": "Accounting_File"
+              "stdOutVariable": "Accounting_File",
+              "disabled": true
+            },
+            {
+              "type": "tsetup",
+              "scenario": "AccountFile_Name=EUPED006P1;",
+              "campaign": "",
+              "name": "Name of file to be downloaded ",
+              "file": ""
             },
             {
               "type": "subscenario",
@@ -393,7 +441,9 @@ assert '@{var=ZEUPG1C0_EU2_DB}' == '1';"
               "technicalGroup": "SAB",
               "inputs": {
                 "fichierPath": "OUT",
-                "fileIdentifier_Name": "N",
+                "file": "@{var=AccountFile_Name}",
+                "fileIdentifier_Name": "Y",
+                "numOperation": "@{var=DB_NumOperation}",
                 "outputFileName": "@{var=Accounting_File}"
               },
               "outputs": {}
