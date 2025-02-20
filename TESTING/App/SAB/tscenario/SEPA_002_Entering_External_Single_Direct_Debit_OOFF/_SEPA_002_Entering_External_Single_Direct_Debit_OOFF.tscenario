@@ -83,6 +83,74 @@ CurrentDate=;",
     },
     {
       "type": "section",
+      "name": "Check Account Balance and Add Money",
+      "description": "Checking the balance of the account and of required add money into it.",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Compte=010000149CA;
+AccountBalance=;
+
+",
+          "campaign": "",
+          "name": "Input Variables",
+          "file": ""
+        },
+        {
+          "type": "tsoap",
+          "name": "Get_Current_Balance_By_Account",
+          "description": "getCurrentBalanceByAccount",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "sab",
+            "name": "AccountKeepingService"
+          },
+          "binding": {
+            "binding": "AccountKeepingPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getCurrentBalanceByAccount"
+          }
+        },
+        {
+          "type": "tjython",
+          "name": "New",
+          "description": "",
+          "script": "AccountBalance=float(ttool.getVariable('accountBalance'))*(-1);
+ttool.setVariable('AccountBalance',str(AccountBalance));
+ttool.print(AccountBalance);"
+        },
+        {
+          "type": "if",
+          "name": "If balance is less than 200, add money",
+          "condition": "'@{var=AccountBalance}' < '200'",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CHG_Sub_Add_Money",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "compte": "@{var=Compte}",
+                "montant": "5000"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Change Agency",
       "description": "",
       "groupingSteps": [
@@ -113,7 +181,6 @@ CurrentDate=;",
               "scenario": "--Input Variables
 Code_Operation = A0P;
 Nature_D_Operation = EXT;
-Compte = 010000149CA;
 Identifiant_Creancier = FR04ZZZ243117;
 Montant = 16,00;
 BusinessDate = @{date=_today};

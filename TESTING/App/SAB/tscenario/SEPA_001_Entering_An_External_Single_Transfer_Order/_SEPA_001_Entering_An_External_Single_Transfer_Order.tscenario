@@ -50,23 +50,6 @@ o. Enter the TODAYDATE value returned by the SQL query in the “Date de traitem
     },
     {
       "type": "section",
-      "name": "Changement Agence",
-      "description": "Change of Agence",
-      "groupingSteps": [
-        {
-          "type": "subscenario",
-          "name": "CHG_Sub_Changement_Agence",
-          "stepName": "Changement Agence",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario will change the agence value",
-          "inputs": {},
-          "outputs": {}
-        }
-      ]
-    },
-    {
-      "type": "section",
       "name": "Consultation_Date_Compatable",
       "description": "Consultation_Date_Compatable",
       "groupingSteps": [
@@ -98,22 +81,14 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     },
     {
       "type": "section",
-      "name": "Entering the operation",
-      "description": "Entering the operation",
+      "name": "Check Account Balance and Add Money",
+      "description": "Checking the balance of the account and of required add money into it.",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Code_Operation=A0V;
-Nature_d_operation=EXT;
-Compte=010000149CA;
-Montant=15,00;
-Destinataire_Pays=DE;
-Destinataire_Chiffre=28;
-Destinataire_IBAN=100196100000000001;
-Code_BIC=AKBKDEFFXXX;
-Nom=MAITRE DUMAS;
+          "scenario": "Compte=010000149CA;
+AccountBalance=;
 
-DB_NumOPeration=;
 ",
           "campaign": "",
           "name": "Input Variables",
@@ -144,9 +119,17 @@ DB_NumOPeration=;
           }
         },
         {
+          "type": "tjython",
+          "name": "New",
+          "description": "",
+          "script": "AccountBalance=float(ttool.getVariable('accountBalance'))*(-1);
+ttool.setVariable('AccountBalance',str(AccountBalance));
+ttool.print(AccountBalance);"
+        },
+        {
           "type": "if",
-          "name": "My Statement",
-          "condition": "'@{var=accountBalance}' < '5000'",
+          "name": "If balance is less than 200, add money",
+          "condition": "'@{var=AccountBalance}' < '200'",
           "groupingSteps": [
             {
               "type": "subscenario",
@@ -161,6 +144,47 @@ DB_NumOPeration=;
               "outputs": {}
             }
           ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Changement Agence",
+      "description": "Change of Agence",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Changement_Agence",
+          "stepName": "Changement Agence",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario will change the agence value",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Entering the operation",
+      "description": "Entering the operation",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Code_Operation=A0V;
+Nature_d_operation=EXT;
+Montant=15,00;
+Destinataire_Pays=DE;
+Destinataire_Chiffre=28;
+Destinataire_IBAN=100196100000000001;
+Code_BIC=AKBKDEFFXXX;
+Nom=MAITRE DUMAS;
+
+DB_NumOPeration=;
+",
+          "campaign": "",
+          "name": "Input Variables",
+          "file": ""
         },
         {
           "type": "subscenario",

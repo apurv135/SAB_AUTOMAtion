@@ -38,23 +38,6 @@ e. Now run the SQL checks when processing is complete. SQL query to confirm the 
     },
     {
       "type": "section",
-      "name": "Changement Agence",
-      "description": "Change of Agence",
-      "groupingSteps": [
-        {
-          "type": "subscenario",
-          "name": "CHG_Sub_Changement_Agence",
-          "stepName": "Changement Agence",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario will change the agence value",
-          "inputs": {},
-          "outputs": {}
-        }
-      ]
-    },
-    {
-      "type": "section",
       "name": "Consultation_Date_Compatable",
       "description": "Consultation_Date_Compatable",
       "groupingSteps": [
@@ -86,6 +69,91 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     },
     {
       "type": "section",
+      "name": "Check Account Balance and Add Money",
+      "description": "Checking the balance of the account and of required add money into it.",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Compte=010000149CA;
+AccountBalance=;
+
+",
+          "campaign": "",
+          "name": "Input Variables",
+          "file": ""
+        },
+        {
+          "type": "tsoap",
+          "name": "Get_Current_Balance_By_Account",
+          "description": "getCurrentBalanceByAccount",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "sab",
+            "name": "AccountKeepingService"
+          },
+          "binding": {
+            "binding": "AccountKeepingPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getCurrentBalanceByAccount"
+          }
+        },
+        {
+          "type": "tjython",
+          "name": "New",
+          "description": "",
+          "script": "AccountBalance=float(ttool.getVariable('accountBalance'))*(-1);
+ttool.setVariable('AccountBalance',str(AccountBalance));
+ttool.print(AccountBalance);"
+        },
+        {
+          "type": "if",
+          "name": "If balance is less than 200, add money",
+          "condition": "'@{var=AccountBalance}' < '200'",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CHG_Sub_Add_Money",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "compte": "@{var=Compte}",
+                "montant": "5000"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Changement Agence",
+      "description": "Change of Agence",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Changement_Agence",
+          "stepName": "Changement Agence",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario will change the agence value",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Creation of Outgoing Payment",
       "description": "Creation of Outgoing Payment",
       "groupingSteps": [
@@ -98,7 +166,6 @@ It will pull the latest date from unix server  and update the same on SAB env.",
               "type": "tsetup",
               "scenario": "Code_Operation=A0V;
 Nature_d_operation=EXT;
-Compte=010000149CA;
 Montant=15,00;
 Destinataire_Pays=DE;
 Destinataire_Chiffre=28;
