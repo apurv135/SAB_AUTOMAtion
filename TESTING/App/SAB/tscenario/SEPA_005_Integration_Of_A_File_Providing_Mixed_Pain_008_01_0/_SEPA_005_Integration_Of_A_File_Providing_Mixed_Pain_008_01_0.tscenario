@@ -257,7 +257,7 @@ DB_NumOPeration_Plus1=;",
                 },
                 {
                   "type": "tjython",
-                  "name": "New",
+                  "name": "Incrementing NumOperation value by 1",
                   "description": "",
                   "script": "DB_NumOPeration_Plus1=int(ttool.getVariable('DB_NumOperation'))+1;
 ttool.setVariable('DB_NumOPeration_Plus1',str(DB_NumOPeration_Plus1));
@@ -337,7 +337,7 @@ ttool.print(DB_NumOPeration_Plus1);"
           "scenario": "Identifiant_du_creancier=FR04ZZZ243117;
 Code_operation=A0P;
 Selectionne=Oui;
-
+NOp=00000@{var=DB_NumOperation};
 ",
           "campaign": "",
           "name": "Input Variables",
@@ -400,6 +400,7 @@ Selectionne=Oui;
               "parentDescription": "This is to validated the operation MENU SEPA -> MENU DE GESTION SEPA -> Modification des remises EUP",
               "inputs": {
                 "codeOperation": "@{var=Code_operation}",
+                "nOp": "@{var=NOp}",
                 "numOperation": "@{var=DB_NumOperation}",
                 "selectionne": "@{var=Selectionne}"
               },
@@ -569,14 +570,6 @@ assert '@{var=ZEUPH2A0_DB}' == '3';
 "
             },
             {
-              "type": "tjython",
-              "name": "Incrementing NumOperation value by 1",
-              "description": "",
-              "script": "DB_NumOPeration_Plus1=int(ttool.getVariable('DB_NumOPeration'))+1;
-ttool.setVariable('DB_NumOPeration_Plus1',str(DB_NumOPeration_Plus1));
-ttool.print(DB_NumOPeration_Plus1);"
-            },
-            {
               "type": "subscenario",
               "name": "FWK_Sub_Download_File_From_Server",
               "stepName": "Download file EUPED010P1",
@@ -621,7 +614,7 @@ ttool.print(DB_NumOPeration_Plus1);"
               "type": "tsql",
               "name": "Get the XML File name from Database generated against Num d Operation",
               "description": "Get the XML File name from Database generated against Num d Operation",
-              "script": "XMLFileName= select EUPG3CRF1 from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_operation}' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=DB_NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 1 ;
+              "script": "XMLFileName= select EUPG3CRF1 from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_operation}' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=DB_NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CETA = 1;
 "
             },
             {
