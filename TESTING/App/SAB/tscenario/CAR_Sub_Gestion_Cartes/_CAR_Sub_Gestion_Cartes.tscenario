@@ -1,0 +1,156 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "codeCarte",
+    "compte",
+    "libelleCarte",
+    "customMode",
+    "numeroDeCarte",
+    "numCarte",
+    "etatDeCart",
+    "dateDeDemand"
+  ],
+  "results": [
+    "retrieveNumContratCarte"
+  ],
+  "steps": [
+    {
+      "type": "subscenario",
+      "name": "FWK_Sub_Custom_Mode_Selection",
+      "stepName": "Custom Mode Selection",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "parentDescription": "This subscenario defines the value of customSwitch and fullModeSwitch based on customMode.",
+      "inputs": {
+        "customMode": "@{var=customMode}"
+      },
+      "outputs": {
+        "customSwitch": "customSwitch",
+        "fullModeSwitch": "fullModeSwitch",
+        "validationModeSwtich": "validationModeSwtich"
+      }
+    },
+    {
+      "type": "tjython",
+      "name": "Set default values",
+      "description": "",
+      "script": "if ttool.getVariable('numeroDeCarte') is None:
+\tttool.setVariable('numeroDeCarte', '')"
+    },
+    {
+      "type": "section",
+      "name": "Full Mode",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Custom Mode - Create",
+          "description": "Gestion des contrats carte",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'C' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU AGENCE -> MENU GUICHET -> MENU GESTION CARTES -> Gestion des contrats carte",
+              "name": "Gestion des contrats carte"
+            },
+            {
+              "type": "sab",
+              "name": "Gestion_Des_Contrats_Carte"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION CARTES -> MENU GUICHET -> MENU AGENCE",
+              "name": "Close"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Custom Mode - Retrieve",
+          "description": "Interrogation des cartes",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'R' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU AGENCE -> MENU GUICHET -> MENU GESTION CARTES -> Interrogation des cartes",
+              "name": "Interrogation des cartes"
+            },
+            {
+              "type": "if",
+              "name": "Account",
+              "condition": "'@{var=numCarte}' == ''",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Interrogation_Des_Cartes_Account"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Card",
+              "condition": "'@{var=numCarte}' !=''",
+              "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "EtatDeCart is ENREGISTREE, REPONS FACON or ACTIVE",
+                  "condition": "'@{var=etatDeCart}' != 'MODIFIEE' && '@{var=etatDeCart}' != 'CLOTUREE'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Interrogation_Des_Cartes_Card_ENR_REPFAC_ACT"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "EtatDeCart is MODIFIEE or CLOTUREE",
+                  "condition": "'@{var=etatDeCart}' == 'MODIFIEE' || '@{var=etatDeCart}' == 'CLOTUREE'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Interrogation_Des_Cartes_Card_MODIFIEE"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION CARTES -> MENU GUICHET -> MENU AGENCE",
+              "name": "Close"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Custom Mode - Update",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'U' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU AGENCE -> MENU GUICHET -> MENU GESTION CARTES -> Modification cartes",
+              "name": "Modification cartes"
+            },
+            {
+              "type": "sab",
+              "name": "Modification_Cartes"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION CARTES -> MENU GUICHET -> MENU AGENCE",
+              "name": "Close"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
