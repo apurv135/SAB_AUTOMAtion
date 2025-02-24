@@ -856,6 +856,60 @@ assert '@{var=ZEUPG1C0_DB}' == '1';
         },
         {
           "type": "section",
+          "name": "Validatation of the internal mandate",
+          "description": "Validatation of the internal mandate",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Mandate2=@{array=get(InstrId, 2)};
+Code_Ope=R0P;",
+              "campaign": "",
+              "name": "Input Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "SEPA_Sub_Gestion_Des_Mandats_Debiteurs_MDT",
+              "stepName": "Gestion_Des_Mandats_Debiteurs_MDT",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This Subscenario is used to validate the internal mandate.",
+              "inputs": {
+                "identifiant_du_Creancier": "@{var=Identifiant_du_creancier}",
+                "mandate2": "@{var=Mandate2}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Validatation of the internal operation",
+          "description": "Validatation of the internal operation",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "Retrieve Numero d operation for validation of internal operation",
+              "description": "This code is used to retrieve the internal number operation fetch using DB query. ",
+              "script": "NumOpe_DB = SELECT EUPG9ANUM FROM SABSTD.ZEUPG9A0 WHERE EUPG9ACRI = '@{var=Code_Ope}' FETCH FIRST 1 ROWS ONLY;"
+            },
+            {
+              "type": "subscenario",
+              "name": "SEPA_Sub_MAJ_Des_Operations_Retours_EUP",
+              "stepName": "MAJ_Des_Operations_Retours_EUP",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This Subscenario is used to validate the internal operation.",
+              "inputs": {
+                "code_ope": "@{var=Code_Ope}",
+                "num_d_option": "@{var=NumOpe_DB}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
           "name": "EU2 8530 COMPTABILITÉ ECHEANCES RETOUR",
           "description": "Accounting of the operation - EU2",
           "groupingSteps": [
