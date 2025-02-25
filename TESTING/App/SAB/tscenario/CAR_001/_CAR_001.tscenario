@@ -5,16 +5,10 @@
   "versionNumber": 2,
   "steps": [
     {
-      "type": "tsetup",
-      "scenario": "",
-      "campaign": "",
-      "name": "",
-      "file": ""
-    },
-    {
       "type": "tswitch",
       "channel": "SAB",
-      "profile": "officer"
+      "profile": "officer",
+      "name": "Login to SAB Application"
     },
     {
       "type": "subscenario",
@@ -28,6 +22,33 @@ Job to send cards.
 
 The job is launched in the job queue. (MNU9046)",
       "inputs": {},
+      "outputs": {}
+    },
+    {
+      "type": "tsetup",
+      "scenario": "--Input Variables
+
+Code_carte=GOLD;
+Compte=010004821CA;
+DateTraitement=26/02/2025;",
+      "campaign": "",
+      "name": "Input Variables",
+      "file": ""
+    },
+    {
+      "type": "subscenario",
+      "name": "CAR_Sub_Retour_Manuel_Faconnier_Cartes",
+      "stepName": "Retour manuel façonnier cartes",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "parentDescription": "This subscenario is used for manual return of GOLD card to manufacturer.
+Code card: GOLD
+Type de retour: Fabrication",
+      "inputs": {
+        "code_Carte": "@{var=Code_carte}",
+        "compte": "@{var=Compte}",
+        "dateTraitement": "@{var=DateTraitement}"
+      },
       "outputs": {}
     }
   ]
