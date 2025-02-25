@@ -9,7 +9,26 @@
     "numeroDeCarte",
     "numCarte",
     "etatDeCart",
-    "dateDeDemand"
+    "dateDeDemand",
+    "dateDeRemise",
+    "codeModification",
+    "codeMotif",
+    "checkCodeCarte",
+    "checkCodeModification",
+    "numcpt",
+    "numcpt1",
+    "optionDeDebit",
+    "authenticationForte",
+    "modification",
+    "checkEtatDeModification",
+    "attributionDuNumero",
+    "checkLibelleCodeCarte",
+    "checkCompte",
+    "checkGroupeDeCarte",
+    "checkDureeEtDateDeFinValidite",
+    "checkPorteur",
+    "checkIntituleDeLaCarte",
+    "checkNumContratCarte"
   ],
   "results": [
     "retrieveNumContratCarte"
@@ -36,7 +55,15 @@
       "name": "Set default values",
       "description": "",
       "script": "if ttool.getVariable('numeroDeCarte') is None:
-\tttool.setVariable('numeroDeCarte', '')"
+\tttool.setVariable('numeroDeCarte', '')
+if ttool.getVariable('numcpt') is None:
+\tttool.setVariable('numcpt', '')
+if ttool.getVariable('numcpt1') is None:
+\tttool.setVariable('numcpt1', '')
+if ttool.getVariable('dateDeRemise') is None:
+\tttool.setVariable('dateDeRemise', '')
+if ttool.getVariable('authenticationForte') is None:
+\tttool.setVariable('authenticationForte', '')"
     },
     {
       "type": "section",
@@ -81,39 +108,158 @@
             },
             {
               "type": "if",
-              "name": "Account",
-              "condition": "'@{var=numCarte}' == ''",
-              "groupingSteps": [
-                {
-                  "type": "sab",
-                  "name": "Interrogation_Des_Cartes_Account"
-                }
-              ]
-            },
-            {
-              "type": "if",
-              "name": "Card",
-              "condition": "'@{var=numCarte}' !=''",
+              "name": "Bank",
+              "condition": "'@{var=attributionDuNumero}' == 'Non'",
               "groupingSteps": [
                 {
                   "type": "if",
-                  "name": "EtatDeCart is ENREGISTREE, REPONS FACON or ACTIVE",
-                  "condition": "'@{var=etatDeCart}' != 'MODIFIEE' && '@{var=etatDeCart}' != 'CLOTUREE'",
+                  "name": "Account",
+                  "condition": "'@{var=numCarte}' == ''",
                   "groupingSteps": [
                     {
                       "type": "sab",
-                      "name": "Interrogation_Des_Cartes_Card_ENR_REPFAC_ACT"
+                      "name": "Interrogation_Des_Cartes_Account_Bank"
                     }
                   ]
                 },
                 {
                   "type": "if",
-                  "name": "EtatDeCart is MODIFIEE or CLOTUREE",
-                  "condition": "'@{var=etatDeCart}' == 'MODIFIEE' || '@{var=etatDeCart}' == 'CLOTUREE'",
+                  "name": "Card",
+                  "condition": "'@{var=numCarte}' !=''",
                   "groupingSteps": [
                     {
-                      "type": "sab",
-                      "name": "Interrogation_Des_Cartes_Card_MODIFIEE"
+                      "type": "if",
+                      "name": "EtatDeModification is not defined",
+                      "condition": "'@{var=checkEtatDeModification}' == ''",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Interrogation_Des_Cartes_Card_ENR_REPFAC_ACT_Bank_01"
+                        },
+                        {
+                          "type": "tpause",
+                          "description": "Wait for screen to load",
+                          "timeout": 2
+                        },
+                        {
+                          "type": "sab",
+                          "name": "Interrogation_Des_Cartes_Card_ENR_REPFAC_ACT_Bank_02"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "if",
+                      "name": "EtatDeModification is defined",
+                      "condition": "'@{var=checkEtatDeModification}' != ''",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Interrogation_Des_Cartes_Card_MODIFIEE_Bank_01"
+                        },
+                        {
+                          "type": "tpause",
+                          "description": "Wait for screen to load",
+                          "timeout": 2
+                        },
+                        {
+                          "type": "sab",
+                          "name": "Interrogation_Des_Cartes_Card_MODIFIEE_Bank_02"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Manufacturer",
+              "condition": "'@{var=attributionDuNumero}' == 'Oui'",
+              "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "Account",
+                  "condition": "'@{var=numCarte}' == ''",
+                  "groupingSteps": [
+                    {
+                      "type": "if",
+                      "name": "Card state is ENREGISTREE",
+                      "condition": "true",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Interrogation_Des_Cartes_Account_Man_ENREGISTREE"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "if",
+                      "name": "Card state is REPONS FACON",
+                      "condition": "true",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Interrogation_Des_Cartes_Account_Man_REPONS_FACON"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "if",
+                      "name": "Card state is ACTIVE",
+                      "condition": "true",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Interrogation_Des_Cartes_Account_Man_Active"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "Card",
+                  "condition": "'@{var=numCarte}' !=''",
+                  "groupingSteps": [
+                    {
+                      "type": "if",
+                      "name": "EtatDeCart is ENREGISTREE, REPONS FACON or ACTIVE",
+                      "condition": "'@{var=etatDeCart}' != 'MODIFIEE' && '@{var=etatDeCart}' != 'CLOTUREE'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Interrogation_Des_Cartes_Card_ENR_REPFAC_ACT_Man_01"
+                        },
+                        {
+                          "type": "tpause",
+                          "description": "Wait for screen to load",
+                          "timeout": 2
+                        },
+                        {
+                          "type": "sab",
+                          "name": "Interrogation_Des_Cartes_Card_ENR_REPFAC_ACT_Man_02"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "if",
+                      "name": "EtatDeCart is MODIFIEE or CLOTUREE",
+                      "condition": "'@{var=etatDeCart}' == 'MODIFIEE' || '@{var=etatDeCart}' == 'CLOTUREE'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Interrogation_Des_Cartes_Card_MODIFIEE_Man_01"
+                        },
+                        {
+                          "type": "tpause",
+                          "description": "Wait for screen to load",
+                          "timeout": 2
+                        },
+                        {
+                          "type": "sab",
+                          "name": "Interrogation_Des_Cartes_Card_MODIFIEE_Man_02"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -139,8 +285,26 @@
               "name": "Modification cartes"
             },
             {
-              "type": "sab",
-              "name": "Modification_Cartes"
+              "type": "if",
+              "name": "Authentication Forte not defined",
+              "condition": "'@{var=authenticationForte}' == ''",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Modification_Cartes"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Authentication Forte defined",
+              "condition": "'@{var=authenticationForte}' != ''",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Modification_Cartes_Authetication_Forte"
+                }
+              ]
             },
             {
               "type": "tmenubar",
