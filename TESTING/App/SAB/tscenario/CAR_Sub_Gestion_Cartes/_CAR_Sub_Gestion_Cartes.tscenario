@@ -28,7 +28,19 @@
     "checkDureeEtDateDeFinValidite",
     "checkPorteur",
     "checkIntituleDeLaCarte",
-    "checkNumContratCarte"
+    "checkNumContratCarte",
+    "checkNumeroCompte",
+    "checkNumCarte",
+    "checkModification",
+    "checkDateModification",
+    "checkCompteDeReglement",
+    "modeEnrolement",
+    "checkAuthenticationForte",
+    "checkDateHistorisation",
+    "checkDateRemise",
+    "checkModeEnrolement",
+    "checkOptionDeDebit",
+    "checkReception"
   ],
   "results": [
     "retrieveNumContratCarte"
@@ -63,7 +75,11 @@ if ttool.getVariable('numcpt1') is None:
 if ttool.getVariable('dateDeRemise') is None:
 \tttool.setVariable('dateDeRemise', '')
 if ttool.getVariable('authenticationForte') is None:
-\tttool.setVariable('authenticationForte', '')"
+\tttool.setVariable('authenticationForte', '')
+if ttool.getVariable('attributionDuNumero') is None:
+\tttool.setVariable('attributionDuNumero', 'Non')\t
+if ttool.getVariable('checkEtatDeModification') is None:
+\tttool.setVariable('checkEtatDeModification', '')"
     },
     {
       "type": "section",
@@ -153,17 +169,64 @@ if ttool.getVariable('authenticationForte') is None:
                       "condition": "'@{var=checkEtatDeModification}' != ''",
                       "groupingSteps": [
                         {
-                          "type": "sab",
-                          "name": "Interrogation_Des_Cartes_Card_MODIFIEE_Bank_01"
+                          "type": "if",
+                          "name": "Option de debit and Authentication Forte are not defined",
+                          "condition": "'@{var=optionDeDebit}' == '' && '@{var=authenticationForte}' == ''",
+                          "groupingSteps": [
+                            {
+                              "type": "sab",
+                              "name": "Interrogation_Des_Cartes_Card_MODIFIEE_Bank_01"
+                            },
+                            {
+                              "type": "tpause",
+                              "description": "Wait for screen to load",
+                              "timeout": 2
+                            },
+                            {
+                              "type": "sab",
+                              "name": "Interrogation_Des_Cartes_Card_MODIFIEE_Bank_02"
+                            }
+                          ]
                         },
                         {
-                          "type": "tpause",
-                          "description": "Wait for screen to load",
-                          "timeout": 2
+                          "type": "if",
+                          "name": "Option de debit and Authentication Forte is defined",
+                          "condition": "'@{var=optionDeDebit}' != '' && '@{var=authenticationForte}' != ''",
+                          "groupingSteps": [
+                            {
+                              "type": "sab",
+                              "name": "Interrogation_Des_Cartes_Card_MODIFIEE_Bank_Auth_Forte_01"
+                            },
+                            {
+                              "type": "tpause",
+                              "description": "Wait for screen to load",
+                              "timeout": 2
+                            },
+                            {
+                              "type": "sab",
+                              "name": "Interrogation_Des_Cartes_Card_MODIFIEE_Bank_Auth_Forte_02"
+                            }
+                          ]
                         },
                         {
-                          "type": "sab",
-                          "name": "Interrogation_Des_Cartes_Card_MODIFIEE_Bank_02"
+                          "type": "if",
+                          "name": "Option de debit is defined and Authentication Forte not is defined",
+                          "condition": "'@{var=optionDeDebit}' != '' && '@{var=authenticationForte}' == ''",
+                          "groupingSteps": [
+                            {
+                              "type": "sab",
+                              "name": "Interrogation_Des_Cartes_Card_MODIFIEE_Bank_Auth_Forte_011"
+                            },
+                            {
+                              "type": "tpause",
+                              "description": "Wait for screen to load",
+                              "timeout": 2
+                            },
+                            {
+                              "type": "sab",
+                              "name": "Interrogation_Des_Cartes_Card_MODIFIEE_Bank_Auth_Forte_021"
+                            }
+                          ]
                         }
                       ]
                     }
