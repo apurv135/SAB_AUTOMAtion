@@ -20,7 +20,14 @@ Nature of Operation is EXT",
     "reference_Mandat",
     "day",
     "month",
-    "year"
+    "year",
+    "code_Pays",
+    "periodicite1",
+    "periodicite2",
+    "sequence",
+    "nombre_d_echeances",
+    "address1",
+    "address2"
   ],
   "results": [
     "numOperation",
@@ -35,22 +42,89 @@ Nature of Operation is EXT",
     },
     {
       "type": "if",
-      "name": "Code Operation is A0P",
-      "description": "Code Operation is of type A0P",
+      "name": "If Code Operation is A0P",
       "condition": "'@{var=code_Operation}' == 'A0P'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Saisie_Des_Ordres_EUP_A0P_01"
+          "type": "if",
+          "name": "Nature Operation is EXT",
+          "description": "Code Operation is of type A0P",
+          "condition": "'@{var=nature_D_Operation}' == 'EXT'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Ordres_EUP_A0P_01"
+            },
+            {
+              "type": "tpause",
+              "description": "Wait",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Ordres_EUP_A0P_02"
+            },
+            {
+              "type": "section",
+              "name": "Verification of Results using SQL A0P",
+              "description": "",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "Retrieve Results",
+                  "description": "",
+                  "script": "EUPG9ANUM=select EUPG9ANUM from sabstd.ZEUPG9A0 where EUPG9ACRI='A0P';
+
+ZEUPG2A0_DB = select COUNT(*) from sabstd.ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = 'A0P' and EUPG2ANUM = @{var=numOperation} ;
+
+ZEUPH2A0_DB = select COUNT(*) from sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2ACOP = 'A0P' and EUPH2AEVE = 'CREATI' AND EUPH2ANUM = @{var=numOperation} ;
+
+ZMDTG2A0_DB = select COUNT(*) from sabstd.ZMDTG2A0 where SAB_MBR = 'ZMDTG2A0' and MDTG2AETB = 1 and MDTG2AOPE = 'A0P' and MDTG2AORD = @{var=numOperation} ;
+
+
+
+",
+                  "variableResult": ""
+                },
+                {
+                  "type": "tjython",
+                  "name": "Verify the operation number",
+                  "description": "",
+                  "script": "assert ttool.getVariable('numOperation').lstrip('0') == ttool.getVariable('EUPG9ANUM')",
+                  "resultVariable": ""
+                },
+                {
+                  "type": "tsql",
+                  "name": "Assert Results",
+                  "description": "",
+                  "script": "assert '@{var=ZEUPG2A0_DB}' == '1';
+assert '@{var=ZEUPH2A0_DB}' == '1';
+assert '@{var=ZMDTG2A0_DB}' == '1';"
+                }
+              ]
+            }
+          ]
         },
         {
-          "type": "tpause",
-          "description": "Wait",
-          "timeout": 5
-        },
-        {
-          "type": "sab",
-          "name": "Saisie_Des_Ordres_EUP_A0P_02"
+          "type": "if",
+          "name": "Nature Operation is PEX",
+          "description": "Nature Operation is of type PEX",
+          "condition": "'@{var=nature_D_Operation}' == 'PEX'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Ordres_EUP_A0P_011"
+            },
+            {
+              "type": "tpause",
+              "description": "Wait",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Ordres_EUP_A0P_021"
+            }
+          ]
         },
         {
           "type": "section",
@@ -95,54 +169,116 @@ assert '@{var=ZMDTG2A0_DB}' == '1';"
     },
     {
       "type": "if",
-      "name": "Code Operation is A0V",
-      "description": "Code Operation is of type A0V",
+      "name": "If Code Operation is A0V",
       "condition": "'@{var=code_Operation}' == 'A0V'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Saisie_Des_Ordres_EUP_A0V_01"
-        },
-        {
-          "type": "tpause",
-          "description": "Wait",
-          "timeout": 5
-        },
-        {
-          "type": "sab",
-          "name": "Saisie_Des_Ordres_EUP_A0V_02"
-        },
-        {
-          "type": "section",
-          "name": "Verification of Results using SQL A0V",
-          "description": "",
+          "type": "if",
+          "name": "Nature Operation is EXT",
+          "description": "Code Operation is of type A0V",
+          "condition": "'@{var=nature_D_Operation}' == 'EXT'",
           "groupingSteps": [
             {
-              "type": "tsql",
-              "name": "Retrieve Results",
+              "type": "sab",
+              "name": "Saisie_Des_Ordres_EUP_A0V_01"
+            },
+            {
+              "type": "tpause",
+              "description": "Wait",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Ordres_EUP_A0V_02"
+            },
+            {
+              "type": "section",
+              "name": "Verification of Results using SQL A0V",
               "description": "",
-              "script": "EUPG9ANUM=select EUPG9ANUM from sabstd.ZEUPG9A0 where EUPG9ACRI='A0V';
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "Retrieve Results",
+                  "description": "",
+                  "script": "EUPG9ANUM=select EUPG9ANUM from sabstd.ZEUPG9A0 where EUPG9ACRI='A0V';
 
 ZEUPG2A0_DB=select COUNT(*) from sabstd.ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = 'A0V' and EUPG2ANUM = @{var=numOperation};
 
 ZEUPH2A0_DB=select COUNT(*) FROM sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2ACOP = 'A0V' and EUPH2AEVE = 'CREATI' and EUPH2ANUM = @{var=numOperation} ;
 
 ",
-              "variableResult": ""
-            },
-            {
-              "type": "tjython",
-              "name": "Verify the operation number",
-              "description": "",
-              "script": "assert ttool.getVariable('numOperation').lstrip('0') == ttool.getVariable('EUPG9ANUM')",
-              "resultVariable": ""
-            },
-            {
-              "type": "tsql",
-              "name": "Assert Results",
-              "description": "",
-              "script": "assert '@{var=ZEUPG2A0_DB}' == '1';
+                  "variableResult": ""
+                },
+                {
+                  "type": "tjython",
+                  "name": "Verify the operation number",
+                  "description": "",
+                  "script": "assert ttool.getVariable('numOperation').lstrip('0') == ttool.getVariable('EUPG9ANUM')",
+                  "resultVariable": ""
+                },
+                {
+                  "type": "tsql",
+                  "name": "Assert Results",
+                  "description": "",
+                  "script": "assert '@{var=ZEUPG2A0_DB}' == '1';
 assert '@{var=ZEUPH2A0_DB}' == '1';"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Nature Operation is EPS",
+          "description": "Code Operation is of type A0V",
+          "condition": "'@{var=nature_D_Operation}' == 'EPS'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Ordres_EUP_A0V_011"
+            },
+            {
+              "type": "tpause",
+              "description": "Wait",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Ordres_EUP_A0V_021"
+            },
+            {
+              "type": "section",
+              "name": "Verification of Results using SQL A0V",
+              "description": "",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "Retrieve Results",
+                  "description": "",
+                  "script": "EUPG9ANUM=select EUPG9ANUM from sabstd.ZEUPG9A0 where EUPG9ACRI='A0V';
+
+ZEUPG2A0_DB=select COUNT(*) from sabstd.ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = 'A0V' and EUPG2ANUM = @{var=numOperation};
+
+ZEUPH2A0_DB=select COUNT(*) FROM sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2ACOP = 'A0V' and EUPH2AEVE = 'CREATI' and EUPH2ANUM = @{var=numOperation} ;
+
+",
+                  "variableResult": ""
+                },
+                {
+                  "type": "tjython",
+                  "name": "Verify the operation number",
+                  "description": "",
+                  "script": "assert ttool.getVariable('numOperation').lstrip('0') == ttool.getVariable('EUPG9ANUM')",
+                  "resultVariable": ""
+                },
+                {
+                  "type": "tsql",
+                  "name": "Assert Results",
+                  "description": "",
+                  "script": "assert '@{var=ZEUPG2A0_DB}' == '1';
+assert '@{var=ZEUPH2A0_DB}' == '1';"
+                }
+              ]
             }
           ]
         }

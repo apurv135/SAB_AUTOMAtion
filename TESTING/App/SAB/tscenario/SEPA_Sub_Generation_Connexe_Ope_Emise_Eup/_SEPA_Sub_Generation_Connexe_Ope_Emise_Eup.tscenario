@@ -8,10 +8,10 @@
     "code_Rejet_Interne",
     "numOperation",
     "selectionne",
-    "type_D_erreur"
+    "n_Echeance"
   ],
   "results": [
-    "recallOperation"
+    "reversalOperation"
   ],
   "steps": [
     {
@@ -21,8 +21,26 @@
       "name": "Generation Connexe Ope Emise EUP"
     },
     {
-      "type": "sab",
-      "name": "RECALL_SCT_ALLER_A3V_EXT"
+      "type": "if",
+      "name": "If Code Rejet Interne is RC01",
+      "condition": "'@{var=code_Rejet_Interne}' == 'RC01'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "RECALL_SCT_ALLER_A3V_EXT"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If Code Rejet Interne is RV03",
+      "condition": "'@{var=code_Rejet_Interne}' == 'RV03'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "REVERSAL_SDD_ALLER_A4P_EXT"
+        }
+      ]
     },
     {
       "type": "tmenubar",
@@ -35,9 +53,9 @@
       "name": "Retrieve Num Operation",
       "description": "",
       "script": "import re
-input_string = ttool.getVariable('recallOperation')
+input_string = ttool.getVariable('reversalOperation')
 extracted_number = re.search(r'\\d{9}', input_string).group()
-ttool.setVariable('recallOperation', extracted_number)
+ttool.setVariable('reversalOperation', extracted_number)
 "
     }
   ]
