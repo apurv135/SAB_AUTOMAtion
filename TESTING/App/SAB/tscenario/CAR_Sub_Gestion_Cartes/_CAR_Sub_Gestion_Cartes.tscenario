@@ -84,7 +84,9 @@ if ttool.getVariable('attributionDuNumero') is None:
 if ttool.getVariable('checkEtatDeModification') is None:
 \tttool.setVariable('checkEtatDeModification', '')
 if ttool.getVariable('optionDeDebit') is None:
-\tttool.setVariable('optionDeDebit', '')"
+\tttool.setVariable('optionDeDebit', '')
+if ttool.getVariable('numCarte') is None:
+\tttool.setVariable('numCarte', '')"
     },
     {
       "type": "section",
@@ -104,8 +106,26 @@ if ttool.getVariable('optionDeDebit') is None:
               "name": "Gestion des contrats carte"
             },
             {
-              "type": "sab",
-              "name": "Gestion_Des_Contrats_Carte"
+              "type": "if",
+              "name": "Bank",
+              "condition": "'@{var=attributionDuNumero}' == 'Non'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Gestion_Des_Contrats_Carte_Bank"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Manufacturer",
+              "condition": "'@{var=attributionDuNumero}' == 'Oui'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Gestion_Des_Contrats_Carte_Manufacturer"
+                }
+              ]
             },
             {
               "type": "tmenubar",
@@ -261,33 +281,78 @@ if ttool.getVariable('optionDeDebit') is None:
                     {
                       "type": "if",
                       "name": "Card state is ENREGISTREE",
-                      "condition": "true",
+                      "condition": "'@{var=checkEtatDeCarte}' == 'ENREGISTREE'",
                       "groupingSteps": [
                         {
                           "type": "sab",
-                          "name": "Interrogation_Des_Cartes_Account_Man_ENREGISTREE"
+                          "name": "Interrogation_Des_Cartes_Account_Man_ENREGISTREE_01"
+                        },
+                        {
+                          "type": "tpause",
+                          "description": "Wait for screen to load",
+                          "timeout": 4
+                        },
+                        {
+                          "type": "sab",
+                          "name": "Interrogation_Des_Cartes_Account_Man_ENREGISTREE_02"
                         }
                       ]
                     },
                     {
                       "type": "if",
                       "name": "Card state is REPONS FACON",
-                      "condition": "true",
+                      "condition": "'@{var=checkEtatDeCarte}' == 'REPONS FACON'",
                       "groupingSteps": [
                         {
                           "type": "sab",
-                          "name": "Interrogation_Des_Cartes_Account_Man_REPONS_FACON"
+                          "name": "Interrogation_Des_Cartes_Account_Man_REPONS_FACON_01"
+                        },
+                        {
+                          "type": "tpause",
+                          "description": "Wait for screen to load",
+                          "timeout": 4
+                        },
+                        {
+                          "type": "sab",
+                          "name": "Interrogation_Des_Cartes_Account_Man_REPONS_FACON_02"
                         }
                       ]
                     },
                     {
                       "type": "if",
                       "name": "Card state is ACTIVE",
-                      "condition": "true",
+                      "condition": "'@{var=checkEtatDeCarte}' == 'ACTIVE'",
                       "groupingSteps": [
                         {
                           "type": "sab",
-                          "name": "Interrogation_Des_Cartes_Account_Man_Active"
+                          "name": "Interrogation_Des_Cartes_Account_Man_Active_01"
+                        },
+                        {
+                          "type": "tpause",
+                          "description": "Wait for screen to load",
+                          "timeout": 4
+                        },
+                        {
+                          "type": "sab",
+                          "name": "Interrogation_Des_Cartes_Account_Man_Active_02"
+                        },
+                        {
+                          "type": "tpause",
+                          "description": "Wait for screen to load",
+                          "timeout": 3
+                        },
+                        {
+                          "type": "sab",
+                          "name": "Interrogation_Des_Cartes_Account_Man_Active_03"
+                        },
+                        {
+                          "type": "tpause",
+                          "description": "Wait for screen to load",
+                          "timeout": 3
+                        },
+                        {
+                          "type": "sab",
+                          "name": "Interrogation_Des_Cartes_Account_Man_Active_04"
                         }
                       ]
                     }
