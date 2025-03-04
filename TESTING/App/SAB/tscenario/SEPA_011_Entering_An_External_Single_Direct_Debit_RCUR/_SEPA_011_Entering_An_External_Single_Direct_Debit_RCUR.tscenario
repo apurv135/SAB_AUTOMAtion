@@ -2,6 +2,44 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "This scenario aims to create the an external single direct debit transaction based on transaction code i.e. A0P and transaction type i.e. EXT and then processing and accouting the created operation by running the batches.
+
+It includes 3 steps:
+Step1:  Transaction entry 
+a. MENU SEPA --> MENU DE GESTION SEPA --> Saisie des ordres EUP
+b. Entry “A0P” in the field “Code operation”. Entry “EXT” in the field “Nature d’opération”. Click on « Soumettre » button.
+c. Entry “010000149CA” in the field “Compte”. Entry “FR02ZZZ001235” in the field “Identifiant créancier”. Entry “FR02ZZZ001235-20250102-M1” in the field “Référence mandat”. This reference must be unique. In yellow field you must complete by today’s date and a counter for the day. Entry “16,00” in the field “Montant”. Entry “FR”, “76”, “12548029982349873429314” in the fields “Destinataire”. Entry “AXABFRPPXXX” in the field “Code BIC”. Entry “CREANCIER STAR” in the field “Nom”. Click on « Valider » button.
+d. Retrieve the operation number “00000nnnn” for checks via SQL query.
+
+Step 2 : Processing of the operation
+a. MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
+b. Launching the scheduler tasks « EU3 – PREPARATION ENVOI EUP ». This processing allows you to process validated operations with the good status and date.
+c. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
+d. Entry “8490” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on « Soumettre button.
+e. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. Verifying that the operation is write on EUPED005P1 edition with the number nnnnnnnnn.
+f. MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
+g. Launching the scheduler tasks « EU4 – ENVOI EUP ». This processing allows the sending of external operations prepared by the EU3 task.
+h. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
+i. Entry “8495” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on « Soumettre »button.
+j. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. Verifying that the operation is write on EUPED010P1 edition with the number nnnnnnnnn. Checking the generation of the outgoing flow on the PGFANOP1 edition. Generating the file A0P-000000950-1250205 in the directory given in PGFANOP1 i.e. /data/sab/sabcore/SABSTD/fichiers_externes/EUP/ALL/ISOALLE6
+k. Validation of the flow generated via the EPC .xsd
+
+3. Accounting the operation
+a. MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
+b. Launching the scheduler tasks « EU5 – VALIDATION ENVOI EUP ». This processing allows the validation of sending the file and the global accounting of the file to be carried out.
+c. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
+d. Entry “8497” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on Soumettre button.
+e. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. Checking flow support (bank remittance) on EUPED008P1 edition. Modification the environment date with the accounting date to be able to account the operation. 
+f. Enter the EUPG3CSEA value returned by the SQL query in the “Date de traitement comptable” field. Click on « Valider button.
+g. MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
+h. Launching the scheduler tasks « EU6 – COMPTABILITÉ ÉCHÉANCES ALLER EUP ». 
+i. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
+j. Entry “8500” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on Soumettre button.
+k. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. 
+l. Checking flow support (bank remittance) on EUPED008P3 edition
+m. Checking flow support (bank remittance) on EUPED014P1 edition
+n. Modification of the environment date with the accounting date to be able to system date.
+o. Enter the TODAYDATE value returned by the SQL query in the “Date de traitement comptable” field. Click on « Valider » button.",
   "versionNumber": 2,
   "steps": [
     {
@@ -116,7 +154,7 @@ ttool.print(AccountBalance);"
     {
       "type": "section",
       "name": "Change Agency",
-      "description": "",
+      "description": "Change Agency",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -133,12 +171,12 @@ ttool.print(AccountBalance);"
     {
       "type": "section",
       "name": "Transaction entry",
-      "description": "",
+      "description": "Transaction entry",
       "groupingSteps": [
         {
           "type": "section",
           "name": "Saisie des ordres EUP",
-          "description": "",
+          "description": "Saisie des ordres EUP",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -213,12 +251,12 @@ DB_NumOperation=;",
     {
       "type": "section",
       "name": "Processing of the operation",
-      "description": "",
+      "description": "Processing of the operation",
       "groupingSteps": [
         {
           "type": "section",
           "name": "EU3 8490 PREPARATION ENVOI",
-          "description": "",
+          "description": "Batch Execution ",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -321,7 +359,7 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
         {
           "type": "section",
           "name": "EU4 8495 ENVOI",
-          "description": "",
+          "description": "Batch Execution ",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -452,12 +490,12 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
     {
       "type": "section",
       "name": "Accounting of the operation",
-      "description": "",
+      "description": "Accounting of the operation",
       "groupingSteps": [
         {
           "type": "section",
           "name": "EU5 8497 VALIDATION ENVOI",
-          "description": "",
+          "description": "Batch Execution ",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -516,7 +554,7 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
         {
           "type": "section",
           "name": "EU6 8500 COMPTABILITÉ ÉCHÉANCES ALLER",
-          "description": "",
+          "description": "Batch Execution ",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -595,12 +633,12 @@ assert '@{var=ZSCHCRE0_DB}' == '6';"
     {
       "type": "section",
       "name": "Processing of the next deadline",
-      "description": "",
+      "description": "Processing of the next deadline",
       "groupingSteps": [
         {
           "type": "section",
           "name": "Modification of environment date with the next value date of the operation.",
-          "description": "",
+          "description": "Modification of environment date with the next value date of the operation.",
           "groupingSteps": [
             {
               "type": "tsql",
@@ -613,23 +651,38 @@ assert '@{var=ZSCHCRE0_DB}' == '6';"
               "type": "tjython",
               "name": "Jython script to convert the date retieved from DB into day month and year format",
               "description": "This script is used to convert next value date retrieved from database into day month and year.",
-              "script": "Day2=EUPG2AEXE_DB[5]+EUPG2AEXE_DB[6];
+              "script": "EUPG2AEXE_DB=ttool.getVariable('EUPG2AEXE_DB');
+Day2=EUPG2AEXE_DB[5]+EUPG2AEXE_DB[6];
 ttool.setVariable('Day2', Day2);
 Month2=EUPG2AEXE_DB[3]+EUPG2AEXE_DB[4];
 ttool.setVariable('Month2', Month2);
 Year2='20'+EUPG2AEXE_DB[1]+EUPG2AEXE_DB[2];
 ttool.setVariable('Year2', Year2);
+NextDate=Day2+'/'+Month2+'/'+Year2;
+ttool.setVariable('NextDate', NextDate);
 ttool.print(Day2);
 ttool.print(Month2);
 ttool.print(Year2);
 "
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+              "stepName": "Consultation_Date_Comptable_Modification",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sunsceanrio is used to update the accounting date to the new date retrieved from SQL query.",
+              "inputs": {
+                "accountingDate": "@{var=NextDate}"
+              },
+              "outputs": {}
             }
           ]
         },
         {
           "type": "section",
           "name": "EU3 8490 PREPARATION ENVOI",
-          "description": "",
+          "description": "Batch Execution ",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -732,7 +785,7 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
         {
           "type": "section",
           "name": "EU4 8495 ENVOI",
-          "description": "",
+          "description": "Batch Execution ",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -863,12 +916,12 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
     {
       "type": "section",
       "name": "Accounting of the operation",
-      "description": "",
+      "description": "Accounting of the operation",
       "groupingSteps": [
         {
           "type": "section",
           "name": "EU5 8497 VALIDATION ENVOI",
-          "description": "",
+          "description": "Batch Execution ",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -927,7 +980,7 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
         {
           "type": "section",
           "name": "EU6 8500 COMPTABILITÉ ÉCHÉANCES ALLER",
-          "description": "",
+          "description": "Batch Execution ",
           "groupingSteps": [
             {
               "type": "tsetup",
