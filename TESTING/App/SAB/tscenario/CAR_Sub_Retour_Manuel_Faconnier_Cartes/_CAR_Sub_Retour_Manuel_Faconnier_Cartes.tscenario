@@ -7,7 +7,9 @@ Type de retour: Fabrication",
   "parameters": [
     "code_Carte",
     "compte",
-    "dateTraitement"
+    "dateTraitement",
+    "attributionDuNumero",
+    "numeroDeCarte"
   ],
   "results": [],
   "steps": [
@@ -18,17 +20,44 @@ Type de retour: Fabrication",
       "name": "Retour manuel façonnier cartes"
     },
     {
-      "type": "sab",
-      "name": "Retour_Manuel_Faconnier_Cartes_01"
+      "type": "if",
+      "name": "Bank",
+      "condition": "'@{var=attributionDuNumero}' == 'Non'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Retour_Manuel_Faconnier_Cartes_01"
+        },
+        {
+          "type": "tpause",
+          "description": "Wait for screen to load",
+          "timeout": 4
+        },
+        {
+          "type": "sab",
+          "name": "Retour_Manuel_Faconnier_Cartes_02"
+        }
+      ]
     },
     {
-      "type": "tpause",
-      "description": "Wait for screen to load",
-      "timeout": 4
-    },
-    {
-      "type": "sab",
-      "name": "Retour_Manuel_Faconnier_Cartes_02"
+      "type": "if",
+      "name": "Manufacturer",
+      "condition": "'@{var=attributionDuNumero}' == 'Oui'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Retour_Manuel_Faconnier_Cartes_Manufacturer_01"
+        },
+        {
+          "type": "tpause",
+          "description": "Wait for screen to load",
+          "timeout": 4
+        },
+        {
+          "type": "sab",
+          "name": "Retour_Manuel_Faconnier_Cartes_Manufacturer_02"
+        }
+      ]
     },
     {
       "type": "tmenubar",
