@@ -2,6 +2,66 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "SEPA scenario :- Intégration d’un fichier interbancaire pacs.003.01.08 (SDD CORE) with automatic reject (refusal)
+
+Step 1 : Flow integration
+Deposit the pacs.003.01.08.xml file in the incoming directory « /data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/ISOREOP1/ ».
+PLATEFORME DE GESTION DES FLUX  MENU GESTION PGF  Intégration d’un flux entrant
+Validate the XML
+SQL query to confirm the end of the processing
+
+Step 2 : Processing of the operation
+MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
+Launching the scheduler tasks « EU1 – VALIDATION DES REMISES RECUES EUP ».
+This processing allows the validation of the internal operation.
+Num Operation - 8520
+
+Step 3 : Accounting of the operation
+MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
+Launching the scheduler tasks « EU2 – COMPTABILITÉ ÉCHÉANCES RETOUR EUP ».
+This processing allows the accounting of the internal operation.
+Num Operation - 8530
+
+Step 4 : Reject of the operation
+Retrieve the operation number of reject for checks via SQL queries or use the following query to retrieve this number.
+MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
+Launching the scheduler tasks « EU4 – ENVOI EUP ».
+This processing allows the sending of external operations prepared by the EU3 task.
+Num Operation - 8595
+Download files and verify the XML with XSD - FIToFIPaymentStatusReportV10.xsd
+
+Step 5 : Accounting of the reject
+MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
+Launching the scheduler tasks « EU5 – VALIDATION ENVOI EUP ».
+This processing allows the validation of sending the file and the global accounting of the file to be carried out.
+Num Operation - 8497
+
+--Update the accounting date to the next day.
+MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
+Launching the scheduler tasks « EU6 – COMPTABILITÉ ÉCHÉANCES ALLER EUP ».
+This treatment allows the transaction and the flow to be recorded on the settlement date.
+Num Operation - 8500
+-- At end reverse the accounting date to the current date.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+",
   "versionNumber": 2,
   "steps": [
     {
@@ -142,7 +202,7 @@ Selectionne=Oui;
             {
               "type": "subscenario",
               "name": "SEPA_Sub_Integration_D_Un_Flux_Entrant",
-              "stepName": "Validate the incoming SCT file - PGV30",
+              "stepName": "Validate the incoming SDD file - PGV30",
               "application": "SAB",
               "technicalGroup": "SAB",
               "parentDescription": "Validate the incoming SDD File - PGV30",
@@ -535,7 +595,7 @@ Fichier_Folder_Name=ISOALLE6;",
               "type": "tsql",
               "name": "Get the XML File name from Database generated against Num d Operation",
               "description": "Get the XML File name from Database generated against Num d Operation",
-              "script": "XMLFileName = select EUPG3CRF1 from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = 'A1P' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=DB_Reject_Operation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 4; "
+              "script": "XMLFileName = select EUPG3CRF1 from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = 'A1P' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=DB_Reject_Operation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 1 ;"
             },
             {
               "type": "subscenario",
@@ -588,7 +648,7 @@ Numero_d_option=8497;
 Option_Traiter_En_Batch=Oui;
 Periodicite_Controler=Non;
 File=EUPED008P1;
-File_Identifier_Name1 = Y;
+File_Identifier_Name = Y;
 Fichier_Path_OUT=OUT;
 
 ",
@@ -615,7 +675,7 @@ Fichier_Path_OUT=OUT;
               "type": "tsql",
               "name": "EU5 8497 query execution and good processing validation",
               "description": "",
-              "script": "ZEUPH2A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPH2A0, SABSTD.ZEUPG3C0 WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = 'A2V' AND EUPH2ACOP = EUPG3COPE AND EUPH2ANUM = @{var=DB_Reject_Operation} AND EUPH2AEVE = 'ENVOYE' AND EUPH2ACTA = 3 AND EUPG3CREM = EUPH2AREM AND EUPG3CETA = 2 ; 
+              "script": "ZEUPH2A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPH2A0, SABSTD.ZEUPG3C0 WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = 'A1P' AND EUPH2ACOP = EUPG3COPE AND EUPH2ANUM = @{var=DB_Reject_Operation} AND EUPH2AEVE = 'ENVOYE' AND EUPH2ACTA = 3 AND EUPG3CREM = EUPH2AREM AND EUPG3CETA = 2 ; 
 
 assert '@{var=ZEUPH2A0_DB}' == '1';
 "
@@ -642,6 +702,52 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
           "name": "EU6 8500 COMPTABILITÉ ÉCHÉANCES ALLER",
           "description": "",
           "groupingSteps": [
+            {
+              "type": "section",
+              "name": "Modification of environment date with the next value date of the operation.",
+              "description": "Modification of environment date with the next value date of the operation.",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "Retrieve the next value date of the operation",
+                  "description": "This SQL queru is used to retrieve the next value date of operation",
+                  "script": "EUPG2AEXE_DB = SELECT EUPG3CSEA FROM SABSTD.ZEUPH2A0, SABSTD.ZEUPG3C0
+WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = 'A1P' AND EUPH2ACOP = EUPG3COPE AND EUPH2ANUM = '@{var=DB_Reject_Operation}' AND EUPH2AEVE = 'ENVOYE' AND EUPH2ACTA = 3 
+AND EUPG3CREM = EUPH2AREM AND EUPG3CETA = 2 ;
+"
+                },
+                {
+                  "type": "tjython",
+                  "name": "Jython script to convert the date retieved from DB into day month and year format",
+                  "description": "This script is used to convert next value date retrieved from database into day month and year.",
+                  "script": "EUPG2AEXE_DB=ttool.getVariable('EUPG2AEXE_DB');
+Day2=EUPG2AEXE_DB[5]+EUPG2AEXE_DB[6];
+ttool.setVariable('Day2', Day2);
+Month2=EUPG2AEXE_DB[3]+EUPG2AEXE_DB[4];
+ttool.setVariable('Month2', Month2);
+Year2='20'+EUPG2AEXE_DB[1]+EUPG2AEXE_DB[2];
+ttool.setVariable('Year2', Year2);
+NextDate=Day2+'/'+Month2+'/'+Year2;
+ttool.setVariable('NextDate', NextDate);
+ttool.print(Day2);
+ttool.print(Month2);
+ttool.print(Year2);
+"
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+                  "stepName": "Consultation_Date_Comptable_Modification",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This sunsceanrio is used to update the accounting date to the new date retrieved from SQL query.",
+                  "inputs": {
+                    "accountingDate": "@{var=NextDate}"
+                  },
+                  "outputs": {}
+                }
+              ]
+            },
             {
               "type": "tsetup",
               "scenario": "--Define Input Variables
@@ -676,9 +782,9 @@ File2=EUPED014P1;
               "type": "tsql",
               "name": "EU6 8500 query execution and processing validation",
               "description": "",
-              "script": "DB_ZEUPG3C0 = SELECT COUNT(*) FROM SABSTD.ZEUPG3C0, SABSTD.ZEUPH2A0 WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = 'A2V' AND EUPH2ACOP = EUPG3COPE AND EUPH2ANUM = '@{var=DB_RejectNumOperation}' AND EUPH2AEVE = 'COMPTA' AND EUPH2ACTA = 4 AND EUPG3CREM = EUPH2AREM AND EUPG3CETA = 4 ;
+              "script": "DB_ZEUPG3C0 = SELECT COUNT(*) FROM SABSTD.ZEUPG3C0, SABSTD.ZEUPH2A0 WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = 'A1P' AND EUPH2ACOP = EUPG3COPE AND EUPH2ANUM = '@{var=DB_Reject_Operation}' AND EUPH2AEVE = 'COMPTA' AND EUPH2ACTA = 4 AND EUPG3CREM = EUPH2AREM AND EUPG3CETA = 4 ;
 
-DB_ZSCHCRE0 = SELECT COUNT(*) FROM SABSTD.ZSCHCRE0 WHERE SAB_MBR = 'ZSCHCRE0' AND SCHCREETA = 1 AND SCHCREOPE = 'A2V' AND SCHCREEVE = 'CLI' AND SCHCRENUM = '@{var=DB_RejectNumOperation}';
+DB_ZSCHCRE0 = SELECT COUNT(*) FROM SABSTD.ZSCHCRE0 WHERE SAB_MBR = 'ZSCHCRE0' AND SCHCREETA = 1 AND SCHCREOPE = 'A1P' AND SCHCREEVE = 'CLI' AND SCHCRENUM = '@{var=DB_Reject_Operation}';
 
 assert '@{var=DB_ZEUPG3C0}' == '1';
 assert '@{var=DB_ZSCHCRE0}' == '6';"
@@ -693,7 +799,7 @@ assert '@{var=DB_ZSCHCRE0}' == '6';"
               "inputs": {
                 "fichierPath": "@{var=Fichier_Path_OUT}",
                 "file": "@{var=File1}",
-                "fileIdentifier_Name": "@{var=File_Identifier_Name1}",
+                "fileIdentifier_Name": "@{var=File_Identifier_Name}",
                 "numOperation": "@{var=XMLFileName}"
               },
               "outputs": {}
@@ -708,10 +814,41 @@ assert '@{var=DB_ZSCHCRE0}' == '6';"
               "inputs": {
                 "fichierPath": "@{var=Fichier_Path_OUT}",
                 "file": "@{var=File2}",
-                "fileIdentifier_Name": "@{var=File_Identifier_Name1}",
-                "numOperation": "@{var=DbtrAcct}"
+                "fileIdentifier_Name": "@{var=File_Identifier_Name}",
+                "numOperation": "@{var=DB_Reject_Operation}"
               },
               "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define Input Values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
             }
           ]
         }
