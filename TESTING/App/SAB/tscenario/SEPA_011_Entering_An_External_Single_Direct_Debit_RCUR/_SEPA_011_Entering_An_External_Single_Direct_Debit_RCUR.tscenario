@@ -2,21 +2,22 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
-  "description": "This scenario aims to create the an external single direct debit transaction based on transaction code i.e. A0P and transaction type i.e. EXT and then processing and accouting the created operation by running the batches.
+  "description": "This scenario aims to create the an external single direct debit RCUR based on transaction code i.e. A0P and transaction type i.e. PEX and then processing and accouting the created operation by running the batches.
 
 It includes 3 steps:
 Step1:  Transaction entry 
-a. MENU SEPA --> MENU DE GESTION SEPA --> Saisie des ordres EUP
-b. Entry “A0P” in the field “Code operation”. Entry “EXT” in the field “Nature d’opération”. Click on « Soumettre » button.
-c. Entry “010000149CA” in the field “Compte”. Entry “FR02ZZZ001235” in the field “Identifiant créancier”. Entry “FR02ZZZ001235-20250102-M1” in the field “Référence mandat”. This reference must be unique. In yellow field you must complete by today’s date and a counter for the day. Entry “16,00” in the field “Montant”. Entry “FR”, “76”, “12548029982349873429314” in the fields “Destinataire”. Entry “AXABFRPPXXX” in the field “Code BIC”. Entry “CREANCIER STAR” in the field “Nom”. Click on « Valider » button.
-d. Retrieve the operation number “00000nnnn” for checks via SQL query.
+MENU SEPA --> MENU DE GESTION SEPA --> Saisie des ordres EUP
+Enter transaction details and Validate
+Retrieve the operation number via SQL query for further oepration
 
 Step 2 : Processing of the operation
 a. MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
 b. Launching the scheduler tasks « EU3 – PREPARATION ENVOI EUP ». This processing allows you to process validated operations with the good status and date.
 c. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
 d. Entry “8490” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on « Soumettre button.
-e. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. Verifying that the operation is write on EUPED005P1 edition with the number nnnnnnnnn.
+e. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. Verifying that the operation is write on EUPED005P1 edition with the number nnnnnnnnn.Verifying that the operation is write on EUPED005P1 edition with the number nnnnnnnnn.
+
+
 f. MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
 g. Launching the scheduler tasks « EU4 – ENVOI EUP ». This processing allows the sending of external operations prepared by the EU3 task.
 h. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
@@ -38,8 +39,14 @@ j. Entry “8500” in field “Numéro d’option”. Select « Non” on combo
 k. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. 
 l. Checking flow support (bank remittance) on EUPED008P3 edition
 m. Checking flow support (bank remittance) on EUPED014P1 edition
-n. Modification of the environment date with the accounting date to be able to system date.
-o. Enter the TODAYDATE value returned by the SQL query in the “Date de traitement comptable” field. Click on « Valider » button.",
+
+Step 4 : Processing the next deadline
+Modification of the environment date with the next value date of the operation.
+SELECT EUPG2AEXE FROM SABSTD.ZEUPG2A0 WHERE SAB_MBR = 'ZEUPG2A0' AND EUPG2AETB = 1 AND EUPG2AOPE = 'A0P' AND EUPG2ANUM = nnnnnnnnn ;
+MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
+Launching the scheduler tasks « EU3 – PREPARATION ENVOI EUP ».
+This processing allows you to process validated operations with the good status and date.
+Num Operation - 8490",
   "versionNumber": 2,
   "steps": [
     {

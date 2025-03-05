@@ -2,6 +2,60 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "SEPA scenario :- Entering an external single recurring transfer order 
+
+Step 1 : Transaction Entry
+MENU SEPA  MENU DE GESTION SEPA  Saisie des ordres EUP
+Retrieve the operation number “000004355” for checks via SQL queries or use the following query to retrieve this number.
+SQL query to retrieve the operation number
+SELECT EUPG9ANUM FROM SABSTD.ZEUPG9A0 WHERE EUPG9ACRI = 'A0V' ;
+SQL query to confirm the creation
+
+
+Step 2 : Processing of the operation
+MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
+Launching the scheduler tasks « EU3 – PREPARATION ENVOI EUP ».
+This processing allows you to process validated operations with the good status and date.
+Num Operation - 8490
+Launching the scheduler tasks «EU4 – ENVOI EUP ».
+This processing allows the sending of external operations prepared by the EU3 task.
+Num Operation - 8495
+
+Step 3 : Accounting of the operation
+MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
+Launching the scheduler tasks « EU5 – VALIDATION ENVOI EUP ».
+This processing allows the validation of sending the file and the global accounting of the file to be carried out.
+Num Operation - 8497
+Launching the scheduler tasks «EU6 – COMPTABILITÉ ÉCHÉANCES ALLER EUP  ».
+This processing allows the validation of sending the file and the global accounting of the file to be carried out.
+Num Operation - 8500
+
+Step 4 : Processing the next deadline
+
+--Update the accounting date to the next month.
+Enter the EUPG2AEXE value returned by the SQL query in the “Date de traitement comptable” field.
+
+MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
+Launching the scheduler tasks « EU3 – PREPARATION ENVOI EUP ».
+This processing allows you to process validated operations with the good status and date.
+Num Operation - 8490
+Launching the scheduler tasks «EU4 – ENVOI EUP ».
+This processing allows the sending of external operations prepared by the EU3 task.
+Num Operation - 8495
+
+Step 5 : Accounting of the operation
+MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
+Launching the scheduler tasks « EU5 – VALIDATION ENVOI EUP ».
+This processing allows the validation of sending the file and the global accounting of the file to be carried out.
+Num Operation - 8497
+Launching the scheduler tasks «EU6 – COMPTABILITÉ ÉCHÉANCES ALLER EUP  ».
+This processing allows the validation of sending the file and the global accounting of the file to be carried out.
+Num Operation - 8500
+
+-- At end reverse the accounting date to the current date.
+
+
+",
   "versionNumber": 2,
   "steps": [
     {

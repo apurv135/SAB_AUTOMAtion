@@ -2,27 +2,32 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
-  "description": "This scenario aims to create the an external single direct debit transaction based on transaction code i.e. A0P and transaction type i.e. EXT and then processing and accouting the created operation by running the batches.
+  "description": "This scenario aims to create the a SDD reversal operation based on transaction code i.e. A4P and transaction type i.e. EXT and then processing and accouting the created operation by running the batches.
 
+Pre-requisite: Operation to be cerated first from Steps from Scenario 11 till Accounting.
 It includes 3 steps:
 Step1:  Transaction entry 
-a. MENU SEPA --> MENU DE GESTION SEPA --> Saisie des ordres EUP
-b. Entry “A0P” in the field “Code operation”. Entry “EXT” in the field “Nature d’opération”. Click on « Soumettre » button.
-c. Entry “010000149CA” in the field “Compte”. Entry “FR02ZZZ001235” in the field “Identifiant créancier”. Entry “FR02ZZZ001235-20250102-M1” in the field “Référence mandat”. This reference must be unique. In yellow field you must complete by today’s date and a counter for the day. Entry “16,00” in the field “Montant”. Entry “FR”, “76”, “12548029982349873429314” in the fields “Destinataire”. Entry “AXABFRPPXXX” in the field “Code BIC”. Entry “CREANCIER STAR” in the field “Nom”. Click on « Valider » button.
-d. Retrieve the operation number “00000nnnn” for checks via SQL query.
+MENU SEPA  MENU DE GESTION SEPA  Génération connexe /opé.émise   EUP
+Entry “A4P” in field “Code opération”.
+Entry “EXT” in field “Nature d’opération”.
+Click on button “Soumettre”
+Entry “RV03” in field “Code rejet interne”.
+Click on button “Ajouter”
+Entry “8847” in field “Numéro d’ordre / d’opération”. This number must be from “Scenario 11” / “Step 1”.
+Click on button “Soumettre”.
+Two lines must be show
+Check the line and click on the button “Sélectionner ».
+The column “Sélectionné” displays the value “Oui”.
+Click on “Valider” button.
+SQL query to retrieve the operation number
 
 Step 2 : Processing of the operation
 a. MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
-b. Launching the scheduler tasks « EU3 – PREPARATION ENVOI EUP ». This processing allows you to process validated operations with the good status and date.
-c. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
-d. Entry “8490” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on « Soumettre button.
-e. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. Verifying that the operation is write on EUPED005P1 edition with the number nnnnnnnnn.
-f. MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
-g. Launching the scheduler tasks « EU4 – ENVOI EUP ». This processing allows the sending of external operations prepared by the EU3 task.
-h. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
-i. Entry “8495” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on « Soumettre »button.
-j. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. Verifying that the operation is write on EUPED010P1 edition with the number nnnnnnnnn. Checking the generation of the outgoing flow on the PGFANOP1 edition. Generating the file A0P-000000950-1250205 in the directory given in PGFANOP1 i.e. /data/sab/sabcore/SABSTD/fichiers_externes/EUP/ALL/ISOALLE6
-k. Validation of the flow generated via the EPC .xsd
+Launching the scheduler tasks « EU4 – ENVOI EUP ». This processing allows the sending of external operations prepared by the EU3 task.
+Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
+Entry “8495” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on « Soumettre »button.
+Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. Verifying that the operation is write on EUPED010P1 edition with the number nnnnnnnnn. Checking the generation of the outgoing flow on the PGFANOP1 edition. Generating the file A0P-000000950-1250205 in the directory given in PGFANOP1 i.e. /data/sab/sabcore/SABSTD/fichiers_externes/EUP/ALL/ISOALLE6
+Validation of the flow generated via the EPC .xsd
 
 3. Accounting the operation
 a. MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
@@ -39,7 +44,9 @@ k. Now run the SQL checks when processing is complete. SQL query to confirm the 
 l. Checking flow support (bank remittance) on EUPED008P3 edition
 m. Checking flow support (bank remittance) on EUPED014P1 edition
 n. Modification of the environment date with the accounting date to be able to system date.
-o. Enter the TODAYDATE value returned by the SQL query in the “Date de traitement comptable” field. Click on « Valider » button.",
+o. Enter the TODAYDATE value returned by the SQL query in the “Date de traitement comptable” field. Click on « Valider » button.
+
+-- Update the date to todays date again.",
   "versionNumber": 2,
   "steps": [
     {
