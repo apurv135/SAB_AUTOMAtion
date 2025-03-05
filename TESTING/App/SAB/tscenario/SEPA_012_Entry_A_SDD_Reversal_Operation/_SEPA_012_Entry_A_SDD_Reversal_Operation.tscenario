@@ -57,121 +57,128 @@ o. Enter the TODAYDATE value returned by the SQL query in the “Date de traitem
     },
     {
       "type": "section",
-      "name": "Consultation_Date_Compatable",
-      "description": "Consultation_Date_Compatable",
+      "name": "Pre-Requisite for Transaction Entry",
+      "description": "This section includes updating the Agency, update date to currect date and add balance to account if less than 200",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "EmptyVar=;
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;
 Day=;
 Month=;
 Year=;
 CurrentDate=;",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation Date Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. ",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
         },
         {
-          "type": "subscenario",
-          "name": "CLI_Sub_Consultation_Date_Compatable",
-          "stepName": "Consultation Date Compatable",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario will update the date of the env to the system date. ",
-          "inputs": {},
-          "outputs": {
-            "day": "Day",
-            "month": "Month",
-            "year": "Year",
-            "formatted_date": "CurrentDate"
-          }
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Check Account Balance and Add Money",
-      "description": "Checking the balance of the account and of required add money into it.",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Compte=010000149CA;
+          "type": "section",
+          "name": "Check Account Balance and Add Money",
+          "description": "Checking the balance of the account and of required add money into it.",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Compte=010000149CA;
 AccountBalance=;
 
 ",
-          "campaign": "",
-          "name": "Input Variables",
-          "file": ""
-        },
-        {
-          "type": "tsoap",
-          "name": "Get_Current_Balance_By_Account",
-          "description": "getCurrentBalanceByAccount",
-          "connexionData": {
-            "channelSwitch": {
-              "channel": "SAB",
-              "profile": "officer",
-              "name": "",
-              "isActivated": true
+              "campaign": "",
+              "name": "Input Variables",
+              "file": ""
             },
-            "isChannelSwitch": true
-          },
-          "wsdl": {
-            "application": "sab",
-            "name": "AccountKeepingService"
-          },
-          "binding": {
-            "binding": "AccountKeepingPortTypeSoapBinding"
-          },
-          "action": {
-            "operation": "getCurrentBalanceByAccount"
-          }
-        },
-        {
-          "type": "tjython",
-          "name": "Convert negative account balance to positive",
-          "description": "This code is used to convert the negative account balance to positive.",
-          "script": "AccountBalance=float(ttool.getVariable('accountBalance'))*(-1);
+            {
+              "type": "tsoap",
+              "name": "Get_Current_Balance_By_Account",
+              "description": "getCurrentBalanceByAccount",
+              "connexionData": {
+                "channelSwitch": {
+                  "channel": "SAB",
+                  "profile": "officer",
+                  "name": "",
+                  "isActivated": true
+                },
+                "isChannelSwitch": true
+              },
+              "wsdl": {
+                "application": "sab",
+                "name": "AccountKeepingService"
+              },
+              "binding": {
+                "binding": "AccountKeepingPortTypeSoapBinding"
+              },
+              "action": {
+                "operation": "getCurrentBalanceByAccount"
+              }
+            },
+            {
+              "type": "tjython",
+              "name": "Convert negative account balance to positive",
+              "description": "This code is used to convert the negative account balance to positive.",
+              "script": "AccountBalance=float(ttool.getVariable('accountBalance'))*(-1);
 ttool.setVariable('AccountBalance',str(AccountBalance));
 ttool.print(AccountBalance);"
+            },
+            {
+              "type": "if",
+              "name": "If balance is less than 200, add money",
+              "description": "Checking the balance",
+              "condition": "'@{var=AccountBalance}' < '200'",
+              "groupingSteps": [
+                {
+                  "type": "subscenario",
+                  "name": "CHG_Sub_Add_Money",
+                  "stepName": "Add Money into Account",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This subscenario is used to add the money into account.",
+                  "inputs": {
+                    "compte": "@{var=Compte}",
+                    "montant": "5000"
+                  },
+                  "outputs": {}
+                }
+              ]
+            }
+          ]
         },
         {
-          "type": "if",
-          "name": "If balance is less than 200, add money",
-          "description": "Checking the balance",
-          "condition": "'@{var=AccountBalance}' < '200'",
+          "type": "section",
+          "name": "Change Agency",
+          "description": "",
           "groupingSteps": [
             {
               "type": "subscenario",
-              "name": "CHG_Sub_Add_Money",
-              "stepName": "Add Money into Account",
+              "name": "CHG_Sub_Changement_Agence",
+              "stepName": "Changement Agence",
               "application": "SAB",
               "technicalGroup": "SAB",
-              "parentDescription": "This subscenario is used to add the money into account.",
-              "inputs": {
-                "compte": "@{var=Compte}",
-                "montant": "5000"
-              },
+              "parentDescription": "This subscenario will change the agency.",
+              "inputs": {},
               "outputs": {}
             }
           ]
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Change Agency",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "subscenario",
-          "name": "CHG_Sub_Changement_Agence",
-          "stepName": "Changement Agence",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario will change the agency.",
-          "inputs": {},
-          "outputs": {}
         }
       ]
     },
@@ -308,7 +315,7 @@ ZEUPH2A0_DB=0;
                 {
                   "type": "tsql",
                   "name": "EU3 8490",
-                  "description": "",
+                  "description": "SQL query to confirm the good processing.",
                   "script": "ZEUPH2A0_DB = select COUNT(*) from sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ANUM = '@{var=DB_NumOperation}' and EUPH2AEVE = 'PREPAR' and EUPH2ACTA = 1 ;
 
 "
@@ -336,16 +343,6 @@ Waiting 2 seconds before retest",
                   ]
                 }
               ]
-            },
-            {
-              "type": "tsql",
-              "name": "EU3 8490",
-              "description": "",
-              "script": "ZEUPH2A0_DB = SELECT COUNT(*) FROM SABSTD.ZEUPH2A0 WHERE SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2ACOP = '@{var=Code_Operation}' AND EUPH2ANUM = @{var=DB_NumOperation} AND EUPH2AEVE = 'PREPAR' AND EUPH2ACTA = 1 ;
-
-assert '@{var=ZEUPH2A0_DB}' == '1';
-",
-              "disabled": true
             },
             {
               "type": "subscenario",
