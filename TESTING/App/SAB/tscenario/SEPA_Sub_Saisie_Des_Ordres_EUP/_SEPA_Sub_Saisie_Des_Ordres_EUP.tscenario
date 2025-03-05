@@ -134,14 +134,14 @@ assert '@{var=ZMDTG2A0_DB}' == '1';"
             {
               "type": "tsql",
               "name": "Retrieve Results",
-              "description": "",
-              "script": "EUPG9ANUM=select EUPG9ANUM from sabstd.ZEUPG9A0 where EUPG9ACRI='A0P';
+              "description": "SQL query to confirm the creation of operation",
+              "script": "EUPG9ANUM=select EUPG9ANUM from sabstd.ZEUPG9A0 where EUPG9ACRI='@{var=code_Operation}';
 
-ZEUPG2A0_DB = select COUNT(*) from sabstd.ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = 'A0P' and EUPG2ANUM = @{var=numOperation} ;
+ZEUPG2A0_DB = select COUNT(*) from sabstd.ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = '@{var=code_Operation}' and EUPG2ANUM = @{var=numOperation} ;
 
-ZEUPH2A0_DB = select COUNT(*) from sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2ACOP = 'A0P' and EUPH2AEVE = 'CREATI' AND EUPH2ANUM = @{var=numOperation} ;
+ZEUPH2A0_DB = select COUNT(*) from sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2ACOP = '@{var=code_Operation}' and EUPH2AEVE = 'CREATI' AND EUPH2ANUM = @{var=numOperation} ;
 
-ZMDTG2A0_DB = select COUNT(*) from sabstd.ZMDTG2A0 where SAB_MBR = 'ZMDTG2A0' and MDTG2AETB = 1 and MDTG2AOPE = 'A0P' and MDTG2AORD = @{var=numOperation} ;
+ZMDTG2A0_DB = select COUNT(*) from sabstd.ZMDTG2A0 where SAB_MBR = 'ZMDTG2A0' and MDTG2AETB = 1 and MDTG2AOPE = '@{var=code_Operation}' and MDTG2AORD = @{var=numOperation} ;
 
 
 
@@ -190,40 +190,6 @@ assert '@{var=ZMDTG2A0_DB}' == '1';"
             {
               "type": "sab",
               "name": "Saisie_Des_Ordres_EUP_A0V_02"
-            },
-            {
-              "type": "section",
-              "name": "Verification of Results using SQL A0V",
-              "description": "",
-              "groupingSteps": [
-                {
-                  "type": "tsql",
-                  "name": "Retrieve Results",
-                  "description": "",
-                  "script": "EUPG9ANUM=select EUPG9ANUM from sabstd.ZEUPG9A0 where EUPG9ACRI='A0V';
-
-ZEUPG2A0_DB=select COUNT(*) from sabstd.ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = 'A0V' and EUPG2ANUM = @{var=numOperation};
-
-ZEUPH2A0_DB=select COUNT(*) FROM sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2ACOP = 'A0V' and EUPH2AEVE = 'CREATI' and EUPH2ANUM = @{var=numOperation} ;
-
-",
-                  "variableResult": ""
-                },
-                {
-                  "type": "tjython",
-                  "name": "Verify the operation number",
-                  "description": "",
-                  "script": "assert ttool.getVariable('numOperation').lstrip('0') == ttool.getVariable('EUPG9ANUM')",
-                  "resultVariable": ""
-                },
-                {
-                  "type": "tsql",
-                  "name": "Assert Results",
-                  "description": "",
-                  "script": "assert '@{var=ZEUPG2A0_DB}' == '1';
-assert '@{var=ZEUPH2A0_DB}' == '1';"
-                }
-              ]
             }
           ]
         },
@@ -245,40 +211,40 @@ assert '@{var=ZEUPH2A0_DB}' == '1';"
             {
               "type": "sab",
               "name": "Saisie_Des_Ordres_EUP_A0V_021"
-            },
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Verification of Results using SQL A0V",
+          "description": "",
+          "groupingSteps": [
             {
-              "type": "section",
-              "name": "Verification of Results using SQL A0V",
-              "description": "",
-              "groupingSteps": [
-                {
-                  "type": "tsql",
-                  "name": "Retrieve Results",
-                  "description": "",
-                  "script": "EUPG9ANUM=select EUPG9ANUM from sabstd.ZEUPG9A0 where EUPG9ACRI='A0V';
+              "type": "tsql",
+              "name": "Retrieve Results",
+              "description": "SQL query to confirm the creation of operation",
+              "script": "EUPG9ANUM=select EUPG9ANUM from sabstd.ZEUPG9A0 where EUPG9ACRI='@{var=code_Operation}';
 
-ZEUPG2A0_DB=select COUNT(*) from sabstd.ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = 'A0V' and EUPG2ANUM = @{var=numOperation};
+ZEUPG2A0_DB=select COUNT(*) from sabstd.ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = '@{var=code_Operation}' and EUPG2ANUM = @{var=numOperation};
 
-ZEUPH2A0_DB=select COUNT(*) FROM sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2ACOP = 'A0V' and EUPH2AEVE = 'CREATI' and EUPH2ANUM = @{var=numOperation} ;
+ZEUPH2A0_DB=select COUNT(*) FROM sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2ACOP = '@{var=code_Operation}' and EUPH2AEVE = 'CREATI' and EUPH2ANUM = @{var=numOperation} ;
 
 ",
-                  "variableResult": ""
-                },
-                {
-                  "type": "tjython",
-                  "name": "Verify the operation number",
-                  "description": "",
-                  "script": "assert ttool.getVariable('numOperation').lstrip('0') == ttool.getVariable('EUPG9ANUM')",
-                  "resultVariable": ""
-                },
-                {
-                  "type": "tsql",
-                  "name": "Assert Results",
-                  "description": "",
-                  "script": "assert '@{var=ZEUPG2A0_DB}' == '1';
+              "variableResult": ""
+            },
+            {
+              "type": "tjython",
+              "name": "Verify the operation number",
+              "description": "",
+              "script": "assert ttool.getVariable('numOperation').lstrip('0') == ttool.getVariable('EUPG9ANUM')",
+              "resultVariable": ""
+            },
+            {
+              "type": "tsql",
+              "name": "Assert Results",
+              "description": "",
+              "script": "assert '@{var=ZEUPG2A0_DB}' == '1';
 assert '@{var=ZEUPH2A0_DB}' == '1';"
-                }
-              ]
             }
           ]
         }
