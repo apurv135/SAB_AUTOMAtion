@@ -287,15 +287,16 @@ EnvoiAutoMatique = Oui;
 RetourAutoMatique = Non;
 AccountingDate = ;",
           "campaign": "",
-          "name": "",
+          "name": "Define the input variables",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "CAR_Sub_Gest_Faconniers_Par_Groupe_Carte",
-          "stepName": "New",
+          "stepName": "Gest Faconniers Par Groupe Carte Bank",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "The aim of this subscenario is to get card to be supplied by the bank, therefore we set Attribution du numéro de carte par le façonnier as Oui, Envoi automatique as Oui and Retour automatique as Non.",
           "inputs": {
             "attributionDuNumero": "@{var=AttributionDuNumero}",
             "codeFaconnier": "@{var=CodeFaconnier}",
@@ -317,9 +318,10 @@ AccountingDate = ;",
         {
           "type": "subscenario",
           "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
-          "stepName": "New",
+          "stepName": "Consultation_Date_Comptable_Modification",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the accounting date for processing card related operations. ",
           "inputs": {
             "accountingDate": "@{var=AccountingDate}"
           },
@@ -340,15 +342,16 @@ CodeCarte = GOLD;
 LibelleCarte = GOLD M;
 NumeroDeCarte = @{number=random(0000000000000000000,9999999999999999999)};",
           "campaign": "",
-          "name": "",
+          "name": "Define the input variables",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "CAR_Sub_Gestion_Cartes",
-          "stepName": "New",
+          "stepName": "Gestion des contrats carte",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "The goal of this scenario is to manage card contracts by applying for a credit card with the code GOLD. This involves providing the account number for the card application and specifying the card number for the newly generated credit card.",
           "inputs": {
             "attributionDuNumero": "@{var=AttributionDuNumero}",
             "codeCarte": "@{var=CodeCarte}",
@@ -372,15 +375,16 @@ NumeroDeCarte = @{number=random(0000000000000000000,9999999999999999999)};",
           "scenario": "CustomMode = R;
 CheckEtatDeCarte = ENREGISTREE;",
           "campaign": "",
-          "name": "",
+          "name": "Define the input variables",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "CAR_Sub_Gestion_Cartes",
-          "stepName": "New",
+          "stepName": "Interrogation des cartes",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "The aim of this subscenario is to enquire card status is ENREGISTREE state using screen Interrogation des cartes screen",
           "inputs": {
             "attributionDuNumero": "@{var=AttributionDuNumero}",
             "checkCompte": "@{var=Numcpt}",
@@ -404,9 +408,10 @@ CheckEtatDeCarte = ENREGISTREE;",
         {
           "type": "subscenario",
           "name": "CAR_Sub_Trait_Envoi_Faconnier_Cartes",
-          "stepName": "New",
+          "stepName": "Trait Envoi Faconnier Cartes",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "The aim of this subscenario is to validate that processing is started for sending cards",
           "inputs": {},
           "outputs": {}
         }
@@ -419,17 +424,19 @@ CheckEtatDeCarte = ENREGISTREE;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "CheckEtatDeCarte = REPONS FACON;",
+          "scenario": "CustomMode = R;
+CheckEtatDeCarte = REPONS FACON;",
           "campaign": "",
-          "name": "",
+          "name": "Define the input variables",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "CAR_Sub_Gestion_Cartes",
-          "stepName": "New",
+          "stepName": "Interrogation des cartes",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "The aim of this subscenario is to enquire card status is REPONS FACON state using screen Interrogation des cartes screen",
           "inputs": {
             "attributionDuNumero": "@{var=AttributionDuNumero}",
             "checkCompte": "@{var=Numcpt}",
@@ -453,9 +460,10 @@ CheckEtatDeCarte = ENREGISTREE;",
         {
           "type": "subscenario",
           "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
-          "stepName": "New",
+          "stepName": "Consultation Date Comptable Modification",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the accounting date for processing card related operations. ",
           "inputs": {
             "accountingDate": "@{var=AccountingDate}"
           },
@@ -471,9 +479,10 @@ CheckEtatDeCarte = ENREGISTREE;",
         {
           "type": "subscenario",
           "name": "CAR_Sub_Retour_Manuel_Faconnier_Cartes",
-          "stepName": "New",
+          "stepName": "Retour Manuel Faconnier Cartes",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "The aims of this subscenario is to process return of credit card of type GOLD",
           "inputs": {
             "attributionDuNumero": "@{var=AttributionDuNumero}",
             "code_Carte": "@{var=CodeCarte}",
@@ -491,17 +500,19 @@ CheckEtatDeCarte = ENREGISTREE;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "CheckEtatDeCarte = ACTIVE;",
+          "scenario": "CustomMode = R;
+CheckEtatDeCarte = ACTIVE;",
           "campaign": "",
-          "name": "",
+          "name": "Define the input variables",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "CAR_Sub_Gestion_Cartes",
-          "stepName": "New",
+          "stepName": "Interrogation des cartes",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "The aim of this subscenario is to enquire card status is ACTIVE state using screen Interrogation des cartes screen",
           "inputs": {
             "attributionDuNumero": "@{var=AttributionDuNumero}",
             "checkCompte": "@{var=Numcpt}",
@@ -530,15 +541,16 @@ CheckCodeModification = CLÔTURE IMM.;
 OptionDeDebit = D;
 CustomMode = U;",
           "campaign": "",
-          "name": "",
+          "name": "Define the input variables",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "CAR_Sub_Gestion_Cartes",
-          "stepName": "New",
+          "stepName": "Modification cartes",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "The aim of this subscenario is to modify card contracts",
           "inputs": {
             "checkCodeCarte": "@{var=LibelleCarte}",
             "checkCodeModification": "@{var=CheckCodeModification}",
@@ -564,15 +576,16 @@ CheckEtatDeCarte = MODIFIEE;
 CheckEtatDeModification = ENREGISTREE;
 CheckModification=CLÔTURE IMM.;",
           "campaign": "",
-          "name": "",
+          "name": "Define the input variables",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "CAR_Sub_Gestion_Cartes",
-          "stepName": "New",
+          "stepName": "Interrogation des cartes",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "The aim of this subscenario is to enquire card status is MODIFIEE state using screen Interrogation des cartes screen",
           "inputs": {
             "attributionDuNumero": "@{var=AttributionDuNumero}",
             "checkCodeCarte": "@{var=CodeCarte}",
@@ -603,9 +616,10 @@ CheckModification=CLÔTURE IMM.;",
         {
           "type": "subscenario",
           "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
-          "stepName": "New",
+          "stepName": "Consultation_Date_Comptable_Modification",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the accounting date for processing card related operations. ",
           "inputs": {
             "accountingDate": "@{var=AccountingDate}"
           },
@@ -621,9 +635,10 @@ CheckModification=CLÔTURE IMM.;",
         {
           "type": "subscenario",
           "name": "CAR_Sub_Trait_Envoi_Faconnier_Cartes",
-          "stepName": "New",
+          "stepName": "Trait Envoi Faconnier Cartes",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "The aim of this subscenario is to validate that processing is started for sending cards",
           "inputs": {},
           "outputs": {}
         }
@@ -641,15 +656,16 @@ CheckEtatDeCarte = CLOTUREE;
 CheckEtatDeModification = TERMINEE;
 CheckModification=CLÔTURE IMM.;",
           "campaign": "",
-          "name": "",
+          "name": "Define the input variables",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "CAR_Sub_Gestion_Cartes",
-          "stepName": "New",
+          "stepName": "Interrogation des cartes",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "The aim of this subscenario is to enquire card status is CLOTUREE state using screen Interrogation des cartes screen",
           "inputs": {
             "attributionDuNumero": "@{var=AttributionDuNumero}",
             "checkCodeCarte": "@{var=CodeCarte}",
