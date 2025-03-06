@@ -5,13 +5,6 @@
   "versionNumber": 2,
   "steps": [
     {
-      "type": "tsetup",
-      "scenario": "",
-      "campaign": "",
-      "name": "",
-      "file": ""
-    },
-    {
       "type": "tswitch",
       "channel": "SAB",
       "profile": "officer"
@@ -390,7 +383,7 @@ CheckEtatDeCarte = ENREGISTREE;",
           "inputs": {
             "attributionDuNumero": "@{var=AttributionDuNumero}",
             "checkCompte": "@{var=Numcpt}",
-            "checkDateDeDemand": "@{var=AccountingDate}",
+            "checkDateDeDemand": "@{var=AttributionDuNuméroDeCarteParLeFaconnier}",
             "checkDateDeRemise": "@{var=EmptyVar}",
             "checkEtatDeCart": "@{var=CheckEtatDeCarte}",
             "checkEtatDeCarte": "@{var=CheckEtatDeCarte}",
@@ -439,7 +432,7 @@ CheckEtatDeCarte = ENREGISTREE;",
           "inputs": {
             "attributionDuNumero": "@{var=AttributionDuNumero}",
             "checkCompte": "@{var=Numcpt}",
-            "checkDateDeDemand": "@{var=AccountingDate}",
+            "checkDateDeDemand": "@{var=AttributionDuNuméroDeCarteParLeFaconnier}",
             "checkDateDeRemise": "@{var=EmptyVar}",
             "checkEtatDeCart": "@{var=CheckEtatDeCarte}",
             "checkEtatDeCarte": "@{var=CheckEtatDeCarte}",
@@ -484,7 +477,7 @@ CheckEtatDeCarte = ENREGISTREE;",
             "attributionDuNumero": "@{var=AttributionDuNumero}",
             "code_Carte": "@{var=CodeCarte}",
             "compte": "@{var=Numcpt}",
-            "dateTraitement": "@{var=AccountingDate}"
+            "dateTraitement": "@{var=AttributionDuNuméroDeCarteParLeFaconnier}"
           },
           "outputs": {}
         }
@@ -511,8 +504,8 @@ CheckEtatDeCarte = ENREGISTREE;",
           "inputs": {
             "attributionDuNumero": "@{var=AttributionDuNumero}",
             "checkCompte": "@{var=Numcpt}",
-            "checkDateDeDemand": "@{var=AccountingDate}",
-            "checkDateDeRemise": "@{var=AccountingDate}",
+            "checkDateDeDemand": "@{var=AttributionDuNuméroDeCarteParLeFaconnier}",
+            "checkDateDeRemise": "@{var=AttributionDuNuméroDeCarteParLeFaconnier}",
             "checkEtatDeCart": "@{var=CheckEtatDeCarte}",
             "checkEtatDeCarte": "@{var=CheckEtatDeCarte}",
             "checkNumCarte": "@{var=NumeroDeCarte}",
@@ -532,7 +525,7 @@ CheckEtatDeCarte = ENREGISTREE;",
           "type": "tsetup",
           "scenario": "CodeModification = 000001;
 CodeMotif = CHANGEMENT DONNEES;
-CheckCodeModification = MODIF DONNEE.;
+CheckCodeModification = MODIF DONNEE;
 OptionDeDebit =I ;
 CustomMode = U;
 AuthentificationForte=Oui;
@@ -556,7 +549,10 @@ ModeEnrolement=SMS;",
             "codeMotif": "@{var=CodeMotif}",
             "customMode": "@{var=CustomMode}",
             "modeEnrolement": "@{var=ModeEnrolement}",
-            "numeroDeCarte": "@{var=NumeroDeCarte}"
+            "numcpt": "@{var=Numcpt}",
+            "numcpt1": "@{var=Numcpt}",
+            "numeroDeCarte": "@{var=NumeroDeCarte}",
+            "optionDeDebit": "@{var=OptionDeDebit}"
           },
           "outputs": {}
         }
@@ -572,7 +568,7 @@ ModeEnrolement=SMS;",
           "scenario": "CustomMode = R;
 CheckEtatDeCarte = MODIFIEE;
 CheckEtatDeModification = ENREGISTREE;
-CheckModification=MODIF DONNEE.;",
+CheckModification=MODIF DONNEE;",
           "campaign": "",
           "name": "",
           "file": ""
@@ -585,21 +581,45 @@ CheckModification=MODIF DONNEE.;",
           "technicalGroup": "SAB",
           "inputs": {
             "attributionDuNumero": "@{var=AttributionDuNumero}",
+            "checkAuthenticationForte": "@{var=AuthentificationForte}",
             "checkCodeCarte": "@{var=CodeCarte}",
             "checkCompte": "@{var=Numcpt}",
             "checkCompteDeReglement": "@{var=Numcpt}",
-            "checkDateDeDemand": "@{var=AccountingDate}",
-            "checkDateDeRemise": "@{var=AccountingDate}",
-            "checkDateModification": "@{var=AccountingDate}",
+            "checkDateDeDemand": "@{var=AttributionDuNuméroDeCarteParLeFaconnier}",
+            "checkDateDeRemise": "@{var=AttributionDuNuméroDeCarteParLeFaconnier}",
+            "checkDateHistorisation": "@{var=AttributionDuNuméroDeCarteParLeFaconnier}",
+            "checkDateModification": "@{var=AttributionDuNuméroDeCarteParLeFaconnier}",
+            "checkDateRemise": "@{var=AttributionDuNuméroDeCarteParLeFaconnier}",
             "checkEtatDeCart": "@{var=CheckEtatDeCarte}",
             "checkEtatDeCarte": "@{var=CheckEtatDeCarte}",
             "checkEtatDeModification": "@{var=CheckEtatDeModification}",
+            "checkModeEnrolement": "@{var=ModeEnrolement}",
             "checkModification": "@{var=CheckModification}",
             "checkNumCarte": "@{var=NumeroDeCarte}",
             "checkNumeroCompte": "@{var=Numcpt}",
+            "checkOptionDeDebit": "@{var=OptionDeDebit}",
+            "checkReception": "@{var=AttributionDuNuméroDeCarteParLeFaconnier}",
             "customMode": "@{var=CustomMode}",
             "modification": "@{var=CheckModification}",
             "numCarte": "@{var=NumeroDeCarte}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Update Consultation Date Compatable",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "accountingDate": "@{var=AttributionDuNuméroDeCarteParLeFaconnier}"
           },
           "outputs": {}
         }
@@ -629,9 +649,9 @@ CheckModification=MODIF DONNEE.;",
         {
           "type": "tsetup",
           "scenario": "CustomMode = R;
-CheckEtatDeCarte = CLOTUREE;
+CheckEtatDeCarte = ACTIVE;
 CheckEtatDeModification = TERMINEE;
-CheckModification=MODIF DONNEE.;",
+CheckModification=MODIF DONNEE;",
           "campaign": "",
           "name": "",
           "file": ""
@@ -647,15 +667,16 @@ CheckModification=MODIF DONNEE.;",
             "checkCodeCarte": "@{var=CodeCarte}",
             "checkCompte": "@{var=Numcpt}",
             "checkCompteDeReglement": "@{var=Numcpt}",
-            "checkDateDeDemand": "@{var=AccountingDate}",
-            "checkDateDeRemise": "@{var=AccountingDate}",
-            "checkDateModification": "@{var=AccountingDate}",
+            "checkDateDeDemand": "@{var=AttributionDuNuméroDeCarteParLeFaconnier}",
+            "checkDateDeRemise": "@{var=AttributionDuNuméroDeCarteParLeFaconnier}",
+            "checkDateModification": "@{var=AttributionDuNuméroDeCarteParLeFaconnier}",
             "checkEtatDeCart": "@{var=CheckEtatDeCarte}",
             "checkEtatDeCarte": "@{var=CheckEtatDeCarte}",
             "checkEtatDeModification": "@{var=CheckEtatDeModification}",
             "checkModification": "@{var=CheckModification}",
             "checkNumCarte": "@{var=NumeroDeCarte}",
             "checkNumeroCompte": "@{var=Numcpt}",
+            "checkOptionDeDebit": "@{var=OptionDeDebit}",
             "customMode": "@{var=CustomMode}",
             "modification": "@{var=CheckModification}",
             "numCarte": "@{var=NumeroDeCarte}"
