@@ -1,0 +1,61 @@
+{
+  "type": "subscenario",
+  "description": "The aim of this subscenario is to generate and upload XML file API.PGV31 in the incoming directory i.e. /data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6/ on the server. It is used in SEPA Direct Debit (SDD) to initiate direct debit between banks within the SEPA zone. It’s a standard format that ensures uniformity and efficiency in cross-border payments in euros.
+It contains details about the debtor (who is sending the money), creditor (who is receiving the money), and the amount to be transferred, along with other relevant transaction details.",
+  "versionNumber": 2,
+  "parameters": [
+    "cdtrAgt_BIC",
+    "initgPty_Nm",
+    "nbOfPayments",
+    "currentDate",
+    "cdtrNm",
+    "cdtrAcct_Id",
+    "ctrlSum",
+    "cdtrSchmeId_Id",
+    "cdtrSchmeId_SchmeNm",
+    "[instrId]",
+    "[dbtrAcct]",
+    "[dbtrAgt]",
+    "[ultmtCdtr]",
+    "[instdAmt]",
+    "[elctrncSgntr]",
+    "uploadPath",
+    "[dtofSgntr]",
+    "formattedDate",
+    "[e2eId]"
+  ],
+  "results": [
+    "fileName"
+  ],
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "--timeHHMMSS = @{string=replace($timeStamp,$businessDate_internal,$blank)};
+fileName=API.PGV31.xml;
+currentDate=SELECT TO_CHAR(SYSDATE, 'YYYY-MM-DD') FROM DUAL;
+timeStamp=SELECT TO_CHAR(SYSDATE, 'HH24MISS') FROM DUAL;
+currentDate_TimeStamp=SELECT TO_CHAR(SYSDATE, 'HH24:MI:SS') FROM DUAL;
+randomNumber=@{number=random(1,10)};",
+      "campaign": "",
+      "name": "Input variables for Date",
+      "file": ""
+    },
+    {
+      "type": "txmlgen",
+      "xsdFileName": "CustomerDirectDebitInitiationV08.xsd",
+      "header": "",
+      "name": "Customer_Direct_Debit_Initaition_V08_Xsd",
+      "description": "This is used to generate the XML file based on the XSD scheme.",
+      "fileName": "@{var=fileName}",
+      "varPath": "path"
+    },
+    {
+      "type": "tupfile",
+      "name": "Upload_Pain8",
+      "description": "This is used to upload the XML file on the server.",
+      "server": "bes",
+      "localFilepath": "@{var=path}",
+      "remoteFilePath": "@{var=uploadPath}"
+    }
+  ]
+}

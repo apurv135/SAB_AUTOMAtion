@@ -1,0 +1,53 @@
+{
+  "type": "subscenario",
+  "description": "The aim of this sub-scenario is to define the values of customSwitch and fullModeSwitch based on customMode variable.
+
+If the customMode is specified (C,U,R,L,S,D), the customSwitch will be activated and the fullModeSwitch will be forced at \"N\".
+If the customMode is empty, the fullModeSwitch will not be modified. ",
+  "versionNumber": 2,
+  "parameters": [
+    "customMode"
+  ],
+  "results": [
+    "fullModeSwitch",
+    "customSwitch"
+  ],
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "-- Parameters from Environment --
+emptyVar=;
+",
+      "campaign": ""
+    },
+    {
+      "type": "if",
+      "name": "Check if customMode is not empty",
+      "description": "Define customSwitch & fullModeSwitch value based on customMode variable
+",
+      "condition": "'@{var=customMode}' != '@{var=emptyVar}' ",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "customSwitch=Y;
+fullModeSwitch=N;",
+          "campaign": ""
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Check if customMode is empty",
+      "description": "Define customSwitch & fullModeSwitch value based on customMode variable",
+      "condition": "'@{var=customMode}' == '@{var=emptyVar}' ",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "customSwitch=N;
+fullModeSwitch=Y;",
+          "campaign": ""
+        }
+      ]
+    }
+  ]
+}

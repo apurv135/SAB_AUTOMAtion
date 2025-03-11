@@ -1,0 +1,182 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "tsetup",
+      "scenario": "Agence=9999;
+Service=MP;
+Sous_service=MP;
+Operation=CPT;
+Code_operation=CPT;
+Nature_operation=BRO;
+NumOperation=43;
+",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "subscenario",
+      "name": "CHG_Sub_Comptabilisation_Des_Operations",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {
+        "agence": "@{var=Agence}",
+        "service": "@{var=Service}",
+        "sous-Service": "@{var=Sous_service}"
+      },
+      "outputs": {}
+    },
+    {
+      "type": "subscenario",
+      "name": "CHG_Sub_Gestion_Du_Fixing",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {},
+      "outputs": {}
+    },
+    {
+      "type": "subscenario",
+      "name": "CHG_Sub_Maj_Cours_A_Zero_CPT_Agence_S_Ss",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {},
+      "outputs": {}
+    },
+    {
+      "type": "subscenario",
+      "name": "CHG_Sub_Annulation",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {
+        "numoperation": "@{var=NumOperation}",
+        "operation": "@{var=Operation}"
+      },
+      "outputs": {}
+    },
+    {
+      "type": "tsetup",
+      "scenario": "check_details_d_Operation=VIREMENT AGENCE AVEC AGENCE;
+check_sens_de_Operation=Vente;
+check_devise=USD;
+check_devise2=EUR;
+check_montant=155,00;
+check_type_Contrepartie=;
+check_identifiant=0000280;
+check_raison_Sociale=HAMON L;
+check_code_BDF=033;
+check_cambiste=;
+check_code_Pays=FR;
+check_compte_Reception_C=010000345CA;
+check_reglement_Reception_C=CCO;
+check_compte_Reception_D=010000280CA;
+check_reglement_Reception_D=CCO;
+check_donneur_d_Ordre=0000280;
+check_zone_compte_Reception_C=;
+check_zone_compte_Reception_D=;
+
+",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "subscenario",
+      "name": "CHG_Sub_Visualisation_Des_Operations",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {
+        "check_operation_code": "@{var=Code_operation}",
+        "code_Operation": "@{var=Code_operation}",
+        "nature_Operation": "@{var=Nature_operation}",
+        "numoperation": "@{var=NumOperation}"
+      },
+      "outputs": {}
+    },
+    {
+      "type": "subscenario",
+      "name": "CHG_Sub_Saisie_Operat_Validat_Avec_Compta",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {},
+      "outputs": {}
+    },
+    {
+      "type": "subscenario",
+      "name": "CHG_Sub_Interrogation_Des_Operation",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {},
+      "outputs": {}
+    },
+    {
+      "type": "tsetup",
+      "scenario": "Code_operation=TRF;
+Nature_operation=CLT;
+Devise=EUR;
+Montant=123,00;
+Sens_de_operation=Emis;
+Identifiant=0000009;
+Nom=GLOAGUEN;
+CodeBDF=033;
+Check_CodeBDF=NON DECLARAB;
+Code_pays=FR;
+Compte_C=CAV0211EUR3;
+Check_Compte=CAV0211EUR2;
+Check_Reglement_nom=Mme Anna GLOAGUEN;
+Reglement_C=CCO;
+Detail_operation=TRSFER CLIENT DETAILLE;
+Vos_references=TRANSFERT4;
+Nos_references=TRANSFERT4;
+Beneficiaire=0000013;
+Nom_beneficiaire=BK OCEANE;",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "subscenario",
+      "name": "CHG_Sub_Saisie_Operat_Validat_Sans_Compta",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {
+        "beneficiaire": "@{var=Beneficiaire}",
+        "check_CodeBDF": "@{var=Check_CodeBDF}",
+        "check_Compte": "@{var=Check_Compte}",
+        "check_detail_operation": "@{var=Detail_operation}",
+        "codeBDF": "@{var=CodeBDF}",
+        "code_operation": "@{var=Code_operation}",
+        "code_pays": "@{var=Code_pays}",
+        "compte_C": "@{var=Compte_C}",
+        "devise": "@{var=Devise}",
+        "identifiant": "@{var=Identifiant}",
+        "montant": "@{var=Montant}",
+        "nature_operation": "@{var=Nature_operation}",
+        "nom": "@{var=Nom}",
+        "nom_beneficiaire": "@{var=Nom_beneficiaire}",
+        "nos_references": "@{var=Nos_references}",
+        "reglement_C": "@{var=Reglement_C}",
+        "sens_de_operation": "@{var=Sens_de_operation}",
+        "vos_references": "@{var=Vos_references}"
+      },
+      "outputs": {}
+    }
+  ]
+}

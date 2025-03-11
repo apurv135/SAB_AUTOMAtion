@@ -1,0 +1,143 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "Code_operation=TRF;
+Nature_operation=CLT;
+Devise=EUR;
+Montant=123,00;
+Sens_de_operation=Emis;
+Identifiant=0000009;
+Nom=GLOAGUEN;
+CodeBDF=033;
+Check_CodeBDF=NON DECLARAB;
+Code_pays=FR;
+Compte_C=CAV0211EUR3;
+Check_Compte=CAV0211EUR2;
+Check_Reglement_nom=Mme Anna GLOAGUEN;
+Reglement_C=CCO;
+Detail_operation=TRSFER CLIENT DETAILLE;
+Vos_references=TRANSFERT4;
+Nos_references=TRANSFERT4;
+Beneficiaire=0000013;
+Nom_beneficiaire=BK OCEANE;",
+      "campaign": "",
+      "name": "Validat.sans compta_TRF",
+      "file": "",
+      "disabled": true
+    },
+    {
+      "type": "tsetup",
+      "scenario": "Code_operation=CPT;
+Nature_operation=BRO;
+Devise=USD;
+Devise2=EUR;
+Montant= 3.200,00;
+Sens_de_operation=Achat;
+Identifiant=0000149;
+Nom=ABATE;
+CodeBDF=033;
+Check_CodeBDF=NON DECLARAB;
+Code_pays=FR;
+Compte_C=NOSUSD00004;
+Check_Compte=010000149CA;
+Check_Reglement_nom=Mme Anna GLOAGUEN;
+Reglement_C=SWF;
+Reglement_D=CCO;
+Vos_references=CPT Achat;
+Nos_references=CPT Achat;
+",
+      "campaign": "",
+      "name": "Validat.sans compta_CPT",
+      "file": "",
+      "disabled": true
+    },
+    {
+      "type": "tsetup",
+      "scenario": "Code_operation=CPT;
+Nature_operation=BRO;
+Devise=USD;
+Devise2=EUR;
+Montant=155,00;
+Sens_de_operation=Vente;
+Identifiant=0000280;
+Nom=MR   HAMON LUDOVIC;
+CodeBDF=033;
+Check_CodeBDF=NON DECLARAB;
+Code_pays=FR;
+Compte_C=010000345CA;
+Reglement_C=CCO;
+
+",
+      "campaign": "",
+      "name": "Validat.sans compta_Vente",
+      "file": ""
+    },
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "subscenario",
+      "name": "CHG_Sub_Changement_Agence",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {},
+      "outputs": {}
+    },
+    {
+      "type": "subscenario",
+      "name": "CHG_Sub_Saisie_Operat_Validat_Sans_Compta",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {
+        "beneficiaire": "@{var=Beneficiaire}",
+        "check_CodeBDF": "@{var=Check_CodeBDF}",
+        "check_Compte": "@{var=Check_Compte}",
+        "check_Reglement_nom": "@{var=Check_Reglement_nom}",
+        "check_detail_operation": "@{var=Detail_operation}",
+        "codeBDF": "@{var=CodeBDF}",
+        "code_autorisation": "AMO",
+        "code_operation": "@{var=Code_operation}",
+        "code_pays": "@{var=Code_pays}",
+        "compte_C": "@{var=Compte_C}",
+        "compte_donneur_dordre": "021000021 323243856",
+        "detail_operation": "@{var=Detail_operation}",
+        "devise": "@{var=Devise}",
+        "devise2": "EUR",
+        "identifiant": "@{var=Identifiant}",
+        "identifiant_donneur_dordre": "0000035",
+        "montant": "@{var=Montant}",
+        "nature_operation": "@{var=Nature_operation}",
+        "nom": "@{var=Nom}",
+        "nom_beneficiaire": "@{var=Nom_beneficiaire}",
+        "nom_bque_donneur_dordre": "CHASUS33CLK",
+        "nom_donneur_dordre": "MARFAU CORP",
+        "nos_references": "@{var=Nos_references}",
+        "reglement_C": "@{var=Reglement_C}",
+        "sens_de_operation": "@{var=Sens_de_operation}",
+        "type_bque_donneur_dordre": "BIC",
+        "type_donneur_dordre": "Client de passage",
+        "vos_references": "@{var=Vos_references}"
+      },
+      "outputs": {}
+    },
+    {
+      "type": "subscenario",
+      "name": "CHG_Sub_Interrogation_Des_Operation",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {},
+      "outputs": {},
+      "disabled": true
+    }
+  ]
+}

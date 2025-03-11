@@ -1,0 +1,69 @@
+{
+  "type": "subscenario",
+  "description": "This sub-scenario aims to update/validate the fixing rate for the product/course in different currencies.",
+  "versionNumber": 2,
+  "parameters": [],
+  "results": [],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU BASE -> MENU BASE / AGENCES DEVISES COURS -> Gestion du fixing",
+      "name": "Gestion du fixing"
+    },
+    {
+      "type": "tjython",
+      "name": "This code will help to get the current month , day and year.",
+      "description": "This code will help to get the current month , day and year.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+    },
+    {
+      "type": "tjython",
+      "name": "This code will help to get the system date.",
+      "description": "This code will help to get the system date.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+    },
+    {
+      "type": "sab",
+      "name": "Gestion_Du_Fixing"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU BASE / AGENCES DEVISES COURS -> MENU BASE",
+      "name": "Closing Menu"
+    }
+  ]
+}

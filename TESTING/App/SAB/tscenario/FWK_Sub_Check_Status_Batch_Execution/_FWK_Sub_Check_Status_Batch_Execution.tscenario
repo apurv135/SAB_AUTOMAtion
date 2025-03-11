@@ -1,0 +1,63 @@
+{
+  "type": "subscenario",
+  "description": "The aim of this scenario is to check that an operation is correctly executed after batch execution.
+For that purpose, table SABSTD.ZMNUTRT0 is scanned for a specific operation reference (operationReference).
+
+An error is generated when:
+- The operation is not executed after 60 seconds 
+- The operation's execution failed.",
+  "versionNumber": 2,
+  "parameters": [
+    "numero_D_Option"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "operationExecutionStatus=0;
+",
+      "campaign": "",
+      "name": "Define Variable",
+      "file": ""
+    },
+    {
+      "type": "loop",
+      "name": "Wait operation execution",
+      "description": "Loop until operationExecutionStatus=0 or timer > 60 seconds ",
+      "condition": "@{var=operationExecutionStatus} != 0",
+      "variableCurrentIndex": "timer",
+      "startIndexNumber": "1",
+      "maxIndexNumber": "60",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Read ZMNUTRT0",
+          "description": "Reading ZMNUTRT0 on the operation reference.",
+          "script": "operationExecutionStatus=SELECT COUNT(*) FROM SABSTD.ZMNUTRT0 WHERE MNUTRTOPT = '@{var=numero_D_Option}' AND MNUTRTSTA NOT IN ('X','T') ;"
+        },
+        {
+          "type": "if",
+          "name": "Timer > 60s",
+          "description": "Generate an error if the operation is not executed after 60s.",
+          "condition": "@{var=timer} < '60'",
+          "linkedErrorMessage": "Operation not executed after 60s. ",
+          "groupingSteps": []
+        },
+        {
+          "type": "if",
+          "name": "Pause?",
+          "description": "If the operation execution status is not equal to \"0\", we wait a few seconds before re-testing",
+          "condition": "@{var=operationExecutionStatus} != 0",
+          "groupingSteps": [
+            {
+              "type": "tpause",
+              "description": "Operation not yet executed by the monitor.
+Waiting 2 seconds before retest",
+              "timeout": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

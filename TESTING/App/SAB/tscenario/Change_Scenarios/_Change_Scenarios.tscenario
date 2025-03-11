@@ -1,0 +1,135 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "subscenario",
+      "name": "CHG_Sub_Changement_Agence",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "parentDescription": "This subscenario aims to change the agence value To \"9999/MP/MP | AGENCE BO    / MOYENS PAY   / S-SERVICE MP\" .",
+      "inputs": {},
+      "outputs": {}
+    },
+    {
+      "type": "tsetup",
+      "scenario": "Compte=;
+Code opération=;
+Montant=;
+Devise=;
+Schema=;",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "subscenario",
+      "name": "CHG_Sub_Interrogation_Soldes_Et_Mouvements",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {},
+      "outputs": {}
+    },
+    {
+      "type": "tsetup",
+      "scenario": "Code_operation=TRF;
+Nature_operation=CLT;
+Devise=EUR;
+Montant=123,00;
+Sens_de_operation=Emis;
+Identifiant=0000009;
+Nom=GLOAGUEN;
+CodeBDF=033;
+Check_CodeBDF=NON DECLARAB;
+Code_pays=FR;
+Compte_C=CAV0211EUR3;
+Check_Compte=CAV0211EUR2;
+Check_Reglement_nom=Mme Anna GLOAGUEN;
+Reglement_C=CCO;
+Detail_operation=TRSFER CLIENT DETAILLE;
+Vos_references=TRANSFERT4;
+Nos_references=TRANSFERT4;
+Beneficiaire=0000013;
+Nom_beneficiaire=BK OCEANE;",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "subscenario",
+      "name": "CHG_Sub_Saisie_Operat_Validat_Sans_Compta",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "parentDescription": "This subscenario aims at the collection of all the details required to transfer money from one account to another.",
+      "inputs": {
+        "beneficiaire": "@{var=Beneficiaire}",
+        "check_CodeBDF": "@{var=Check_CodeBDF}",
+        "check_Compte": "@{var=Check_Compte}",
+        "check_Reglement_nom": "@{var=Check_Reglement_nom}",
+        "check_detail_operation": "@{var=Detail_operation}",
+        "codeBDF": "@{var=CodeBDF}",
+        "code_operation": "@{var=Code_operation}",
+        "code_pays": "@{var=Code_pays}",
+        "compte_C": "@{var=Compte_C}",
+        "devise": "@{var=Devise}",
+        "identifiant": "@{var=Identifiant}",
+        "montant": "@{var=Montant}",
+        "nature_operation": "@{var=Nature_operation}",
+        "nom": "@{var=Nom}",
+        "nom_beneficiaire": "@{var=Nom_beneficiaire}",
+        "nos_references": "@{var=Nos_references}",
+        "reglement_C": "@{var=Reglement_C}",
+        "sens_de_operation": "@{var=Sens_de_operation}",
+        "vos_references": "@{var=Vos_references}"
+      },
+      "outputs": {}
+    },
+    {
+      "type": "tsetup",
+      "scenario": "NumOperation=427;
+Check_Exonerat=Non;",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "subscenario",
+      "name": "CHG_Sub_Interrogation_Des_Operation",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "parentDescription": "This subscenario aims to retreive the operation details",
+      "inputs": {
+        "check_CodeBDF": "@{var=Check_CodeBDF}",
+        "check_Compte": "@{var=Check_Compte}",
+        "check_Reglement": "@{var=Reglement_C}",
+        "check_beneficiaire": "@{var=Beneficiaire}",
+        "check_detail_operation": "@{var=Detail_operation}",
+        "check_exonerat": "@{var=Check_Exonerat}",
+        "check_nom_Beneficiaire": "@{var=Nom_beneficiaire}",
+        "check_nos_reference": "@{var=Nos_references}",
+        "check_vos_reference": "@{var=Vos_references}",
+        "code_operation": "@{var=Code_operation}",
+        "code_pays": "@{var=Code_pays}",
+        "devise": "@{var=Devise}",
+        "identifiant": "@{var=Identifiant}",
+        "montant": "@{var=Montant}",
+        "nature_operation": "@{var=Nature_operation}",
+        "nom": "@{var=Nom}",
+        "numOperation": "@{var=NumOperation}",
+        "sens_de_operation": "@{var=Sens_de_operation}"
+      },
+      "outputs": {}
+    }
+  ]
+}

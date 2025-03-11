@@ -1,0 +1,456 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "SEPA scenario 007 - Intégration retour interbancaire pacs.008.001.08 (SCT)
+
+Step 1 : Flow integration
+Deposit the pacs.008.01.08.xml file in the incoming directory « /data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/ISOREOP1/ ».
+PLATEFORME DE GESTION DES FLUX  MENU GESTION PGF  Intégration d’un flux entrant
+
+Screen 1
+Entry « ISOREOP » in the filed “Code flux”.
+Check the line with the column “Code flux” = “ISOREOP”.
+Click on the button “Demande de prise en charge ».
+The column “Sélectionné” displays the value “Oui”.
+Click on the button “Valider”
+
+Screen 2
+Click on the button “Confirmer la validation”
+The following SQL checks should only be done when processing is complete.
+Download files 
+-> EUPED004P1 
+-> PGFANOP1
+
+Step 2 : Processing of the operation
+MENU ORDONNANCEUR EXPLOITATION -> MENU ORDONNANCEUR – GESTION -> Lancement d’une opération d’exploitation
+Launching the scheduler tasks « EU1 – VALIDATION DES REMISES RECUES EUP. >>
+c) Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button. Entry “8520” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on « Soumettre » button.
+d) SQL query to confirm the end of the processing.
+
+Step3: Accounting of the operation
+
+Launching the scheduler tasks « EU2 – COMPTABILITÉ ÉCHÉANCES RETOUR EUP ».
+a) Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button. Entry “8530” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on « Soumettre » button.
+b) SQL query to confirm the end of the processing.
+c) EUPED006P1- File Download
+
+
+
+
+
+",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "section",
+      "name": "Generated XML and upload on Server",
+      "description": "Deposit the pacs.008.01.08.xml file in the incoming directory « /data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/ISOREOP1 ».",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "CurrentDate=@{date=_today};
+NumberOfPayments=1;
+Amount=100;
+InstgAgt=PSSTFRPPMAR;
+InstdAgt=BOCEFRPPXXX;
+DbtrNm=Mr Debtor-SCT1-C1;
+DbtrAcct=FR7620041010080000001234518;
+DbtrAgt=PSSTFRPPMAR;
+CdtrAgt=BOCEFRPPXXX;
+CdtrNM=Mr Creditor-SCT1-C1;
+CdtrAcct=FR921558956941010000012CA25;
+Upload_Path=/data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/ISOREOP1;
+
+EndToEndId=E2EPGSCT-SC007-@{date=timestamp()};
+TxId=TXIDPGSCT-SC007-@{date=timestamp()};
+
+XML_File=;
+
+
+",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "SEPA_Sub_PG_Process_PGV10",
+          "stepName": "Create XML and upload the pacs.008.01.08.xml",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Deposit the pacs.008.01.08.xml file in the incoming directory -- « /data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/ISOREOP1/ ».",
+          "inputs": {
+            "amount": "@{var=Amount}",
+            "cdtrAcct": "@{var=CdtrAcct}",
+            "cdtrBICFI": "@{var=CdtrAgt}",
+            "cdtrNm": "@{var=CdtrNM}",
+            "dbtrAcct": "@{var=DbtrAcct}",
+            "dbtrBICFI": "@{var=DbtrAgt}",
+            "debtorNm": "@{var=DbtrNm}",
+            "endtoendId": "@{var=EndToEndId}",
+            "instdAgt": "@{var=InstdAgt}",
+            "instgAgt": "@{var=InstgAgt}",
+            "instrId": "@{var=}",
+            "numberOfPayments": "@{var=NumberOfPayments}",
+            "txId": "@{var=TxId}",
+            "uploadPath": "@{var=Upload_Path}"
+          },
+          "outputs": {
+            "fileName": "XML_File"
+          }
+        }
+      ]
+    },
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "section",
+      "name": "Flow Integration",
+      "description": "PLATEFORME DE GESTION DES FLUX -> MENU GESTION PGF -> Intégration d’un flux entrant
+SQL query to confirm the end of the processing",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Changement Agence",
+          "description": "Change of Agence",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CHG_Sub_Changement_Agence",
+              "stepName": "Changement Agence",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario will change the agence value",
+              "inputs": {},
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Payment Processing",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Code_Flux=ISOREOP;
+Selectionne=Oui;
+
+",
+              "campaign": "",
+              "name": "",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "SEPA_Sub_Integration_D_Un_Flux_Entrant",
+              "stepName": "Validate the incoming SCT file - PACS8",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Validate the incoming SCT file - PACS8",
+              "inputs": {
+                "code_Flux": "@{var=Code_Flux}",
+                "fichier": "@{var=XML_File}",
+                "selectionne": "@{var=Selectionne}"
+              },
+              "outputs": {}
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 10
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Check_Status_Batch_Execution",
+              "stepName": "Loop until Query execute to get correct results based on Num d Operation",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Get correct results based on Num d Operation",
+              "inputs": {
+                "numero_D_Option": "0020565"
+              },
+              "outputs": {}
+            },
+            {
+              "type": "section",
+              "name": "Download files and assert the values in database",
+              "description": "Download files and assert the values in database",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "Retrieve the Num Operation",
+                  "description": "Retrieve the Num Operation",
+                  "script": "DB_NumOperation=SELECT EUPG9ANUM FROM SABSTD.ZEUPG9A0 WHERE EUPG9ATYP = 'NUOPE' AND EUPG9ACRI = 'R0V' ;"
+                },
+                {
+                  "type": "tsetup",
+                  "scenario": "File_Name=EUPED004P1;
+",
+                  "campaign": "",
+                  "name": "Provide the name of file to be downloaded ",
+                  "file": ""
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Download_File_From_Server",
+                  "stepName": "EUPED004P1-Download file",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "EUPED004P1-Download file",
+                  "inputs": {
+                    "fichierPath": "OUT",
+                    "file": "@{var=File_Name}",
+                    "fileIdentifier_Name": "Y",
+                    "numOperation": "@{var=DB_NumOperation}"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "tshell",
+                  "name": "Retrieving the Latest File generated - PGFANOP1_*.txt",
+                  "description": "This Process will get the latest file generated with name starting with PGFANOP1_%.txt",
+                  "command": "find /data/sab/sabcore/prints/PRT01 -type f -name \"PGFANOP1_*.txt\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
+                  "variableResult": "Status",
+                  "serverName": "bes",
+                  "stdOutVariable": "PGFileName"
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Download_File_From_Server",
+                  "stepName": "PGFANOP1 - File Download",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "PGFANOP1 - File Download based on XML File name uploaded on server.",
+                  "inputs": {
+                    "fichierPath": "OUT",
+                    "fileIdentifier_Name": "N",
+                    "outputFileName": "@{var=PGFileName}"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "tsql",
+                  "name": "Fetch status from DB based on num operation",
+                  "description": "Fetch status from DB based on num operation",
+                  "script": "DB_ZEUPH1C0=SELECT COUNT(*) FROM SABSTD.ZEUPG1A0, SABSTD.ZEUPG1C0, SABSTD.ZEUPH1C0, SABSTD.ZPGFVAR0 WHERE ZEUPG1A0.SAB_MBR = 'ZEUPG1A0' AND ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' AND ZEUPH1C0.SAB_MBR = 'ZEUPH1C0' AND ZPGFVAR0.SAB_MBR = 'ZPGFVAR0' AND EUPG1CETB = 1 AND EUPG1AETB = 1 AND EUPH1CETB = 1 AND PGFVARETA = 1 AND EUPG1COPE = EUPG1AOPE AND EUPG1CMTE = EUPG1AMTE AND EUPG1CLOT = EUPG1AREM AND EUPG1CDTS = EUPG1ASEA AND EUPG1CCRE = EUPG1ACRE AND EUPG1COPE = 'R0V' AND PGFVARRFL = EUPG1ARFP AND EUPG1ARFP = EUPG1CRFP AND EUPG1AETA = 1 AND EUPG1CETA = 1 AND PGFVARSTA = '04' AND EUPG1CREJ = ' ' AND EUPG1COPE = EUPH1COPE AND EUPG1CORD = EUPH1CORD AND EUPG1CCRE = EUPH1CCRE AND EUPH1CEV1 = 'CREATI' AND EUPG1CORD = '@{var=DB_NumOperation}';
+
+DB_ZEUPG5A0=SELECT COUNT(*) FROM SABSTD.ZEUPG1C0, SABSTD.ZEUPG5A0 
+WHERE ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' AND ZEUPG5A0.SAB_MBR = 'ZEUPG5A0' 
+AND EUPG1CETB = 1 AND EUPG5AETB = 1 AND EUPG1COPE = EUPG5AOPE AND EUPG1CORD = EUPG5ANUM AND EUPG1CCRE = EUPG5ACRE 
+AND EUPG1COPE = 'R0V' AND EUPG1CREJ = ' ' AND EUPG1CORD = '@{var=DB_NumOperation}' ;
+
+"
+                },
+                {
+                  "type": "tsql",
+                  "name": "Assert the querry results",
+                  "description": "",
+                  "script": "assert '@{var=DB_ZEUPH1C0}' == '1';
+assert '@{var=DB_ZEUPG5A0}' == '5';
+"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Processing of the operation - EU1",
+      "description": "Processing of the operation - EU1",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Code_Traitement=JOURB1;
+Numero_d_option=8520;
+Option_Traiter_En_Batch=Oui;
+Periodicite_Controler=Non;
+
+",
+          "campaign": "",
+          "name": "Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Batch_Execution",
+          "stepName": "8520 Batch Execution",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "8520 Batch Execution",
+          "inputs": {
+            "code_Traitement": "@{var=Code_Traitement}",
+            "numero_D_Option": "@{var=Numero_d_option}",
+            "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
+            "periodicite_Controler": "@{var=Periodicite_Controler}"
+          },
+          "outputs": {}
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 10
+        },
+        {
+          "type": "tsql",
+          "name": "EU1 8520 - Query execution after batch executed",
+          "description": "Query execution after batch executed",
+          "script": "ZEUPH2A0_EU1_DB =SELECT COUNT(*) FROM SABSTD.ZMNUTRT0 WHERE MNUTRTOPT = 'EU1' AND MNUTRTSTA NOT IN ('X','T') ;
+
+ZEUPG1C0_EU1_DB=SELECT COUNT(*) FROM SABSTD.ZEUPG1A0, SABSTD.ZEUPG1C0, SABSTD.ZEUPH1C0, SABSTD.ZPGFVAR0 WHERE ZEUPG1A0.SAB_MBR = 'ZEUPG1A0' AND ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' AND ZEUPH1C0.SAB_MBR = 'ZEUPH1C0' AND ZPGFVAR0.SAB_MBR = 'ZPGFVAR0' AND EUPG1CETB = 1 AND EUPG1AETB = 1 AND EUPH1CETB = 1 AND PGFVARETA = 1 AND EUPG1COPE = EUPG1AOPE AND EUPG1CMTE = EUPG1AMTE AND EUPG1CLOT = EUPG1AREM AND EUPG1CDTS = EUPG1ASEA AND EUPG1CCRE = EUPG1ACRE AND EUPG1COPE = 'R0V' AND PGFVARRFL = EUPG1ARFP AND EUPG1ARFP = EUPG1CRFP AND EUPG1AETA = 2 AND EUPG1CETA = 2 AND PGFVARSTA = '05' AND EUPG1CREJ = ' ' AND EUPG1COPE = EUPH1COPE AND EUPG1CORD = EUPH1CORD AND EUPG1CCRE = EUPH1CCRE AND EUPH1CEV1 = 'VALIDA' AND EUPG1CORD = '@{var=DB_NumOperation}' ;
+
+
+
+
+
+"
+        },
+        {
+          "type": "tsql",
+          "name": "Assert the DB Results",
+          "description": "Assert the DB Results",
+          "script": "assert '@{var=ZEUPH2A0_EU1_DB}' == '0';
+assert '@{var=ZEUPG1C0_EU1_DB}' == '1';"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Accounting of the operation - EU2",
+      "description": "Accounting of the operation - EU2",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Code_Traitement=JOURB1;
+Numero_d_option=8530;
+Option_Traiter_En_Batch=Oui;
+Periodicite_Controler=Non;
+
+",
+          "campaign": "",
+          "name": "Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Batch_Execution",
+          "stepName": "8530 Batch Execution",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "8430 Batch Execution",
+          "inputs": {
+            "code_Traitement": "@{var=Code_Traitement}",
+            "numero_D_Option": "@{var=Numero_d_option}",
+            "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
+            "periodicite_Controler": "@{var=Periodicite_Controler}"
+          },
+          "outputs": {}
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 10
+        },
+        {
+          "type": "tsql",
+          "name": "EU2 8530 -Query execution after batch executed",
+          "description": "Query execution after batch executed",
+          "script": "ZEUPH2A0_EU2_DB =SELECT COUNT(*) FROM SABSTD.ZMNUTRT0 WHERE MNUTRTOPT = 'EU2' AND MNUTRTSTA NOT IN ('X','T') ;
+
+
+
+ZEUPG1C0_EU2_DB=SELECT COUNT(*) FROM SABSTD.ZEUPG1A0, SABSTD.ZEUPG1C0, SABSTD.ZEUPH1C0, SABSTD.ZPGFVAR0 WHERE ZEUPG1A0.SAB_MBR = 'ZEUPG1A0' AND ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' AND ZEUPH1C0.SAB_MBR = 'ZEUPH1C0' AND ZPGFVAR0.SAB_MBR = 'ZPGFVAR0' AND EUPG1CETB = 1 AND EUPG1AETB = 1 AND EUPH1CETB = 1 AND PGFVARETA = 1 AND EUPG1COPE = EUPG1AOPE AND EUPG1CMTE = EUPG1AMTE AND EUPG1CLOT = EUPG1AREM AND EUPG1CDTS = EUPG1ASEA AND EUPG1CCRE = EUPG1ACRE AND EUPG1COPE = 'R0V' AND PGFVARRFL = EUPG1ARFP AND EUPG1ARFP = EUPG1CRFP AND EUPG1AETA = 4 AND EUPG1CETA = 4 AND PGFVARSTA = '05' AND EUPG1CREJ = ' ' AND EUPG1COPE = EUPH1COPE AND EUPG1CORD = EUPH1CORD AND EUPG1CCRE = EUPH1CCRE AND EUPH1CEV1 = 'COMPTA' AND EUPG1CORD = '@{var=DB_NumOperation}' ;
+
+
+
+
+
+"
+        },
+        {
+          "type": "tsql",
+          "name": "Assert the DB Results",
+          "description": "Assert the DB Results",
+          "script": "assert '@{var=ZEUPH2A0_EU2_DB}' == '0';
+assert '@{var=ZEUPG1C0_EU2_DB}' == '1';"
+        },
+        {
+          "type": "section",
+          "name": "Download File",
+          "description": "Download File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Retrieving the Latest File generated - EUPED006P1_*.txt",
+              "description": "This Process will get the latest file generated with name starting with EUPED006P1_%.txt",
+              "command": "find /data/sab/sabcore/prints/PRT01 -type f -name \"EUPED006P1_*.txt\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
+              "variableResult": "Status",
+              "serverName": "bes",
+              "stdOutVariable": "Accounting_File",
+              "disabled": true
+            },
+            {
+              "type": "tsetup",
+              "scenario": "AccountFile_Name=EUPED006P1;",
+              "campaign": "",
+              "name": "Name of file to be downloaded ",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Download_File_From_Server",
+              "stepName": "EUPED006P1- File Download",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "fichierPath": "OUT",
+                "file": "@{var=AccountFile_Name}",
+                "fileIdentifier_Name": "Y",
+                "numOperation": "@{var=DB_NumOperation}",
+                "outputFileName": "@{var=Accounting_File}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
