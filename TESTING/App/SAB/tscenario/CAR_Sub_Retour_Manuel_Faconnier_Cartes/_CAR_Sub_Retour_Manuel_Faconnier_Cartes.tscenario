@@ -1,0 +1,69 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is used for manual return of GOLD card to manufacturer.
+Code card: GOLD
+Type de retour: Fabrication",
+  "versionNumber": 2,
+  "parameters": [
+    "code_Carte",
+    "compte",
+    "dateTraitement",
+    "attributionDuNumero",
+    "numeroDeCarte"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU AGENCE -> MENU GUICHET -> MENU TRAITEMENT CARTES -> Retour manuel façonnier cartes",
+      "name": "Retour manuel façonnier cartes"
+    },
+    {
+      "type": "if",
+      "name": "Bank",
+      "condition": "'@{var=attributionDuNumero}' == 'Non'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Retour_Manuel_Faconnier_Cartes_01"
+        },
+        {
+          "type": "tpause",
+          "description": "Wait for screen to load",
+          "timeout": 4
+        },
+        {
+          "type": "sab",
+          "name": "Retour_Manuel_Faconnier_Cartes_02"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Manufacturer",
+      "condition": "'@{var=attributionDuNumero}' == 'Oui'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Retour_Manuel_Faconnier_Cartes_Manufacturer_01"
+        },
+        {
+          "type": "tpause",
+          "description": "Wait for screen to load",
+          "timeout": 4
+        },
+        {
+          "type": "sab",
+          "name": "Retour_Manuel_Faconnier_Cartes_Manufacturer_02"
+        }
+      ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU TRAITEMENT CARTES -> MENU GUICHET -> MENU AGENCE",
+      "name": ""
+    }
+  ]
+}
