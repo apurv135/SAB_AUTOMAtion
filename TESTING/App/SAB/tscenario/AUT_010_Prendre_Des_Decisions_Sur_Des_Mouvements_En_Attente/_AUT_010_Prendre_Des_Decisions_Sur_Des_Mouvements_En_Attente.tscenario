@@ -1,0 +1,103 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "AUT_Sub_Parametrage_autorisations",
+      "description": "Parametrage autorisations",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Gestion_des_delegations_Oui=Oui;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AUT_Sub_Parametrage_Autorisations",
+          "stepName": "Parametrage_Autorisations",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Parametrage Autorisations",
+          "inputs": {
+            "gestion_des_delegations_Oui": "@{var=Gestion_des_delegations_Oui}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "AUT_Sub_Gestion_mouvements_en_attente",
+      "description": "Gestion mouvements en attente",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Responsable=PAT;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AUT_Sub_Gestion_Mouvements_En_Attente",
+          "stepName": "Gestion mouvements en attente",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Gestion mouvements en attente",
+          "inputs": {
+            "responsable": "@{var=Responsable}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}
