@@ -7,7 +7,8 @@
     {
       "type": "tswitch",
       "channel": "SAB",
-      "profile": "officer"
+      "profile": "officer",
+      "name": "Login into SAB application"
     },
     {
       "type": "section",
@@ -274,7 +275,7 @@ Check_Num_Titulaires=@{var=Identifiant};
     },
     {
       "type": "section",
-      "name": "Entering customer authorizations",
+      "name": "Saisie des autorisations clients",
       "description": "",
       "groupingSteps": [
         {
@@ -340,6 +341,71 @@ DeviseDeReglement = EUR;",
             "year": "@{var=Year}",
             "yearPlus30": "@{var=YearPlus30}",
             "yearPlus365": "@{var=YearPlus365}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": " Consultation autorisations clients",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "CustomMode = R;
+Niveau = 1;
+Elementaire = Oui;
+Montant = 15.000,00;
+Blocage = Message;
+Garantie = Non;
+Etat = Validé;
+
+RetrieveDossierCreConf = ;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AUT_Sub_Gestion_Autorisations_Clients",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "blocage": "@{var=Blocage}",
+            "client": "@{var=Identifiant}",
+            "codeCommission": "@{var=CodeCommission}",
+            "code_Autorisation": "@{var=CodeAutorisation}",
+            "code_Garanties": "@{var=EmptyVar}",
+            "customMode": "@{var=CustomMode}",
+            "elementaire": "@{var=Elementaire}",
+            "etat": "@{var=Etat}",
+            "garantie": "@{var=Garantie}",
+            "montant": "@{var=Montant}",
+            "niveau": "@{var=Niveau}",
+            "niveau_One": "@{var=EmptyVar}",
+            "renouveler": "@{var=EmptyVar}"
+          },
+          "outputs": {
+            "retrieveDossierCreConf": "RetrieveDossierCreConf"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation historique commission",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "AUT_Sub_Consultation_Historique_Commission",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "numeroDossier": "@{var=RetrieveDossierCreConf}"
           },
           "outputs": {}
         }
