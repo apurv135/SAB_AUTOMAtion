@@ -233,8 +233,28 @@ if __name__ == \"__main__\":
       "condition": "'@{var=civilte}' == 'TCO'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Process_Center_-_Validation_Du_Tiers1"
+          "type": "if",
+          "name": "When not tested for modification tier Validation de MAJ Tiers",
+          "description": "When not tested for modification tier Validation de MAJ Tiers",
+          "condition": "\"@{var=modificationTiers}\" != \"Validation de MAJ Tiers\"",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Process_Center_-_Validation_Du_Tiers1"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When tested for modification tier Validation de MAJ Tiers",
+          "description": "When tested for modification tier Validation de MAJ Tiers",
+          "condition": "\"@{var=modificationTiers}\" == \"Validation de MAJ Tiers\"",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Validation_De_MAJ_Tiers_For_TCO"
+            }
+          ]
         }
       ]
     }
