@@ -97,7 +97,7 @@ Ville_de_registre=@{var=EmptyVar};
 
 Categorie_De_Tiers=TCO;
 Capital_Social_Entite=@{var=EmptyVar};
-Devise_Entite=@{var=EmptyVar}
+Devise_Entite=@{var=EmptyVar};
 Identifiant_Dirigeant=@{var=EmptyVar};
 
 Secteur_geoghraphique=EUR;
@@ -287,29 +287,67 @@ DropDownHeader2=Les liens;
     },
     {
       "type": "section",
+      "name": "Process Center - Validation and Consultation of client",
+      "description": "Process Center - Validation and Consultation of client",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input variables
+Modification_Tiers1=Validation de MAJ Tiers;
+Code=LME;
+Donnee=Langue de communication;
+Ape=L'état civil;
+Operation=Mise à jour;
+Donnee_sensible=non;
+Note_de_refus=Client douteux;",
+          "campaign": "",
+          "name": "Verify values from Process Center - Consulation du Tiers",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Process_Center",
+          "stepName": "CLI_Sub_Process_Center_EIMR",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "CLI_Sub_Process_Center_EIMR",
+          "inputs": {
+            "civilte": "@{var=Civilte}",
+            "identifiant": "@{var=Identifiant}",
+            "language_de_Communication": "@{var=Langue_de_communication}",
+            "modificationTiers": "@{var=Modification_Tiers1}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Entering Group Authorizations",
       "description": "Entering Group Authorizations",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Client=0000051;",
+          "scenario": "Type_Autorisation=Autorisation numérotée;
+Code_Autorisation=ACT;",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
         },
         {
           "type": "subscenario",
-          "name": "Saisie_Des_Autorisations_Groupes",
+          "name": "AUT_Saisie_Des_Autorisations_Groupes",
           "stepName": "Saisie Des Autorisations Groupes",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
-            "client": "@{var=Client}"
+            "client": "@{var=Identifiant}",
+            "code_autorisation": "@{var=Code_Autorisation}",
+            "type_autorisation": "@{var=Type_Autorisation}"
           },
           "outputs": {}
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
