@@ -41,20 +41,26 @@ If the customMode is empty, the fullModeSwitch will not be modified.
     "renouveler",
     "niveau_One",
     "etat",
-    "code_Autorisation2",
-    "customSwitch",
+    "code_Autorisation_One",
+    "elementaire_One",
+    "montant_One",
+    "blocage_One",
+    "garantie_One",
+    "etat_One",
+    "niveau_Two",
+    "code_Autorisation_Two",
+    "elementaire_Two",
+    "montant_Two",
+    "blocage_Two",
+    "garantie_Two",
+    "etat_Two",
     "dayplusX",
     "monthplusX",
-    "yearplusX",
-    "devise",
-    "montant2",
-    "next_year",
-    "niveau_Two",
-    "sens_Amortissement",
-    "montantUpdated",
-    "montant_Amortissement"
+    "yearplusX"
   ],
-  "results": [],
+  "results": [
+    "retrieveDossierCreConf"
+  ],
   "steps": [
     {
       "type": "subscenario",
@@ -133,7 +139,7 @@ if __name__ == \"__main__\":
                   "groupingSteps": [
                     {
                       "type": "sab",
-                      "name": "New6"
+                      "name": "Entering_Customer_Authorizations"
                     }
                   ]
                 },
@@ -318,10 +324,30 @@ if __name__ == \"__main__\":
               ]
             },
             {
+              "type": "if",
+              "name": "Code autorisation is FAC",
+              "condition": "'@{var=code_Autorisation}' == 'FAC'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Consultation_Autorisations_Clients_FAC_01"
+                },
+                {
+                  "type": "tpause",
+                  "description": "Wait for screen to load",
+                  "timeout": 2
+                },
+                {
+                  "type": "sab",
+                  "name": "Consultation_Autorisations_Clients_FAC_02"
+                }
+              ]
+            },
+            {
               "type": "tmenubar",
               "menu": "sab",
               "item": "MENU GESTION AUTORISATIONS CLIENTS -> MENU AUTORISATIONS CLIENTS -> MENU BASE",
-              "name": ""
+              "name": "Close"
             }
           ]
         },
