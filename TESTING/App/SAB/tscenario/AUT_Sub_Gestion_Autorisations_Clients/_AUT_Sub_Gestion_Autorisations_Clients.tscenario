@@ -19,9 +19,16 @@
     "emptyVar",
     "compte",
     "ligne_Echeance",
-    "code_Garanties"
+    "code_Garanties",
+    "aRenouveler",
+    "codeCommission",
+    "renouveler",
+    "niveau_One",
+    "etat"
   ],
-  "results": [],
+  "results": [
+    "retrieveDossierCreConf"
+  ],
   "steps": [
     {
       "type": "subscenario",
@@ -33,7 +40,10 @@
       "inputs": {
         "customMode": "@{var=customMode}"
       },
-      "outputs": {}
+      "outputs": {
+        "fullModeSwitch": "fullModeSwitch",
+        "customSwitch": "customSwitch"
+      }
     },
     {
       "type": "tjython",
@@ -206,7 +216,7 @@ if __name__ == \"__main__\":
           "type": "if",
           "name": "Custom Mode - Retrieve Autorisation",
           "description": "Consultation",
-          "condition": "true",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'R' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
           "groupingSteps": [
             {
               "type": "tmenubar",
@@ -217,20 +227,67 @@ if __name__ == \"__main__\":
             {
               "type": "if",
               "name": "Code autorisation is AMO",
-              "condition": "true",
+              "condition": "'@{var=code_Autorisation}' == 'AMO'",
               "groupingSteps": [
                 {
-                  "type": "sab",
-                  "name": "New3"
+                  "type": "if",
+                  "name": "When renouveler and code Garanties is blank",
+                  "condition": "'@{var=renouveler}' != 'Oui' && '@{var=code_Garanties}' != 'CAU' && '@{var=codeCommission}' != 'COMPU'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Autorisations_Clients_AMO_01"
+                    },
+                    {
+                      "type": "tpause",
+                      "description": "Wait for screen to load",
+                      "timeout": 2
+                    },
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Autorisations_Clients_AMO_02"
+                    }
+                  ]
                 },
                 {
-                  "type": "tpause",
-                  "description": "",
-                  "timeout": 10
+                  "type": "if",
+                  "name": "When Renouveler is Oui",
+                  "condition": "'@{var=renouveler}' == 'Oui'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Autorisations_Clients_AMO_Renouveler_01"
+                    },
+                    {
+                      "type": "tpause",
+                      "description": "Wait for screen to load",
+                      "timeout": 2
+                    },
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Autorisations_Clients_AMO_Renouveler_02"
+                    }
+                  ]
                 },
                 {
-                  "type": "sab",
-                  "name": "New31"
+                  "type": "if",
+                  "name": "When Code Commission is defined",
+                  "condition": "'@{var=codeCommission}' == 'COMPU'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Autorisations_Clients_AMO_Code_Commission_01"
+                    },
+                    {
+                      "type": "tpause",
+                      "description": "Wait for screen to load",
+                      "timeout": 2
+                    },
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Autorisations_Clients_AMO_Code_Commission_02"
+                    }
+                  ]
                 }
               ]
             },
