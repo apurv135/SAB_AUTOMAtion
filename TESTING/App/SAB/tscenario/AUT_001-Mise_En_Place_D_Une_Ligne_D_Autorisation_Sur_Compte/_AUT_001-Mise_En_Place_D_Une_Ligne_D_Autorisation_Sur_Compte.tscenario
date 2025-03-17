@@ -279,20 +279,49 @@ Check_Num_Titulaires=@{var=Identifiant};
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "--Input Variables
+CustomMode=C;
+ 
+Type_autorisation=Compte;
+Code_autorisation=AMO;
+Montant=15.000,00;
+Type_de_controle=Message informatif;
+Renouveler=Non;
+Ligne_echeance=;
+Devise=EUR;
+ 
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date365after = @{date=after($NewDate, 365)};
+DatePlus365=@{date=day($Date365after)};
+MonthPlus365=@{date=month($Date365after)};
+YearPlus365=@{date=year($Date365after)};
+
+",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
         },
         {
           "type": "subscenario",
-          "name": "AUT_Sub_Saisie_Des_Autorisations_Clients",
-          "stepName": "Saisie des autorisations clients",
+          "name": "AUT_Sub_Gestion_Autorisations_Clients",
+          "stepName": "New",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "Saisie des autorisations clients",
           "inputs": {
-            "identifiant": "@{var=Identifiant}"
+            "client": "@{var=Identifiant}",
+            "compte": "@{var=Numcpt}",
+            "customMode": "@{var=CustomMode}",
+            "day": "@{var=Day}",
+            "dayplusX": "@{var=DatePlus365}",
+            "devise": "@{var=Devise}",
+            "ligne_Echeance": "@{var=Ligne_echeance}",
+            "montant": "@{var=Montant}",
+            "month": "@{var=Month}",
+            "monthplusX": "@{var=MonthPlus365}",
+            "type_Autorisation": "@{var=Type_autorisation}",
+            "type_de_Controle": "@{var=Type_de_controle}",
+            "year": "@{var=Year}",
+            "yearplusX": "@{var=YearPlus365}"
           },
           "outputs": {}
         }
