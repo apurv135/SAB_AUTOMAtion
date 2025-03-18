@@ -2,6 +2,53 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Pre-requisite:
+1. Consultation Date Compatable
+2. Creation of Client
+
+Scenario 002_Saisie des autorisations clients sur des prets
+1. Creating the Autorisation
+2. Retrieve the autorisation details
+3. Update the accounting date to future date
+4. Modify the Autorisation details
+5. Retrieve the modified Autorisation details
+6. Change the accounting date back to current date again
+
+The user opens the menu and submenu (MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Saisie des autorisations clients)\t\t
+The user enters the data :\t| Client |\t| #identifiant |
+The user clicks on the button :\t| Soumettre |\t|  |
+The user clicks on the button :\t| Autorisation |\t|  |
+The user enters the data :\t| Type autorisation |\t| Code autorisation |
+The user clicks on the button :\t| List autorisations |\t|  |
+The user enters the data :\t| Code autorisation |\t| AMO |
+The user clicks on the button :\t| Repositionner |\t|  |
+@AUTORISATIONS l'utilisateur selectionne le code autorisation (AMO)\t\t
+The user clicks on the button :\t| Choisir |\t|  |
+The user enters the data :\t| Date début_autorisation | Date début_autorisation | Montant | Type de controle |\t| $DATEDUJOUR | $DATEDUJOUR+90 | 17500 | Message bloquant |
+The user stores the data in variables:\t| Date début_autorisation | Date début_autorisation |\t| #dateDebut | #dateFin |
+The user clicks on the button :\t| Ajouter l'autorisation à la fin |\t|  |
+The user clicks on the button :\t| Valider le système |\t|  |
+The user clicks on the button :\t| Quitter |\t|  |
+The user opens the menu and submenu (MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Consultation autorisations clients)\t\t
+The user enters the data :\t| Client |\t| #identifiant |
+The user clicks on the button :\t| Soumettre |\t|  |
+@CONSULTATION-AUTORISATIONS l'utilisateur vérifie les données de l'autorisation :\t| Niveau | Code autorisation | Elémentaire | Date début | Date fin | Montant | Blocage | Garantie | Etat |\t| 1 | AMO | Oui | #dateDebut | #dateFin | 17.500,00 | Bloquant | Non | Validé |
+The user clicks on the button :\t| Quitter |\t|  |
+The user opens the menu and submenu (Consultation date comptable)\t\t
+The user enters the data :\t| Date Comptable |\t| $DATEDUJOUR+35 |
+The user clicks on the button :\t| Valider |\t|  |
+The user opens the menu and submenu (MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Saisie des autorisations clients)\t\t
+The user enters the data :\t| Client |\t| #identifiant |
+The user clicks on the button :\t| Soumettre |\t|  |
+@AUTORISATIONS_TAB l'utilisateur selectionne le code autorisation dans le tableau des autorisations (AMO)\t\t
+@MODIFICATION-AUTORISATIONS l'utilisateur modifie les données de l'autorisation :\t| Code autorisation | Date début_autorisation | Date fin_autorisation | Montant | Type de controle |\t| AMO | $DATEDUJOUR+40 | $DATEDUJOUR+130 | 25700 | Message informatif |
+The user clicks on the button :\t| Valider le système |\t|  |
+The user opens the menu and submenu (MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Consultation autorisations clients)\t\t
+The user enters the data :\t| Client |\t| #identifiant |
+The user clicks on the button :\t| Soumettre |\t|  |
+@CONSULTATION-AUTORISATIONS l'utilisateur vérifie les données de l'autorisation :\t| Niveau | Code autorisation | Elémentaire | Date début | Date fin | Montant | Blocage | Garantie | Etat |\t| 1 | AMO | Oui | $DATEDUJOUR+40 | $DATEDUJOUR+130 | 25.700,00 | Message | Non | Validé |
+The user clicks on the button :\t| Quitter |\t|  |
+The user disconnects from the application\t\t",
   "versionNumber": 2,
   "steps": [
     {
@@ -419,6 +466,37 @@ Etat=Validé;",
             "year": "@{var=Year}"
           },
           "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
         }
       ]
     }
