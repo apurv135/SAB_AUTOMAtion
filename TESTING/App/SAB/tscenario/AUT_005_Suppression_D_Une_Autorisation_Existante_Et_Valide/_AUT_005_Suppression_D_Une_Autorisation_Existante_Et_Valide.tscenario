@@ -1,0 +1,212 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login into SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation Compatible Date",
+      "description": "Updating Date to current date",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Creating the Autorisation",
+      "description": "Creating the Autorisation",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+CustomMode=C;
+
+Identifiant=0000251;
+Type_autorisation=Code autorisation;
+Code_autorisation=AMO;
+Montant=7.500,00;
+Type_de_controle=Message bloquant;
+Renouveler=Non;
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date90after = @{date=after($NewDate, 90)};
+DatePlus90=@{date=day($Date90after)};
+MonthPlus90=@{date=month($Date90after)};
+YearPlus90=@{date=year($Date90after)};",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AUT_Sub_Gestion_Autorisations_Clients",
+          "stepName": "Saisie des autorisations clients",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "client": "@{var=Identifiant}",
+            "code_Autorisation": "@{var=Code_autorisation}",
+            "code_Garanties": "@{var=EmptyVar}",
+            "customMode": "@{var=CustomMode}",
+            "day": "@{var=Day}",
+            "dayplusX": "@{var=DatePlus90}",
+            "montant": "@{var=Montant}",
+            "month": "@{var=Month}",
+            "monthplusX": "@{var=MonthPlus90}",
+            "renouveler": "@{var=EmptyVar}",
+            "type_Autorisation": "@{var=Type_autorisation}",
+            "type_de_Controle": "@{var=Type_de_controle}",
+            "year": "@{var=Year}",
+            "yearplusX": "@{var=YearPlus90}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Retrieve the Autorisation details",
+      "description": "Retrieve the Autorisation details",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+CustomMode =R;
+Renouveler=Non;
+Niveau=1;
+Elementaire=Oui;
+Blocage=Bloquant;
+Garantie=Non;
+Etat=Validé;
+
+
+
+
+
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AUT_Sub_Gestion_Autorisations_Clients",
+          "stepName": "Consultation autorisations clients",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "blocage": "@{var=Blocage}",
+            "client": "@{var=Identifiant}",
+            "codeCommission": "@{var=EmptyVar}",
+            "code_Autorisation": "@{var=Code_autorisation}",
+            "code_Garanties": "@{var=EmptyVar}",
+            "customMode": "@{var=CustomMode}",
+            "elementaire": "@{var=Elementaire}",
+            "etat": "@{var=Etat}",
+            "garantie": "@{var=Garantie}",
+            "montant": "@{var=Montant}",
+            "niveau": "@{var=Niveau}",
+            "renouveler": "@{var=Renouveler}",
+            "type_Autorisation": "@{var=Type_autorisation}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Deleting the Autorisation",
+      "description": "Deleting the Autorisation",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+CustomMode=D;
+
+Code_autorisation=AMO;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AUT_Sub_Gestion_Autorisations_Clients",
+          "stepName": "Saisie des autorisations clients",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "client": "@{var=Identifiant}",
+            "code_Autorisation": "@{var=Code_autorisation}",
+            "customMode": "@{var=CustomMode}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Retrieve the Autorisation details after deletion",
+      "description": "Retrieve the Autorisation details after deletion",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+CustomMode =R;
+Renouveler=Non;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AUT_Sub_Gestion_Autorisations_Clients",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "client": "@{var=Identifiant}",
+            "codeCommission": "@{var=EmptyVar}",
+            "code_Autorisation": "@{var=Code_autorisation}",
+            "code_Garanties": "@{var=EmptyVar}",
+            "customMode": "@{var=CustomMode}",
+            "renouveler": "@{var=Renouveler}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}
