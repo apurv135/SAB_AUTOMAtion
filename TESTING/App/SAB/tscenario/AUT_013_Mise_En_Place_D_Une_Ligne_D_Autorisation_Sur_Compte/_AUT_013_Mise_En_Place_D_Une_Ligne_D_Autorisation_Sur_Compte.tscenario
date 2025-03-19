@@ -2,6 +2,38 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Pre-requisite:
+1. Consultation Date Compatable
+2. Creation of Client
+3. Creation of Account
+
+Scenario: Mise en place d’une ligne d’autorisation sur compte avec échéance
+
+The user opens the menu and submenu (MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Saisie des autorisations clients)\t\t
+The user enters the data :\t| Client |\t| #identifiant |
+The user clicks on the button :\t| Soumettre |\t|  |
+The user clicks on the button :\t| Autorisation |\t|  |
+The user enters the data :\t| Type autorisation |\t| Compte |
+The user clicks on the button :\t| List autorisations |\t|  |
+The user enters the data :\t| Devise | Compte |\t|  Eur | #numcpt |
+The user clicks on the button :\t| Repositionner |\t|  |
+@AUTORISATIONS l'utilisateur selectionne le code autorisation (1)\t\t
+The user clicks on the button :\t| Choisir |\t|  |
+The user enters the data :\t| Date début_autorisation | Date début_autorisation | Montant | Type de controle |\t| $DATEDUJOUR | $DATEDUJOUR+180 | 7500 | Message informatif |
+The user stores the data in variables:\t| Date début_autorisation | Date début_autorisation |\t| #dateDebut | #dateFin |
+The user clicks on the button :\t| Ajouter l'autorisation à la fin |\t|  |
+@AUTORISATIONS_TAB l'utilisateur selectionne le code autorisation dans le tableau des autorisations (#numcpt)\t\t
+The user clicks on the button :\t| Complement |\t|  |
+The user clicks on the button :\t| Echéancier |\t|  |
+@AUTORISATIONS l'utilisateur saisie les données de l'échéance :\t| Ligne échéance | Date échéance | Sens amortissement | Montant amortissement |\t| 1 | $DATEDUJOUR+60 | + | 2500 |
+@AUTORISATIONS l'utilisateur saisie les données de l'échéance :\t| Ligne échéance | Date échéance | Sens amortissement | Montant amortissement |\t| 2 | $DATEDUJOUR+120 | + | 2500 |
+@AUTORISATIONS l'utilisateur saisie les données de l'échéance :\t| Ligne échéance | Date échéance | Sens amortissement | Montant amortissement |\t| 3 | $DATEDUJOUR+180 | + | 2500 |
+The user clicks on the button :\t| Valider |\t|  |
+The user clicks on the button :\t| Abandonner |\t|  |
+The user clicks on the button :\t| Ecran précédent |\t|  |
+The user clicks on the button :\t| Valider le système |\t|  |
+The user clicks on the button :\t| Quitter |\t|  |
+The user disconnects from the application\t\t",
   "versionNumber": 2,
   "steps": [
     {
@@ -13,7 +45,7 @@
     {
       "type": "section",
       "name": "Prerequisite",
-      "description": "",
+      "description": "This section includes updating accounting date to current date, creation of MR client and creation of account.",
       "groupingSteps": [
         {
           "type": "section",
@@ -49,7 +81,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
         {
           "type": "section",
           "name": "Client Creation",
-          "description": "",
+          "description": "Client Creation of MR type",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -192,7 +224,7 @@ CodeProfession=;
         {
           "type": "section",
           "name": "Account Creation",
-          "description": "",
+          "description": "Account Creation",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -289,12 +321,24 @@ Type_de_controle=Message informatif;
 Renouveler=Non;
 Ligne_echeance=Oui;
 Devise=EUR;
+Sens_amortissement=+;
+Montant_amortissement=2500;
  
 NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
 Date180after = @{date=after($NewDate, 180)};
 DayPlus180=@{date=day($Date180after)};
 MonthPlus180=@{date=month($Date180after)};
 YearPlus180=@{date=year($Date180after)};
+
+Date60after = @{date=after($NewDate, 60)};
+DayPlus60=@{date=day($Date60after)};
+MonthPlus60=@{date=month($Date60after)};
+YearPlus60=@{date=year($Date60after)};
+
+Date120after = @{date=after($NewDate, 120)};
+DayPlus120=@{date=day($Date120after)};
+MonthPlus120=@{date=month($Date120after)};
+YearPlus120=@{date=year($Date120after)};
 
 ",
           "campaign": "",
@@ -304,24 +348,33 @@ YearPlus180=@{date=year($Date180after)};
         {
           "type": "subscenario",
           "name": "AUT_Sub_Gestion_Autorisations_Clients",
-          "stepName": "New",
+          "stepName": "Saisie des autorisations clients",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to used to create the Authroisation on a client account with due date.",
           "inputs": {
             "client": "@{var=Identifiant}",
             "compte": "@{var=Numcpt}",
             "customMode": "@{var=CustomMode}",
             "day": "@{var=Day}",
             "dayplusX": "@{var=DayPlus180}",
+            "dayplusY": "@{var=DayPlus60}",
+            "dayplusZ": "@{var=DayPlus120}",
             "devise": "@{var=Devise}",
             "ligne_Echeance": "@{var=Ligne_echeance}",
             "montant": "@{var=Montant}",
+            "montant_Amortissement": "@{var=Montant_amortissement}",
             "month": "@{var=Month}",
             "monthplusX": "@{var=MonthPlus180}",
+            "monthplusY": "@{var=MonthPlus60}",
+            "monthplusZ": "@{var=MonthPlus120}",
+            "sens_Amortissement": "@{var=Sens_amortissement}",
             "type_Autorisation": "@{var=Type_autorisation}",
             "type_de_Controle": "@{var=Type_de_controle}",
             "year": "@{var=Year}",
-            "yearplusX": "@{var=YearPlus180}"
+            "yearplusX": "@{var=YearPlus180}",
+            "yearplusY": "@{var=YearPlus60}",
+            "yearplusZ": "@{var=YearPlus120}"
           },
           "outputs": {}
         }
