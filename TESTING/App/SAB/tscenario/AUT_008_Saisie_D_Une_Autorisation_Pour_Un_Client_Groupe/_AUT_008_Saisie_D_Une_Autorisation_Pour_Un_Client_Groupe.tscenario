@@ -329,7 +329,16 @@ Note_de_refus=Client douteux;",
         {
           "type": "tsetup",
           "scenario": "Type_Autorisation=Autorisation numérotée;
-Code_Autorisation=ACT;",
+Code_Autorisation=ACT;
+
+Montant=10000;
+Type_De_Controle=Message bloquant;
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date90after = @{date=after($NewDate, 90)};
+DatePlus90=@{date=day($Date90after)};
+MonthPlus90=@{date=month($Date90after)};
+YearPlus90=@{date=year($Date90after)};",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
@@ -344,7 +353,15 @@ Code_Autorisation=ACT;",
           "inputs": {
             "client": "@{var=Identifiant}",
             "code_autorisation": "@{var=Code_Autorisation}",
-            "type_autorisation": "@{var=Type_Autorisation}"
+            "day": "@{var=Day}",
+            "dayPlus90": "@{var=DatePlus90}",
+            "montant": "@{var=Montant}",
+            "month": "@{var=Month}",
+            "monthPlus90": "@{var=MonthPlus90}",
+            "type_autorisation": "@{var=Type_Autorisation}",
+            "type_de_controle": "@{var=Type_De_Controle}",
+            "year": "@{var=Year}",
+            "yearPlus90": "@{var=YearPlus90}"
           },
           "outputs": {}
         }
@@ -357,7 +374,7 @@ Code_Autorisation=ACT;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Montant_Utilise=10.000,00;",
+          "scenario": "Montant_Utilise=1.000.000,00;",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
