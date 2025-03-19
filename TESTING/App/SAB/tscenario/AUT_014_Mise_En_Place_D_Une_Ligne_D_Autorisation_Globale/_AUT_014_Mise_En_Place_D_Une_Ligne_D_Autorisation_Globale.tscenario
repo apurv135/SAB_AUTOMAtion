@@ -1,0 +1,144 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login into SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation Compatible Date",
+      "description": "Updating Date to current date",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "formatted_date": "CurrentDate",
+            "month": "Month",
+            "year": "Year"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Entering customer authorizations",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+Identifiant=0000982;
+
+code_profil=;
+montant=125000;
+devise=EUR;
+code_blocage=Message informatif;
+amortissement=Oui;
+
+newDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+date60after = @{date=after($newDate, 60)};
+datePlus60=@{date=day($date60after)};
+monthPlus60=@{date=month($date60after)};
+yearPlus60=@{date=year($date60after)};
+
+date365after = @{date=after($newDate, 365)};
+datePlus365=@{date=day($date365after)};
+monthPlus365=@{date=month($date365after)};
+yearPlus365=@{date=year($date365after)};",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Saisie des autorisations clients",
+          "name": "Opening customer authorizations"
+        },
+        {
+          "type": "sab",
+          "name": "Entering_Customer_Authorizations"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU GESTION AUTORISATIONS CLIENTS -> MENU AUTORISATIONS CLIENTS -> MENU BASE",
+          "name": "Closing after customer authorizations"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consulting customer authorizations",
+      "description": "Consulting customer authorizations",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+Identifiant=0000982;
+
+code_profil=;
+montant=125.000,00;
+devise=EUR;
+code_blocage=Message;
+amortissement=O;
+
+newDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+date60after = @{date=after($newDate, 60)};
+datePlus60=@{date=day($date60after)};
+monthPlus60=@{date=month($date60after)};
+yearPlus60=@{date=year($date60after)};
+
+date365after = @{date=after($newDate, 365)};
+datePlus365=@{date=day($date365after)};
+monthPlus365=@{date=month($date365after)};
+yearPlus365=@{date=year($date365after)};",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Consultation autorisations clients",
+          "name": "Opening customer authorizations for consultation"
+        },
+        {
+          "type": "sab",
+          "name": "Consulting_Customer_Authorizations"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU GESTION AUTORISATIONS CLIENTS -> MENU AUTORISATIONS CLIENTS -> MENU BASE",
+          "name": "Closing after consulting customer authorizations"
+        }
+      ]
+    }
+  ]
+}
