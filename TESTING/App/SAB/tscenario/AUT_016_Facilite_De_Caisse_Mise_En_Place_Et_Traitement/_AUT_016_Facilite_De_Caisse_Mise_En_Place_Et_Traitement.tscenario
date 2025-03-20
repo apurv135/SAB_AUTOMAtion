@@ -2,6 +2,52 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Pre-requisite:
+1. Consultation Date Compatable
+2. Creation of Client
+3. Creation of Account
+
+Scenario: Facilité de caisse Mise en place et traitement 
+The user opens the menu and submenu (MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Saisie des autorisations clients)\t\t
+The user enters the data :\t| Client |\t| #identifiant |
+The user clicks on the button :\t| Soumettre |\t|  |
+The user clicks on the button :\t| Autorisation |\t|  |
+The user enters the data :\t| Type autorisation |\t| Code autorisation |
+The user clicks on the button :\t| List autorisations |\t|  |
+The user enters the data :\t| Code autorisation |\t| FAC |
+The user clicks on the button :\t| Repositionner |\t|  |
+@AUTORISATIONS l'utilisateur selectionne le code autorisation (FAC)\t\t
+The user clicks on the button :\t| Choisir |\t|  |
+The user enters the data :\t| Date début_autorisation | Date début_autorisation | Montant | Type de controle |\t| $DATEDUJOUR | $DATEDUJOUR+180 | 17500 | Message bloquant |
+The user clicks on the button :\t| Ajouter l'autorisation à la fin |\t|  |
+The user enters the data :\t| Type autorisation |\t| Compte |
+The user clicks on the button :\t| List autorisations |\t|  |
+The user enters the data :\t| Devise | Compte |\t|  Eur | #numcpt |
+The user clicks on the button :\t| Repositionner |\t|  |
+@AUTORISATIONS l'utilisateur selectionne le code autorisation (1)\t\t
+The user clicks on the button :\t| Choisir |\t|  |
+The user enters the data :\t| Date début_autorisation | Date début_autorisation | Montant | Type de controle |\t| $DATEDUJOUR | $DATEDUJOUR+120 | 7500 | Message informatif |
+The user stores the data in variables:\t| Date début_autorisation | Date début_autorisation |\t| #dateDebutC | #dateFinC |
+The user clicks on the button :\t| Ajouter l'autorisation à la fin |\t|  |
+@AUTORISATIONS_TAB l'utilisateur selectionne le code autorisation dans le tableau des autorisations (#numcpt)\t\t
+The user clicks on the button :\t| Déplacer |\t|  |
+@AUTORISATIONS_TAB l'utilisateur selectionne le code autorisation dans le tableau des autorisations (FAC)\t\t
+The user clicks on the button :\t| Ajouter l'autorisation après |\t|  |
+@AUTORISATIONS l'utilisateur vérifie que le niveau de l'autorisation (FAC) est (1)\t\t
+@AUTORISATIONS l'utilisateur vérifie que le niveau de l'autorisation (#numcpt) est (2)\t\t
+The user clicks on the button :\t| Valider le système |\t|  |
+The user clicks on the button :\t| Quitter |\t|  |
+The user opens the menu and submenu (MENU ORDONNANCEUR EXPLOITATION -> MENU ORDONNANCEUR - GESTION -> Lancement d'une option exploitation)\t\t
+The user enters the data :\t| Code traitement |\t| JOUR |
+The user clicks on the button :\t| Soumettre |\t|  |
+The user enters the data :\t| Numéro d'option | Périodicité à controler  | Option à traiter en batch | File d'attente en batch |\t| 108 | Non | Oui | QBATCH |
+The user clicks on the button :\t| Valider |\t|  |
+The user clicks on the button :\t| Fermer |\t|  |
+Download fichier print:\t| nom de fichier  | extension du path local | extension du path distant |\t| IMPTR051P1_${#dateFichier}*txt | IMP\\  | PRT01/ |
+l'utilisateur lire le contenu de fichier TXT, comme suit :\t| Folder |  File prefixe   | EMPRUNTEUR   | date fichier |\t| IMP\\ |   AUTTR006P1    | ${#identifiant}  | ${#dateFichier} |
+l'utilisateur lire le contenu de fichier TXT, comme suit :\t| Folder |  File prefixe   | Montant   | date fichier |\t| IMP\\ |   AUTTR006P1    | ${#numcpt}  | ${#dateFichier} |
+l'utilisateur lire le contenu de fichier TXT, comme suit :\t| Folder |  File prefixe   | Montant  | date fichier |\t| IMP\\ |   AUTTR006P1    | ${7.500,00}  | ${#dateFichier} |
+The user disconnects from the application\t\t",
   "versionNumber": 2,
   "steps": [
     {
@@ -218,7 +264,7 @@ CptMultiple=;
 Respcpt=;
 CptPrincp=;
 InterditBanc=;
-Num_Cli=;
+Numcpt=;
 
 --Check Variables
 Check_Compte_Plan=001;
@@ -259,14 +305,14 @@ Check_Num_Titulaires=@{var=Identifiant};
                 "abragence": "Abragence",
                 "devise": "Devise",
                 "abrclasse": "Abrclasse",
-                "num_cli": "Num_Cli",
                 "cptmultiple": "CptMultiple",
                 "plan": "Plan",
                 "cptprincp": "CptPrincp",
                 "lorinos": "Lorinos",
                 "respcpt": "Respcpt",
                 "numcpt": "Numcpt",
-                "succession": "Succession"
+                "succession": "Succession",
+                "num_cli": "Numcpt"
               }
             }
           ]
@@ -353,7 +399,7 @@ YearPlus120=@{date=year($Date120after)};",
     {
       "type": "section",
       "name": "Running the batch job",
-      "description": "",
+      "description": "Running the batch job to process",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -370,9 +416,10 @@ OutputFileName=;",
         {
           "type": "subscenario",
           "name": "FWK_Sub_Batch_Execution",
-          "stepName": "New",
+          "stepName": "108 Batch Execution for File creation - AUTTR006P1",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "108 Batch Execution for File creation - AUTTR006P1",
           "inputs": {
             "code_Traitement": "@{var=Code_Traitement}",
             "numero_D_Option": "@{var=Numero_d_option}",
@@ -386,19 +433,60 @@ OutputFileName=;",
     {
       "type": "section",
       "name": "Download the file",
-      "description": "Download the file",
+      "description": "Download the file i.e. AUTTR006P1",
       "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "File=AUTTR006P1;
+OutputFileName=;",
+          "campaign": "",
+          "name": "Define the output values",
+          "file": ""
+        },
         {
           "type": "subscenario",
           "name": "FWK_Sub_Download_File_From_Server",
-          "stepName": "New",
+          "stepName": "AUTTR006P1 - File Download",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "parentDescription": "AUTTR006P1 - File Download",
+          "inputs": {
+            "fichierPath": "OUT",
+            "file": "@{var=File}",
+            "fileIdentifier_Name": "Y",
+            "numOperation": "@{var=Numcpt}",
+            "outputFileName": "@{var=OutputFileName}"
+          },
           "outputs": {}
+        },
+        {
+          "type": "tshell",
+          "name": "Extract data from the file - AUTTR006P1",
+          "description": "This is used to extract data from the file containing specific Account Number (Numcpt)",
+          "command": "grep -rh @{var=Numcpt} @{config=server.bes.path.fichier.out}/*.txt",
+          "serverName": "bes",
+          "stdOutVariable": "Data"
+        },
+        {
+          "type": "tjython",
+          "name": "Verify data in downlaoded file",
+          "description": "This script is used to verify the data in file i.e. AUTTR006P1_*.txt downloaded from server.",
+          "script": "if  ttool.getVariable('Numcpt') in ttool.getVariable('Data'):
+    ttool.print(\"Account \"+ttool.getVariable('Numcpt')+\" is present in the downloaded file.\")
+else:
+    ttool.print(\"Account \"+ttool.getVariable('Numcpt')+\" is not present in the downloaded file.\")
+
+if  ttool.getVariable('Identifiant') in ttool.getVariable('Data'):
+    ttool.print(\"Client \"+ttool.getVariable('Identifiant')+\" is present in the downloaded file.\")
+else:
+    ttool.print(\"Client \"+ttool.getVariable('Identifiant')+\" is not present in the downloaded file.\")
+
+if  ttool.getVariable('Montant2') in ttool.getVariable('Data'):
+    ttool.print(\"Montant \"+ttool.getVariable('Montant2')+\" is present in the downloaded file.\")
+else:
+    ttool.print(\"Montant \"+ttool.getVariable('Montant2')+\" is not present in the downloaded file.\")"
         }
-      ],
-      "disabled": true
+      ]
     }
   ]
 }
