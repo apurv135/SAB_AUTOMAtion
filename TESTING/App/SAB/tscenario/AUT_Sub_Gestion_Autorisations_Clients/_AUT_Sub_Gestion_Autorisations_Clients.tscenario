@@ -66,7 +66,8 @@ If the customMode is empty, the fullModeSwitch will not be modified.
     "code_Autorisation2",
     "type_de_Controle2",
     "montant2",
-    "type_Autorisation2"
+    "type_Autorisation2",
+    "delete"
   ],
   "results": [
     "retrieveDossierCreConf"
@@ -274,7 +275,7 @@ if __name__ == \"__main__\":
                 {
                   "type": "if",
                   "name": "When renouveler and code Garanties is blank",
-                  "condition": "'@{var=renouveler}' != 'Oui' && '@{var=code_Garanties}' != 'CAU' && '@{var=codeCommission}' != 'COMPU'",
+                  "condition": "'@{var=renouveler}' != 'Oui' && '@{var=code_Garanties}' != 'CAU' && '@{var=codeCommission}' != 'COMPU' && '@{var=delete}' !='Y'",
                   "groupingSteps": [
                     {
                       "type": "sab",
@@ -288,6 +289,17 @@ if __name__ == \"__main__\":
                     {
                       "type": "sab",
                       "name": "Consultation_Autorisations_Clients_AMO_02"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "When renouveler and code Garanties is blank and Delete is True",
+                  "condition": "'@{var=renouveler}' != 'Oui' && '@{var=code_Garanties}' != 'CAU' && '@{var=codeCommission}' != 'COMPU' && '@{var=delete}' =='Y'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Autorisations_Clients_AMO_011"
                     }
                   ]
                 },
