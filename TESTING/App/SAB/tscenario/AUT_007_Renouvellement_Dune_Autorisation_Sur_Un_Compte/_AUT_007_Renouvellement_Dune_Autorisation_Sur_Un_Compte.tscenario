@@ -2,6 +2,44 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario 07_Renouvellement d'une autorisation sur un compte
+
+Scenario Steps:
+1. Login into SAB application
+2. Pre-requisite:
+       Consultation Date Compatable
+       Creation of Client
+3. Creation of Authorisation
+4. Retrieval of Authorisation
+
+
+The user opens the menu and submenu (MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Saisie des autorisations clients)\t\t
+The user enters the data :\t| Client |\t| #identifiant |
+The user clicks on the button :\t| Soumettre |\t|  |
+The user clicks on the button :\t| Autorisation |\t|  |
+The user enters the data :\t| Type autorisation |\t| Code autorisation |
+The user clicks on the button :\t| List autorisations |\t|  |
+The user enters the data :\t| Code autorisation |\t| AMO |
+The user clicks on the button :\t| Repositionner |\t|  |
+@AUTORISATIONS l'utilisateur selectionne le code autorisation (AMO)\t\t
+The user clicks on the button :\t| Choisir |\t|  |
+The user enters the data :\t| Date début_autorisation | Date début_autorisation | Montant | Type de controle |\t| $DATEDUJOUR | $DATEDUJOUR+90 | 17500 | Message bloquant |
+The user stores the data in variables:\t| Date début_autorisation | Date début_autorisation |\t| #dateDebut | #dateFin |
+The user clicks on the button :\t| Ajouter l'autorisation à la fin |\t|  |
+@AUTORISATIONS_TAB l'utilisateur selectionne le code autorisation dans le tableau des autorisations (AMO)\t\t
+The user clicks on the button :\t| Complément |\t|  |
+The user enters the data :\t| A renouveler |\t| Oui |
+The user clicks on the button :\t| Ecran précédent |\t|  |
+The user clicks on the button :\t| Valider le système |\t|  |
+The user clicks on the button :\t| Quitter |\t|  |
+The user opens the menu and submenu (MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Consultation autorisations clients)\t\t
+The user enters the data :\t| Client |\t| #identifiant |
+The user clicks on the button :\t| Soumettre |\t|  |
+@CONSULTATION-AUTORISATIONS l'utilisateur vérifie les données de l'autorisation :\t| Niveau | Code autorisation | Elémentaire | Date début | Date fin | Montant | Blocage | Garantie | Etat |\t| 1 | AMO | Oui | #dateDebut | #dateFin | 17.500,00 | Bloquant | Non | Validé |
+@AUTORISATIONS_TAB l'utilisateur selectionne le code autorisation dans le tableau des autorisations (AMO)\t\t
+The user clicks on the button :\t| Complément |\t|  |
+l'utilisateur vérifie les données de l'écran :\t| A renouveler |\t| O |
+The user clicks on the button :\t| Quitter |\t|  |",
   "versionNumber": 2,
   "steps": [
     {
@@ -13,7 +51,9 @@
     {
       "type": "section",
       "name": "Prerequisite",
-      "description": "",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation",
       "groupingSteps": [
         {
           "type": "section",
@@ -140,7 +180,7 @@ CodeProfession=;
 ",
               "campaign": "",
               "name": "Define the input values",
-              "file": "Define the input values for MR Client"
+              "file": ""
             },
             {
               "type": "subscenario",
@@ -221,9 +261,10 @@ YearPlus90=@{date=year($Date90after)};",
         {
           "type": "subscenario",
           "name": "AUT_Sub_Gestion_Autorisations_Clients",
-          "stepName": "New",
+          "stepName": "Saisie des autorisations clients",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This scenario is used to create customer authorizations",
           "inputs": {
             "aRenouveler": "@{var=Arenouveler}",
             "client": "@{var=Identifiant}",
@@ -232,6 +273,7 @@ YearPlus90=@{date=year($Date90after)};",
             "customMode": "@{var=CustomMode}",
             "day": "@{var=Day}",
             "dayplusX": "@{var=DayPlus90}",
+            "delete": "@{var=EmptyVar}",
             "montant": "@{var=Montant}",
             "month": "@{var=Month}",
             "monthplusX": "@{var=MonthPlus90}",
@@ -270,9 +312,10 @@ Etat=Validé;",
         {
           "type": "subscenario",
           "name": "AUT_Sub_Gestion_Autorisations_Clients",
-          "stepName": "New",
+          "stepName": "Consultation autorisations clients",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to retrieve the details of customer authorisations.",
           "inputs": {
             "aRenouveler": "@{var=Arenouveler}",
             "blocage": "@{var=Blocage}",
@@ -283,6 +326,7 @@ Etat=Validé;",
             "customMode": "@{var=CustomMode}",
             "day": "@{var=Day}",
             "dayplusX": "@{var=DayPlus90}",
+            "delete": "@{var=EmptyVar}",
             "elementaire": "@{var=Elementaire}",
             "etat": "@{var=Etat}",
             "garantie": "@{var=Garantie}",

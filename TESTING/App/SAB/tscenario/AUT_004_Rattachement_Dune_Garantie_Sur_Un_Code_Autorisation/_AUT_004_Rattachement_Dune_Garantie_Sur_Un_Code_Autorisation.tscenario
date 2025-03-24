@@ -2,6 +2,41 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario 04_Rattachement d'une garantie sur un code autorisation
+
+Scenario Steps:
+1. Login into SAB application
+2. Pre-requisite:
+       Consultation Date Compatable
+       Creation of Client
+3. Creation of Authorisation
+
+
+The user opens the menu and submenu (MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Saisie des autorisations clients)\t\t
+The user enters the data :\t| Client |\t| #identifiant |
+The user clicks on the button :\t| Soumettre |\t|  |
+The user clicks on the button :\t| Autorisation |\t|  |
+The user enters the data :\t| Type autorisation |\t| Code autorisation |
+The user clicks on the button :\t| List autorisations |\t|  |
+The user enters the data :\t| Code autorisation |\t| AMO |
+The user clicks on the button :\t| Repositionner |\t|  |
+@AUTORISATIONS l'utilisateur selectionne le code autorisation (AMO)\t\t
+The user clicks on the button :\t| Choisir |\t|  |
+The user enters the data :\t| Date début_autorisation | Date début_autorisation | Montant | Type de controle |\t| $DATEDUJOUR | $DATEDUJOUR+90 | 7500 | Message bloquant |
+The user clicks on the button :\t| Ajouter l'autorisation à la fin |\t|  |
+@AUTORISATIONS_TAB l'utilisateur selectionne le code autorisation dans le tableau des autorisations (AMO)\t\t
+The user clicks on the button :\t| Garanties |\t|  |
+The user clicks on the button :\t| Fermer |\t|  |
+The user clicks on the button :\t| Garanties |\t|  |
+The user enters the data :\t| Code garanties |\t| CAU |
+The user clicks on the button :\t| Repositionner |\t|  |
+@AUTORISATIONS l'utilisateur selectionne le code autorisation (CAU)\t\t
+The user clicks on the button :\t| Choisir |\t|  |
+@AUTORISATIONS-GAR l'utilisateur saisie les données de la garantie ajoutée :\t| CodeGarantie | DateDebut | DateFin | Montant | Devise | TauxCouverture |\t| CAU | $DATEDUJOUR | $DATEDUJOUR+90 | 1000 | EUR |  |
+The user clicks on the button :\t| Ecran précédent |\t|  |
+The user clicks on the button :\t| Valider le système |\t|  |
+The user clicks on the button :\t| Quitter |\t|  |
+The user disconnects from the application\t\t",
   "versionNumber": 2,
   "steps": [
     {
@@ -13,7 +48,9 @@
     {
       "type": "section",
       "name": "Prerequisite",
-      "description": "",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation",
       "groupingSteps": [
         {
           "type": "section",
@@ -194,7 +231,7 @@ CodeProfession=;
     {
       "type": "section",
       "name": "Creating the Autorisation",
-      "description": "",
+      "description": "Creating the customer Autorisation",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -220,9 +257,10 @@ YearPlus90=@{date=year($Date90after)};",
         {
           "type": "subscenario",
           "name": "AUT_Sub_Gestion_Autorisations_Clients",
-          "stepName": "New",
+          "stepName": "Saisie des autorisations clients",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This scenario is used to create customer authorizations",
           "inputs": {
             "client": "@{var=Identifiant}",
             "code_Autorisation": "@{var=Code_autorisation}",
