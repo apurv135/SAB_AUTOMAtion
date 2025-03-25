@@ -2,12 +2,6 @@
   "type": "subscenario",
   "description": "This sub scenario aims to Create Autorisation for 'Saisie des autorisations clients' screen, Verify and update values for Modification - validation screen and Verify values for Consulation screen flow to create, modify, retrieve and delete an autorisation record based on Type Autorisation and Code Autorisation.
 
-Autorisation Type
-  Code Autorisation
-  Compte
-Code Autorisation has mulitple types and we specifally use AMO, FAC, LIM
-Compte- we can have single or multiple account in the list
-
 This subscenario has a custom mode and four operations
 Create - Creation of Autorisation
 Retrieve - Consultation
@@ -15,7 +9,21 @@ Modify - Update autorisation details
 Delete - Delete an autorisation
 If the customMode is specified (C,R, M, D), the customSwitch will be activated and the fullModeSwitch will be forced at \"N\".
 If the customMode is empty, the fullModeSwitch will not be modified.
-",
+
+1. Custom Mode Conditions:
+a. Authorisation type = \"Compte\"
+   --Ligne_echeance (Due date) is present
+   --Ligne_echeance (Due date) is not present
+b. Authorisation type = \"Code autorisation\"
+We have different conditions
+   --AMO (Ammortisable Credit)
+   --FAC (Cash FacilitY)
+   --LIM (Limit)
+   --Compte (Client Account)
+   --CAU (Caution Personnelle) which means Personal Guarantee.
+   --Renouveler (Renew)
+
+Also, we have to define Start Date and End date in the Sceanarios where Start Date is Current date mostly. For End Date we have used the function \"@{date=after($NewDate, X)}\" to get the date after X days. Then we retrieve the Day, Month and Year seperately and call in our subsceanrios in dayplusX, monthplusX, yearplusX variables.",
   "versionNumber": 2,
   "parameters": [
     "type_Autorisation",
