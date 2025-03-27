@@ -221,13 +221,13 @@ CodeProfession=;",
     },
     {
       "type": "section",
-      "name": "Creating the Autorisation",
-      "description": "Creating the Autorisation",
+      "name": "Executing the Autorisation CRUD",
+      "description": "This section is performing the CRUD operation for Autorisation",
       "groupingSteps": [
         {
           "type": "tsetup",
           "scenario": "--Input Variables
-CustomMode=C;
+CustomMode=;
 
 --Identifiant=0000251;
 Type_autorisation=Code autorisation;
@@ -235,6 +235,11 @@ Code_autorisation=AMO;
 Montant=7.500,00;
 Type_de_controle=Message bloquant;
 Renouveler=Non;
+Niveau=1;
+Elementaire=Oui;
+Blocage=Bloquant;
+Garantie=Non;
+Etat=Validé;
 
 NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
 Date90after = @{date=after($NewDate, 90)};
@@ -253,98 +258,32 @@ YearPlus90=@{date=year($Date90after)};",
           "technicalGroup": "SAB",
           "parentDescription": "This subsceanrio is used to used to create the Authroisation",
           "inputs": {
-            "client": "@{var=Identifiant}",
-            "code_Autorisation": "@{var=Code_autorisation}",
-            "code_Garanties": "@{var=EmptyVar}",
-            "customMode": "@{var=CustomMode}",
-            "day": "@{var=Day}",
-            "dayplusX": "@{var=DatePlus90}",
-            "montant": "@{var=Montant}",
-            "month": "@{var=Month}",
-            "monthplusX": "@{var=MonthPlus90}",
-            "renouveler": "@{var=EmptyVar}",
-            "type_Autorisation": "@{var=Type_autorisation}",
-            "type_de_Controle": "@{var=Type_de_controle}",
-            "year": "@{var=Year}",
-            "yearplusX": "@{var=YearPlus90}"
-          },
-          "outputs": {}
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Retrieve the Autorisation details after creation",
-      "description": "Retrieve the Autorisation details after creation",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "--Input Variables
-CustomMode =R;
-Renouveler=Non;
-Niveau=1;
-Elementaire=Oui;
-Blocage=Bloquant;
-Garantie=Non;
-Etat=Validé;",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "AUT_Sub_Gestion_Autorisations_Clients",
-          "stepName": "Consultation autorisations clients",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario is used to retrieve the details of autorisation.",
-          "inputs": {
             "blocage": "@{var=Blocage}",
             "client": "@{var=Identifiant}",
             "codeCommission": "@{var=EmptyVar}",
             "code_Autorisation": "@{var=Code_autorisation}",
-            "code_Garanties": "@{var=EmptyVar}",
+            "code_Garanties": "@{var=Garantie}",
             "customMode": "@{var=CustomMode}",
+            "day": "@{var=Day}",
+            "dayplusX": "@{var=DatePlus90}",
+            "dayplusY": "@{var=DatePlus90}",
             "delete": "@{var=EmptyVar}",
             "elementaire": "@{var=Elementaire}",
             "etat": "@{var=Etat}",
             "garantie": "@{var=Garantie}",
             "montant": "@{var=Montant}",
+            "month": "@{var=Month}",
+            "monthplusX": "@{var=MonthPlus90}",
+            "monthplusY": "@{var=MonthPlus90}",
             "niveau": "@{var=Niveau}",
             "renouveler": "@{var=Renouveler}",
             "type_Autorisation": "@{var=Type_autorisation}",
+            "type_de_Controle": "@{var=Type_de_controle}",
             "updatedMontant": "@{var=Montant}",
             "updated_code_autorisation": "@{var=Code_autorisation}",
-            "updated_montant": "@{var=Montant}"
-          },
-          "outputs": {}
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Deleting the Autorisation",
-      "description": "Deleting the Autorisation",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "--Input Variables
-CustomMode=D;",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "AUT_Sub_Gestion_Autorisations_Clients",
-          "stepName": "Saisie des autorisations clients",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario is used to delete the autorisation.",
-          "inputs": {
-            "client": "@{var=Identifiant}",
-            "code_Autorisation": "@{var=Code_autorisation}",
-            "customMode": "@{var=CustomMode}"
+            "year": "@{var=Year}",
+            "yearplusX": "@{var=YearPlus90}",
+            "yearplusY": "@{var=YearPlus90}"
           },
           "outputs": {}
         }
