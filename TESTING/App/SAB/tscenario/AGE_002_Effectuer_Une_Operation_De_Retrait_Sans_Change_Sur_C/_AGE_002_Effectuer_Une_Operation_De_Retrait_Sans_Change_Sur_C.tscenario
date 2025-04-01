@@ -278,8 +278,8 @@ Check_Num_Titulaires=@{var=Identifiant};
     },
     {
       "type": "section",
-      "name": "Opérations Clientèles (Customer Operations)",
-      "description": "Opérations Clientèles (Customer Operations)",
+      "name": "Opérations Clientèles - VERSEMENT ESPECES SANS CHANGE",
+      "description": "Opérations Clientèles (Customer Operations) - VERSEMENT ESPECES SANS CHANGE",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -322,10 +322,71 @@ Cash_op=VERSEMENT ESPECES SANS CHANGE;
             "compte": "@{var=Numcpt}"
           },
           "outputs": {
-            "solde": "Sigle_Usuel"
+            "solde": "Solde_retrieved"
           }
         }
       ]
+    },
+    {
+      "type": "section",
+      "name": "Opérations Clientèles - RETRAIT ESPECE SANS CHANGE",
+      "description": "Opérations Clientèles (Customer Operations) - RETRAIT ESPECE SANS CHANGE",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Values
+
+Montant = 9000;
+Cash_op=RETRAIT ESPECE SANS CHANGE;
+
+Type_piece=Pièce d'identité;
+Numero=77645;
+Delivree_par=ETAB1;
+A=ETAB2;
+Ligne_1=Commentaire 1;
+Ligne_2=Commentaire 2;
+Ligne_3=Commentaire 3;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AGE_Sub_Operations_Clienteles",
+          "stepName": "Customer Operations",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "a": "@{var=A}",
+            "cash_op": "@{var=Cash_op}",
+            "delivree_par": "@{var=Delivree_par}",
+            "devise": "@{var=Devise}",
+            "ligne_1": "@{var=Ligne_1}",
+            "ligne_2": "@{var=Ligne_2}",
+            "ligne_3": "@{var=Ligne_3}",
+            "montant": "@{var=Montant}",
+            "numcpt": "@{var=Numcpt}",
+            "numero": "@{var=Numero}",
+            "type_piece": "@{var=Type_piece}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "subscenario",
+      "name": "CLI_Sub_Process_Center",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {},
+      "outputs": {}
+    },
+    {
+      "type": "section",
+      "name": "New Section",
+      "description": "",
+      "groupingSteps": []
     }
   ]
 }
