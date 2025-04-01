@@ -340,7 +340,8 @@ Ligne_2=Commentaire 2;
 Ligne_3=Commentaire 3;
 
 --Output Variables
-Operation=;",
+Numero_operation=;
+Solde=;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -375,8 +376,63 @@ Operation=;",
             "type_piece": "@{var=Type_piece}"
           },
           "outputs": {
-            "operation": "Operation"
+            "solde": "Solde",
+            "numero_operation": "Numero_operation"
           }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Check Balance and Movement",
+      "description": "Check Balance and Movement",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
+          "stepName": "Interrogation soldes et mouvements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Check Balance and Movement",
+          "inputs": {
+            "compte": "@{var=Numcpt}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "List of Operations",
+      "description": "List of Operations",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Statut=;
+Operation=VERSEMENT ESPECES SANS CHANGE;
+
+Frais=5,00;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AGE_Sub_Liste_Des_Operation",
+          "stepName": "Liste des opérations",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "List of Operations",
+          "inputs": {
+            "delivree_Par": "@{var=Delivree_par}",
+            "devise": "@{var=Devise}",
+            "montant": "@{var=Montant}",
+            "numero_Operation": "@{var=Numero_operation}",
+            "numero_Piece": "@{var=Numero}",
+            "operation": "@{var=Operation}",
+            "statut": "@{var=Statut}"
+          },
+          "outputs": {}
         }
       ]
     },
