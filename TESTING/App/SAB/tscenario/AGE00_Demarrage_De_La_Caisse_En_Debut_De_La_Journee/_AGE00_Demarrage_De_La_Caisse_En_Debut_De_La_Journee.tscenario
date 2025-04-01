@@ -1,0 +1,91 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Cash Desk Opening and Closing",
+      "description": "This section is used to either open or close the cash desh depending upon the operation proivded in Setup.",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Operation=Dêmarrê;
+Code_arrete=C02;
+Libelle=ARR CAI 2 AGENCE 1;
+Etat=arrêté;
+Check_etat=démarré;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AGE_Sub_Demarrage_And_Arretee_Des_Caisses",
+          "stepName": "Opening and Closing of cash desk",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to open or close the cash register. 
+Here, 
+Arrete == Close
+Demarre == Start",
+          "inputs": {
+            "check_Etat": "@{var=Check_etat}",
+            "code_Arrete": "@{var=Code_arrete}",
+            "etat": "@{var=Etat}",
+            "libelle": "@{var=Libelle}",
+            "operation": "@{var=Operation}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "subscenario",
+      "name": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
+      "stepName": "Interrogation_Soldes_Et_Mouvements",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {},
+      "outputs": {}
+    }
+  ]
+}

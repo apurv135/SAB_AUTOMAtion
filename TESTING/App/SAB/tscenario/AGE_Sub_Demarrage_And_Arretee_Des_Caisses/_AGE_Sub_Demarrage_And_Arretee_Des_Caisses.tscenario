@@ -1,0 +1,97 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "operation",
+    "libelle",
+    "etat",
+    "code_Arrete",
+    "check_Etat"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "if",
+      "name": "When Operation is Demarre",
+      "condition": "'@{var=operation}' == 'Dêmarrê'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "When Etat is Arrete",
+          "condition": "'@{var=etat}' == 'arrêté'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "POSTE AGENCE -> OPÉRATIONS GUICHET -> Démarrage des caisses",
+              "name": "Démarrage des caisses"
+            },
+            {
+              "type": "sab",
+              "name": "Opening_The_Cash_Register"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "OPÉRATIONS GUICHET -> POSTE AGENCE",
+              "name": "Close"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Operation is Arrete",
+      "condition": "'@{var=operation}' == 'Arrete'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "When Etat is Arrete",
+          "condition": "'@{var=etat}' == 'arrêté'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "POSTE AGENCE -> OPÉRATIONS GUICHET -> Arrétée des caisses",
+              "name": "Arrêtêe Des Caisses"
+            },
+            {
+              "type": "sab",
+              "name": "Checking_The_Closed_Status_Of_Cash_Register"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "OPÉRATIONS GUICHET -> POSTE AGENCE",
+              "name": ""
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When Etat is Demarre",
+          "condition": "'@{var=etat}' == 'démarré'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "POSTE AGENCE -> OPÉRATIONS GUICHET -> Arrétée des caisses",
+              "name": "Arrêtêe Des Caisses"
+            },
+            {
+              "type": "sab",
+              "name": "Closing_The_Cash_Register"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "OPÉRATIONS GUICHET -> POSTE AGENCE",
+              "name": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
