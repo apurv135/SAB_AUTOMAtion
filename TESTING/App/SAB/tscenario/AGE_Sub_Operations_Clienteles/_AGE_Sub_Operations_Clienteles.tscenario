@@ -1,5 +1,10 @@
 {
   "type": "subscenario",
+  "description": "This sub-scenario is used to perform following operations:
+1. Cash deposit without exchange
+2. Cash withdrawl without exchange
+3. Bank check
+",
   "versionNumber": 2,
   "parameters": [
     "numcpt",
@@ -17,10 +22,17 @@
     "ligne_1",
     "ligne_2",
     "ligne_3",
-    "cash_op"
+    "cash_op",
+    "motif_de_refus",
+    "commentaire_de_refus",
+    "montant_cheque",
+    "compte_correspondent",
+    "devise",
+    "nom"
   ],
   "results": [
-    "operation"
+    "operation",
+    "solde"
   ],
   "steps": [
     {
@@ -52,9 +64,9 @@
     },
     {
       "type": "if",
-      "name": "When Cash_op = RETRAIT ESPECE SANS CHANGE",
+      "name": "When Cash_op = RETRAIT ESPECE SANS CHANGE ",
       "description": "CASH WITHDRAWAL WITHOUT EXCHANGE",
-      "condition": "'@{var=cash_op}' == 'RETRAIT ESPECE SANS CHANGE '",
+      "condition": "'@{var=cash_op}' == 'RETRAIT ESPECE SANS CHANGE'",
       "groupingSteps": [
         {
           "type": "sab",
@@ -68,6 +80,27 @@
         {
           "type": "sab",
           "name": "New1"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Cash_op = CHEQUE DE BANQUE",
+      "description": "BANK CHECK",
+      "condition": "'@{var=cash_op}' == 'CHEQUE DE BANQUE'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "CHEQUE_DE_BANQUE"
+        },
+        {
+          "type": "tpause",
+          "description": "Waiting for Calculation",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "New11"
         }
       ]
     },
