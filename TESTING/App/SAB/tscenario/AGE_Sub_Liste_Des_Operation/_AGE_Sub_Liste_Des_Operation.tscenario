@@ -1,0 +1,121 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario aims to list various transactions on the basis of Numero operation.
+If the satutus of the operation is 'Reject' then we just view the operation in the table
+If the status of the operation is not Reject then we see the details of the operation
+",
+  "versionNumber": 2,
+  "parameters": [
+    "a",
+    "agence",
+    "code_Civilite",
+    "commentaire1",
+    "commentaire2",
+    "commentaire3",
+    "date_Emission",
+    "dateoperation",
+    "datevaleur",
+    "delivree_Par",
+    "devise",
+    "montant",
+    "nature",
+    "numcpt",
+    "numero_Client",
+    "numero_Compte",
+    "numero_Ope",
+    "numero_Operation",
+    "numero_Piece",
+    "operation",
+    "raison_Sociale",
+    "solde",
+    "type_piece",
+    "status",
+    "responsable",
+    "role",
+    "statut"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "if",
+      "name": "If status is Reject",
+      "description": "If status is Reject or 'Rejected' signifies the validator has rejected the transaction.",
+      "condition": "'@{var=statut}' =='Rejeté'",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "POSTE AGENCE -> OPÉRATIONS GUICHET -> Liste des opérations",
+          "name": "Liste des operations"
+        },
+        {
+          "type": "sab",
+          "name": "Performing_Liste_Des_Operation"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "OPÉRATIONS GUICHET -> POSTE AGENCE",
+          "name": "close"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If status is not Reject",
+      "description": "'Comptabilisée' or 'Posted' means The transaction is completed and posted.",
+      "condition": "'@{var=statut}' !='Rejeté'",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "POSTE AGENCE -> OPÉRATIONS GUICHET -> Liste des opérations",
+          "name": ""
+        },
+        {
+          "type": "sab",
+          "name": "Enter_The_Value_Of_Numero_Operation"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "if",
+          "name": "if Opération is  VERSEMENT ESPECES SANS CHANGE",
+          "description": "Operation/Transaction is CASH DEPOSIT WITHOUT EXCHANGE",
+          "condition": "'@{var=operation}' == 'VERSEMENT ESPECES SANS CHANGE'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Check_The_Details_Of_The_Operation"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "if Opération is  REGULARISATION DEFICIT CAISSE ",
+          "condition": "'@{var=operation}' == 'REGULARISATION DEFICIT CAISSE '",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Check_The_Details_Of_The_Operation_2"
+            }
+          ]
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "OPÉRATIONS GUICHET -> POSTE AGENCE",
+          "name": "Close"
+        }
+      ]
+    }
+  ]
+}

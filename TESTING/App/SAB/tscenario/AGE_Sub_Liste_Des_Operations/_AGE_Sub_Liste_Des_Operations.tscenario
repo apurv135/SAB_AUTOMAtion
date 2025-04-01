@@ -1,0 +1,87 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "tsetup",
+      "scenario": "--Input Variables
+Numero_operation=numero_operation;
+",
+      "campaign": "",
+      "name": "Define the input values",
+      "file": ""
+    },
+    {
+      "type": "if",
+      "name": "My Statement",
+      "condition": "@{var=Numero_operation} == numero_operation",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "My Statement",
+      "condition": "@{var=Numero_operation} == Emission",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Numero_operation",
+      "description": "To enter the value of Numero_operation on first screen",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "POSTE AGENCE -> OPÉRATIONS GUICHET -> Liste des opérations",
+          "name": "Liste des operations"
+        },
+        {
+          "type": "if",
+          "name": "if Numero_operation is numeroOperation",
+          "condition": "true",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+Numero_operation=numero_operation;
+Operation=VERSEMENT ESPECES SANS CHANGE;
+Compte=numcpt;
+Status=Comptabilise;
+Devise=",
+              "campaign": "",
+              "name": "Input values",
+              "file": ""
+            },
+            {
+              "type": "sab",
+              "name": "Performing_Liste_Des_Operation"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
