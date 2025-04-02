@@ -4,29 +4,62 @@
   "parameters": [
     "check_Montant",
     "check_Solde",
-    "compte",
-    "montant",
-    "solde"
+    "montant_Retrieved",
+    "montant_Retrieved",
+    "solde_Retrieved",
+    "balance",
+    "compte"
   ],
   "results": [
-    "solde"
+    "montant_Retrieved",
+    "solde_Retrieved"
   ],
   "steps": [
     {
-      "type": "tmenubar",
-      "menu": "sab",
-      "item": "MENU COMPTABLE -> MENU GESTION COMPTABLE -> Interrogation soldes et mouvements",
-      "name": ""
+      "type": "if",
+      "name": "When we store the balance",
+      "condition": "'@{var=balance}' == 'Store'",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU COMPTABLE -> MENU GESTION COMPTABLE -> Interrogation soldes et mouvements",
+          "name": ""
+        },
+        {
+          "type": "sab",
+          "name": "Store_Balance"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU GESTION COMPTABLE -> MENU COMPTABLE",
+          "name": "Close Interrogation soldes et mouvements>"
+        }
+      ]
     },
     {
-      "type": "sab",
-      "name": "Balance_And_Movements_Enquiry"
-    },
-    {
-      "type": "tmenubar",
-      "menu": "sab",
-      "item": "MENU GESTION COMPTABLE -> MENU COMPTABLE",
-      "name": "Close Interrogation soldes et mouvements>"
+      "type": "if",
+      "name": "When we check the balance",
+      "condition": "'@{var=balance}' == 'Check'",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU COMPTABLE -> MENU GESTION COMPTABLE -> Interrogation soldes et mouvements",
+          "name": ""
+        },
+        {
+          "type": "sab",
+          "name": "Check_Balance"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU GESTION COMPTABLE -> MENU COMPTABLE",
+          "name": "Close Interrogation soldes et mouvements>"
+        }
+      ]
     }
   ]
 }
