@@ -29,10 +29,10 @@ If the status of the operation is not Reject then we see the details of the oper
     "raison_Sociale",
     "solde",
     "type_piece",
-    "status",
     "responsable",
     "role",
-    "statut"
+    "statut",
+    "compte"
   ],
   "results": [],
   "steps": [
@@ -62,7 +62,7 @@ If the status of the operation is not Reject then we see the details of the oper
     },
     {
       "type": "if",
-      "name": "If status is not Reject",
+      "name": "If status is not Reject ori",
       "description": "'Comptabilisée' or 'Posted' means The transaction is completed and posted.",
       "condition": "'@{var=statut}' !='Rejeté'",
       "groupingSteps": [
@@ -108,6 +108,74 @@ If the status of the operation is not Reject then we see the details of the oper
           "type": "tpause",
           "description": "",
           "timeout": 10
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Close",
+          "name": ""
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "OPÉRATIONS GUICHET -> POSTE AGENCE",
+          "name": "Close"
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "type": "if",
+      "name": "If status is not Reject",
+      "description": "'Comptabilisée' or 'Posted' means The transaction is completed and posted.",
+      "condition": "'@{var=statut}' !='Rejeté'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "if Opération is  VERSEMENT ESPECES SANS CHANGE",
+          "description": "Operation/Transaction is CASH DEPOSIT WITHOUT EXCHANGE",
+          "condition": "'@{var=operation}' == 'VERSEMENT ESPECES SANS CHANGE'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Enter_The_Value_Of_Numero_Operation11"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Check_The_Details_Of_The_Operation1"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "if Opération is  REGULARISATION DEFICIT CAISSE ",
+          "condition": "'@{var=operation}' == 'REGULARISATION DEFICIT CAISSE '",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "POSTE AGENCE -> OPÉRATIONS GUICHET -> Liste des opérations",
+              "name": ""
+            },
+            {
+              "type": "sab",
+              "name": "Enter_The_Value_Of_Numero_Operation1"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Check_The_Details_Of_The_Operation_21"
+            }
+          ]
         },
         {
           "type": "tmenubar",

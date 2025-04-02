@@ -1,0 +1,154 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "AGE_Operations_Internes",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Caisse=CAISSE 1  AG 1;
+Montant=64;
+Compte_correspondant=EUR36567099DE - REGUL DEFICIT CAI EUR;
+Devise=EUR;
+Numero_Operation=;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AGE_Operations_Internes",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Functional relevance of Operations internes is that it displays entry of internal transactions related to cashier management.
+• Cashier adjustment transaction[ that is Opération de régularisation de la caisse]
+• Operation related to the reserve (or safe)[ that is 
+
+Internal operations are accessible via a dedicated menu option. The menu is customized based on the user's (cashier's) rights.
+
+In this sub-scenario user is accessing REGULARISATION DEFICIT CAISSE option. Here user is generating a PDF document with transaction data.
+",
+          "inputs": {
+            "caisse": "@{var=Caisse}",
+            "compte_Correspondant": "@{var=Compte_correspondant}",
+            "currentDate": "@{var=CurrentDate}",
+            "devise": "@{var=Devise}",
+            "montant": "@{var=Montant}"
+          },
+          "outputs": {
+            "numero_Operation": "Numero_Operation"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "AGE_Sub_Liste_Des_Operation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Statut=;
+Operation=REGULARISATION DEFICIT CAISSE;
+Compte=EUR36567099DEt;
+Montant=64,00;
+Devise=EUR;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AGE_Sub_Liste_Des_Operation",
+          "stepName": "AGE_Sub_Liste_Des_Operation",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Liste Des Operation:
+This option allows you to obtain a list of Branch application transactions based on various search criteria:
+- Agence /service/ sous-service
+- Compte de l’opération
+- Compte destinataire (pour les virements)
+- Client
+- Utilisateur
+- Date opération (sur une plage)
+- Code opération / nature opération
+- Numéro opération
+- Statut
+- Caisse
+- Devise
+- Numéro chèque
+
+In our features we are using \"Numéro opération\" as a search criteria",
+          "inputs": {
+            "compte": "@{var=Compte}",
+            "devise": "@{var=Devise}",
+            "montant": "@{var=Montant}",
+            "numero_Operation": "@{var=Numero_Operation}",
+            "operation": "@{var=Operation}",
+            "statut": "@{var=Statut}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Interrogation soldes et mouvements (Balance and movement query)",
+      "description": "Interrogation soldes et mouvements (Balance and movement query)",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}
