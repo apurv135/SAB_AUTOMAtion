@@ -279,14 +279,14 @@ Check_Num_Titulaires=@{var=Identifiant};
     {
       "type": "section",
       "name": "Opérations Clientèles - VERSEMENT ESPECES SANS CHANGE",
-      "description": "Opérations Clientèles (Customer Operations) - VERSEMENT ESPECES SANS CHANGE",
+      "description": "Opérations Clientèles (Customer Operations) - VERSEMENT ESPECES SANS CHANGE ",
       "groupingSteps": [
         {
           "type": "tsetup",
           "scenario": "--Input Values
 
 Montant = 10,00;
-Cash_op=VERSEMENT ESPECES SANS CHANGE;
+
 ",
           "campaign": "",
           "name": "Define the input values",
@@ -294,13 +294,13 @@ Cash_op=VERSEMENT ESPECES SANS CHANGE;
         },
         {
           "type": "subscenario",
-          "name": "AGE_Sub_Operations_Clienteles",
-          "stepName": "Customer Operations",
+          "name": "CHG_Sub_Add_Money",
+          "stepName": "Customer Operations - Add Money",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
-            "cash_op": "@{var=Cash_op}",
-            "numcpt": "@{var=Numcpt}"
+            "compte": "@{var=Numcpt}",
+            "montant": "@{var=Montant}"
           },
           "outputs": {}
         }
@@ -309,8 +309,17 @@ Cash_op=VERSEMENT ESPECES SANS CHANGE;
     {
       "type": "section",
       "name": "Interrogation soldes et mouvements (Balance and movement query)",
-      "description": "Interrogation soldes et mouvements (Balance and movement query)",
+      "description": "Interrogation soldes et mouvements (Store the balance)",
       "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Values
+
+Balance=Store;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
         {
           "type": "subscenario",
           "name": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
@@ -318,11 +327,13 @@ Cash_op=VERSEMENT ESPECES SANS CHANGE;
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
-            "check_Solde": "@{var=Solde_retrieved}",
+            "balance": "@{var=Balance}",
             "compte": "@{var=Numcpt}"
           },
           "outputs": {
-            "solde": "Solde_retrieved"
+            "solde": "Solde_retrieved",
+            "montant_Retrieved": "Montant_retrieved",
+            "solde_Retrieved": "Solde_retrieved"
           }
         }
       ]
@@ -338,6 +349,7 @@ Cash_op=VERSEMENT ESPECES SANS CHANGE;
 
 Montant = 9000;
 Cash_op=RETRAIT ESPECE SANS CHANGE;
+Refus=;
 
 Type_piece=Pièce d'identité;
 Numero=77645;
@@ -345,7 +357,15 @@ Delivree_par=ETAB1;
 A=ETAB2;
 Ligne_1=Commentaire 1;
 Ligne_2=Commentaire 2;
-Ligne_3=Commentaire 3;",
+Ligne_3=Commentaire 3;
+Date_emission_day=05;
+Date_emission_month=10;
+Date_emission_year=2020;
+Date_validite_day=28;
+Date_validite_month=10;
+Date_validite_year=2022;
+Portee=AUTORISATION;
+Desciption=Le compte est en dépassement;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -359,14 +379,22 @@ Ligne_3=Commentaire 3;",
           "inputs": {
             "a": "@{var=A}",
             "cash_op": "@{var=Cash_op}",
+            "date_emission_day": "@{var=Date_emission_day}",
+            "date_emission_month": "@{var=Date_emission_month}",
+            "date_emission_year": "@{var=Date_emission_year}",
+            "date_validite_day": "@{var=Date_validite_day}",
+            "date_validite_month": "@{var=Date_validite_month}",
+            "date_validite_year": "@{var=Date_validite_year}",
             "delivree_par": "@{var=Delivree_par}",
-            "devise": "@{var=Devise}",
+            "description": "@{var=Desciption}",
             "ligne_1": "@{var=Ligne_1}",
             "ligne_2": "@{var=Ligne_2}",
             "ligne_3": "@{var=Ligne_3}",
             "montant": "@{var=Montant}",
             "numcpt": "@{var=Numcpt}",
             "numero": "@{var=Numero}",
+            "portee": "@{var=Portee}",
+            "refus": "@{var=Refus}",
             "type_piece": "@{var=Type_piece}"
           },
           "outputs": {}
@@ -374,19 +402,81 @@ Ligne_3=Commentaire 3;",
       ]
     },
     {
-      "type": "subscenario",
-      "name": "CLI_Sub_Process_Center",
-      "stepName": "New",
-      "application": "SAB",
-      "technicalGroup": "SAB",
-      "inputs": {},
-      "outputs": {}
+      "type": "section",
+      "name": "Process Center",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Values
+
+Motif_de_refus=DEPASSEMENT;
+Retrait_especes=Validat° dépassement/surveilla;
+",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Process_Center",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
     },
     {
       "type": "section",
-      "name": "New Section",
-      "description": "",
-      "groupingSteps": []
+      "name": "Liste des opérations",
+      "description": "Liste des opérations",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "AGE_Sub_Liste_Des_Operation",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Interrogation soldes et mouvements (Balance and movement query)",
+      "description": "Interrogation soldes et mouvements (Check the Balance)",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Values
+
+Balance=Check;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "balance": "@{var=Balance}",
+            "check_Montant": "@{var=Montant_retrieved}",
+            "check_Solde": "@{var=Solde_retrieved}",
+            "compte": "@{var=Numcpt}"
+          },
+          "outputs": {
+            "solde": "Solde_retrieved",
+            "montant_Retrieved": "Montant_retrieved",
+            "solde_Retrieved": "Solde_retrieved"
+          }
+        }
+      ]
     }
   ]
 }
