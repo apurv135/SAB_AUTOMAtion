@@ -11,10 +11,9 @@ Scenario Steps:
        Creation of Client
        Creation of Account
 3. Add Money to Customer Account
-4. 
-5. Withdraw Money from Customer Account
-6. 
-
+4. Withdraw Money from Customer Account
+5. List of Operations
+6. Check Balance and Movement
 
 The user opens the menu and submenu (POSTE AGENCE -> OPÉRATIONS GUICHET -> Opérations Clientèles)\t\t
 The user clicks on the button :\t| Vous connaissez le numéro de compte |\t|  |
@@ -63,7 +62,8 @@ The user disconnects from the application\t\t",
     {
       "type": "tswitch",
       "channel": "SAB",
-      "profile": "officer"
+      "profile": "officer",
+      "name": "Login into SAB application"
     },
     {
       "type": "section",
@@ -331,9 +331,10 @@ Montant=300,00;",
         {
           "type": "subscenario",
           "name": "CHG_Sub_Add_Money",
-          "stepName": "New",
+          "stepName": "Add Money",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "Add Money to Customer Account",
           "inputs": {
             "compte": "@{var=Numcpt}",
             "montant": "@{var=Montant}"
@@ -373,8 +374,10 @@ Motif_de_refus=ANNULATION OPERATION;
 Commentaire_de_refus=+++++++++++++ANNULATION OPERATION+++++++++++++++ |;
 
 --Output Variables
-Operation=;
-Solde=;",
+Numero_operation=;
+Solde=;
+Frais=;
+Net=;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -382,10 +385,10 @@ Solde=;",
         {
           "type": "subscenario",
           "name": "AGE_Sub_Operations_Clienteles",
-          "stepName": "Opérations Clientèles - Add Money",
+          "stepName": "Withdraw Money",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This scenario is used to perform operations (deposit/withdrawl) on a client account ",
+          "parentDescription": "Withdraw Money from Customer Account",
           "inputs": {
             "a": "@{var=A}",
             "cash_op": "@{var=Cash_op}",
@@ -408,8 +411,76 @@ Solde=;",
           },
           "outputs": {
             "operation": "Operation",
-            "solde": "Solde"
+            "solde": "Solde",
+            "net": "Net",
+            "frais": "Frais",
+            "numero_operation": "Numero_operation"
           }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "List of Operations",
+      "description": "List of Operations",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Statut=Rejeté;
+Operation=RETRAIT ESPECE SANS CHANGE;
+Operation_Statut=Rejeté;
+Numero_operation=00000@{var=Numero_operation};",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AGE_Sub_Liste_Des_Operation",
+          "stepName": "Liste des opérations",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Liste des opérations",
+          "inputs": {
+            "a": "@{var=A}",
+            "date_Operation": "@{var=CurrentDate}",
+            "dateoperation": "@{var=CurrentDate}",
+            "delivree_Par": "@{var=Delivree_par}",
+            "devise": "@{var=Devise}",
+            "frais": "@{var=Frais}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "numcpt": "@{var=Numcpt}",
+            "numero": "@{var=Numero}",
+            "numero_Operation": "@{var=Numero_operation}",
+            "numero_Piece": "@{var=Numero}",
+            "operation": "@{var=Operation}",
+            "operation_Statut": "@{var=Operation_Statut}",
+            "status": "@{var=Operation_Statut}",
+            "statut": "@{var=Statut}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Check Balance and Movement",
+      "description": "Check Balance and Movement",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
+          "stepName": "Interrogation soldes et mouvements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Check Balance and Movement",
+          "inputs": {
+            "check_Montant": "@{var=Solde}",
+            "check_Solde": "@{var=Solde}",
+            "compte": "@{var=Numcpt}"
+          },
+          "outputs": {}
         }
       ]
     }

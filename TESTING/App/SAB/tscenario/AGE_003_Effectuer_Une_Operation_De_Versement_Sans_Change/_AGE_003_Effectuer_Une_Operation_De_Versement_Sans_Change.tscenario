@@ -10,10 +10,10 @@ Scenario Steps:
        Consultation Date Compatable
        Creation of Client
        Creation of Account
-3. Creation of Authorisation
-4. Retrieval of Authorisation
-5. Deletion of Authorisation
-6. Retrieval of Authorisation
+3.  Cash Deposit in Customer Account
+4. Check Balance and Movement
+5. List of Operations
+6. Minute position consultation
 
 
 The user opens the menu and submenu (POSTE AGENCE -> OPÉRATIONS GUICHET -> Opérations Clientèles)\t\t
@@ -341,7 +341,9 @@ Ligne_3=Commentaire 3;
 
 --Output Variables
 Numero_operation=;
-Solde=;",
+Solde=;
+Frais=;
+Net=;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -377,7 +379,9 @@ Solde=;",
           },
           "outputs": {
             "solde": "Solde",
-            "numero_operation": "Numero_operation"
+            "numero_operation": "Numero_operation",
+            "net": "Net",
+            "frais": "Frais"
           }
         }
       ]
@@ -395,6 +399,8 @@ Solde=;",
           "technicalGroup": "SAB",
           "parentDescription": "Check Balance and Movement",
           "inputs": {
+            "check_Montant": "@{var=Net}",
+            "check_Solde": "@{var=Net}",
             "compte": "@{var=Numcpt}"
           },
           "outputs": {}
@@ -411,7 +417,7 @@ Solde=;",
           "scenario": "Statut=;
 Operation=VERSEMENT ESPECES SANS CHANGE;
 
-Frais=5,00;",
+Operation_Statut=Comptabilisé;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -424,12 +430,22 @@ Frais=5,00;",
           "technicalGroup": "SAB",
           "parentDescription": "List of Operations",
           "inputs": {
+            "a": "@{var=A}",
+            "commentaire1": "@{var=Ligne_1}",
+            "commentaire2": "@{var=Ligne_2}",
+            "commentaire3": "@{var=Ligne_3}",
+            "date_Operation": "@{var=CurrentDate}",
             "delivree_Par": "@{var=Delivree_par}",
             "devise": "@{var=Devise}",
+            "frais": "@{var=Frais}",
+            "identifiant": "@{var=Identifiant}",
             "montant": "@{var=Montant}",
+            "numcpt": "@{var=Numcpt}",
+            "numero": "@{var=Numero}",
             "numero_Operation": "@{var=Numero_operation}",
             "numero_Piece": "@{var=Numero}",
             "operation": "@{var=Operation}",
+            "operation_Statut": "@{var=Operation_Statut}",
             "statut": "@{var=Statut}"
           },
           "outputs": {}

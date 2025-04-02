@@ -11,7 +11,7 @@
             {
               "type": "select",
               "locator": "//*[text()='OPERATIONS INTERNES']",
-              "value": "<span class=\"x3MenuItemLeft\"></span>REGULARISATION DEFICIT CAISSE"
+              "value": "REGULARISATION DEFICIT CAISSE"
             }
           ]
         }
@@ -27,7 +27,7 @@
           "inputs": [
             {
               "type": "simple",
-              "locator": "//*[@title='STxtHeuOpe' and @class='x3Static text']",
+              "locator": "//*[@title='FldMontant' and @class='x3Text']",
               "value": "@{var=montant}"
             },
             {
@@ -37,20 +37,37 @@
             },
             {
               "type": "select",
-              "locator": "//*[@title='CmbCptCorr' and @class='x3Combo']",
-              "value": ""
+              "locator": "//*[@title='CmbDevise' and @class='x3Combo']",
+              "value": "@{var=devise}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='RBtnCptCorr' and @class='x3RadioButton']",
+              "value": "//*[@title='RBtnCptCorr' and @class='x3RadioButton']"
             }
           ],
           "validatePage": {
             "type": "sbflinkbutton",
             "name": "BtnValider (link)"
           },
+          "controls": [
+            {
+              "type": "field",
+              "locator": "//*[@title='STxtDatOpe' and @class='x3Static']",
+              "value": "@{var=currentDate}"
+            },
+            {
+              "type": "field",
+              "locator": "//*[@title='CmbCptCorr' and @class='x3Combo']",
+              "value": "@{var=compte_Correspondant}"
+            }
+          ],
           "closure": {
-            "sendKeys": [
+            "stores": [
               {
-                "locator": "//*[@title='RBtnCptCorr' and @class='x3RadioButton']",
-                "value": "",
-                "type": "RADIO"
+                "type": "field",
+                "variableName": "numero_Operation",
+                "expression": "//*[@title='STxtOpeRegCai' and @class='x3Static text']"
               }
             ]
           }
