@@ -397,7 +397,10 @@ Desciption=Le compte est en dépassement;",
             "refus": "@{var=Refus}",
             "type_piece": "@{var=Type_piece}"
           },
-          "outputs": {}
+          "outputs": {
+            "numero_Client_Retrieved": "Numero_client_retrieved",
+            "numero_Operation": "Numero_operation"
+          }
         }
       ]
     },
@@ -410,7 +413,10 @@ Desciption=Le compte est en dépassement;",
           "type": "tsetup",
           "scenario": "--Input Values
 
-Motif_de_refus=DEPASSEMENT;
+Civilte=MR;
+Motif_de_refus1=DEPASSEMENT;
+Motif_de_refus2=ANNULATION OPERATION;
+Commentaire=+++++++++++++ANNULATION OPERATION+++++++++++++++;
 Retrait_especes=Validat° dépassement/surveilla;
 ",
           "campaign": "",
@@ -420,10 +426,17 @@ Retrait_especes=Validat° dépassement/surveilla;
         {
           "type": "subscenario",
           "name": "CLI_Sub_Process_Center",
-          "stepName": "New",
+          "stepName": "Process Center",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "civilte": "@{var=Civilte}",
+            "commentaire": "@{var=Commentaire}",
+            "identifiant": "@{var=Identifiant}",
+            "motif_de_Refus1": "@{var=Motif_de_refus1}",
+            "motif_de_Refus2": "@{var=Motif_de_refus2}",
+            "retrait_Especes": "@{var=Retrait_especes}"
+          },
           "outputs": {}
         }
       ]
@@ -434,12 +447,30 @@ Retrait_especes=Validat° dépassement/surveilla;
       "description": "Liste des opérations",
       "groupingSteps": [
         {
+          "type": "tsetup",
+          "scenario": "--Input values
+
+Statut=Rejeté;
+Operation=RETRAIT ESPECE SANS CHANGE;
+",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
           "type": "subscenario",
           "name": "AGE_Sub_Liste_Des_Operation",
           "stepName": "New",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "devise": "@{var=Devise}",
+            "montant": "@{var=Montant}",
+            "numcpt": "@{var=Numcpt}",
+            "numero_Operation": "@{var=Numero_operation}",
+            "operation": "@{var=Operation}",
+            "statut": "@{var=Statut}"
+          },
           "outputs": {}
         }
       ]
