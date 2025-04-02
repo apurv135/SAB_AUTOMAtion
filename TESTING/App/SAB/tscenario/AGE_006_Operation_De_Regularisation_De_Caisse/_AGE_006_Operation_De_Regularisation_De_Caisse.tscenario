@@ -93,9 +93,10 @@ In this sub-scenario user is accessing REGULARISATION DEFICIT CAISSE option. Her
           "type": "tsetup",
           "scenario": "Statut=;
 Operation=REGULARISATION DEFICIT CAISSE;
-Compte=EUR36567099DEt;
+Compte=EUR36567099DE;
 Montant=64,00;
-Devise=EUR;",
+Devise=EUR;
+Operation_statut=Comptabilisé;",
           "campaign": "",
           "name": "",
           "file": ""
@@ -124,10 +125,12 @@ This option allows you to obtain a list of Branch application transactions based
 In our features we are using \"Numéro opération\" as a search criteria",
           "inputs": {
             "compte": "@{var=Compte}",
+            "currentDate": "@{var=CurrentDate}",
             "devise": "@{var=Devise}",
             "montant": "@{var=Montant}",
             "numero_Operation": "@{var=Numero_Operation}",
             "operation": "@{var=Operation}",
+            "operation_statut": "@{var=Operation_statut}",
             "statut": "@{var=Statut}"
           },
           "outputs": {}
@@ -142,10 +145,12 @@ In our features we are using \"Numéro opération\" as a search criteria",
         {
           "type": "subscenario",
           "name": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
-          "stepName": "New",
+          "stepName": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "compte": "@{var=Compte}"
+          },
           "outputs": {}
         }
       ]
