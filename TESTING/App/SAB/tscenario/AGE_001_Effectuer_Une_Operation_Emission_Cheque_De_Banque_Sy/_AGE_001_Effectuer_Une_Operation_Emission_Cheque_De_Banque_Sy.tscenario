@@ -2,6 +2,112 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario - AGE_001_Effectuer_une_operation_emission_cheque_de_banque_Synchronize
+
+Steps:
+1. Pre-requisite
+    Consultation Date Compatible
+    Cleint Creation
+    Account Creation
+2. Cash Desk Closing
+3. Cash Desk Status Check
+4. Cash Desk Opening
+5. Operation Cleinteles
+6. List des operation
+7. Consultation position minute
+8. Balance and movement query
+9. Operations Clienteles
+10. List des operation
+
+
+The user opens the menu and submenu (POSTE AGENCE -> OPÉRATIONS GUICHET -> Arrétée des caisses)\t\t
+@Caisse l'utilisateur vérifie les données du démarrage des caisses:\t| Code arrêté | Libellé | Etat |\t| C02 | ARR CAI 2 AGENCE 1 | démarré |
+@Caisse des caisses l'utilisateur coche le service (C02)\t\t
+The user clicks on the button :\t| Traiter |\t| Traiter |
+The user clicks on the button :\t| Valider |\t| Valider |
+The user opens the menu and submenu (POSTE AGENCE -> OPÉRATIONS GUICHET -> Arrétée des caisses)\t\t
+@Caisse l'utilisateur vérifie les données du démarrage des caisses C02:\t| Code arrêté | Etat |\t| C02 | arrêté |
+The user clicks on the button :\t| Fermer |\t| Fermer |
+The user opens the menu and submenu (POSTE AGENCE -> OPÉRATIONS GUICHET -> Démarrage des caisses)\t\t
+@Caisse l'utilisateur vérifie les données du démarrage des caisses:\t| Code arrêté | Libellé | Etat |\t| C02 | ARR CAI 2 AGENCE 1 | arrêté |
+@Caisse des caisses l'utilisateur coche le service (C02)\t\t
+The user clicks on the button :\t| Traiter |\t| Traiter |
+@Caisse l'utilisateur vérifie les données du démarrage des caisses C02:\t| Code arrêté | Etat |\t| C02 | démarré |
+The user clicks on the button :\t| Fermer |\t| Fermer |
+The user opens the menu and submenu (POSTE AGENCE -> OPÉRATIONS GUICHET -> Opérations Clientèles)\t\t
+The user clicks on the button :\t| Check |\t| Check |
+The user enters the data :\t| Compte |\t| #numcpt |
+The user enters the data :\t| Réference |\t|  |
+The user clicks on the button :\t| Etape suivante |\t| Etape suivante |
+@Cash the user chooses in the tab the menu (CASH OPERATIONS) and the submenu (CASH DEPOSIT WITHOUT EXCHANGE)\t\t
+The user stores the data in variables:\t| Compte | Nature | Devise | Numero client | Code civilité | Raison sociale | Role | Agence | Responsable |\t| #numcpt | #Nature | #DeviseCompteOperation | #NumeroClient | #CodeCivilité | #RaisonSociale | #Role | #Agence | #Responsable |
+The user enters the data :\t| Montant |\t| 1000 |
+The user clicks on the button :\t| Calculer |\t| Calculer |
+The user stores the data in variables:\t| Date valeur |\t| #DATEVALEUR |
+The user enters the data :\t| Type pièce | Numéro | Délivrée par | à | Date émission | Date validité |\t| Pièce d'identité | 77645 | ETAB1 | ETAB2 | $DATEDUJOUR | $DATEDUJOUR+7 |
+The user stores the data in variables:\t| Opération | Heure operation | Date Opération | Solde | Sens | Montant | Net | Devise | Date valeur | Type pièce | Numéro | Délivrée par | à | Date émission | Date validité |\t| #numéroOpération | #HeureOperation | #DATEOPERATION | #Solde | #SensSolde | #Montant | #MontantNet | #Devise | #DATEVALEUR | #TypePièce | #NuméroPièce | #DélivréePar | #à | #DateEmission | #DateValidité |
+The user clicks on the button :\t| Commentaire |\t| Commentaire |
+The user enters the data :\t| Ligne 1 | Ligne 2 | Ligne 3 |\t| Commentaire 1 | Commentaire 2 | Commentaire 3 |
+The user stores the data in variables:\t| Ligne 1 | Ligne 2 | Ligne 3 |\t| #Commentaire1 | #Commentaire2 | #Commentaire3 |
+The user clicks on the button :\t| OK |\t| OK |
+The user clicks on the button :\t| Valider |\t| Valider |
+l'utilisateur ferme la fenetre\t\t
+The user opens the menu and submenu (POSTE AGENCE -> OPÉRATIONS GUICHET -> Liste des opérations)\t\t
+The user enters the data :\t| Numéro opération |\t| #numéroOpération |
+The user clicks on the button :\t| Rechercher |\t| Rechercher |
+@Caisse l'utilisateur clique sur detail.\t\t
+The user checks the data :\t| Opération | Date Opération | Solde | Montant | Devise | Date valeur | Type pièce | Numéro | Délivrée par | à | Date émission | Date validité |\t| #numéroOpération | #DATEOPERATION | #Solde | #Montant | #Devise | #DATEVALEUR | IDENTI | #NuméroPièce | #DélivréePar | #à | #DateEmission | #DateValidité |
+The user checks the data :\t| Compte | Nature | Devise | Numero client | Code civilité | Raison sociale | Role | Agence | Responsable |\t| #numcpt | #Nature | #DeviseCompteOperation | #NumeroClient | #CodeCivilité | #RaisonSociale | #Role | #Agence | #Responsable |
+The user clicks on the button :\t| Commentaire |\t| Commentaire |
+The user checks the data :\t| Ligne 1 | Ligne 2 | Ligne 3 |\t| #Commentaire1 | #Commentaire2 | #Commentaire3 |
+@Post_Agence l'utilisateur ferme le PopUp Commentaires\t\t
+The user clicks on the button :\t| Abandonner |\t| Abandonner |
+The user opens the menu and submenu (MENU COMPTABLE ->  MENU GESTION COMPTABLE -> Consultation position minute)\t\t
+The user enters the data :\t| Compte |\t| #numcpt |
+The user clicks on the button :\t| Soumettre |\t|  |
+@Cash user stores balance details:\t| Solde |\t| #SoldeCompte |
+@Cash user checks the transaction balance:\t| Solde | Montant |\t| #SoldeCompte | #MontantNet |
+The user opens the menu and submenu (MENU COMPTABLE -> MENU GESTION COMPTABLE -> Interrogation soldes et mouvements)\t\t
+The user enters the data :\t| Compte |\t| #numcpt |
+The user clicks on the button :\t| Soumettre |\t| Soumettre |
+The user clicks on the button :\t| Abandonner |\t| Abandonner |
+The user opens the menu and submenu (POSTE AGENCE -> OPÉRATIONS GUICHET -> Opérations Clientèles)\t\t
+The user clicks on the button :\t| Check |\t| Check |
+The user enters the data :\t| Compte | Référence |\t| #numcpt |  |
+The user clicks on the button :\t| Etape suivante |\t| Etape suivante |
+@Caisse l'utilisateur choisit dans l'onglet le menu (CHEQUES REM EMI) et le sous-menu (CHEQUE DE BANQUE)\t\t
+The user stores the data in variables:\t| Nature | Devise | Numero client | Code civilité | Raison sociale | Role | Agence | Responsable |\t| #Nature | #DeviseCompteOperation | #NumeroClient | #CodeCivilité | #RaisonSociale | #Role | #Agence | #Responsable |
+The user stores the data in variables:\t| Emission | Solde | Date Opération | Tirage autorisé |\t| #Emission | #Solde | #DateOperation | #TirageAutorisé |
+The user enters the data :\t| Montant Chèque |\t| 100,00 |
+The user enters the data :\t| Compte correspondant | Devise |\t| NOSEUR00002 - COMPTES CORRESPONDAN BNP FR | EUR |
+The user enters the data :\t| Devise |\t| EUR |
+The user stores the data in variables:\t| Compte correspondant | Montant Chèque | Devise |\t| #CompteCorrespondant | #MontantChèque | #Devise |
+The user clicks on the button :\t| Calculer |\t| Calculer |
+The user enters the data :\t| Numéro Chèque | A l'ordre de | ou Nom |\t| {Unique 3 digit value} | Mr Chalhoub | Yvan |
+The user clicks on the button :\t| Adresse courrier |\t| Pas d'adresse |
+The user stores the data in variables:\t| Numéro Chèque | A l'ordre de | ou Nom |\t| #NuméroChèque | #AlordreDe | #OuNom |
+The user enters the data :\t| Type pièce | Numéro | Délivrée par | à | Date émission | Date validité |\t| Pièce d'identité | 77645 | ETAB1 | ETAB2 | 04/11/2020 | 28/11/2022 |
+The user stores the data in variables:\t| Type pièce | Numéro | Délivrée par | à | Date émission | Date validité |\t| #Typepièce | #NuméroPièce | #DélivréePar | #à | #DateEmissionPièce | #DateValiditéPièce |
+The user stores the data in variables:\t| Montant net débité |\t| #MontantNetdébité |
+The user clicks on the button :\t| Commentaire |\t| Commentaire |
+The user enters the data :\t| Ligne 1 | Ligne 2 | Ligne 3 |\t| Commentaire 1 | Commentaire 2 | Commentaire 3 |
+The user stores the data in variables:\t| Ligne 1 | Ligne 2 | Ligne 3 |\t| #Commentaire1 | #Commentaire2 | #Commentaire3 |
+The user clicks on the button :\t| OK |\t| OK |
+The user clicks on the button :\t| Valider |\t| Valider |
+l'utilisateur ferme la fenetre\t\t
+The user opens the menu and submenu (POSTE AGENCE -> OPÉRATIONS GUICHET -> Liste des opérations)\t\t
+The user enters the data :\t| Numéro opération |\t| #Emission |
+The user clicks on the button :\t| Rechercher |\t| Rechercher |
+@Caisse l'utilisateur clique sur detail.\t\t
+The user checks the data :\t| Compte | Nature | Devise | Numero client | Code civilité | Raison sociale | Role | Agence | Responsable |\t| #numcpt | #Nature | #DeviseCompteOperation | #NumeroClient | #CodeCivilité | #RaisonSociale | #Role | #Agence | #Responsable |
+The user checks the data :\t| Emission | Solde | Date Operation | Tirage Autorisé | Montant Chèque | Devise | Numéro Chèque |\t| #Emission | #Solde | #DateOperation | #TirageAutorisé | #MontantChèque | #Devise | #NuméroChèque |
+The user checks the data :\t| A l'ordre de | ou Nom | Type pièce | Numéro | Délivrée par | à | Date émission | Date validité |\t| #AlordreDe | #OuNom | IDENTI | #NuméroPièce | #DélivréePar | #à | #DateEmissionPièce | #DateValiditéPièce |
+The user clicks on the button :\t| Commentaire |\t| Commentaire |
+The user checks the data :\t| Ligne 1 | Ligne 2 | Ligne 3 |\t| #Commentaire1 | #Commentaire2 | #Commentaire3 |
+@Post_Agence l'utilisateur ferme le PopUp Commentaires\t\t
+The user clicks on the button :\t| Abandonner |\t| Abandonner |
+The user disconnects from the application\t\t
+",
   "versionNumber": 2,
   "steps": [
     {
@@ -191,6 +297,88 @@ CodeProfession=;
               }
             }
           ]
+        },
+        {
+          "type": "section",
+          "name": "Account Creation",
+          "description": "Account Creation",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+Code_Compte=CAV;
+Compte_Principal=Oui;
+
+--Output Variables
+Plan=;
+Numcpt=;
+Titulaire=;
+Codecpt=;
+Rubrique=;
+Agence=;
+Abragence=;
+Devise=;
+Lorinos=;
+Classec=;
+Abrclasse=;
+Succession=;
+Codfonct=;
+CptMultiple=;
+Respcpt=;
+CptPrincp=;
+InterditBanc=;
+Num_Cli=;
+
+--Check Variables
+Check_Compte_Plan=001;
+Check_Rubrique=251190;
+Check_Num_Titulaires=@{var=Identifiant};
+",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Creation_Clients_Comptes",
+              "stepName": "Creation of CAV type Client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario aims to update values on screen for Creation_Clients_Comptes screen flow to create a new account.",
+              "inputs": {
+                "check_compte_plan": "@{var=Check_Compte_Plan}",
+                "check_num_titulaires": "@{var=Check_Num_Titulaires}",
+                "check_rubrique": "@{var=Check_Rubrique}",
+                "client": "@{var=Identifiant}",
+                "code_compte": "@{var=Code_Compte}",
+                "compte_principal": "@{var=Compte_Principal}",
+                "day": "@{var=Day}",
+                "empty_var": "@{var=EmptyVar}",
+                "month": "@{var=Month}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {
+                "rubrique": "Rubrique",
+                "agence": "Agence",
+                "classec": "Classec",
+                "codfonct": "Codfonct",
+                "interditbanc": "InterditBanc",
+                "titulaire": "Titulaire",
+                "codecpt": "Codecpt",
+                "abragence": "Abragence",
+                "devise": "Devise",
+                "abrclasse": "Abrclasse",
+                "num_cli": "Num_Cli",
+                "cptmultiple": "CptMultiple",
+                "plan": "Plan",
+                "cptprincp": "CptPrincp",
+                "lorinos": "Lorinos",
+                "respcpt": "Respcpt",
+                "numcpt": "Numcpt",
+                "succession": "Succession"
+              }
+            }
+          ]
         }
       ]
     },
@@ -307,88 +495,6 @@ Demarre == Start",
         }
       ],
       "disabled": true
-    },
-    {
-      "type": "section",
-      "name": "Account Creation",
-      "description": "Account Creation",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "--Input Variables
-Code_Compte=CAV;
-Compte_Principal=Oui;
-
---Output Variables
-Plan=;
-Numcpt=;
-Titulaire=;
-Codecpt=;
-Rubrique=;
-Agence=;
-Abragence=;
-Devise=;
-Lorinos=;
-Classec=;
-Abrclasse=;
-Succession=;
-Codfonct=;
-CptMultiple=;
-Respcpt=;
-CptPrincp=;
-InterditBanc=;
-Num_Cli=;
-
---Check Variables
-Check_Compte_Plan=001;
-Check_Rubrique=251190;
-Check_Num_Titulaires=@{var=Identifiant};
-",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CLI_Sub_Creation_Clients_Comptes",
-          "stepName": "Creation of CAV type Client",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario aims to update values on screen for Creation_Clients_Comptes screen flow to create a new account.",
-          "inputs": {
-            "check_compte_plan": "@{var=Check_Compte_Plan}",
-            "check_num_titulaires": "@{var=Check_Num_Titulaires}",
-            "check_rubrique": "@{var=Check_Rubrique}",
-            "client": "@{var=Identifiant}",
-            "code_compte": "@{var=Code_Compte}",
-            "compte_principal": "@{var=Compte_Principal}",
-            "day": "@{var=Day}",
-            "empty_var": "@{var=EmptyVar}",
-            "month": "@{var=Month}",
-            "year": "@{var=Year}"
-          },
-          "outputs": {
-            "rubrique": "Rubrique",
-            "agence": "Agence",
-            "classec": "Classec",
-            "codfonct": "Codfonct",
-            "interditbanc": "InterditBanc",
-            "titulaire": "Titulaire",
-            "codecpt": "Codecpt",
-            "abragence": "Abragence",
-            "devise": "Devise",
-            "abrclasse": "Abrclasse",
-            "num_cli": "Num_Cli",
-            "cptmultiple": "CptMultiple",
-            "plan": "Plan",
-            "cptprincp": "CptPrincp",
-            "lorinos": "Lorinos",
-            "respcpt": "Respcpt",
-            "numcpt": "Numcpt",
-            "succession": "Succession"
-          }
-        }
-      ]
     },
     {
       "type": "section",
