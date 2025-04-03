@@ -463,7 +463,10 @@ Desciption=Le compte est en dépassement;",
 
 Statut=Comptabilisé;
 Operation=VERSEMENT ESPECES SANS CHANGE;
-Numero_operation=00000@{var=Numero_operation};",
+Ligne_1=Commentaire 1;
+Ligne_2=Commentaire 2;
+Ligne_3=Commentaire 3;
+",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -475,6 +478,10 @@ Numero_operation=00000@{var=Numero_operation};",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
+            "commentaire1": "@{var=Ligne_1}",
+            "commentaire2": "@{var=Ligne_2}",
+            "commentaire3": "@{var=Ligne_3}",
+            "date_Operation": "@{var=CurrentDate}",
             "devise": "@{var=Devise}",
             "montant": "@{var=Montant}",
             "numcpt": "@{var=Numcpt}",
@@ -494,10 +501,12 @@ Numero_operation=00000@{var=Numero_operation};",
         {
           "type": "subscenario",
           "name": "AGE_Consultation_Position_Minute",
-          "stepName": "New",
+          "stepName": "Consultation position minute",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "numCpt": "@{var=Numcpt}"
+          },
           "outputs": {}
         }
       ]
@@ -511,7 +520,7 @@ Numero_operation=00000@{var=Numero_operation};",
           "type": "tsetup",
           "scenario": "--Input Values
 
-Balance=Check;",
+Balance=Store;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -519,7 +528,7 @@ Balance=Check;",
         {
           "type": "subscenario",
           "name": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
-          "stepName": "New",
+          "stepName": "Balance Store",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
@@ -543,10 +552,13 @@ Balance=Check;",
           "type": "tsetup",
           "scenario": "--Input Values
 
-Montant = 9.000,00;
-Cash_op=RETRAIT ESPECE SANS CHANGE;
-Refus=;
-
+Montant_cheque= 100,00;
+Cash_op=CHEQUE DE BANQUE;
+Compte_correspondant=NOSEUR00002 - COMPTES CORRESPONDAN BNP FR;
+Devise=EUR;
+Numero_cheque=@{number=random(100,999)};
+A_lordre_de=Mr Chalhoub;
+Nom=Yvan;
 Type_piece=Pièce d'identité;
 Numero=77645;
 Delivree_par=ETAB1;
@@ -554,14 +566,13 @@ A=ETAB2;
 Ligne_1=Commentaire 1;
 Ligne_2=Commentaire 2;
 Ligne_3=Commentaire 3;
-Date_emission_day=05;
-Date_emission_month=10;
+Date_emission_day=04;
+Date_emission_month=11;
 Date_emission_year=2020;
 Date_validite_day=28;
-Date_validite_month=10;
+Date_validite_month=11;
 Date_validite_year=2022;
-Portee=AUTORISATION;
-Desciption=Le compte est en dépassement;",
+",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -574,7 +585,9 @@ Desciption=Le compte est en dépassement;",
           "technicalGroup": "SAB",
           "inputs": {
             "a": "@{var=A}",
+            "a_ordre_De": "@{var=A_lordre_de}",
             "cash_op": "@{var=Cash_op}",
+            "compte_correspondent": "@{var=Compte_correspondant}",
             "date_emission_day": "@{var=Date_emission_day}",
             "date_emission_month": "@{var=Date_emission_month}",
             "date_emission_year": "@{var=Date_emission_year}",
@@ -583,19 +596,22 @@ Desciption=Le compte est en dépassement;",
             "date_validite_year": "@{var=Date_validite_year}",
             "delivree_par": "@{var=Delivree_par}",
             "description": "@{var=Desciption}",
+            "devise": "@{var=Devise}",
             "ligne_1": "@{var=Ligne_1}",
             "ligne_2": "@{var=Ligne_2}",
             "ligne_3": "@{var=Ligne_3}",
-            "montant": "@{var=Montant}",
+            "montant_cheque": "@{var=Montant_cheque}",
+            "nom": "@{var=Nom}",
             "numcpt": "@{var=Numcpt}",
             "numero": "@{var=Numero}",
+            "numero_Cheque": "@{var=Numero_cheque}",
             "portee": "@{var=Portee}",
-            "refus": "@{var=Refus}",
             "type_piece": "@{var=Type_piece}"
           },
           "outputs": {
             "numero_Client_Retrieved": "Numero_client_retrieved",
-            "numero_Operation": "Numero_operation"
+            "numero_Operation": "Numero_operation",
+            "emission_Retreived": "Emission_retrieved"
           }
         }
       ]
@@ -610,8 +626,9 @@ Desciption=Le compte est en dépassement;",
           "scenario": "--Input values
 
 Statut=Rejeté;
-Operation=RETRAIT ESPECE SANS CHANGE;
-Numero_operation=00000@{var=Numero_operation};",
+Operation=CHEQUE DE BANQUE;
+Numero_operation=00000@{var=Numero_operation};
+Check_type_piece=IDENTI;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -619,14 +636,15 @@ Numero_operation=00000@{var=Numero_operation};",
         {
           "type": "subscenario",
           "name": "AGE_Sub_Liste_Des_Operation",
-          "stepName": "New",
+          "stepName": "Liste_Des_Operation",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
+            "check_type_Piece": "@{var=Check_type_piece}",
             "devise": "@{var=Devise}",
             "montant": "@{var=Montant}",
             "numcpt": "@{var=Numcpt}",
-            "numero_Operation": "@{var=Numero_operation}",
+            "numero_Operation": "@{var=Emission_retrieved}",
             "operation": "@{var=Operation}",
             "statut": "@{var=Statut}"
           },
