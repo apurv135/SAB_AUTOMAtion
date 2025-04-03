@@ -32,7 +32,8 @@
     "portee",
     "description",
     "refus",
-    "numero_Operation"
+    "numero_Operation",
+    "numcpt2"
   ],
   "results": [
     "solde",
@@ -50,9 +51,9 @@
     },
     {
       "type": "if",
-      "name": "When Cash_op = VERSEMENT ESPECES SANS CHANGE",
-      "description": "CASH DEPOSIT WITHOUT EXCHANGE",
-      "condition": "'@{var=cash_op}' == 'VERSEMENT ESPECES SANS CHANGE'",
+      "name": "When Cash_op =COMPTE A COMPTE SANS CHANGE",
+      "description": "TRANSFERS",
+      "condition": "'@{var=cash_op}' == 'COMPTE A COMPTE SANS CHANGE'",
       "groupingSteps": [
         {
           "type": "sab",
@@ -66,6 +67,27 @@
         {
           "type": "sab",
           "name": "Additional_Information_And_Deposit_Comments"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Cash_op = VERSEMENT ESPECES SANS CHANGE",
+      "description": "CASH DEPOSIT WITHOUT EXCHANGE",
+      "condition": "'@{var=cash_op}' == 'VERSEMENT ESPECES SANS CHANGE'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Enter_Montant_And_Calculate_Deposit1"
+        },
+        {
+          "type": "tpause",
+          "description": "Waiting for Calculation",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Additional_Information_And_Deposit_Comments1"
         }
       ]
     },
