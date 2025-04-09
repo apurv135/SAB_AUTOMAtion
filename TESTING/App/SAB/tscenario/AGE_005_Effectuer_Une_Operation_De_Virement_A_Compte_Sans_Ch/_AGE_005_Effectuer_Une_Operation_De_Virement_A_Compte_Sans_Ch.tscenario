@@ -1,0 +1,313 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Interrogation soldes et mouvements (Balance and movement query)",
+      "description": "Interrogation soldes et mouvements (Balance and movement query)",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Numcpt=010000081CA;
+",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
+          "stepName": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "balance": "@{var=Balance}",
+            "compte": "@{var=Numcpt}",
+            "numcpt": "@{var=Numcpt}"
+          },
+          "outputs": {}
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "type": "section",
+      "name": "Interrogation soldes et mouvements (Balance and movement query)1",
+      "description": "Interrogation soldes et mouvements (Balance and movement query)",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "NumcptDO=010000081CA;
+",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU COMPTABLE -> MENU GESTION COMPTABLE -> Interrogation soldes et mouvements",
+          "name": ""
+        },
+        {
+          "type": "sab",
+          "name": "Store_And_Check_Balance_And_Montant"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU GESTION COMPTABLE -> MENU COMPTABLE",
+          "name": "Close Interrogation soldes et mouvements>"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Interrogation soldes et mouvements (Balance and movement query)2",
+      "description": "Interrogation soldes et mouvements (Balance and movement query)",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "NumcptBenef=510000081CA;
+",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU COMPTABLE -> MENU GESTION COMPTABLE -> Interrogation soldes et mouvements",
+          "name": ""
+        },
+        {
+          "type": "sab",
+          "name": "Store_And_Check_Balance_And_Montant1"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU GESTION COMPTABLE -> MENU COMPTABLE",
+          "name": "Close Interrogation soldes et mouvements>"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Interrogation soldes et mouvements (Balance and movement query)",
+      "description": "Interrogation soldes et mouvements (Balance and movement query)",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Numcpt=510000081CA;
+Balance=Store;
+",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
+          "stepName": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "balance": "@{var=Balance}",
+            "numcpt": "@{var=Numcpt2}"
+          },
+          "outputs": {}
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "type": "section",
+      "name": " Cash Deposit in Customer Account",
+      "description": " Cash Deposit  in Customer Account Without Exchange",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+
+Cash_op=COMPTE A COMPTE SANS CHANGE;
+ 
+Montant=150,00;
+Type_piece=Pièce d'identité;
+Numero=77645;
+Delivree_par=ETAB1;
+A=ETAB2;
+Date_emission_day=5;
+Date_emission_month=10;
+Date_emission_year=2020;
+Date_validite_day=28;
+Date_validite_month=10;
+Date_validite_year=2022;
+
+Ligne_1=Commentaire 1;
+Ligne_2=Commentaire 2;
+Ligne_3=Commentaire 3;
+
+Numcpt=010000081CA;
+
+--Output Variables
+Numero_operation=;
+Solde=;
+Frais=;
+Net=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AGE_Sub_Operations_Clienteles",
+          "stepName": "Opérations Clientèles",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to perform following operations:
+1. Cash deposit without exchange
+2. Cash withdrawl without exchange
+3. Bank check
+",
+          "inputs": {
+            "a": "@{var=A}",
+            "cash_op": "@{var=Cash_op}",
+            "date_emission_day": "@{var=Date_emission_day}",
+            "date_emission_month": "@{var=Date_emission_month}",
+            "date_emission_year": "@{var=Date_emission_year}",
+            "date_validite_day": "@{var=Date_validite_day}",
+            "date_validite_month": "@{var=Date_validite_month}",
+            "date_validite_year": "@{var=Date_validite_year}",
+            "delivree_par": "@{var=Delivree_par}",
+            "ligne_1": "@{var=Ligne_1}",
+            "ligne_2": "@{var=Ligne_2}",
+            "ligne_3": "@{var=Ligne_3}",
+            "montant": "@{var=Montant}",
+            "numcpt": "@{var=Numcpt}",
+            "numcpt2": "@{var=NumcptBenef}",
+            "numero": "@{var=Numero}",
+            "type_piece": "@{var=Type_piece}"
+          },
+          "outputs": {
+            "solde": "Solde",
+            "numero_operation": "Numero_operation",
+            "net": "Net",
+            "frais": "Frais"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "List of Operations",
+      "description": "List of Operations",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Statut=;
+Operation=VERSEMENT ESPECES SANS CHANGE;
+
+Operation_Statut=Comptabilisé;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AGE_Sub_Liste_Des_Operation",
+          "stepName": "Liste des opérations",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "List of Operations",
+          "inputs": {
+            "a": "@{var=A}",
+            "commentaire1": "@{var=Ligne_1}",
+            "commentaire2": "@{var=Ligne_2}",
+            "commentaire3": "@{var=Ligne_3}",
+            "date_Operation": "@{var=CurrentDate}",
+            "delivree_Par": "@{var=Delivree_par}",
+            "devise": "@{var=Devise}",
+            "frais": "@{var=Frais}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "numcpt": "@{var=Numcpt}",
+            "numero": "@{var=Numero}",
+            "numero_Operation": "@{var=Numero_operation}",
+            "numero_Piece": "@{var=Numero}",
+            "operation": "@{var=Operation}",
+            "operation_Statut": "@{var=Operation_Statut}",
+            "statut": "@{var=Statut}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Minute position consultation",
+      "description": "Consultation position minute",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AGE_Consultation_Position_Minute",
+          "stepName": "Consultation position minute",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Consultation position minute",
+          "inputs": {
+            "numCpt": "@{var=Numcpt}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}

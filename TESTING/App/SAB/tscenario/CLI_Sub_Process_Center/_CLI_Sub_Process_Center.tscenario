@@ -75,7 +75,11 @@ The user checks the data.
     "nouvelle_Valeur_PAN",
     "ancienne_Valeur_PAN",
     "operation_PAN",
-    "checkbox"
+    "checkbox",
+    "retrait_Especes",
+    "motif_de_Refus1",
+    "motif_de_Refus2",
+    "commentaire"
   ],
   "results": [],
   "steps": [
@@ -110,6 +114,24 @@ if __name__ == \"__main__\":
       "description": "",
       "script": "if ttool.getVariable('modification_Tiers2') is None:
 \tttool.setVariable('modification_Tiers2', '')
+
+if ttool.getVariable('modificationTiers') is None:
+\tttool.setVariable('modificationTiers', '')
+
+if ttool.getVariable('retrait_Especes') is None:
+\tttool.setVariable('retrait_Especes', '')
+\t
+
+if ttool.getVariable('motif_de_Refus1') is None:
+\tttool.setVariable('motif_de_Refus1', '')
+
+
+if ttool.getVariable('motif_de_Refus2') is None:
+\tttool.setVariable('motif_de_Refus2', '')
+
+if ttool.getVariable('commentaire') is None:
+\tttool.setVariable('commentaire', '')
+
 \t"
     },
     {
@@ -200,6 +222,27 @@ if __name__ == \"__main__\":
             {
               "type": "sab",
               "name": "Client_Type_MR11"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When tested for retraitEspeces is 'Validat° dépassement/surveilla'.",
+          "condition": "\"@{var=retrait_Especes}\" == \"Validat° dépassement/surveilla\" ",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Retrait_Especes"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Process Center",
+              "name": ""
+            },
+            {
+              "type": "sab",
+              "name": "Retrait_Especes_1"
             }
           ]
         }
