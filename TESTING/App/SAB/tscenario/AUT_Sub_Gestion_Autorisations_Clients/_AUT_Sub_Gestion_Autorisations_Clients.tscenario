@@ -1,0 +1,448 @@
+{
+  "type": "subscenario",
+  "description": "This sub scenario aims to Create Autorisation for 'Saisie des autorisations clients' screen, Verify and update values for Modification - validation screen and Verify values for Consulation screen flow to create, modify, retrieve and delete an autorisation record based on Type Autorisation and Code Autorisation.
+
+This subscenario has a custom mode and four operations
+Create - Creation of Autorisation
+Retrieve - Consultation
+Modify - Update autorisation details
+Delete - Delete an autorisation
+If the customMode is specified (C,R, M, D), the customSwitch will be activated and the fullModeSwitch will be forced at \"N\".
+If the customMode is empty, the fullModeSwitch will not be modified.
+
+1. Custom Mode Conditions:
+a. Authorisation type = \"Compte\"
+   --Ligne_echeance (Due date) is present
+   --Ligne_echeance (Due date) is not present
+b. Authorisation type = \"Code autorisation\"
+We have different conditions
+   --AMO (Ammortisable Credit)
+   --FAC (Cash Facility)
+   --LIM (Limit)
+   --Compte (Client Account)
+   --CAU (Caution Personnelle) which means Personal Guarantee.
+   --Renouveler (Renew)
+
+Also, we have to define Start Date and End date in the Sceanarios where Start Date is Current date mostly. For End Date we have used the function \"@{date=after($NewDate, X)}\" to get the date after X days. Then we retrieve the Day, Month and Year seperately and call in our subsceanrios in dayplusX, monthplusX, yearplusX variables.
+Here dayplusX, monthplusX, yearplusX, dayplusY, monthplusY, yearplusY, dayplusZ, monthplusZ and yearplusZ are future day month and year depending upon sceanrios.",
+  "versionNumber": 2,
+  "parameters": [
+    "type_Autorisation",
+    "code_Autorisation",
+    "client",
+    "montant",
+    "day",
+    "month",
+    "year",
+    "type_de_Controle",
+    "blocage",
+    "elementaire",
+    "garantie",
+    "niveau",
+    "customMode",
+    "compte",
+    "ligne_Echeance",
+    "code_Garanties",
+    "aRenouveler",
+    "codeCommission",
+    "renouveler",
+    "niveau_One",
+    "etat",
+    "code_Autorisation_One",
+    "elementaire_One",
+    "montant_One",
+    "blocage_One",
+    "garantie_One",
+    "etat_One",
+    "niveau_Two",
+    "code_Autorisation_Two",
+    "elementaire_Two",
+    "montant_Two",
+    "blocage_Two",
+    "garantie_Two",
+    "etat_Two",
+    "dayplusX",
+    "monthplusX",
+    "yearplusX",
+    "devise",
+    "updatedMontant",
+    "dayplusY",
+    "yearplusY",
+    "monthplusY",
+    "updated_code_autorisation",
+    "code_Autorisation2",
+    "type_de_Controle2",
+    "montant2",
+    "type_Autorisation2",
+    "delete",
+    "dayplusZ",
+    "monthplusZ",
+    "yearplusZ",
+    "sens_Amortissement",
+    "montant_Amortissement"
+  ],
+  "results": [
+    "retrieveDossierCreConf"
+  ],
+  "steps": [
+    {
+      "type": "subscenario",
+      "name": "FWK_Sub_Custom_Mode_Selection",
+      "stepName": "Saisie des autorisations clients",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "parentDescription": "This subscenario defines the value of customSwitch and fullModeSwitch based on customMode.",
+      "inputs": {
+        "customMode": "@{var=customMode}"
+      },
+      "outputs": {
+        "fullModeSwitch": "fullModeSwitch",
+        "customSwitch": "customSwitch"
+      }
+    },
+    {
+      "type": "tjython",
+      "name": "This code will help to get the current month , day and year.",
+      "description": "This code will help to get the current month , day and year.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+    },
+    {
+      "type": "section",
+      "name": "Custom Mode",
+      "description": "This section is used to ",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Custom Mode - Create Autorisation",
+          "description": "Creation of Authorisation",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'C' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Saisie des autorisations clients",
+              "name": "Saisie des autorisations clients"
+            },
+            {
+              "type": "if",
+              "name": "Autorisation Type is Compte",
+              "condition": "'@{var=type_Autorisation}' == \"Compte\"",
+              "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "Ligne echeance is not present",
+                  "description": "This script is used for 1st scenario where Autorisation type= Compte",
+                  "condition": "'@{var=ligne_Echeance}' != 'Oui'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Entering_Customer_Authorizations"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "Ligne echeance is present",
+                  "description": "This condition is used for ",
+                  "condition": "'@{var=ligne_Echeance}'== 'Oui'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Setting_Up_An_Authorization_Line_On_An_Account_With_Due_Date"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Autorisation Type is Code autorisation",
+              "condition": "'@{var=type_Autorisation}' == 'Code autorisation'",
+              "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "Code autorisation is AMO",
+                  "condition": "'@{var=code_Autorisation}' == 'AMO'",
+                  "groupingSteps": [
+                    {
+                      "type": "if",
+                      "name": "When renouveler and code Garanties is blank",
+                      "condition": "'@{var=renouveler}' != 'Oui' && '@{var=code_Garanties}' != 'CAU'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Entering_Customer_Authorizations_On_Loans"
+                        },
+                        {
+                          "type": "tpause",
+                          "description": "",
+                          "timeout": 5
+                        },
+                        {
+                          "type": "sab",
+                          "name": "Entering_Customer_Authorizations_On_Loans1"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "if",
+                      "name": "Code Garanties is CAU",
+                      "description": "4th Scenario",
+                      "condition": "'@{var=type_de_Controle}' == 'Message bloquant' && '@{var=code_Garanties}' == 'CAU'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Attaching_A_Guarantee_To_An_Authorization_Code"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "if",
+                      "name": "When Renouveler is Oui",
+                      "description": "7th Scenario",
+                      "condition": "'@{var=renouveler}' == 'Oui'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Renewing_An_Authorization_On_An_Account"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "Code autorisation is FAC",
+                  "condition": "'@{var=code_Autorisation}' == \"FAC\"",
+                  "groupingSteps": [
+                    {
+                      "type": "if",
+                      "name": "Second Code autorisation is LIM",
+                      "condition": "'@{var=code_Autorisation2}' == 'LIM'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Setting_Up_A_Non-basic_Authorization_Line"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "if",
+                      "name": "Second Code autorisation is Compte",
+                      "description": "16th Scenario",
+                      "condition": "'@{var=code_Autorisation2}' == 'Compte'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Cash_Facility_Setting_Up_And_Processing"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION AUTORISATIONS CLIENTS -> MENU AUTORISATIONS CLIENTS -> MENU BASE",
+              "name": "Closing Menu"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Custom Mode - Retrieve Autorisation",
+          "description": "Consultation",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'R' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Consultation autorisations clients",
+              "name": "Consultation autorisations clients"
+            },
+            {
+              "type": "if",
+              "name": "Code autorisation is AMO",
+              "condition": "'@{var=code_Autorisation}' == 'AMO'",
+              "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "When renouveler and code Garanties is blank",
+                  "condition": "'@{var=renouveler}' != 'Oui' && '@{var=code_Garanties}' != 'CAU' && '@{var=codeCommission}' != 'COMPU' && '@{var=delete}' !='Y'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Autorisations_Clients_AMO_01"
+                    },
+                    {
+                      "type": "tpause",
+                      "description": "Wait for screen to load",
+                      "timeout": 2
+                    },
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Autorisations_Clients_AMO_02"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "When renouveler and code Garanties is blank and Delete is True",
+                  "condition": "'@{var=renouveler}' != 'Oui' && '@{var=code_Garanties}' != 'CAU' && '@{var=codeCommission}' != 'COMPU' && '@{var=delete}' =='Y'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Autorisations_Clients_AMO_011"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "When Renouveler is Oui",
+                  "condition": "'@{var=renouveler}' == 'Oui'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Autorisations_Clients_AMO_Renouveler_01"
+                    },
+                    {
+                      "type": "tpause",
+                      "description": "Wait for screen to load",
+                      "timeout": 5
+                    },
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Autorisations_Clients_AMO_Renouveler_02"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "When Code Commission is defined",
+                  "condition": "'@{var=codeCommission}' == 'COMPU'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Autorisations_Clients_AMO_Code_Commission_01"
+                    },
+                    {
+                      "type": "tpause",
+                      "description": "Wait for screen to load",
+                      "timeout": 2
+                    },
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Autorisations_Clients_AMO_Code_Commission_02"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Code autorisation is FAC",
+              "condition": "'@{var=code_Autorisation}' == 'FAC'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Consultation_Autorisations_Clients_FAC_01"
+                },
+                {
+                  "type": "tpause",
+                  "description": "Wait for screen to load",
+                  "timeout": 2
+                },
+                {
+                  "type": "sab",
+                  "name": "Consultation_Autorisations_Clients_FAC_02"
+                }
+              ]
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION AUTORISATIONS CLIENTS -> MENU AUTORISATIONS CLIENTS -> MENU BASE",
+              "name": "Closing Menu"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Custom Mode - Modify Autorisation",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'U' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Saisie des autorisations clients",
+              "name": "Saisie des autorisations clients"
+            },
+            {
+              "type": "sab",
+              "name": "Modifying_An_Authorization"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION AUTORISATIONS CLIENTS -> MENU AUTORISATIONS CLIENTS -> MENU BASE",
+              "name": "Closing Menu"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Custom Mode - Delete Autorisation",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'D' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Saisie des autorisations clients",
+              "name": "Saisie des autorisations clients"
+            },
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Autorisations_Clients_Supprimer"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Autorisations_Clients_Supprimer1"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION AUTORISATIONS CLIENTS -> MENU AUTORISATIONS CLIENTS -> MENU BASE",
+              "name": "Closing Menu"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

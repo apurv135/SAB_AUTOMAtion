@@ -1,0 +1,349 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Scenario 07_Renouvellement d'une autorisation sur un compte
+
+Scenario Steps:
+1. Login into SAB application
+2. Pre-requisite:
+       Consultation Date Compatable
+       Creation of Client
+3. Creation of Authorisation
+4. Retrieval of Authorisation
+
+
+The user opens the menu and submenu (MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Saisie des autorisations clients)\t\t
+The user enters the data :\t| Client |\t| #identifiant |
+The user clicks on the button :\t| Soumettre |\t|  |
+The user clicks on the button :\t| Autorisation |\t|  |
+The user enters the data :\t| Type autorisation |\t| Code autorisation |
+The user clicks on the button :\t| List autorisations |\t|  |
+The user enters the data :\t| Code autorisation |\t| AMO |
+The user clicks on the button :\t| Repositionner |\t|  |
+@AUTORISATIONS l'utilisateur selectionne le code autorisation (AMO)\t\t
+The user clicks on the button :\t| Choisir |\t|  |
+The user enters the data :\t| Date début_autorisation | Date début_autorisation | Montant | Type de controle |\t| $DATEDUJOUR | $DATEDUJOUR+90 | 17500 | Message bloquant |
+The user stores the data in variables:\t| Date début_autorisation | Date début_autorisation |\t| #dateDebut | #dateFin |
+The user clicks on the button :\t| Ajouter l'autorisation à la fin |\t|  |
+@AUTORISATIONS_TAB l'utilisateur selectionne le code autorisation dans le tableau des autorisations (AMO)\t\t
+The user clicks on the button :\t| Complément |\t|  |
+The user enters the data :\t| A renouveler |\t| Oui |
+The user clicks on the button :\t| Ecran précédent |\t|  |
+The user clicks on the button :\t| Valider le système |\t|  |
+The user clicks on the button :\t| Quitter |\t|  |
+The user opens the menu and submenu (MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Consultation autorisations clients)\t\t
+The user enters the data :\t| Client |\t| #identifiant |
+The user clicks on the button :\t| Soumettre |\t|  |
+@CONSULTATION-AUTORISATIONS l'utilisateur vérifie les données de l'autorisation :\t| Niveau | Code autorisation | Elémentaire | Date début | Date fin | Montant | Blocage | Garantie | Etat |\t| 1 | AMO | Oui | #dateDebut | #dateFin | 17.500,00 | Bloquant | Non | Validé |
+@AUTORISATIONS_TAB l'utilisateur selectionne le code autorisation dans le tableau des autorisations (AMO)\t\t
+The user clicks on the button :\t| Complément |\t|  |
+l'utilisateur vérifie les données de l'écran :\t| A renouveler |\t| O |
+The user clicks on the button :\t| Quitter |\t|  |",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Client Creation",
+          "description": "This section is creating account of type MR",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+Civilte=MR;
+Nature_Des_Relation=TIERS CLIENT;
+
+Agence=0001;
+Responsable_Commercial=D01;
+Date_dentree_en_relation=@{var=CurrentDate};
+Motif_dentree_en_relation=SPONTANEE;
+
+Nom_de_famille=MICHEL;
+Prenom=DUPON;
+
+Raison_social=@{var=EmptyVar};
+Suite_De_La_Raison_Social=@{var=EmptyVar};
+SIREN=@{var=EmptyVar};
+Sigle_Usuel=@{var=EmptyVar};
+Code_APE=@{var=EmptyVar};
+Code_juridique=@{var=EmptyVar};
+Numero_et_nom_de_la_voie=1233 lavoizine;
+Code_postal=01001;
+Localite= L'ABERGEMENT-CLEMENCIAT;
+Numero_de_registre=@{var=EmptyVar};
+Nom_de_registre=@{var=EmptyVar};
+Langue_de_communication=@{var=EmptyVar};
+
+
+Pays_de_Residence=FR;
+Qualite_de_tiers=PAR;
+Pay_de_naissance=FR;
+Commune_de_naissance=LANFAINS;
+Portable=@{var=EmptyVar};
+Cotation_interne=@{var=EmptyVar};
+
+
+Categorie_De_Tiers=@{var=EmptyVar};
+Capital_Social_Entite=@{var=EmptyVar};
+Devise_Entite=@{var=EmptyVar};
+Identifiant_Dirigeant=@{var=EmptyVar};
+
+Commune_de_naissance=LANFAINS;
+
+
+
+--Telephone
+Indicatif_pays=@{var=EmptyVar};
+Coordonnee=@{var=EmptyVar};
+OptIn=@{var=EmptyVar};
+
+Pays_de_residence=@{var=EmptyVar};
+Cotation_interne=@{var=EmptyVar};
+
+Centre_interet=1;
+Profession=004;
+
+Categorie_de_tiers=@{var=EmptyVar};
+Capital_Social_Entite=@{var=EmptyVar};
+Devise_Entite=@{var=EmptyVar};
+Identifiant_Dirigeant=@{var=EmptyVar};
+
+--Output Variable
+Numero_EtNom_De_La_Voie=;
+Identifiant=;
+NumVoie=;
+CodePostal=;
+CodeProfession=;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Entree_A_Relation_Complete",
+              "stepName": "Creation of MR type of client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create a new client.",
+              "inputs": {
+                "agence": "@{var=Agence}",
+                "capitalsocialEntite": "@{var=Capital_Social_Entite}",
+                "centre_interet": "@{var=Centre_interet}",
+                "civilte": "@{var=Civilte}",
+                "codeAPE": "@{var=Code_APE}",
+                "codeJuridique": "@{var=Code_juridique}",
+                "codePostal": "@{var=Code_postal}",
+                "commune_de_naissance": "@{var=Commune_de_naissance}",
+                "cotationInterne": "@{var=Cotation_interne}",
+                "date_dentree_en_relation": "@{var=Date_dentree_en_relation}",
+                "deviseEntite": "@{var=Devise_Entite}",
+                "identifiantDirigeant": "@{var=Identifiant_Dirigeant}",
+                "languedeCommunication": "@{var=Langue_de_communication}",
+                "localite": "@{var=Localite}",
+                "motifdentreeenRelation": "@{var=Motif_dentree_en_relation}",
+                "naturedesRelation": "@{var=Nature_Des_Relation}",
+                "nomDeFamille": "@{var=Nom_de_famille}",
+                "nomDeRegistre": "@{var=Nom_de_registre}",
+                "nsecurite_Social": "@{var=Centre_interet}",
+                "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
+                "numerodeRegistre": "@{var=Nom_de_registre}",
+                "paydeNaissance": "@{var=Pay_de_naissance}",
+                "paysResidence": "@{var=Pays_de_Residence}",
+                "prenom": "@{var=Prenom}",
+                "profession": "@{var=Profession}",
+                "qualiteTiers": "@{var=Qualite_de_tiers}",
+                "raisonSocial": "@{var=Raison_social}",
+                "responsableCommercial": "@{var=Responsable_Commercial}",
+                "sigleUsuel": "@{var=Sigle_Usuel}",
+                "siren": "@{var=SIREN}",
+                "suiteRaisonSocial": "@{var=Suite_De_La_Raison_Social}",
+                "typeIdentifiant": "@{var=EmptyVar}"
+              },
+              "outputs": {
+                "identifiant": "Identifiant"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Creating the Autorisation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+CustomMode=C;
+
+Type_autorisation=Code autorisation;
+Code_autorisation=AMO;
+Montant=15.000,00;
+Type_de_controle=Message bloquant;
+Updated_montant=1000;
+Renouveler=Oui;
+Arenouveler=Oui;
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date90after = @{date=after($NewDate, 90)};
+DayPlus90=@{date=day($Date90after)};
+MonthPlus90=@{date=month($Date90after)};
+YearPlus90=@{date=year($Date90after)};",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AUT_Sub_Gestion_Autorisations_Clients",
+          "stepName": "Saisie des autorisations clients",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This scenario is used to create customer authorizations",
+          "inputs": {
+            "aRenouveler": "@{var=Arenouveler}",
+            "client": "@{var=Identifiant}",
+            "code_Autorisation": "@{var=Code_autorisation}",
+            "code_Garanties": "@{var=EmptyVar}",
+            "customMode": "@{var=CustomMode}",
+            "day": "@{var=Day}",
+            "dayplusX": "@{var=DayPlus90}",
+            "delete": "@{var=EmptyVar}",
+            "montant": "@{var=Montant}",
+            "month": "@{var=Month}",
+            "monthplusX": "@{var=MonthPlus90}",
+            "renouveler": "@{var=Renouveler}",
+            "type_Autorisation": "@{var=Type_autorisation}",
+            "type_de_Controle": "@{var=Type_de_controle}",
+            "updatedMontant": "@{var=Updated_montant}",
+            "year": "@{var=Year}",
+            "yearplusX": "@{var=YearPlus90}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Retrieving the Autorisation",
+      "description": "Retrieving the Autorisation",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+CustomMode=R;
+
+Niveau=1;
+Elementaire=Oui;
+Blocage=Bloquant;
+Renouveler=Oui;
+Arenouveler=O;
+Garantie=Non;
+Etat=Validé;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AUT_Sub_Gestion_Autorisations_Clients",
+          "stepName": "Consultation autorisations clients",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to retrieve the details of customer authorisations.",
+          "inputs": {
+            "aRenouveler": "@{var=Arenouveler}",
+            "blocage": "@{var=Blocage}",
+            "client": "@{var=Identifiant}",
+            "codeCommission": "@{var=EmptyVar}",
+            "code_Autorisation": "@{var=Code_autorisation}",
+            "code_Garanties": "@{var=EmptyVar}",
+            "customMode": "@{var=CustomMode}",
+            "day": "@{var=Day}",
+            "dayplusX": "@{var=DayPlus90}",
+            "delete": "@{var=EmptyVar}",
+            "elementaire": "@{var=Elementaire}",
+            "etat": "@{var=Etat}",
+            "garantie": "@{var=Garantie}",
+            "montant": "@{var=Montant}",
+            "month": "@{var=Month}",
+            "monthplusX": "@{var=MonthPlus90}",
+            "niveau": "@{var=Niveau}",
+            "renouveler": "@{var=Renouveler}",
+            "type_Autorisation": "@{var=Type_autorisation}",
+            "type_de_Controle": "@{var=Type_de_controle}",
+            "updatedMontant": "@{var=Updated_montant}",
+            "year": "@{var=Year}",
+            "yearplusX": "@{var=YearPlus90}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}

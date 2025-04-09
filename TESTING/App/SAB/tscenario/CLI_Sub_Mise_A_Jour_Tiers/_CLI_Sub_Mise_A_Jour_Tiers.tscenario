@@ -47,16 +47,21 @@ Updates and Stores third party data.",
     "groupe",
     "languageCommunication_Update",
     "naturedesRelation_Update",
-    "checkbox"
+    "checkbox",
+    "taux_de_repartition"
   ],
   "results": [],
   "steps": [
     {
       "type": "tjython",
-      "name": "New",
+      "name": "Set Default Variables",
       "description": "",
       "script": "if ttool.getVariable('civilte') is None:
-\tttool.setVariable('civilte', '')"
+\tttool.setVariable('civilte', '')
+if ttool.getVariable('taux_de_repartition') is None:
+\tttool.setVariable('taux_de_repartition', '')
+
+"
     },
     {
       "type": "tsetup",
@@ -77,8 +82,8 @@ emptyVar=;
     },
     {
       "type": "if",
-      "name": "MR & TIERS CLIENT",
-      "condition": "'@{var=civilte}' == 'MR' && '@{var=naturedesRelation}'== 'TIERS CLIENT' ",
+      "name": "(MR OR TCO) & TIERS CLIENT",
+      "condition": "('@{var=civilte}' == 'MR' || '@{var=civilte}' == 'TCO') && '@{var=naturedesRelation}'== 'TIERS CLIENT' ",
       "groupingSteps": [
         {
           "type": "if",
