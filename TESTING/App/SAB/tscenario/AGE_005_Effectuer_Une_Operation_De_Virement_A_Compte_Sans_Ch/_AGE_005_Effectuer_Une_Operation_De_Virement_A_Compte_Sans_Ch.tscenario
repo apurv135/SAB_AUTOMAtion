@@ -2,6 +2,68 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "AGE_005_Effectuer_Une_Operation_De_Virement_A_Compte_Sans_Change
+
+Scenario Steps:
+1. Login into SAB application
+2. Pre-requisite:
+       Consultation Date Compatable
+
+Steps:
+
+The user opens the menu and submenu (MENU COMPTABLE -> MENU GESTION COMPTABLE-> Interrogation soldes et mouvements )\t\t
+The user enters the data :\t| Compte |\t| 010000081CA |
+The user clicks on the button :\t| Soumettre|\t| Soumettre |
+The user stores the data in variables:\t| Compte |\t| #NumeroCompteDO |
+The user clicks on the button :\t| Abandonner |\t| Abandonner |
+The user opens the menu and submenu (MENU COMPTABLE -> MENU GESTION COMPTABLE-> Interrogation soldes et mouvements )\t\t
+The user enters the data :\t| Compte |\t| 510000081CA |
+The user clicks on the button :\t| Soumettre |\t| Soumettre |
+The user stores the data in variables:\t| Compte |\t| #NumeroCompteBenef |
+The user clicks on the button :\t| Abandonner |\t| Abandonner |
+The user opens the menu and submenu (POSTE AGENCE -> OPÉRATIONS GUICHET -> Opérations Clientèles)\t\t
+The user clicks on the button :\t| Check |\t| Check |
+The user enters the data :\t| Compte |\t| 010000081CA |
+The user enters the data :\t| Réference |\t|  |
+The user clicks on the button :\t| Etape suivante |\t| Etape suivante |
+@Caisse l'utilisateur choisit dans l'onglet le menu (VIREMENTS) et le sous-menu (COMPTE A COMPTE SANS CHANGE)\t\t
+The user stores the data in variables:\t| Compte | Nature | Devise | Numero client | Code civilité | Raison sociale | Role | Agence | Responsable |\t| #NuméroCompteDO | #Nature | #DeviseCompteOperation | #NumeroClient | #CodeCivilité | #RaisonSociale | #Role | #Agence | #Responsable |
+The user enters the data :\t| Compte du client |\t| #NumeroCompteBenef |
+The user enters the data :\t| Montant |\t| 150 |
+The user clicks on the button :\t| Calculer |\t| Calculer |
+The user stores the data in variables:\t| Date valeur | Date valeur BENEF |\t| #DATEVALEUR | #DATEVALEURBENEF |
+The user enters the data :\t| Type pièce | Numéro | Délivrée par | à | Date émission | Date validité |\t| Pièce d'identité | 77645 | ETAB1 | ETAB2 | 05/10/2020 | 28/10/2022 |
+The user stores the data in variables:\t| Opération | Heure operation | Date Opération | Solde | Sens | Montant | Devise | Date valeur D.O | Date valeur Bénéf | Type pièce | Numéro | Délivrée par | à | Date émission | Date validité |\t| #numéroOpération | #HeureOperation | #DATEOPERATION | #SoldeCompte1 | #SensSolde | #Montant | #Devise | #DATEVALEUR | #DATEVALEURBENEF | #TypePièce | #NuméroPièce | #DélivréePar | #à | #DateEmission | #DateValidité |
+The user stores the data in variables:\t| Montant émis | Commissions | Montant net émis | Montant reçu | Commissions | Montant net reçu |\t| #MontantEmis | #CommissionsDO | #MontantNetEmis | #MontantReçu | #CommissionsBenef | #MontantNetReçu |
+The user clicks on the button :\t| Commentaire |\t| Commentaire |
+The user enters the data :\t| Ligne 1 | Ligne 2 | Ligne 3 |\t| Commentaire 1 | Commentaire 2 | Commentaire 3 |
+The user stores the data in variables:\t| Ligne 1 | Ligne 2 | Ligne 3 |\t| #Commentaire1 | #Commentaire2 | #Commentaire3 |
+The user clicks on the button :\t| OK |\t| OK |
+The user clicks on the button :\t| Valider |\t| Valider |
+l'utilisateur ferme la fenetre\t\t
+The user opens the menu and submenu (POSTE AGENCE -> OPÉRATIONS GUICHET -> Liste des opérations)\t\t
+The user enters the data :\t| Numéro opération |\t| #numéroOpération |
+The user stores the data in variables:\t| Numéro opération |\t| #numéroOpé |
+The user clicks on the button :\t| Rechercher |\t| Rechercher |
+@Caisse l'utilisateur vérifie les données du liste des opérations:\t| Opération | Référence | Compte | Date opération | Montant | Devise | Statut |\t| COMPTE A COMPTE SANS CHANGE | #numéroOpé | #NuméroCompteDO | #DATEOPERATION | #Montant | #Devise | Comptabilisé |
+@Caisse l'utilisateur clique sur detail.\t\t
+The user checks the data :\t| Opération | Heure operation | Date Opération | Solde | Montant | Devise | Date valeur D.O | Date valeur Bénéf | Type pièce | Numéro | Délivrée par | à | Date émission | Date validité |\t| #numéroOpé | #HeureOperation | #DATEOPERATION | #SoldeCompte1 | #Montant | #Devise | #DATEVALEUR | #DATEVALEURBENEF | IDENTI | #NuméroPièce | #DélivréePar | #à | #DateEmission | #DateValidité |
+The user checks the data :\t| Compte | Nature | Devise | Numero client | Code civilité | Raison sociale | Role | Agence | Responsable |\t| #NuméroCompteDO | #Nature | #DeviseCompteOperation | #NumeroClient | #CodeCivilité | #RaisonSociale | #Role | #Agence | #Responsable |
+The user checks the data :\t| Montant émis   | Commissions |Montant net émis | Montant reçu | Commissions | Montant net reçu  |\t| #MontantEmis | #CommissionsDO | #MontantNetEmis | #MontantReçu | #CommissionsBenef | #MontantNetReçu |
+The user clicks on the button :\t| Commentaire |\t| Commentaire |
+The user checks the data :\t| Ligne 1 | Ligne 2 | Ligne 3 |\t| #Commentaire1 | #Commentaire2 | #Commentaire3 |
+@Post_Agence l'utilisateur ferme le PopUp Commentaires\t\t
+The user clicks on the button :\t| Abandonner |\t| Abandonner |
+The user opens the menu and submenu (MENU COMPTABLE ->  MENU GESTION COMPTABLE -> Consultation position minute)\t\t
+The user enters the data :\t| Compte |\t| #NuméroCompteDO |
+The user clicks on the button :\t| Soumettre |\t|  |
+@Caisse l'utilisateur stock les détails de solde:\t| Solde |\t| #SoldeCompteDO |
+@Caisse l'utilisateur vérifie le soustraction du Solde de l'opération:\t| Solde | Montant |\t| #SoldeCompteDO | #MontantNetEmis |
+The user clicks on the button :\t| Abandonner |\t| Abandonner |
+The user enters the data :\t| Compte |\t| #NumeroCompteBenef |
+The user clicks on the button :\t| Soumettre |\t|  |
+@Caisse l'utilisateur stock les détails de solde:\t| Solde |\t| #SoldeCompteBenef |
+@Caisse l'utilisateur vérifie le Solde de l'opération:\t| Solde | Montant |\t| #SoldeCompteBenef | #Montant |",
   "versionNumber": 2,
   "steps": [
     {
