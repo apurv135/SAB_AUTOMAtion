@@ -1,5 +1,11 @@
 {
   "type": "subscenario",
+  "description": "In this sub-sceanrio, the user validates the subscription created in previous step and requires validation and verify the same.
+The user chooses the menu (Process Center)
+The user chooses the process code (Création souscription)
+The user chooses the action code (Validation souscription)
+The user checks the data.
+",
   "versionNumber": 2,
   "parameters": [
     "action_Code",
@@ -14,7 +20,16 @@
     "characteristique1",
     "characteristique2",
     "demande",
-    "action_Code2"
+    "action_Code2",
+    "check_Etat",
+    "check_Statut",
+    "compte",
+    "dayplus30",
+    "yearplus30",
+    "refus",
+    "demande_info",
+    "periodicite",
+    "refus_Info"
   ],
   "results": [],
   "steps": [
@@ -35,25 +50,37 @@
               "name": ""
             },
             {
-              "type": "sab",
-              "name": "GPC_Process_Center"
-            },
-            {
               "type": "if",
-              "name": "if Demande Info is present",
-              "condition": "true",
+              "name": "if Demande Info is not present",
+              "condition": "@{var=demande_info} == false",
               "groupingSteps": [
                 {
                   "type": "sab",
-                  "name": "New21"
+                  "name": "GPC_Process_Center"
                 }
               ]
             },
             {
               "type": "if",
-              "name": "if Demande Info is not present",
-              "condition": "true",
-              "groupingSteps": []
+              "name": "if Demande Info is present",
+              "condition": "@{var=demande_info} == true",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Process_Center_Demande_Information"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "if Refus is true",
+              "condition": "@{var=refus}==true",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Process_Center_Refus"
+                }
+              ]
             }
           ]
         }
@@ -77,7 +104,7 @@
             },
             {
               "type": "sab",
-              "name": "New"
+              "name": "Process_Center_Subscription_Validation"
             }
           ]
         }
@@ -106,7 +133,7 @@
               "groupingSteps": [
                 {
                   "type": "sab",
-                  "name": "New1"
+                  "name": "Process_Center_Subscription_Validation_Monitoring"
                 }
               ]
             },
@@ -117,7 +144,7 @@
               "groupingSteps": [
                 {
                   "type": "sab",
-                  "name": "New2"
+                  "name": "Process_Center_Subscription_Validation_Monitoring_With_Reqin"
                 }
               ]
             }
