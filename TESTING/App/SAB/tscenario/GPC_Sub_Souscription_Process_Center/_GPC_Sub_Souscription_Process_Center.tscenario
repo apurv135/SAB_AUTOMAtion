@@ -29,19 +29,21 @@ The user checks the data.
     "refus",
     "demande_info",
     "periodicite",
-    "refus_Info"
+    "refus_Info",
+    "famille",
+    "produit"
   ],
   "results": [],
   "steps": [
     {
       "type": "if",
       "name": "When Famille is Epargne",
-      "condition": "true",
+      "condition": "'@{var=famille}' == 'Epargne'",
       "groupingSteps": [
         {
           "type": "if",
           "name": "When Produit is Compte sur Carnet",
-          "condition": "true",
+          "condition": "'@{var=produit}' == 'Compte sur Carnet'",
           "groupingSteps": [
             {
               "type": "tmenubar",
@@ -81,6 +83,40 @@ The user checks the data.
                   "name": "Process_Center_Refus"
                 }
               ]
+            },
+            {
+              "type": "if",
+              "name": "If Saisie_des_avenants is true",
+              "description": "When 'Saisie_des_avenants' is true that means Savings Account Amendment is done and then processing the subscription via Process Center",
+              "condition": "true",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "New"
+                },
+                {
+                  "type": "if",
+                  "name": "If refus is present",
+                  "condition": "@{var=refus} ==true",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Process_Center_Amendment_With_Refus"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "If refus is not present",
+                  "condition": "@{var=refus} == ''",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Process_Center_Amendment_With_Refus1"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -89,12 +125,12 @@ The user checks the data.
     {
       "type": "if",
       "name": "When Famille is Compte",
-      "condition": "true",
+      "condition": "'@{var=famille}' == 'Compte' ",
       "groupingSteps": [
         {
           "type": "if",
           "name": "When Produit is Compte Chèques",
-          "condition": "true",
+          "condition": "'@{var=produit}' == 'Compte Chèques'",
           "groupingSteps": [
             {
               "type": "tmenubar",
@@ -113,12 +149,12 @@ The user checks the data.
     {
       "type": "if",
       "name": "When Famille is Produits unitaires",
-      "condition": "true",
+      "condition": "'@{var=famille}' == 'Produits unitaires'",
       "groupingSteps": [
         {
           "type": "if",
           "name": "When Produit is Banque à Distance",
-          "condition": "true",
+          "condition": "'@{var=produit}' =='Banque à Distance'",
           "groupingSteps": [
             {
               "type": "tmenubar",
@@ -129,7 +165,7 @@ The user checks the data.
             {
               "type": "if",
               "name": "if Demande Info is not present",
-              "condition": "true",
+              "condition": "@{var=demande_info} == false",
               "groupingSteps": [
                 {
                   "type": "sab",
@@ -140,7 +176,7 @@ The user checks the data.
             {
               "type": "if",
               "name": "if Demande Info is present",
-              "condition": "true",
+              "condition": "@{var=demande_info} == true",
               "groupingSteps": [
                 {
                   "type": "sab",
