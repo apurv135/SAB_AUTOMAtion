@@ -4,8 +4,7 @@
 The user chooses the menu (Process Center)
 The user chooses the process code (Création souscription)
 The user chooses the action code (Validation souscription)
-The user checks the data.
-",
+The user checks the data depending upon the scenario.",
   "versionNumber": 2,
   "parameters": [
     "action_Code",
@@ -31,7 +30,11 @@ The user checks the data.
     "periodicite",
     "refus_Info",
     "famille",
-    "produit"
+    "produit",
+    "reference_Retrieved",
+    "suite_Texte",
+    "texte",
+    "updated_Montant"
   ],
   "results": [],
   "steps": [
@@ -46,16 +49,16 @@ The user checks the data.
           "condition": "'@{var=produit}' == 'Compte sur Carnet'",
           "groupingSteps": [
             {
-              "type": "tmenubar",
-              "menu": "sab",
-              "item": "Process Center",
-              "name": ""
-            },
-            {
               "type": "if",
               "name": "if Demande Info is not present",
-              "condition": "@{var=demande_info} == false",
+              "condition": "@{var=demande_info} == false && @{var=refus_Info}==false",
               "groupingSteps": [
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Process Center",
+                  "name": ""
+                },
                 {
                   "type": "sab",
                   "name": "GPC_Process_Center"
@@ -68,6 +71,12 @@ The user checks the data.
               "condition": "@{var=demande_info} == true",
               "groupingSteps": [
                 {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Process Center",
+                  "name": ""
+                },
+                {
                   "type": "sab",
                   "name": "Process_Center_Demande_Information"
                 }
@@ -78,6 +87,12 @@ The user checks the data.
               "name": "if Refus is true",
               "condition": "@{var=refus}==true",
               "groupingSteps": [
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Process Center",
+                  "name": ""
+                },
                 {
                   "type": "sab",
                   "name": "Process_Center_Refus"
@@ -90,6 +105,12 @@ The user checks the data.
               "description": "When 'Saisie_des_avenants' is true that means Savings Account Amendment is done and then processing the subscription via Process Center",
               "condition": "true",
               "groupingSteps": [
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Process Center",
+                  "name": ""
+                },
                 {
                   "type": "sab",
                   "name": "New"
@@ -157,16 +178,16 @@ The user checks the data.
           "condition": "'@{var=produit}' =='Banque à Distance'",
           "groupingSteps": [
             {
-              "type": "tmenubar",
-              "menu": "sab",
-              "item": "Process Center",
-              "name": ""
-            },
-            {
               "type": "if",
               "name": "if Demande Info is not present",
               "condition": "@{var=demande_info} == false",
               "groupingSteps": [
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Process Center",
+                  "name": ""
+                },
                 {
                   "type": "sab",
                   "name": "Process_Center_Subscription_Validation_Monitoring"
@@ -178,6 +199,12 @@ The user checks the data.
               "name": "if Demande Info is present",
               "condition": "@{var=demande_info} == true",
               "groupingSteps": [
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Process Center",
+                  "name": ""
+                },
                 {
                   "type": "sab",
                   "name": "Process_Center_Subscription_Validation_Monitoring_With_Reqin"
