@@ -1,5 +1,7 @@
 {
   "type": "subscenario",
+  "description": "In this subsceanrios, we are subscribed the products i.e. accounts, Cheques Book for a Cleint using Client 360 degree view (GESTION VISION GLOBALE CLIENT). Aslo we can enter the amendments using 'Saisie des Avenants' sub menu.
+Then reference, compte created is retrived and used in process Center to process the Subscription successfully.",
   "versionNumber": 2,
   "parameters": [
     "numCli",
@@ -15,24 +17,117 @@
   ],
   "results": [
     "caracteristique",
-    "numCompte"
+    "numCompte",
+    "characteristique_Retrieved",
+    "numCompte_Retrieved",
+    "reference_Retrieved"
   ],
   "steps": [
     {
-      "type": "tmenubar",
-      "menu": "sab",
-      "item": "MENU GESTION DU POSTE COMMERCIAL -> MENU VISION GLOBALE CLIENT -> GESTION VISION GLOBALE CLIENT -> Vision Globale Client",
-      "name": "Vision Globale Client"
+      "type": "if",
+      "name": "When sub menu is Souscription produits",
+      "condition": "'@{var=submenu}' == 'Souscription produits'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "When Produit is Compte sur Carnet",
+          "condition": "'@{var=produit}' == 'Compte sur Carnet'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION DU POSTE COMMERCIAL -> MENU VISION GLOBALE CLIENT -> GESTION VISION GLOBALE CLIENT -> Vision Globale Client",
+              "name": "Vision Globale Client"
+            },
+            {
+              "type": "sab",
+              "name": "Enter_Client_Data"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "GESTION VISION GLOBALE CLIENT -> MENU VISION GLOBALE CLIENT -> MENU GESTION DU POSTE COMMERCIAL",
+              "name": "Close Menu"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When Produit is LIVRET A",
+          "condition": "'@{var=produit}' == 'LIVRET A'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION DU POSTE COMMERCIAL -> MENU VISION GLOBALE CLIENT -> GESTION VISION GLOBALE CLIENT -> Vision Globale Client",
+              "name": "Vision Globale Client"
+            },
+            {
+              "type": "sab",
+              "name": "Enter_Data_More_Than_Limit"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "GESTION VISION GLOBALE CLIENT -> MENU VISION GLOBALE CLIENT -> MENU GESTION DU POSTE COMMERCIAL",
+              "name": "Close Menu"
+            }
+          ]
+        }
+      ]
     },
     {
-      "type": "sab",
-      "name": "Enter_Client_Data"
-    },
-    {
-      "type": "tmenubar",
-      "menu": "sab",
-      "item": "GESTION VISION GLOBALE CLIENT -> MENU VISION GLOBALE CLIENT -> MENU GESTION DU POSTE COMMERCIAL",
-      "name": "Menu Gestion Du Poste Commercial"
+      "type": "if",
+      "name": "When sub menu is Saisie des Avenants",
+      "condition": "'@{var=submenu}' == 'Saisie des Avenants'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "When Periodicite is Mensuel",
+          "condition": "'@{var=periodicite}' == 'Mensuel'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION DU POSTE COMMERCIAL -> MENU VISION GLOBALE CLIENT -> GESTION VISION GLOBALE CLIENT -> Vision Globale Client",
+              "name": "Vision Globale Client"
+            },
+            {
+              "type": "sab",
+              "name": "Vision_Global_Cleint_Mensuel"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "GESTION VISION GLOBALE CLIENT -> MENU VISION GLOBALE CLIENT -> MENU GESTION DU POSTE COMMERCIAL",
+              "name": "Close Menu"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When Periodicite is Semestriel",
+          "condition": "'@{var=periodicite}' == 'Semestriel'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION DU POSTE COMMERCIAL -> MENU VISION GLOBALE CLIENT -> GESTION VISION GLOBALE CLIENT -> Vision Globale Client",
+              "name": "Vision Globale Client"
+            },
+            {
+              "type": "sab",
+              "name": "Vision_Global_Cleint_Semestriel"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "GESTION VISION GLOBALE CLIENT -> MENU VISION GLOBALE CLIENT -> MENU GESTION DU POSTE COMMERCIAL",
+              "name": "Close Menu"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

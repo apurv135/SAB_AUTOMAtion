@@ -51,7 +51,7 @@ The user checks the data depending upon the scenario.",
             {
               "type": "if",
               "name": "if Demande Info is not present",
-              "condition": "@{var=demande_info} == false && @{var=refus_Info}==false",
+              "condition": "'@{var=demande_info}' == false && '@{var=refus_Info}'==false && '@{var=Saisie_des_avenants}' == false",
               "groupingSteps": [
                 {
                   "type": "tmenubar",
@@ -68,7 +68,7 @@ The user checks the data depending upon the scenario.",
             {
               "type": "if",
               "name": "if Demande Info is present",
-              "condition": "@{var=demande_info} == true",
+              "condition": "@{var=demande_info} == true && @{var=refus_Info}==false && @{var=Saisie_des_avenants} == false",
               "groupingSteps": [
                 {
                   "type": "tmenubar",
@@ -85,7 +85,7 @@ The user checks the data depending upon the scenario.",
             {
               "type": "if",
               "name": "if Refus is true",
-              "condition": "@{var=refus}==true",
+              "condition": "@{var=refus}==true && @{var=demande_info} == false && @{var=Saisie_des_avenants} == false",
               "groupingSteps": [
                 {
                   "type": "tmenubar",
@@ -103,7 +103,7 @@ The user checks the data depending upon the scenario.",
               "type": "if",
               "name": "If Saisie_des_avenants is true",
               "description": "When 'Saisie_des_avenants' is true that means Savings Account Amendment is done and then processing the subscription via Process Center",
-              "condition": "true",
+              "condition": "@{var=Saisie_des_avenants} == true",
               "groupingSteps": [
                 {
                   "type": "tmenubar",
@@ -118,7 +118,7 @@ The user checks the data depending upon the scenario.",
                 {
                   "type": "if",
                   "name": "If refus is present",
-                  "condition": "@{var=refus} ==true",
+                  "condition": "@{var=refus_Avenants} ==true",
                   "groupingSteps": [
                     {
                       "type": "sab",
@@ -129,7 +129,7 @@ The user checks the data depending upon the scenario.",
                 {
                   "type": "if",
                   "name": "If refus is not present",
-                  "condition": "@{var=refus} == ''",
+                  "condition": "@{var=refus_Avenants} == false",
                   "groupingSteps": [
                     {
                       "type": "sab",
