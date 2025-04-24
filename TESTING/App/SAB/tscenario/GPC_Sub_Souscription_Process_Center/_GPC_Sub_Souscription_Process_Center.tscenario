@@ -4,7 +4,7 @@
 The user chooses the menu (Process Center)
 The user chooses the process code (Création souscription)
 The user chooses the action code (Validation souscription)
-The user checks the data depending upon the scenario.",
+The user processes the data depending upon the scenario.",
   "versionNumber": 2,
   "parameters": [
     "action_Code",
@@ -28,13 +28,16 @@ The user checks the data depending upon the scenario.",
     "refus",
     "demande_info",
     "periodicite",
-    "refus_Info",
     "famille",
     "produit",
     "reference_Retrieved",
     "suite_Texte",
     "texte",
-    "updated_Montant"
+    "updated_Montant",
+    "refus_Avenants",
+    "saisie_des_avenants",
+    "nombresReleves",
+    "refus_Info"
   ],
   "results": [],
   "steps": [
@@ -51,24 +54,30 @@ The user checks the data depending upon the scenario.",
             {
               "type": "if",
               "name": "if Demande Info is not present",
-              "condition": "'@{var=demande_info}' == false && '@{var=refus_Info}'==false && '@{var=Saisie_des_avenants}' == false",
+              "condition": "'@{var=demande_info}' == false && '@{var=refus}'==false && '@{var=saisie_des_avenants}' == false",
               "groupingSteps": [
                 {
                   "type": "tmenubar",
                   "menu": "sab",
                   "item": "Process Center",
-                  "name": ""
+                  "name": "Process Center Menu"
                 },
                 {
                   "type": "sab",
                   "name": "GPC_Process_Center"
+                },
+                {
+                  "type": "tsql",
+                  "name": "Check the Table count",
+                  "description": "",
+                  "script": "@{var=nombresReleves} ==1;"
                 }
               ]
             },
             {
               "type": "if",
               "name": "if Demande Info is present",
-              "condition": "@{var=demande_info} == true && @{var=refus_Info}==false && @{var=Saisie_des_avenants} == false",
+              "condition": "@{var=demande_info} == true && @{var=refus}==false && @{var=saisie_des_avenants} == false",
               "groupingSteps": [
                 {
                   "type": "tmenubar",
@@ -85,7 +94,7 @@ The user checks the data depending upon the scenario.",
             {
               "type": "if",
               "name": "if Refus is true",
-              "condition": "@{var=refus}==true && @{var=demande_info} == false && @{var=Saisie_des_avenants} == false",
+              "condition": "@{var=refus}==true && @{var=demande_info} == false && @{var=saisie_des_avenants} == false",
               "groupingSteps": [
                 {
                   "type": "tmenubar",
@@ -103,7 +112,7 @@ The user checks the data depending upon the scenario.",
               "type": "if",
               "name": "If Saisie_des_avenants is true",
               "description": "When 'Saisie_des_avenants' is true that means Savings Account Amendment is done and then processing the subscription via Process Center",
-              "condition": "@{var=Saisie_des_avenants} == true",
+              "condition": "@{var=saisie_des_avenants} == true",
               "groupingSteps": [
                 {
                   "type": "tmenubar",
