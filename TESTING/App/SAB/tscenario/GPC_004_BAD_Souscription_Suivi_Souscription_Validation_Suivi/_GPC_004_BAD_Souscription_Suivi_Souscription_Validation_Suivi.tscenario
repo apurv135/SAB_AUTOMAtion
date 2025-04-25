@@ -314,9 +314,16 @@ CodeProfession=;
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "Famille=Compte;
+Produit=Compte Chèques;
+Montant=100,00;
+Devise=EUR;
+Compte=0000001ATT1EUR;
+Type_de_reglement=ATTENTE;
+
+",
           "campaign": "",
-          "name": "",
+          "name": "Define the input values",
           "file": ""
         },
         {
@@ -326,8 +333,15 @@ CodeProfession=;
           "application": "SAB",
           "technicalGroup": "SAB",
           "parentDescription": "Subscription of a cheque book",
-          "inputs": {},
-          "outputs": {}
+          "inputs": {
+            "famille": "@{var=Famille}",
+            "numCli": "@{var=Identifiant}",
+            "produit": "@{var=Produit}"
+          },
+          "outputs": {
+            "reference_Retrieved": "Reference_retrieved",
+            "compte_Retrieved": "Compte"
+          }
         }
       ]
     },
@@ -338,9 +352,15 @@ CodeProfession=;
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "Famille=Compte;
+Demande_info=false;
+Refus=false;
+Saisie_des_avenants= false;
+Action_code=Validation souscription;
+
+",
           "campaign": "",
-          "name": "",
+          "name": "Define the input values",
           "file": ""
         },
         {
@@ -350,7 +370,97 @@ CodeProfession=;
           "application": "SAB",
           "technicalGroup": "SAB",
           "parentDescription": "Processing of Souscription of a cheque book",
-          "inputs": {},
+          "inputs": {
+            "action_Code": "@{var=Action_code}",
+            "compteVersement": "@{var=Compte}",
+            "devise": "@{var=Devise}",
+            "famille": "@{var=Famille}",
+            "montant": "@{var=Montant}",
+            "produit": "@{var=Produit}",
+            "reference": "@{var=Reference_retrieved}",
+            "typeReglement": "@{var=Type_de_reglement}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "BAD_Souscription",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Famille=Produits unitaires;
+Produit=Banque à Distance;
+Montant=100,00;
+Devise=EUR;
+Compte=0000001ATT1EUR;
+Type_de_reglement=ATTENTE;
+
+",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "GPC_Sub_Souscription",
+          "stepName": "Creation of Souscription of a cheque book",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Subscription of a cheque book",
+          "inputs": {
+            "compte": "@{var=Compte}",
+            "compte_Retrieved": "@{var=Compte}",
+            "famille": "@{var=Famille}",
+            "nomDeFamille": "@{var=Nom_de_famille}",
+            "numCli": "@{var=Identifiant}",
+            "prenom": "@{var=Prenom}",
+            "produit": "@{var=Produit}"
+          },
+          "outputs": {
+            "reference_Retrieved": "Reference_retrieved",
+            "compte_Retrieved": "Compte"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "BAD_Souscription_Process_Center",
+      "description": "Souscription_Process_Center",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Famille=Compte;
+Demande_info=false;
+Refus=false;
+Saisie_des_avenants= false;
+Action_code=Validation souscription;
+
+",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "GPC_Sub_Souscription_Process_Center",
+          "stepName": "Souscription_Process_Center",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Processing of Souscription of a cheque book",
+          "inputs": {
+            "action_Code": "@{var=Action_code}",
+            "compteVersement": "@{var=Compte}",
+            "devise": "@{var=Devise}",
+            "famille": "@{var=Famille}",
+            "montant": "@{var=Montant}",
+            "produit": "@{var=Produit}",
+            "reference": "@{var=Reference_retrieved}",
+            "typeReglement": "@{var=Type_de_reglement}"
+          },
           "outputs": {}
         }
       ]
@@ -362,9 +472,11 @@ CodeProfession=;
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "Etat=Validée;
+Statut=Dossier Accepté;
+Initiateur=@{var=_userid};",
           "campaign": "",
-          "name": "",
+          "name": "Define the output values",
           "file": ""
         },
         {
@@ -374,7 +486,12 @@ CodeProfession=;
           "application": "SAB",
           "technicalGroup": "SAB",
           "parentDescription": "Validation of a cheque book subscription",
-          "inputs": {},
+          "inputs": {
+            "check_Etat": "@{var=Etat}",
+            "check_Initiateur": "@{var=Initiateur}",
+            "check_Statut": "@{var=Statut}",
+            "numCli": "@{var=Identifiant}"
+          },
           "outputs": {}
         }
       ]
