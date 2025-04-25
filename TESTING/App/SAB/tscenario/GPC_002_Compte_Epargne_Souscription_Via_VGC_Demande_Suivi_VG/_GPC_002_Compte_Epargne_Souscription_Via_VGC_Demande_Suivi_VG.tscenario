@@ -216,10 +216,15 @@ Versement_initial_Devise=EUR;
 Versement_initial_Compte=0000001ATT1EUR;
 Versement_periodique_Type_de_Reglement=REGLEMENT COMPTE A COMPTE;
 Periodicite=Mensuel;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date30after = @{date=after($NewDate, 30)};
+Date_after_30_days = @{date=day($Date30after)};
+MonthPlus1=@{date=month($Date30after)};
 
 
-NumCompte=;
-Characteristique_Retrieved=;",
+NumCompte_Retrieved=;
+Characteristique_Retrieved=;
+Souscription_Reference_Retrieved=;",
           "campaign": "",
           "name": "",
           "file": ""
@@ -231,20 +236,24 @@ Characteristique_Retrieved=;",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
+            "day+30": "@{var=Date_after_30_days}",
             "famille": "@{var=Famille}",
-            "initial_compte": "@{var=Versement_initial_Montant}",
+            "initial_compte": "@{var=Versement_initial_Compte}",
             "initial_devise": "@{var=Versement_initial_Devise}",
             "initial_montant": "@{var=Versement_initial_Montant}",
+            "next_month": "@{var=MonthPlus1}",
             "numCli": "@{var=Num_Client}",
             "periodicity": "@{var=Periodicite}",
             "produit": "@{var=Produit}",
             "submenu": "@{var=SubMenu}",
             "typeProduit": "@{var=Produit}",
-            "type_de_reglement": "@{var=Versement_periodique_Type_de_Reglement}"
+            "type_de_reglement": "@{var=Versement_periodique_Type_de_Reglement}",
+            "year": "@{var=Year}"
           },
           "outputs": {
-            "numCompte": "NumCompte",
-            "characteristique_Retrieved": "Characteristique_Retrieved"
+            "characteristique_Retrieved": "Characteristique_Retrieved",
+            "reference_Retrieved": "Souscription_Reference_Retrieved",
+            "numCompte_Retrieved": "NumCompte_Retrieved"
           }
         }
       ]
@@ -260,6 +269,12 @@ Characteristique_Retrieved=;",
 Refus=false;
 Saisie_des_avenants= false;
 Action_code=Validation souscription;
+CheckEtat=Attente Validation;
+Statut=Dossier initié;
+Demande=Veuillez annuler la demande de chéquier ;
+
+FullName=;
+
 ",
           "campaign": "",
           "name": "Define the input values",
@@ -271,8 +286,32 @@ Action_code=Validation souscription;
           "stepName": "Souscription_Process_Center",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
+          "parentDescription": "This sub-sceanrio is used to process/validates the subscription created for Account.",
+          "inputs": {
+            "action_Code": "@{var=Action_code}",
+            "characteristique": "@{var=Characteristique_Retrieved}",
+            "check_Etat": "@{var=CheckEtat}",
+            "check_Statut": "@{var=Statut}",
+            "compteVersement": "@{var=Versement_initial_Compte}",
+            "dayplus30": "@{var=Date_after_30_days}",
+            "demande": "@{var=Demande}",
+            "demande_info": "true",
+            "devise": "@{var=Versement_initial_Devise}",
+            "famille": "@{var=Famille}",
+            "montant": "@{var=Versement_initial_Montant}",
+            "nextMonth": "@{var=MonthPlus1}",
+            "periodicite": "@{var=Periodicite}",
+            "produit": "@{var=Produit}",
+            "reference": "@{var=Souscription_Reference_Retrieved}",
+            "refus": "false",
+            "saisie_des_avenants": "false",
+            "typeReglement": "@{var=Versement_periodique_Type_de_Reglement}",
+            "type_de_Produit": "@{var=Produit}",
+            "yearplus30": "@{var=Year}"
+          },
+          "outputs": {
+            "fullName_Retrieved": "FullName"
+          }
         }
       ]
     },
@@ -293,10 +332,26 @@ Initiateur=@{var=_userid};",
         {
           "type": "subscenario",
           "name": "GPC_Sub_Suivi_Souscription",
-          "stepName": "New",
+          "stepName": "Suivi Souscription",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "parentDescription": "This subsceanrio is used to verify the subscription details.",
+          "inputs": {
+            "check_Etat": "@{var=Etat}",
+            "check_Initiateur": "@{var=Initiateur}",
+            "check_Statut": "@{var=Statut}",
+            "day": "@{var=Date_after_30_days}",
+            "devise_Versement": "@{var=Versement_initial_Devise}",
+            "montant": "@{var=Versement_initial_Montant}",
+            "month": "@{var=MonthPlus1}",
+            "numCli": "@{var=Identifiant}",
+            "produit": "@{var=Produit}",
+            "reference": "@{var=Souscription_Reference_Retrieved}",
+            "type_de_Reglement": "@{var=Versement_periodique_Type_de_Reglement}",
+            "versement_initial_Compte": "@{var=Versement_initial_Compte}",
+            "versement_periodique_Montant": "@{var=Versement_initial_Montant}",
+            "year": "@{var=Year}"
+          },
           "outputs": {}
         }
       ]
@@ -307,19 +362,50 @@ Initiateur=@{var=_userid};",
       "description": " Vision Globale Client",
       "groupingSteps": [
         {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU GESTION DU POSTE COMMERCIAL -> MENU VISION GLOBALE CLIENT -> GESTION VISION GLOBALE CLIENT -> Vision Globale Client",
+          "name": "Vision Globale Client"
+        },
+        {
+          "type": "sab",
+          "name": "Verify_Data_For_Vision_Global_Client"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "GESTION VISION GLOBALE CLIENT -> MENU VISION GLOBALE CLIENT -> MENU GESTION DU POSTE COMMERCIAL",
+          "name": "Close Menu"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation d'un compte épargne",
+      "description": "Consultation d'un compte épargne",
+      "groupingSteps": [
+        {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "FutureDate=@{var=Date_after_30_days}/@{var=MonthPlus1}/@{var=Year};",
           "campaign": "",
           "name": "",
           "file": ""
         },
         {
           "type": "subscenario",
-          "name": "GPC_Sub_Vision_Globale_Client",
-          "stepName": "New",
+          "name": "GPC_Sub_Consultation_D_Un_Compte_Epargne",
+          "stepName": "Consultation_D_Un_Compte_Epargne",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "compte": "@{var=Versement_initial_Compte}",
+            "devise": "@{var=Versement_initial_Devise}",
+            "libelle": "EN COURS",
+            "mode_Versment": "M",
+            "montant": "@{var=Versement_initial_Montant}",
+            "numCli": "@{var=Identifiant}",
+            "paymentDate": "@{var=FutureDate}"
+          },
           "outputs": {}
         }
       ]
