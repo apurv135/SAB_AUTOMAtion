@@ -36,7 +36,8 @@ The user processes the data depending upon the scenario.",
     "updated_Montant",
     "refus_Avenants",
     "saisie_des_avenants",
-    "refus_Info"
+    "refus_Info",
+    "processing"
   ],
   "results": [],
   "steps": [
@@ -66,12 +67,34 @@ The user processes the data depending upon the scenario.",
                   "name": "GPC_Process_Center"
                 },
                 {
-                  "type": "tsql",
-                  "name": "Check the Table count",
-                  "description": "",
-                  "script": "@{var=nombresReleves} ==1;
+                  "type": "if",
+                  "name": "When processing first time",
+                  "condition": "'@{var=processing}' == 'first'",
+                  "groupingSteps": [
+                    {
+                      "type": "tsql",
+                      "name": "Check the Table count",
+                      "description": "",
+                      "script": "@{var=nombresReleves} ==1;
 @{var=nombreMandataires}==0;
 @{var=referencesExternes}==0;"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "When processing second time",
+                  "condition": "'@{var=processing}' == 'second'",
+                  "groupingSteps": [
+                    {
+                      "type": "tsql",
+                      "name": "Check the Table count",
+                      "description": "",
+                      "script": "@{var=nombresReleves} ==2;
+@{var=nombreMandataires}==1;
+@{var=referencesExternes}==1;"
+                    }
+                  ]
                 }
               ]
             },

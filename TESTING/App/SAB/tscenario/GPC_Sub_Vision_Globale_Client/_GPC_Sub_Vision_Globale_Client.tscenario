@@ -12,17 +12,30 @@ Then reference, compte created is retrived and used in process Center to process
     "initial_compte",
     "type_de_reglement",
     "periodicity",
-    "year",
     "produit",
     "submenu",
     "day+30",
-    "next_month"
+    "next_month",
+    "periodicite",
+    "check_Etat",
+    "check_statut",
+    "code_Releve",
+    "compte_Externe",
+    "nature",
+    "caracteristique",
+    "reference_Externe",
+    "updated_type_de_reglement",
+    "updated_Montant",
+    "updated_Periodicite",
+    "compteVersment",
+    "numCompte",
+    "characteristique_Retrieved",
+    "numCompte_Retrieved"
   ],
   "results": [
     "caracteristique",
     "numCompte",
     "characteristique_Retrieved",
-    "numCompte_Retrieved",
     "reference_Retrieved"
   ],
   "steps": [
@@ -32,6 +45,31 @@ Then reference, compte created is retrived and used in process Center to process
       "campaign": "",
       "name": "",
       "file": ""
+    },
+    {
+      "type": "tjython",
+      "name": "This code will help to get the current month , day and year.",
+      "description": "This code will help to get the current month , day and year.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
     },
     {
       "type": "if",
