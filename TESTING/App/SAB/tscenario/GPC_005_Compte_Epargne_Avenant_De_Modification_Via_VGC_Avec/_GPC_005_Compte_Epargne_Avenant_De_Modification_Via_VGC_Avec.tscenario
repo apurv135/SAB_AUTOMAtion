@@ -1,0 +1,394 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Scenario: GPC_005_ Compte Epargne Avenant De Modification Via VGC Avec REFUS Suivi Souscription consultation via VGC Et ERE (GPC_005_ Savings Account Amendment via VGC with REFUSAL Subscription monitoring consultation via VGC and ERE)
+
+",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Client Creation",
+          "description": "Client Creation of MR type",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+Civilte=MR;
+Nature_Des_Relation=TIERS CLIENT;
+
+Agence=0001;
+Responsable_Commercial=D01;
+Date_dentree_en_relation=@{var=CurrentDate};
+Motif_dentree_en_relation=SPONTANEE;
+
+Nom_de_famille=MICHEL;
+Prenom=DUPON;
+
+Raison_social=@{var=EmptyVar};
+Suite_De_La_Raison_Social=@{var=EmptyVar};
+SIREN=@{var=EmptyVar};
+Sigle_Usuel=@{var=EmptyVar};
+Code_APE=@{var=EmptyVar};
+Code_juridique=@{var=EmptyVar};
+Numero_et_nom_de_la_voie=1233 lavoizine;
+Code_postal=01001;
+Localite= L'ABERGEMENT-CLEMENCIAT;
+Numero_de_registre=@{var=EmptyVar};
+Nom_de_registre=@{var=EmptyVar};
+Langue_de_communication=@{var=EmptyVar};
+
+
+Pays_de_Residence=FR;
+Qualite_de_tiers=PAR;
+Pay_de_naissance=FR;
+Commune_de_naissance=LANFAINS;
+Portable=@{var=EmptyVar};
+Cotation_interne=@{var=EmptyVar};
+
+
+Categorie_De_Tiers=@{var=EmptyVar};
+Capital_Social_Entite=@{var=EmptyVar};
+Devise_Entite=@{var=EmptyVar};
+Identifiant_Dirigeant=@{var=EmptyVar};
+
+Commune_de_naissance=LANFAINS;
+
+
+
+--Telephone
+Indicatif_pays=@{var=EmptyVar};
+Coordonnee=@{var=EmptyVar};
+OptIn=@{var=EmptyVar};
+
+Pays_de_residence=@{var=EmptyVar};
+Cotation_interne=@{var=EmptyVar};
+
+Centre_interet=1;
+Profession=004;
+
+Categorie_de_tiers=@{var=EmptyVar};
+Capital_Social_Entite=@{var=EmptyVar};
+Devise_Entite=@{var=EmptyVar};
+Identifiant_Dirigeant=@{var=EmptyVar};
+
+--Output Variable
+Numero_EtNom_De_La_Voie=;
+Identifiant=;
+NumVoie=;
+CodePostal=;
+CodeProfession=;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Entree_A_Relation_Complete",
+              "stepName": "Creation of MR type of client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create MR type of client.",
+              "inputs": {
+                "agence": "@{var=Agence}",
+                "capitalsocialEntite": "@{var=Capital_Social_Entite}",
+                "centre_interet": "@{var=Centre_interet}",
+                "civilte": "@{var=Civilte}",
+                "codeAPE": "@{var=Code_APE}",
+                "codeJuridique": "@{var=Code_juridique}",
+                "codePostal": "@{var=Code_postal}",
+                "commune_de_naissance": "@{var=Commune_de_naissance}",
+                "cotationInterne": "@{var=Cotation_interne}",
+                "date_dentree_en_relation": "@{var=Date_dentree_en_relation}",
+                "deviseEntite": "@{var=Devise_Entite}",
+                "identifiantDirigeant": "@{var=Identifiant_Dirigeant}",
+                "languedeCommunication": "@{var=Langue_de_communication}",
+                "localite": "@{var=Localite}",
+                "motifdentreeenRelation": "@{var=Motif_dentree_en_relation}",
+                "naturedesRelation": "@{var=Nature_Des_Relation}",
+                "nomDeFamille": "@{var=Nom_de_famille}",
+                "nomDeRegistre": "@{var=Nom_de_registre}",
+                "nsecurite_Social": "@{var=Centre_interet}",
+                "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
+                "numerodeRegistre": "@{var=Nom_de_registre}",
+                "paydeNaissance": "@{var=Pay_de_naissance}",
+                "paysResidence": "@{var=Pays_de_Residence}",
+                "prenom": "@{var=Prenom}",
+                "profession": "@{var=Profession}",
+                "qualiteTiers": "@{var=Qualite_de_tiers}",
+                "raisonSocial": "@{var=Raison_social}",
+                "responsableCommercial": "@{var=Responsable_Commercial}",
+                "sigleUsuel": "@{var=Sigle_Usuel}",
+                "siren": "@{var=SIREN}",
+                "suiteRaisonSocial": "@{var=Suite_De_La_Raison_Social}",
+                "typeIdentifiant": "@{var=EmptyVar}"
+              },
+              "outputs": {
+                "identifiant": "Identifiant"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Souscription of Savings Account",
+      "description": "This section is used to create the subscription of Account by Client",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Famille=Epargne;
+Produit=Compte sur Carnet;
+Montant=100,00;
+Devise=EUR;
+Compte=0000001ATT1EUR;
+Type_de_reglement=ATTENTE;
+
+",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "GPC_Sub_Souscription",
+          "stepName": "Souscription for Savings Account",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to subscribe the Savings account for the client.
+",
+          "inputs": {
+            "compte": "@{var=Compte}",
+            "devise": "@{var=Devise}",
+            "famille": "@{var=Famille}",
+            "montant": "@{var=Montant}",
+            "nomDeFamille": "@{var=Nom_de_famille}",
+            "numCli": "@{var=Identifiant}",
+            "prenom": "@{var=Prenom}",
+            "produit": "@{var=Produit}",
+            "type_de_Reglement": "@{var=Type_de_reglement}"
+          },
+          "outputs": {
+            "reference_Retrieved": "Reference_retrieved",
+            "caracteristique_Retrieved": "Characteristique_retrieved",
+            "compte_Retrieved": "Compte_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Process Center - Validating the Subscription",
+      "description": "This section is used to process/validate the subscription.",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Demande_info=false;
+Refus=false;
+Saisie_des_avenants= false;
+Action_code=Validation souscription;
+Processing=first;
+",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "GPC_Sub_Souscription_Process_Center",
+          "stepName": "Souscription Process Center",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-sceanrio is used to process/validates the subscription created for Account.",
+          "inputs": {
+            "action_Code": "@{var=Action_code}",
+            "compteVersement": "@{var=Compte}",
+            "demande_info": "@{var=Demande_info}",
+            "devise": "@{var=Devise}",
+            "famille": "@{var=Famille}",
+            "montant": "@{var=Montant}",
+            "processing": "@{var=Processing}",
+            "produit": "@{var=Produit}",
+            "reference": "@{var=Reference_retrieved}",
+            "refus": "@{var=Refus}",
+            "saisie_des_avenants": "@{var=Saisie_des_avenants}",
+            "typeReglement": "@{var=Type_de_reglement}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Vision Globale Cleint",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Submenu=Saisie des Avenants;
+Periodicite=Mensuel;
+Etat=En cours de saisie;
+Statut=Initié;
+Compte_versment=410000510CC;
+Updated_montant=20,00;
+Updated_type_de_reglement=REGLEMENT COMPTE A COMPTE;
+Compte_externe=zF38;
+Reference_externe=ANCIEN COMPTE;
+Nature=&nbsp;Représentant légal&nbsp;;
+Code_releve=SWIFT BQ;
+Type_produit=;
+",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "GPC_Sub_Vision_Globale_Client",
+          "stepName": "Vision Globale Client",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-sceanrio is used to amend Savings Account via VGC with REFUSAL",
+          "inputs": {
+            "caracteristique": "@{var=}",
+            "characteristique_Retrieved": "@{var=Characteristique_retrieved}",
+            "check_Etat": "@{var=Etat}",
+            "check_statut": "@{var=Statut}",
+            "code_Releve": "@{var=Code_releve}",
+            "compteVersment": "@{var=Compte_versment}",
+            "compte_Externe": "@{var=Compte_externe}",
+            "famille": "@{var=Famille}",
+            "initial_compte": "@{var=Compte}",
+            "initial_devise": "@{var=Devise}",
+            "initial_montant": "@{var=Montant}",
+            "nature": "@{var=Nature}",
+            "numCli": "@{var=Identifiant}",
+            "numCompte_Retrieved": "@{var=Compte_retrieved}",
+            "periodicite": "@{var=Periodicite}",
+            "reference_Externe": "@{var=Reference_externe}",
+            "submenu": "@{var=Submenu}",
+            "typeProduit": "@{var=Produit}",
+            "type_de_reglement": "@{var=Type_de_reglement}",
+            "updated_Montant": "@{var=Updated_montant}",
+            "updated_Periodicite": "@{var=Periodicite}",
+            "updated_type_de_reglement": "@{var=Updated_type_de_reglement}"
+          },
+          "outputs": {
+            "characteristique_Retrieved": "Capital_Social_Entite",
+            "reference_Retrieved": "Reference_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Process Center - Validating the amended Subscription",
+      "description": "This section is used to process/validate the amendment made in subscription.",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Demande_info=false;
+Refus=false;
+Saisie_des_avenants= false;
+Action_code=Validation souscription;
+Processing=second;
+
+",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "GPC_Sub_Souscription_Process_Center",
+          "stepName": "Souscription Process Center",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-sceanrio is used to process/validates the subscription created for Account.",
+          "inputs": {
+            "action_Code": "@{var=Action_code}",
+            "compteVersement": "@{var=Compte}",
+            "demande_info": "@{var=Demande_info}",
+            "devise": "@{var=Devise}",
+            "famille": "@{var=Famille}",
+            "montant": "@{var=Montant}",
+            "processing": "@{var=Processing}",
+            "produit": "@{var=Produit}",
+            "reference": "@{var=Reference_retrieved}",
+            "refus": "@{var=Refus}",
+            "saisie_des_avenants": "@{var=Saisie_des_avenants}",
+            "typeReglement": "@{var=Type_de_reglement}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}

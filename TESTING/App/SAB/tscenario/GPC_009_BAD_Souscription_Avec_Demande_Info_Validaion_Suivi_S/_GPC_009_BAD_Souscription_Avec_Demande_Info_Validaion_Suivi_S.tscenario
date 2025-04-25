@@ -2,33 +2,31 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Sceanrio: GPC_009_ BAD Souscription Avec demande Info Validaion Suivi Soucription (BAD Subscription With request Info Validation Monitoring Subscription)",
   "versionNumber": 2,
   "steps": [
     {
       "type": "tswitch",
       "channel": "SAB",
       "profile": "officer",
-      "name": "Login into SAB application"
+      "name": "Login to SAB Appplication"
     },
     {
       "type": "section",
       "name": "Prerequisite",
-      "description": "This section includes:
-1. Consultation Date Compatable
-2. Creation of Client",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+",
       "groupingSteps": [
         {
           "type": "section",
-          "name": "Consultation Compatible Date",
-          "description": "Updating Date to current date",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
           "groupingSteps": [
             {
               "type": "tsetup",
-              "scenario": "EmptyVar=;
-Day=;
-Month=;
-Year=;
-CurrentDate=;",
+              "scenario": "EmptyVar=;",
               "campaign": "",
               "name": "Define the input values",
               "file": ""
@@ -42,14 +40,20 @@ CurrentDate=;",
               "parentDescription": "This sub scenario will update the date of the env to the system date. 
 It will pull the latest date from unix server  and update the same on SAB env.",
               "inputs": {},
-              "outputs": {}
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
             }
           ]
         },
         {
           "type": "section",
           "name": "Client Creation",
-          "description": "This section is creating account of type MR",
+          "description": "Client Creation of MR type",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -117,7 +121,27 @@ Numero_EtNom_De_La_Voie=;
 Identifiant=;
 NumVoie=;
 CodePostal=;
-CodeProfession=;",
+CodeProfession=;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+",
               "campaign": "",
               "name": "Define the input values",
               "file": ""
@@ -128,7 +152,7 @@ CodeProfession=;",
               "stepName": "Creation of MR type of client",
               "application": "SAB",
               "technicalGroup": "SAB",
-              "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create a new client.",
+              "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create MR type of client.",
               "inputs": {
                 "agence": "@{var=Agence}",
                 "capitalsocialEntite": "@{var=Capital_Social_Entite}",
@@ -150,7 +174,7 @@ CodeProfession=;",
                 "nomDeRegistre": "@{var=Nom_de_registre}",
                 "nsecurite_Social": "@{var=Centre_interet}",
                 "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
-                "numerodeRegistre": "@{var=Numero_de_registre}",
+                "numerodeRegistre": "@{var=Nom_de_registre}",
                 "paydeNaissance": "@{var=Pay_de_naissance}",
                 "paysResidence": "@{var=Pays_de_Residence}",
                 "prenom": "@{var=Prenom}",
@@ -173,17 +197,19 @@ CodeProfession=;",
     },
     {
       "type": "section",
-      "name": "Souscription",
-      "description": "",
+      "name": "Souscription of Savings Account",
+      "description": "This section is used to create the subscription of Account by Client",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Famile=Epargne;
+          "scenario": "Famille=Epargne;
 Produit=Compte sur Carnet;
 Montant=100,00;
 Devise=EUR;
 Compte=0000001ATT1EUR;
-Type_de_Reglement=ATTENTE;",
+Type_de_reglement=ATTENTE;
+
+",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -191,33 +217,39 @@ Type_de_Reglement=ATTENTE;",
         {
           "type": "subscenario",
           "name": "GPC_Sub_Souscription",
-          "stepName": "Souscription",
+          "stepName": "Souscription for Savings Account",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to subscribe the Savings account for the client.
+",
           "inputs": {
             "compte": "@{var=Compte}",
             "devise": "@{var=Devise}",
-            "famille": "@{var=Famile}",
+            "famille": "@{var=Famille}",
             "montant": "@{var=Montant}",
+            "nomDeFamille": "@{var=Nom_de_famille}",
             "numCli": "@{var=Identifiant}",
+            "prenom": "@{var=Prenom}",
             "produit": "@{var=Produit}",
-            "type_de_Reglement": "@{var=Type_de_Reglement}"
+            "type_de_Reglement": "@{var=Type_de_reglement}"
           },
-          "outputs": {}
+          "outputs": {
+            "reference_Retrieved": "Reference_retrieved"
+          }
         }
       ]
     },
     {
       "type": "section",
-      "name": "Process Center",
-      "description": "",
+      "name": "Process Center - Validating the Subscription",
+      "description": "This section is used to process/validate the subscription.",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Famille=Epargne;
-Produit=Compte sur Carnet;
-
-Refus=true;
+          "scenario": "Demande_info=false;
+Refus=false;
+Saisie_des_avenants= false;
+Action_code=Validation souscription;
 
 ",
           "campaign": "",
@@ -227,13 +259,107 @@ Refus=true;
         {
           "type": "subscenario",
           "name": "GPC_Sub_Souscription_Process_Center",
-          "stepName": "New",
+          "stepName": "Souscription Process Center",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This sub-sceanrio is used to process/validates the subscription created for Account.",
           "inputs": {
-            "famille": "@{var=Famile}",
+            "action_Code": "@{var=Action_code}",
+            "compteVersement": "@{var=Compte}",
+            "demande_info": "@{var=Demande_info}",
+            "devise": "@{var=Devise}",
+            "famille": "@{var=Famille}",
+            "montant": "@{var=Montant}",
             "produit": "@{var=Produit}",
-            "refus": "@{var=Refus}"
+            "reference": "@{var=Reference_retrieved}",
+            "refus": "@{var=Refus}",
+            "saisie_des_avenants": "@{var=Saisie_des_avenants}",
+            "typeReglement": "@{var=Type_de_reglement}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Souscription of Savings Account",
+      "description": "This section is used to create the subscription of Account by Client",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Famille=Epargne;
+Produit=Compte sur Carnet;
+Montant=100,00;
+Devise=EUR;
+Compte=0000001ATT1EUR;
+Type_de_reglement=ATTENTE;
+
+",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "GPC_Sub_Souscription",
+          "stepName": "Souscription for Savings Account",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to subscribe the Savings account for the client.
+",
+          "inputs": {
+            "compte": "@{var=Compte}",
+            "devise": "@{var=Devise}",
+            "famille": "@{var=Famille}",
+            "montant": "@{var=Montant}",
+            "nomDeFamille": "@{var=Nom_de_famille}",
+            "numCli": "@{var=Identifiant}",
+            "prenom": "@{var=Prenom}",
+            "produit": "@{var=Produit}",
+            "type_de_Reglement": "@{var=Type_de_reglement}"
+          },
+          "outputs": {
+            "reference_Retrieved": "Reference_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Suivi Souscription",
+      "description": "This section is used to track the subscription details.",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Etat=Validée;
+Statut=Dossier Accepté;
+Initiateur=@{var=_userid};",
+          "campaign": "",
+          "name": "Define the output values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "GPC_Sub_Suivi_Souscription",
+          "stepName": "Suivi Souscription",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to verify the subscription details.",
+          "inputs": {
+            "check_Etat": "@{var=Etat}",
+            "check_Initiateur": "@{var=Initiateur}",
+            "check_Statut": "@{var=Statut}",
+            "day": "@{var=Day}",
+            "devise_Versement": "@{var=Devise}",
+            "montant": "@{var=Montant}",
+            "month": "@{var=Month}",
+            "numCli": "0008986",
+            "produit": "@{var=Produit}",
+            "reference": "000002009-000",
+            "type_de_Reglement": "@{var=Type_de_reglement}",
+            "versement_initial_Compte": "@{var=Compte}",
+            "versement_periodique_Montant": "@{var=Montant}",
+            "year": "@{var=Year}"
           },
           "outputs": {}
         }
