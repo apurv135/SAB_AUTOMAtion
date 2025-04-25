@@ -273,6 +273,8 @@ CheckEtat=Attente Validation;
 Statut=Dossier initié;
 Demande=Veuillez annuler la demande de chéquier ;
 
+FullName=;
+
 ",
           "campaign": "",
           "name": "Define the input values",
@@ -307,7 +309,9 @@ Demande=Veuillez annuler la demande de chéquier ;
             "type_de_Produit": "@{var=Produit}",
             "yearplus30": "@{var=Year}"
           },
-          "outputs": {}
+          "outputs": {
+            "fullName_Retrieved": "FullName"
+          }
         }
       ]
     },
@@ -381,6 +385,13 @@ Initiateur=@{var=_userid};",
       "description": "Consultation d'un compte épargne",
       "groupingSteps": [
         {
+          "type": "tsetup",
+          "scenario": "FutureDate=@{var=Date_after_30_days}/@{var=MonthPlus1}/@{var=Year};",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
           "type": "subscenario",
           "name": "GPC_Sub_Consultation_D_Un_Compte_Epargne",
           "stepName": "Consultation_D_Un_Compte_Epargne",
@@ -392,7 +403,8 @@ Initiateur=@{var=_userid};",
             "libelle": "EN COURS",
             "mode_Versment": "M",
             "montant": "@{var=Versement_initial_Montant}",
-            "numCli": "@{var=Identifiant}"
+            "numCli": "@{var=Identifiant}",
+            "paymentDate": "@{var=FutureDate}"
           },
           "outputs": {}
         }
