@@ -2,6 +2,67 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "GPC_003_Compte_Epargne_Souscription_Avecrefus  (Savings Account Subscription With Refusal)
+
+Prerequisites:
+1. Consultation Compatible Date
+2. Client Creation of MR type
+
+The user opens the menu and submenu (MENU GESTION DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> GESTION SOCLE DU POSTE COMMERCIAL -> Souscription)\t\t
+The user enters the data :\t| Num client |\t| #identifiant |
+The user clicks on the button :\t| Valider |\t|  Valider |
+The user enters the data :\t| Famille |\t| Epargne |
+The user enters the data :\t| Famille |\t| Compte sur Carnet |
+The user stores the data in variables:\t| Famille |\t|  #typeProduit |
+The user clicks on the button :\t| Souscrire |\t|  Souscrire |
+The user clicks on the button :\t| Valider |\t|  Valider |
+The user clicks on the button :\t| Compte principal |\t|  |
+The user stores the data in variables:\t| Numero de compte | Code Produit |\t|    #numCompte         | #caracteristique |
+The user enters the data :\t| Montant | Devise versement| Compte   |  Versement périodique_Type de règlement |\t| 100  | EUR | 0000001ATT2EUR   | ATTENTE |
+The user enters the data :\t| Versement périodique_Montant  | Devsise versement |\t| 100 | EUR |
+The user stores the data in variables:\t| Montant | Devise versement| Compte   |  Versement périodique_Type de règlement |\t| #mntVersementInit  | #deviseVersementInit | #compteVersement   | #typeReglement |
+The user stores the data in variables:\t| Versement périodique_Montant  | Devsise versement |\t| #mntVersementPerio | #deviseVersementP |
+The user clicks on the button :\t| Etape suivante |\t|  Etape suivante |
+The user clicks on the button :\t| Etape suivante |\t|  Etape suivante |
+@SUIVISOUSCRIPTION l'utilisateur vérifie les détails du produit dans l'écran Sytnhèse sous le pavé Résumé et tarification :\t| Type de produit | Référence | Caractéristique | Obligatoire | Souscrit | Tarif initial | Périodicité | Remise % | Date fin remise | Tarif final(Mensuel) |\t| #typeProduit | #numCompte | #caracteristique | | Oui | | | | | |
+The user stores the data in variables:\t|Numero contrat |\t|  #reference |
+The user clicks on the button :\t| Terminer |\t|  Terminer |
+l'utilisateur choisit le menu (Process Center)\t\t
+l'utilisateur choisit le code processus (Création souscription)\t\t
+l'utilisateur choisit le code action (Validation souscription)\t\t
+The user clicks on the button :\t| Raffraichir |\t|   |
+ @ProcessCenter l'utilisateur verouiller la tache dont la référence est (#reference)\t\t
+ @ProcessCenter l'utilisateur coche la tache (#reference)\t\t
+The user clicks on the button :\t| Traiter |\t|  Traiter |
+The user checks the data :\t| Etat | Statut |\t| Attente Validation | Dossier initié |
+The user clicks on the button :\t| Etape suivante |\t|  Etape Suivante |
+The user clicks on the button :\t| Etape suivante |\t|  Etape Suivante |
+The user clicks on the button :\t| refus |\t|  Refus |
+The user enters the data :\t| Num client |\t| Client Douteux |
+The user stores the data in variables:\t| motif |\t|    #motifref         |
+The user clicks on the button :\t| Valider |\t|  Valider |
+The user clicks on the button :\t| Annuler |\t|   |
+The user clicks on the button :\t| fermer |\t|   |
+l'utilisateur choisit le code action (Notification refus)\t\t
+ @ProcessCenter l'utilisateur verouiller la tache dont la référence est (#reference)\t\t
+ @ProcessCenter l'utilisateur coche la tache (#reference)\t\t
+The user clicks on the button :\t| Traiter |\t|  Traiter |
+The user checks the data :\t| motif |\t| #motifref |
+The user clicks on the button :\t| fermer |\t|   |
+The user clicks on the button :\t|  Etape précédente |\t|  Etapa précédente |
+The user clicks on the button :\t| Etape suivante |\t|  Etape Suivante |
+The user clicks on the button :\t| Etape suivante |\t|  Etape Suivante |
+The user clicks on the button :\t| Terminer |\t|  Terminer |
+The user clicks on the button :\t| Annuler |\t|   |
+The user clicks on the button :\t| Quitter |\t|   |
+The user clicks on the button :\t| Fermer |\t|   |
+The user clicks on the button :\t| Fermer |\t|   |
+The user opens the menu and submenu (MENU GESTION DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> GESTION SOCLE DU POSTE COMMERCIAL -> Suivi Souscription)\t\t
+The user enters the data :\t| Num client |\t| #identifiant  |
+The user clicks on the button :\t| Valider |\t|  Valider |
+@SUIVISOUSCRIPTION l'utilisateur séléctionne le produit Compte à vue avec la référence (#reference)\t\t
+The user clicks on the button :\t| Consultation Dossier |\t|  Consultation du dossier |
+The user checks the data :\t| Etat | Initiateur | Statut | Saisie le |\t|  Refusée | $NEANT | DOSSIER REFUSÉ | $NEANT |",
   "versionNumber": 2,
   "steps": [
     {
@@ -178,8 +239,8 @@ CodeProfession=;",
     },
     {
       "type": "section",
-      "name": "Souscription",
-      "description": "",
+      "name": "Souscription Creation",
+      "description": "Souscription Creation",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -198,9 +259,10 @@ Reference_retrieved=;",
         {
           "type": "subscenario",
           "name": "GPC_Sub_Souscription",
-          "stepName": "Souscription",
+          "stepName": "Souscription Creation",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "Souscription Creation",
           "inputs": {
             "compte": "@{var=Compte}",
             "devise": "@{var=Devise}",
@@ -219,7 +281,7 @@ Reference_retrieved=;",
     {
       "type": "section",
       "name": "Process Center",
-      "description": "",
+      "description": "Souscription Validation",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -240,9 +302,10 @@ Refus_info=Client Douteux;
         {
           "type": "subscenario",
           "name": "GPC_Sub_Souscription_Process_Center",
-          "stepName": "New",
+          "stepName": "Souscription Validation",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "Souscription Validation",
           "inputs": {
             "demande_info": "@{var=Demande_info}",
             "famille": "@{var=Famile}",
@@ -259,7 +322,7 @@ Refus_info=Client Douteux;
     {
       "type": "section",
       "name": "Suivi Souscription",
-      "description": "",
+      "description": "Subscription tracking",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -272,10 +335,10 @@ Check_statut=DOSSIER REFUSÉ;",
         {
           "type": "subscenario",
           "name": "GPC_Sub_Suivi_Souscription",
-          "stepName": "Suivi_Souscription",
+          "stepName": "Suivi Souscription",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "Suivi_Souscription",
+          "parentDescription": "Subscription tracking based on reference id",
           "inputs": {
             "check_Etat": "@{var=Check_etat}",
             "check_Initiateur": "@{var=_userid}",
