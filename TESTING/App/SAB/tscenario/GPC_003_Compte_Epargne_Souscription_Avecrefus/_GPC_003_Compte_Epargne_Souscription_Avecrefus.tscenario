@@ -188,7 +188,9 @@ Produit=Compte sur Carnet;
 Montant=100,00;
 Devise=EUR;
 Compte=0000001ATT1EUR;
-Type_de_Reglement=ATTENTE;",
+Type_de_Reglement=ATTENTE;
+
+Reference_retrieved=;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -208,7 +210,9 @@ Type_de_Reglement=ATTENTE;",
             "produit": "@{var=Produit}",
             "type_de_Reglement": "@{var=Type_de_Reglement}"
           },
-          "outputs": {}
+          "outputs": {
+            "reference_Retrieved": "Reference_retrieved"
+          }
         }
       ]
     },
@@ -223,6 +227,10 @@ Type_de_Reglement=ATTENTE;",
 Produit=Compte sur Carnet;
 
 Refus=true;
+Demande_info=false;
+Saisie_des_avenants=false;
+
+Refus_info=Client Douteux;
 
 ",
           "campaign": "",
@@ -236,9 +244,13 @@ Refus=true;
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
+            "demande_info": "@{var=Demande_info}",
             "famille": "@{var=Famile}",
             "produit": "@{var=Produit}",
-            "refus": "@{var=Refus}"
+            "reference": "@{var=Reference_retrieved}",
+            "refus": "@{var=Refus}",
+            "refus_Info": "@{var=Refus_info}",
+            "saisie_des_avenants": "@{var=Saisie_des_avenants}"
           },
           "outputs": {}
         }
@@ -251,7 +263,8 @@ Refus=true;
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "Check_etat=Refusée;
+Check_statut=DOSSIER REFUSÉ;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -264,8 +277,20 @@ Refus=true;
           "technicalGroup": "SAB",
           "parentDescription": "Suivi_Souscription",
           "inputs": {
+            "check_Etat": "@{var=Check_etat}",
+            "check_Initiateur": "@{var=_userid}",
+            "check_Statut": "@{var=Check_statut}",
+            "day": "@{var=Day}",
+            "devise_Versement": "@{var=Devise}",
+            "montant": "@{var=Montant}",
+            "month": "@{var=Month}",
             "numCli": "@{var=Identifiant}",
-            "produit": "@{var=Produit}"
+            "produit": "@{var=Produit}",
+            "reference": "@{var=Reference_retrieved}",
+            "type_de_Reglement": "@{var=Type_de_Reglement}",
+            "versement_initial_Compte": "@{var=Compte}",
+            "versement_periodique_Montant": "@{var=Montant}",
+            "year": "@{var=Year}"
           },
           "outputs": {}
         }
