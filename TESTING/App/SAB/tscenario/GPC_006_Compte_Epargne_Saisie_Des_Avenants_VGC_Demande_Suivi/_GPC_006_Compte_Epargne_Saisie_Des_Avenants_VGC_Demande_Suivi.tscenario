@@ -346,19 +346,91 @@ CodeProfession=;
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "Famille=Epargne;
+Produit=Compte sur Carnet;
+Montant=100,00;
+Devise=EUR;
+Compte=0000001ATT1EUR;
+Type_de_reglement=ATTENTE;
+
+Compte_Retrieved=;
+Characterstique_Retrieved=;
+Reference_Retrieved=;",
           "campaign": "",
-          "name": "",
+          "name": "Define the Input variables.",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "GPC_Sub_Souscription",
-          "stepName": "Souscription",
+          "stepName": "Souscription for Savings Account",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
+          "parentDescription": "This sub-scenario is used to subscribe the Savings account for the client.
+",
+          "inputs": {
+            "compte": "@{var=Compte}",
+            "devise": "@{var=Devise}",
+            "famille": "@{var=Famille}",
+            "montant": "@{var=Montant}",
+            "nomDeFamille": "@{var=Nom_de_famille}",
+            "numCli": "@{var=Identifiant}",
+            "prenom": "@{var=Prenom}",
+            "produit": "@{var=Produit}",
+            "type_de_Reglement": "@{var=Type_de_reglement}"
+          },
+          "outputs": {
+            "caracteristique_Retrieved": "Characteristique_Retrieved",
+            "compte_Retrieved": "Compte_Retrieved",
+            "reference_Retrieved": "Reference_Retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Process Center - Validating the Subscription",
+      "description": "This section is used to process/validate the subscription.",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Demande_info=false;
+Refus=false;
+Saisie_des_avenants= false;
+Action_code=Validation souscription;
+
+
+FullName_Retrieved=;
+
+",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "GPC_Sub_Souscription_Process_Center",
+          "stepName": "Souscription Process Center",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-sceanrio is used to process/validates the subscription created for Account.",
+          "inputs": {
+            "action_Code": "@{var=Action_code}",
+            "compteVersement": "@{var=Compte}",
+            "demande_info": "@{var=Demande_info}",
+            "devise": "@{var=Devise}",
+            "famille": "@{var=Famille}",
+            "montant": "@{var=Montant}",
+            "processing": "first",
+            "produit": "@{var=Produit}",
+            "reference": "@{var=Reference_Retrieved}",
+            "refus": "@{var=Refus}",
+            "saisie_des_avenants": "@{var=Saisie_des_avenants}",
+            "typeReglement": "@{var=Type_de_reglement}"
+          },
+          "outputs": {
+            "fullName_Retrieved": "FullName_Retrieved"
+          }
         }
       ]
     },
@@ -369,65 +441,117 @@ CodeProfession=;
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "Num_Client=@{var=Identifiant};
+SubMenu=Saisie des Avenants;
+Produit=Compte sur Carnet;
+Famille=Epargne;
+Updated_type_de_reglement=REGLEMENT COMPTE A COMPTE;
+Periodicite=Semestriel;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date30after = @{date=after($NewDate, 30)};
+Date_after_30_days = @{date=day($Date30after)};
+MonthPlus1=@{date=month($Date30after)};
+Code_Releve=PAP MENSUEL;
+
+
+Etat=En cours de saisie;
+Statut=Initié;
+Code_releve=SWIFT BQ;
+Compte_versment=0000001ATT1EUR;
+
+
+Updated_Characterstique_Retrieved=;
+Updated_Reference_Retrieved=;
+
+
+
+",
           "campaign": "",
-          "name": "",
+          "name": "Define the Input variables.",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "GPC_Sub_Vision_Globale_Client",
-          "stepName": "New",
+          "stepName": "Vision_Globale_Client",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
+          "inputs": {
+            "characteristique_Retrieved": "@{var=Characteristique_Retrieved}",
+            "check_Etat": "@{var=Etat}",
+            "check_statut": "@{var=Statut}",
+            "code_Releve": "@{var=Code_Releve}",
+            "compteVersment": "@{var=Compte_versment}",
+            "day+30": "@{var=Date_after_30_days}",
+            "famille": "@{var=Famille}",
+            "initial_compte": "@{var=Compte}",
+            "initial_devise": "@{var=Devise}",
+            "initial_montant": "@{var=Montant}",
+            "next_month": "@{var=MonthPlus1}",
+            "numCli": "@{var=Num_Client}",
+            "numCompte_Retrieved": "@{var=Compte_Retrieved}",
+            "periodicite": "@{var=Periodicite}",
+            "produit": "@{var=Produit}",
+            "submenu": "@{var=SubMenu}",
+            "typeProduit": "@{var=Produit}",
+            "type_de_reglement": "@{var=Type_de_reglement}",
+            "updated_Periodicite": "@{var=Periodicite}",
+            "updated_type_de_reglement": "@{var=Updated_type_de_reglement}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {
+            "numCompte_Retrieved": "NumCompte_Retrieved",
+            "characteristique_Retrieved": "Updated_Characterstique_Retrieved",
+            "reference_Retrieved": "Updated_Reference_Retrieved"
+          }
         }
       ]
     },
     {
       "type": "section",
-      "name": "Souscription_Process_Center",
-      "description": "Souscription_Process_Center",
+      "name": "Process Center - Validating the Subscription",
+      "description": "This section is used to process/validate the subscription.",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "Demande_info=true;
+Refus=false;
+Saisie_des_avenants= false;
+Action_code=Validation souscription;
+Demande=Veuillez annuler la demande de chéquier ;
+
+
+
+",
           "campaign": "",
-          "name": "",
+          "name": "Define the input values",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "GPC_Sub_Souscription_Process_Center",
-          "stepName": "Souscription_Process_Center",
+          "stepName": "Souscription Process Center",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Suivi Souscription",
-      "description": "Suivi Souscription",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "GPC_Sub_Suivi_Souscription",
-          "stepName": "New",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
+          "parentDescription": "This sub-sceanrio is used to process/validates the subscription created for Account.",
+          "inputs": {
+            "action_Code": "@{var=Action_code}",
+            "compteVersement": "@{var=Compte}",
+            "demande": "@{var=Demande}",
+            "demande_info": "@{var=Demande_info}",
+            "devise": "@{var=Devise}",
+            "famille": "@{var=Famille}",
+            "montant": "@{var=Montant}",
+            "produit": "@{var=Produit}",
+            "reference": "@{var=Updated_Reference_Retrieved}",
+            "refus": "@{var=Refus}",
+            "saisie_des_avenants": "@{var=Saisie_des_avenants}",
+            "typeReglement": "@{var=Type_de_reglement}",
+            "type_de_Produit": "@{var=Produit}"
+          },
+          "outputs": {
+            "fullName_Retrieved": "FullName_Retrieved"
+          }
         }
       ]
     }
