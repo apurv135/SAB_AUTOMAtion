@@ -197,19 +197,20 @@ CodeProfession=;
     },
     {
       "type": "section",
-      "name": "Souscription of Savings Account",
-      "description": "This section is used to create the subscription of Account by Client",
+      "name": "Souscription of Compte Chèques (Checking Account)",
+      "description": "This section is used to create the subscription of Compte Chèques for a Client",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Famille=Epargne;
-Produit=Compte sur Carnet;
-Montant=100,00;
-Devise=EUR;
-Compte=0000001ATT1EUR;
-Type_de_reglement=ATTENTE;
+          "scenario": "Famille=Compte;
+Produit=Compte Chèques;
+Check_type_produit=Compte à Vue;
 
-",
+
+--Output Variables
+Reference_retrieved=;
+Compte_retrieved=;
+Characteristique_retrieved=;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -217,24 +218,23 @@ Type_de_reglement=ATTENTE;
         {
           "type": "subscenario",
           "name": "GPC_Sub_Souscription",
-          "stepName": "Souscription for Savings Account",
+          "stepName": "Souscription for Compte Chèques",
           "application": "SAB",
           "technicalGroup": "SAB",
           "parentDescription": "This sub-scenario is used to subscribe the Savings account for the client.
 ",
           "inputs": {
-            "compte": "@{var=Compte}",
-            "devise": "@{var=Devise}",
+            "check_type_Produit": "@{var=Check_type_produit}",
             "famille": "@{var=Famille}",
-            "montant": "@{var=Montant}",
             "nomDeFamille": "@{var=Nom_de_famille}",
             "numCli": "@{var=Identifiant}",
             "prenom": "@{var=Prenom}",
-            "produit": "@{var=Produit}",
-            "type_de_Reglement": "@{var=Type_de_reglement}"
+            "produit": "@{var=Produit}"
           },
           "outputs": {
-            "reference_Retrieved": "Reference_retrieved"
+            "reference_Retrieved": "Reference_retrieved",
+            "compte_Retrieved": "Compte_retrieved",
+            "caracteristique_Retrieved": "Characteristique_retrieved"
           }
         }
       ]
@@ -246,10 +246,10 @@ Type_de_reglement=ATTENTE;
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Demande_info=false;
-Refus=false;
-Saisie_des_avenants= false;
-Action_code=Validation souscription;
+          "scenario": "Action_code=Validation souscription;
+
+
+FullName_Retrieved=;
 
 ",
           "campaign": "",
@@ -265,34 +265,31 @@ Action_code=Validation souscription;
           "parentDescription": "This sub-sceanrio is used to process/validates the subscription created for Account.",
           "inputs": {
             "action_Code": "@{var=Action_code}",
-            "compteVersement": "@{var=Compte}",
-            "demande_info": "@{var=Demande_info}",
-            "devise": "@{var=Devise}",
+            "characteristique": "@{var=Characteristique_retrieved}",
+            "compte_Retrieved": "@{var=Compte_retrieved}",
             "famille": "@{var=Famille}",
-            "montant": "@{var=Montant}",
             "produit": "@{var=Produit}",
             "reference": "@{var=Reference_retrieved}",
-            "refus": "@{var=Refus}",
-            "saisie_des_avenants": "@{var=Saisie_des_avenants}",
-            "typeReglement": "@{var=Type_de_reglement}"
+            "type_de_Produit": "@{var=Check_type_produit}"
           },
-          "outputs": {}
+          "outputs": {
+            "fullName_Retrieved": "FullName_Retrieved"
+          }
         }
       ]
     },
     {
       "type": "section",
-      "name": "Souscription of Savings Account",
-      "description": "This section is used to create the subscription of Account by Client",
+      "name": "Souscription of Banque à Distance (Remote Banking)",
+      "description": "This section is used to create the subscription for Remote Banking",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Famille=Epargne;
-Produit=Compte sur Carnet;
-Montant=100,00;
-Devise=EUR;
-Compte=0000001ATT1EUR;
-Type_de_reglement=ATTENTE;
+          "scenario": "Famille=Produits unitaires;
+Produit=Banque à Distance;
+Caracteristique_2=VIREMENT INTERNE;
+Caracteristique_3=BANQUE A DISTANCE;
+
 
 ",
           "campaign": "",
@@ -308,15 +305,14 @@ Type_de_reglement=ATTENTE;
           "parentDescription": "This sub-scenario is used to subscribe the Savings account for the client.
 ",
           "inputs": {
-            "compte": "@{var=Compte}",
-            "devise": "@{var=Devise}",
+            "caracteristique_2": "@{var=Caracteristique_2}",
+            "caracteristique_3": "@{var=Caracteristique_3}",
+            "compte_Retrieved": "@{var=Compte_retrieved}",
             "famille": "@{var=Famille}",
-            "montant": "@{var=Montant}",
             "nomDeFamille": "@{var=Nom_de_famille}",
             "numCli": "@{var=Identifiant}",
             "prenom": "@{var=Prenom}",
-            "produit": "@{var=Produit}",
-            "type_de_Reglement": "@{var=Type_de_reglement}"
+            "produit": "@{var=Produit}"
           },
           "outputs": {
             "reference_Retrieved": "Reference_retrieved"
@@ -331,9 +327,10 @@ Type_de_reglement=ATTENTE;
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Etat=Validée;
-Statut=Dossier Accepté;
-Initiateur=@{var=_userid};",
+          "scenario": "Etat=Attente Validation;
+Statut=Dossier initié;
+Produit=Compte Chèques;
+Internal_Transfer=true;",
           "campaign": "",
           "name": "Define the output values",
           "file": ""
@@ -347,19 +344,91 @@ Initiateur=@{var=_userid};",
           "parentDescription": "This subsceanrio is used to verify the subscription details.",
           "inputs": {
             "check_Etat": "@{var=Etat}",
-            "check_Initiateur": "@{var=Initiateur}",
             "check_Statut": "@{var=Statut}",
-            "day": "@{var=Day}",
-            "devise_Versement": "@{var=Devise}",
-            "montant": "@{var=Montant}",
-            "month": "@{var=Month}",
-            "numCli": "0008986",
+            "internal_Transfer": "@{var=Internal_Transfer}",
+            "numCli": "@{var=Identifiant}",
             "produit": "@{var=Produit}",
-            "reference": "000002009-000",
-            "type_de_Reglement": "@{var=Type_de_reglement}",
-            "versement_initial_Compte": "@{var=Compte}",
-            "versement_periodique_Montant": "@{var=Montant}",
-            "year": "@{var=Year}"
+            "reference": "@{var=Reference_retrieved}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Process Center - Validating the Subscription with Demande Info",
+      "description": "This section is used to process/validate the subscription.",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action_code=Validation souscription;
+Famille=Produits unitaires;
+Produit=Banque à Distance;
+Demande_info=true;
+Demande=Autorisation de découvert à revoir à la baisse;
+Texte=Veuillez passer par toutes les étapes en commençant par l'étape;
+Suite_texte=Banque à Distance;
+Action_code2=Demande d'informations;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "GPC_Sub_Souscription_Process_Center",
+          "stepName": "Souscription Process Center",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-sceanrio is used to process/validates the subscription created for Account.",
+          "inputs": {
+            "action_Code": "@{var=Action_code}",
+            "action_Code2": "@{var=Action_code2}",
+            "caracteristique2": "@{var=Caracteristique_2}",
+            "caracteristique3": "@{var=Caracteristique_3}",
+            "characteristique": "@{var=Characteristique_retrieved}",
+            "compte_Retrieved": "@{var=Compte_retrieved}",
+            "demande": "@{var=Demande}",
+            "demande_info": "@{var=Demande_info}",
+            "famille": "@{var=Famille}",
+            "produit": "@{var=Produit}",
+            "reference": "@{var=Reference_retrieved}",
+            "suite_Texte": "@{var=Suite_texte}",
+            "texte": "@{var=Texte}",
+            "type_de_Produit": "@{var=Produit}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Suivi Souscription",
+      "description": "This section is used to track the subscription details.",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Etat=Validée;
+Statut=Dossier Accepté;
+Initiateur=@{var=_userid};
+Internal_Transfer=false;",
+          "campaign": "",
+          "name": "Define the output values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "GPC_Sub_Suivi_Souscription",
+          "stepName": "Suivi Souscription",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to verify the subscription details.",
+          "inputs": {
+            "check_Etat": "@{var=Etat}",
+            "check_Statut": "@{var=Statut}",
+            "internal_Transfer": "@{var=Internal_Transfer}",
+            "numCli": "@{var=Identifiant}",
+            "produit": "@{var=Produit}",
+            "reference": "@{var=Reference_retrieved}"
           },
           "outputs": {}
         }

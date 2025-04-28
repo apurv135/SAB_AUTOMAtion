@@ -8,7 +8,6 @@ The user processes the data depending upon the scenario.",
   "versionNumber": 2,
   "parameters": [
     "action_Code",
-    "checkbox",
     "compteVersement",
     "devise",
     "montant",
@@ -16,8 +15,6 @@ The user processes the data depending upon the scenario.",
     "typeReglement",
     "characteristique",
     "type_de_Produit",
-    "characteristique1",
-    "characteristique2",
     "demande",
     "action_Code2",
     "check_Etat",
@@ -30,7 +27,6 @@ The user processes the data depending upon the scenario.",
     "periodicite",
     "famille",
     "produit",
-    "reference_Retrieved",
     "suite_Texte",
     "texte",
     "updated_Montant",
@@ -40,10 +36,14 @@ The user processes the data depending upon the scenario.",
     "processing",
     "nombresReleves",
     "refus_Info",
-    "nextMonth"
+    "nextMonth",
+    "compte_Retrieved",
+    "caracteristique3",
+    "caracteristique2"
   ],
   "results": [
-    "fullName_Retrieved"
+    "fullName_Retrieved",
+    "reference_Retrieved"
   ],
   "steps": [
     {
@@ -81,29 +81,16 @@ The user processes the data depending upon the scenario.",
                       "name": "Check the Table count",
                       "description": "",
                       "script": "@{var=nombresReleves} ==1;
-						@{var=nombreMandataires}==0;
-						@{var=referencesExternes}==0;"
+\t\t\t\t\t\t@{var=nombreMandataires}==0;
+\t\t\t\t\t\t@{var=referencesExternes}==0;"
                     }
                   ]
                 },
                 {
-                  "type": "if",
-                  "name": "When processing second time",
-                  "condition": "'@{var=processing}' == 'second'",
-                  "groupingSteps": [
-                    {
-                      "type": "tsql",
-                      "name": "Check the Table count",
-                      "description": "",
-                      "script": "@{var=nombresReleves} ==2;
-						@{var=nombreMandataires}==1;
-						@{var=referencesExternes}==1;"
-                    }
-                  ],
                   "type": "tsql",
                   "name": "Check the Table count",
                   "description": "",
-                  "script": "@{var=nombresReleves} ==1;"
+                  "script": "assert '@{var=nombresReleves}' =='1';"
                 }
               ]
             },
@@ -250,6 +237,16 @@ The user processes the data depending upon the scenario.",
                 {
                   "type": "sab",
                   "name": "Process_Center_Subscription_Validation_Monitoring_With_Reqin"
+                },
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Process Center",
+                  "name": ""
+                },
+                {
+                  "type": "sab",
+                  "name": "Process_Center_9th_Second_Part"
                 }
               ]
             }

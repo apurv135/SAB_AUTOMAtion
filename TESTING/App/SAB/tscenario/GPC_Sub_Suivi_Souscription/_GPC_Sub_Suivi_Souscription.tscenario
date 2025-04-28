@@ -19,7 +19,8 @@ We have checked for different type of Product as follows:
     "reference",
     "month",
     "year",
-    "produit"
+    "produit",
+    "internal_Transfer"
   ],
   "results": [],
   "steps": [
@@ -45,7 +46,7 @@ if __name__ == \"__main__\":
     {
       "type": "if",
       "name": "When Produit is Compte Chèques",
-      "condition": "'@{var=produit}' == 'Compte Chèques'",
+      "condition": "'@{var=produit}' == 'Compte Chèques' && '@{var=internal_Transfer}'==true",
       "groupingSteps": [
         {
           "type": "tmenubar",
@@ -56,6 +57,29 @@ if __name__ == \"__main__\":
         {
           "type": "sab",
           "name": "Suivi_Souscription1"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "GESTION SOCLE DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> MENU GESTION DU POSTE COMMERCIAL",
+          "name": ""
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Produit is Compte Chèques and Internal Transfer is not selected",
+      "condition": "'@{var=produit}' == 'Compte Chèques' && '@{var=internal_Transfer}'==false",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU GESTION DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> GESTION SOCLE DU POSTE COMMERCIAL -> Suivi Souscription",
+          "name": "Suivi Souscription"
+        },
+        {
+          "type": "sab",
+          "name": "Suivi_Souscription11"
         },
         {
           "type": "tmenubar",
