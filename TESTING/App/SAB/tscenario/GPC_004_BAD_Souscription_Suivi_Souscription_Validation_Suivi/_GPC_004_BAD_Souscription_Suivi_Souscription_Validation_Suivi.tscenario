@@ -310,7 +310,7 @@ CodeProfession=;
     {
       "type": "section",
       "name": "Souscription",
-      "description": "",
+      "description": "To subscribe a product of a particular family.",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -320,6 +320,8 @@ Montant=100,00;
 Devise=EUR;
 Compte=0000001ATT1EUR;
 Type_de_reglement=ATTENTE;
+Check_type_produit=Compte à Vue;
+ 
 
 ",
           "campaign": "",
@@ -334,6 +336,7 @@ Type_de_reglement=ATTENTE;
           "technicalGroup": "SAB",
           "parentDescription": "Subscription of a cheque book",
           "inputs": {
+            "check_type_Produit": "@{var=Check_type_produit}",
             "famille": "@{var=Famille}",
             "numCli": "@{var=Identifiant}",
             "produit": "@{var=Produit}"
@@ -357,7 +360,8 @@ Demande_info=false;
 Refus=false;
 Saisie_des_avenants= false;
 Action_code=Validation souscription;
-
+Compte_Retrieved=;
+FullName_Retrieved=;
 ",
           "campaign": "",
           "name": "Define the input values",
@@ -373,21 +377,26 @@ Action_code=Validation souscription;
           "inputs": {
             "action_Code": "@{var=Action_code}",
             "compteVersement": "@{var=Compte}",
+            "compte_Retrieved": "@{var=Compte}",
             "devise": "@{var=Devise}",
             "famille": "@{var=Famille}",
             "montant": "@{var=Montant}",
             "produit": "@{var=Produit}",
             "reference": "@{var=Reference_retrieved}",
-            "typeReglement": "@{var=Type_de_reglement}"
+            "typeReglement": "@{var=Type_de_reglement}",
+            "type_de_Produit": "@{var=Check_type_produit}"
           },
-          "outputs": {}
+          "outputs": {
+            "fullName_Retrieved": "FullName_Retrieved",
+            "compte_Retrieved": "Compte_Retrieved"
+          }
         }
       ]
     },
     {
       "type": "section",
       "name": "BAD_Souscription",
-      "description": "",
+      "description": "To subscribe an invalid product",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -395,9 +404,11 @@ Action_code=Validation souscription;
 Produit=Banque à Distance;
 Montant=100,00;
 Devise=EUR;
-Compte=0000001ATT1EUR;
 Type_de_reglement=ATTENTE;
+Fullname=@{var=Compte_Retrieved} Monsieur @{var=Nom_de_famille} @{var=Prenom};
 
+--output variables
+Reference2_Retrieved=;
 ",
           "campaign": "",
           "name": "Define the input values",
@@ -414,14 +425,15 @@ Type_de_reglement=ATTENTE;
             "compte": "@{var=Compte}",
             "compte_Retrieved": "@{var=Compte}",
             "famille": "@{var=Famille}",
+            "fullName": "@{var=Fullname}",
             "nomDeFamille": "@{var=Nom_de_famille}",
             "numCli": "@{var=Identifiant}",
             "prenom": "@{var=Prenom}",
             "produit": "@{var=Produit}"
           },
           "outputs": {
-            "reference_Retrieved": "Reference_retrieved",
-            "compte_Retrieved": "Compte"
+            "compte_Retrieved": "Compte",
+            "reference_Retrieved": "Reference2_Retrieved"
           }
         }
       ]
@@ -433,11 +445,13 @@ Type_de_reglement=ATTENTE;
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Famille=Compte;
+          "scenario": "Famille=Produits unitaires;
+Produit=Banque à Distance;
 Demande_info=false;
 Refus=false;
 Saisie_des_avenants= false;
 Action_code=Validation souscription;
+
 
 ",
           "campaign": "",
@@ -454,11 +468,13 @@ Action_code=Validation souscription;
           "inputs": {
             "action_Code": "@{var=Action_code}",
             "compteVersement": "@{var=Compte}",
+            "demande_info": "@{var=Demande_info}",
             "devise": "@{var=Devise}",
             "famille": "@{var=Famille}",
             "montant": "@{var=Montant}",
             "produit": "@{var=Produit}",
-            "reference": "@{var=Reference_retrieved}",
+            "reference": "@{var=Reference2_Retrieved}",
+            "reference_Retrieved": "@{var=Reference2_Retrieved}",
             "typeReglement": "@{var=Type_de_reglement}"
           },
           "outputs": {}
@@ -468,13 +484,14 @@ Action_code=Validation souscription;
     {
       "type": "section",
       "name": "Suivi Souscription",
-      "description": "Suivi Souscription",
+      "description": "Subscription Monitoring",
       "groupingSteps": [
         {
           "type": "tsetup",
           "scenario": "Etat=Validée;
 Statut=Dossier Accepté;
-Initiateur=@{var=_userid};",
+Initiateur=@{var=_userid};
+Produit=Compte sur Carnet;",
           "campaign": "",
           "name": "Define the output values",
           "file": ""
@@ -490,7 +507,14 @@ Initiateur=@{var=_userid};",
             "check_Etat": "@{var=Etat}",
             "check_Initiateur": "@{var=Initiateur}",
             "check_Statut": "@{var=Statut}",
-            "numCli": "@{var=Identifiant}"
+            "day": "@{var=Day}",
+            "montant": "@{var=Montant}",
+            "month": "@{var=Month}",
+            "numCli": "@{var=Identifiant}",
+            "produit": "@{var=Produit}",
+            "reference": "@{var=Reference_retrieved}",
+            "type_de_Reglement": "@{var=Type_de_reglement}",
+            "year": "@{var=Year}"
           },
           "outputs": {}
         }
