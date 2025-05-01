@@ -3,7 +3,7 @@
   "timeBased": false,
   "dataDriven": false,
   "description": "Scenario Details 
-GPC_002_Compte_epargne_Souscription_via_VGC_Demande_information_Suivi_souscription_consultationviaVGC_ERE
+GPC_002_Compte_epargne_Souscription_via_VGC_Demande_information_Suivi_souscription_consultationviaVGC_ERE (GPC_002 Savings account Subscription via VGC Request information Subscription monitoring consultation via VGC ERE)
 
 Savings_account_Subscription_via_VGC_Request_information_Subscription_monitoring_consultation_via_VGC_ERE
 
@@ -226,15 +226,16 @@ NumCompte_Retrieved=;
 Characteristique_Retrieved=;
 Souscription_Reference_Retrieved=;",
           "campaign": "",
-          "name": "",
+          "name": "Define the input values",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "GPC_Sub_Vision_Globale_Client",
-          "stepName": "New",
+          "stepName": "Vision Globale Client",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "Subscription for Saving Account via 'Souscription/Opération/Demande' menu --> 'Souscription produits' submenu under Vision Globale Client",
           "inputs": {
             "day+30": "@{var=Date_after_30_days}",
             "famille": "@{var=Famille}",
@@ -358,8 +359,8 @@ Initiateur=@{var=_userid};",
     },
     {
       "type": "section",
-      "name": " Vision Globale Client",
-      "description": " Vision Globale Client",
+      "name": "Vision Globale Client",
+      "description": "Vision Globale Client",
       "groupingSteps": [
         {
           "type": "tmenubar",
@@ -386,7 +387,10 @@ Initiateur=@{var=_userid};",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "FutureDate=@{var=Date_after_30_days}/@{var=MonthPlus1}/@{var=Year};",
+          "scenario": "FutureDate=@{var=Date_after_30_days}/@{var=MonthPlus1}/@{var=Year};
+
+Libelle=EN COURS;
+Mode_versment=M;",
           "campaign": "",
           "name": "",
           "file": ""
@@ -397,11 +401,12 @@ Initiateur=@{var=_userid};",
           "stepName": "Consultation_D_Un_Compte_Epargne",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to consult the saving account",
           "inputs": {
             "compte": "@{var=Versement_initial_Compte}",
             "devise": "@{var=Versement_initial_Devise}",
-            "libelle": "EN COURS",
-            "mode_Versment": "M",
+            "libelle": "@{var=Libelle}",
+            "mode_Versment": "@{var=Mode_versment}",
             "montant": "@{var=Versement_initial_Montant}",
             "numCli": "@{var=Identifiant}",
             "paymentDate": "@{var=FutureDate}"
