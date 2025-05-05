@@ -327,7 +327,8 @@ FullName=;
           "type": "tsetup",
           "scenario": "Etat=Validée;
 Statut=Dossier Accepté;
-Initiateur=@{var=_userid};",
+Initiateur=@{var=_userid};
+Internal_transfer=false;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -345,6 +346,7 @@ Initiateur=@{var=_userid};",
             "check_Statut": "@{var=Statut}",
             "day": "@{var=Date_after_30_days}",
             "devise_Versement": "@{var=Versement_initial_Devise}",
+            "internal_Transfer": "@{var=Internal_transfer}",
             "montant": "@{var=Versement_initial_Montant}",
             "month": "@{var=MonthPlus1}",
             "numCli": "@{var=Identifiant}",
@@ -364,6 +366,13 @@ Initiateur=@{var=_userid};",
       "name": "Vision Globale Client",
       "description": "Vision Globale Client",
       "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Check_dossier=@{var=NumCompte_Retrieved} Monsieur @{var=Nom_de_famille} @{var=Prenom};",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
         {
           "type": "tmenubar",
           "menu": "sab",
@@ -405,7 +414,7 @@ Mode_versment=M;",
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario is used to consult the saving account",
           "inputs": {
-            "compte": "@{var=Versement_initial_Compte}",
+            "compte": "@{var=NumCompte_Retrieved}",
             "devise": "@{var=Versement_initial_Devise}",
             "libelle": "@{var=Libelle}",
             "mode_Versment": "@{var=Mode_versment}",
