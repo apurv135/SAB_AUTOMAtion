@@ -189,8 +189,26 @@ assert '@{var=ZMDTG2A0_DB}' == '1';"
               "timeout": 5
             },
             {
-              "type": "sab",
-              "name": "Saisie_Des_Ordres_EUP_A0V_02"
+              "type": "if",
+              "name": "If reject is not present (accept)",
+              "condition": "@{var=reject} =='undefined'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_Des_Ordres_EUP_A0V_Accept"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "If reject is true",
+              "condition": "@{var=reject} ==true",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_Des_Ordres_EUP_A0V_Reject"
+                }
+              ]
             }
           ]
         },
