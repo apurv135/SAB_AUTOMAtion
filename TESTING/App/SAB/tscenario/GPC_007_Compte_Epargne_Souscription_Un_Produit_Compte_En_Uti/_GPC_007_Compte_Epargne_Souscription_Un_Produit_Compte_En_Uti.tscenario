@@ -1,0 +1,117 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Scenario: GPC_007 CompteEpargne_Souscription Un Produit Compte En Utilisant Un Compte Avec Dépassement AUT pour Les versement (Savings Account_Subscription to a Product Account Using an Account with AUT Overdraft for Payments)
+
+Prerequisite
+1. Login into SAB application
+2. Consultation Date Compatable
+
+The user opens the menu and submenu (MENU GESTION DU POSTE COMMERCIAL-> MENU VISION GLOBALE CLIENT ->  GESTION VISION GLOBALE CLIENT -> Vision Globale Client)\t\t
+The user enters the data :\t| Num client |\t| 0000510 |
+The user clicks on the button :\t| Afficher |\t|  |
+l'utilisateur choisit dans l'onglet le menu (Souscription/Opération/Demande) et le sous-menu (Souscription produits)\t\t
+The user enters the data :\t| Famille |\t| Epargne |
+The user enters the data :\t| Famille |\t| LIVRET A |
+The user stores the data in variables:\t| Famille |\t|  #typeProduit |
+The user clicks on the button :\t| Souscrire |\t|  Souscrire |
+The user clicks on the button :\t| Valider |\t|  Valider |
+The user enters the data :\t| Versement initial_Montant | Versement initial_Devise| Versement initial_Compte |\t| 300                  | EUR                 | 510000510CA   |
+The user clicks on the button :\t| Etape suivante |\t|  Etape suivante |
+@REFEXTERNE le message (BAS0575 - Dépass.blq.    0000510 510000510CA          :             300,000 EUR) s'affiche\t\t
+@REFEXTERNE l'utilisateur clique sur fermer\t\t
+The user disconnects from the application\t\t",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login into SAB application"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section includes:
+1. Consultation Date Compatable",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation Compatible Date",
+          "description": "Updating Accounting date to current date",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "formatted_date": "CurrentDate",
+                "month": "Month",
+                "year": "Year"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Vision Globale Client",
+      "description": "Vision Globale Client",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "NumCli=0000510;
+
+Submenu=Souscription produits;
+
+Famille=Epargne;
+Produit=LIVRET A;
+Initial_montant=300;
+Initial_devise=EUR;
+Initial_compte=510000510CA;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "GPC_Sub_Vision_Globale_Client",
+          "stepName": "Vision Globale Client",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to check the error message when subscribing to a Product Account Using an Account with AUT Overdraft for Payments.",
+          "inputs": {
+            "famille": "@{var=Famille}",
+            "initial_compte": "@{var=Initial_compte}",
+            "initial_devise": "@{var=Initial_devise}",
+            "initial_montant": "@{var=Initial_montant}",
+            "numCli": "@{var=NumCli}",
+            "produit": "@{var=Produit}",
+            "submenu": "@{var=Submenu}",
+            "typeProduit": "@{var=Produit}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}

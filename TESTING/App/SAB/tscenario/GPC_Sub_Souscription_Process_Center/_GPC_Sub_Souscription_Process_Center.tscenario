@@ -1,0 +1,368 @@
+{
+  "type": "subscenario",
+  "description": "In this sub-sceanrio, the user validates the subscription created in previous step and requires validation and verify the same.
+The user chooses the menu (Process Center)
+The user chooses the process code (Création souscription)
+The user chooses the action code (Validation souscription)
+The user processes the data depending upon the scenario.",
+  "versionNumber": 2,
+  "parameters": [
+    "action_Code",
+    "compteVersement",
+    "devise",
+    "montant",
+    "reference",
+    "typeReglement",
+    "characteristique",
+    "type_de_Produit",
+    "demande",
+    "action_Code2",
+    "check_Etat",
+    "check_Statut",
+    "compte",
+    "dayplus30",
+    "yearplus30",
+    "refus",
+    "demande_info",
+    "periodicite",
+    "famille",
+    "produit",
+    "suite_Texte",
+    "texte",
+    "updated_Montant",
+    "refus_Avenants",
+    "saisie_des_avenants",
+    "refus_Info",
+    "processing",
+    "nombresReleves",
+    "refus_Info",
+    "nextMonth",
+    "compte_Retrieved",
+    "caracteristique3",
+    "caracteristique2",
+    "check_Reference",
+    "versement_periodique_Montant",
+    "refus_button"
+  ],
+  "results": [
+    "fullName_Retrieved",
+    "reference_Retrieved",
+    "compte_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "if",
+      "name": "When Famille is Epargne",
+      "condition": "'@{var=famille}' == 'Epargne'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "When Produit is Compte sur Carnet",
+          "condition": "'@{var=produit}' == 'Compte sur Carnet'",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "if Demande Info is not present",
+              "condition": "'@{var=demande_info}' == false && '@{var=refus}'==false && '@{var=saisie_des_avenants}' == false",
+              "groupingSteps": [
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Process Center",
+                  "name": "Process Center Menu"
+                },
+                {
+                  "type": "sab",
+                  "name": "GPC_Process_Center"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "if Demande Info is present",
+              "condition": "@{var=demande_info} == true && @{var=refus}==false && @{var=saisie_des_avenants} == false",
+              "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "If Versement Périodique Montant is present",
+                  "condition": "'@{var=versement_periodique_Montant}' == true",
+                  "groupingSteps": [
+                    {
+                      "type": "if",
+                      "name": "When Refus button is present",
+                      "condition": "@{var=refus_button} == true",
+                      "groupingSteps": [
+                        {
+                          "type": "tmenubar",
+                          "menu": "sab",
+                          "item": "Process Center",
+                          "name": "Process Center"
+                        },
+                        {
+                          "type": "sab",
+                          "name": "Process_Center_Demande_Information_Versement_Periodique2"
+                        },
+                        {
+                          "type": "tmenubar",
+                          "menu": "sab",
+                          "item": "Process Center",
+                          "name": "Process Center"
+                        },
+                        {
+                          "type": "sab",
+                          "name": "Process_Center_Demande_Information_Versement_Periodique_R11"
+                        },
+                        {
+                          "type": "tmenubar",
+                          "menu": "sab",
+                          "item": "Process Center",
+                          "name": "Process Center"
+                        },
+                        {
+                          "type": "sab",
+                          "name": "Process_Center_Demande_Information_Versement_Periodique_R111"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "if",
+                      "name": "When Refus button is not present",
+                      "condition": "@{var=refus_button} == false",
+                      "groupingSteps": [
+                        {
+                          "type": "tmenubar",
+                          "menu": "sab",
+                          "item": "Process Center",
+                          "name": "Process Center"
+                        },
+                        {
+                          "type": "sab",
+                          "name": "Process_Center_Demande_Information_Versement_Periodique"
+                        },
+                        {
+                          "type": "tmenubar",
+                          "menu": "sab",
+                          "item": "Process Center",
+                          "name": "Process Center"
+                        },
+                        {
+                          "type": "sab",
+                          "name": "Process_Center_Demande_Information_Versement_Periodique_R112"
+                        },
+                        {
+                          "type": "tmenubar",
+                          "menu": "sab",
+                          "item": "Process Center",
+                          "name": "Process Center 3"
+                        },
+                        {
+                          "type": "sab",
+                          "name": "Process_Center_Demande_Information_Versement_Periodique21"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "If Versement Périodique Montant is not present",
+                  "condition": "'@{var=versement_periodique_Montant}' == false",
+                  "groupingSteps": [
+                    {
+                      "type": "tmenubar",
+                      "menu": "sab",
+                      "item": "Process Center",
+                      "name": "Process Center Menu"
+                    },
+                    {
+                      "type": "sab",
+                      "name": "Process_Center_Demande_Information"
+                    },
+                    {
+                      "type": "tmenubar",
+                      "menu": "sab",
+                      "item": "Process Center",
+                      "name": "Process Center Menu"
+                    },
+                    {
+                      "type": "sab",
+                      "name": "Process_Center_Demande_Information1"
+                    },
+                    {
+                      "type": "tmenubar",
+                      "menu": "sab",
+                      "item": "Process Center",
+                      "name": "Process Center Menu"
+                    },
+                    {
+                      "type": "sab",
+                      "name": "Process_Center_Demande_Information11"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "if Refus is true",
+              "condition": "@{var=refus}==true && @{var=demande_info} == false && @{var=saisie_des_avenants} == false",
+              "groupingSteps": [
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Process Center",
+                  "name": "Process Center Menu"
+                },
+                {
+                  "type": "sab",
+                  "name": "Process_Center_Refus"
+                },
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Process Center",
+                  "name": "Process Center Menu"
+                },
+                {
+                  "type": "sab",
+                  "name": "Process_Center_Refus1"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "If Saisie_des_avenants is true",
+              "description": "When 'Saisie_des_avenants' is true that means Savings Account Amendment is done and then processing the subscription via Process Center",
+              "condition": "@{var=saisie_des_avenants} == true",
+              "groupingSteps": [
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Process Center",
+                  "name": ""
+                },
+                {
+                  "type": "sab",
+                  "name": "New"
+                },
+                {
+                  "type": "if",
+                  "name": "If refus is present",
+                  "condition": "@{var=refus_Avenants} ==true",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Process_Center_Amendment_With_Refus"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "If refus is not present",
+                  "condition": "@{var=refus_Avenants} == false",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Process_Center_Amendment_With_Refus1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Famille is Compte",
+      "condition": "'@{var=famille}' == 'Compte'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "When Produit is Compte Chèques",
+          "condition": "'@{var=produit}' == 'Compte Chèques'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Process Center",
+              "name": "Process Center"
+            },
+            {
+              "type": "sab",
+              "name": "Process_Center_Subscription_Validation"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 10
+            },
+            {
+              "type": "sab",
+              "name": "Process_Center_Subscription_Validation1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Famille is Produits unitaires",
+      "condition": "'@{var=famille}' == 'Produits unitaires'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "When Produit is Banque à Distance",
+          "condition": "'@{var=produit}' =='Banque à Distance'",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "if Demande Info is not present",
+              "condition": "@{var=demande_info} == false",
+              "groupingSteps": [
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Process Center",
+                  "name": ""
+                },
+                {
+                  "type": "sab",
+                  "name": "Process_Center_Subscription_Validation_Monitoring"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "if Demande Info is present",
+              "condition": "@{var=demande_info} == true",
+              "groupingSteps": [
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Process Center",
+                  "name": ""
+                },
+                {
+                  "type": "sab",
+                  "name": "Process_Center_Subscription_Validation_Monitoring_With_Reqin"
+                },
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Process Center",
+                  "name": ""
+                },
+                {
+                  "type": "sab",
+                  "name": "Process_Center_9th_Second_Part"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

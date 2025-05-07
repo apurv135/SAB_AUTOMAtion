@@ -1,0 +1,153 @@
+{
+  "type": "subscenario",
+  "description": "This sub-scenario is used by cleint to subscribe to any Account i.e. (Savings or Current Account) or Unit Products based on the Family and Product.
+Here, mainly we are using:
+1. Famille = Epargne and Produit = Compte sure Carnet
+2. Famille = Compte and Produit = Compte Chèques
+3. Famille = Produit Unitaires and Produit = Banque à Distance (Remote Banking)",
+  "versionNumber": 2,
+  "parameters": [
+    "devise",
+    "famille",
+    "montant",
+    "reference_Retrieved",
+    "numCli",
+    "type_de_Reglement",
+    "check_type_Produit",
+    "caracteristique_Retrieved",
+    "compte_Retrieved",
+    "produit",
+    "caracteristique_2",
+    "caracteristique_3",
+    "check_Reference",
+    "compte",
+    "nomDeFamille",
+    "prenom",
+    "fullName"
+  ],
+  "results": [
+    "caracteristique_Retrieved",
+    "reference_Retrieved",
+    "compte_Retrieved",
+    "check_Reference"
+  ],
+  "steps": [
+    {
+      "type": "if",
+      "name": "When Famille is Epargne",
+      "condition": "'@{var=famille}' == 'Epargne'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "When Produit is Compte sur Carnet",
+          "condition": "'@{var=produit}' == 'Compte sur Carnet'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> GESTION SOCLE DU POSTE COMMERCIAL -> Souscription",
+              "name": "Souscription Menu"
+            },
+            {
+              "type": "sab",
+              "name": "Souscription_Epargne_Compte_Sur_Carnet"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Souscription_Epargne_Compte_Sur_Carnet1"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "GESTION SOCLE DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> MENU GESTION DU POSTE COMMERCIAL",
+              "name": "Close Menu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Famille is Compte",
+      "condition": "'@{var=famille}' == 'Compte'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "When Produit is Compte Chèques",
+          "condition": "'@{var=produit}' == 'Compte Chèques'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> GESTION SOCLE DU POSTE COMMERCIAL -> Souscription",
+              "name": "Souscription Menu"
+            },
+            {
+              "type": "sab",
+              "name": "Souscription_Compte_Compte_Cheques"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "GESTION SOCLE DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> MENU GESTION DU POSTE COMMERCIAL",
+              "name": "Close Souscription Menu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Famille is Produits unitaires",
+      "condition": "'@{var=famille}' == 'Produits unitaires'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "When Produit is Banque à Distance",
+          "condition": "'@{var=produit}' == 'Banque à Distance'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> GESTION SOCLE DU POSTE COMMERCIAL -> Souscription",
+              "name": "Souscription Menu"
+            },
+            {
+              "type": "sab",
+              "name": "Souscription_Produit_Unitaires_Banque_A_Distance"
+            },
+            {
+              "type": "tsetup",
+              "scenario": "check_Reference=@{string=replace($reference_Retrieved,-000, )};
+",
+              "campaign": "",
+              "name": "This setup is used to truncate extra zeros from the refrence retrieved.",
+              "file": ""
+            },
+            {
+              "type": "sab",
+              "name": "Souscription_Produit_Unitaires_Banque_A_Distance1"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "GESTION SOCLE DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> MENU GESTION DU POSTE COMMERCIAL",
+              "name": "Close Souscription Menu"
+            },
+            {
+              "type": "tsql",
+              "name": "Assert the values in the table",
+              "description": "",
+              "script": "assert '@{var=comptes_Couverts}' == '1';"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

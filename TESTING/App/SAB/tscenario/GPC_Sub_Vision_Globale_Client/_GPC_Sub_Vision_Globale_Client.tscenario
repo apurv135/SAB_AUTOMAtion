@@ -1,0 +1,194 @@
+{
+  "type": "subscenario",
+  "description": "In this subsceanrios, we are subscribed the products i.e. accounts, Cheques Book for a Cleint using Client 360 degree view (GESTION VISION GLOBALE CLIENT). Aslo we can enter the amendments using 'Saisie des Avenants' sub menu.
+Then reference, compte created is retrived and used in process Center to process the Subscription successfully.
+Also, we are doing Savings Account_Subscription to a Product Account Using an Account with AUT Overdraft for Payments and Check the error message.",
+  "versionNumber": 2,
+  "parameters": [
+    "numCli",
+    "famille",
+    "typeProduit",
+    "initial_montant",
+    "initial_devise",
+    "initial_compte",
+    "type_de_reglement",
+    "periodicity",
+    "produit",
+    "submenu",
+    "day+30",
+    "next_month",
+    "periodicite",
+    "check_Etat",
+    "check_statut",
+    "code_Releve",
+    "compte_Externe",
+    "nature",
+    "caracteristique",
+    "reference_Externe",
+    "updated_type_de_reglement",
+    "updated_Montant",
+    "updated_Periodicite",
+    "compteVersment",
+    "numCompte",
+    "characteristique_Retrieved",
+    "numCompte_Retrieved",
+    "year"
+  ],
+  "results": [
+    "characteristique_Retrieved",
+    "reference_Retrieved",
+    "numCompte_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "tjython",
+      "name": "This code will help to get the current month , day and year.",
+      "description": "This code will help to get the current month , day and year.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+    },
+    {
+      "type": "if",
+      "name": "When sub menu is Souscription produits",
+      "description": "Here we are using 'Souscription produits' sub-menu under Vision Globale Client",
+      "condition": "'@{var=submenu}' == 'Souscription produits'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "When Produit is Compte sur Carnet",
+          "condition": "'@{var=produit}' == 'Compte sur Carnet'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION DU POSTE COMMERCIAL -> MENU VISION GLOBALE CLIENT -> GESTION VISION GLOBALE CLIENT -> Vision Globale Client",
+              "name": "Vision Globale Client"
+            },
+            {
+              "type": "sab",
+              "name": "Enter_Client_Data"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "GESTION VISION GLOBALE CLIENT -> MENU VISION GLOBALE CLIENT -> MENU GESTION DU POSTE COMMERCIAL",
+              "name": "Close Menu"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When Produit is LIVRET A",
+          "condition": "'@{var=produit}' == 'LIVRET A'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION DU POSTE COMMERCIAL -> MENU VISION GLOBALE CLIENT -> GESTION VISION GLOBALE CLIENT -> Vision Globale Client",
+              "name": "Vision Globale Client"
+            },
+            {
+              "type": "sab",
+              "name": "Enter_Data_More_Than_Limit"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "GESTION VISION GLOBALE CLIENT -> MENU VISION GLOBALE CLIENT -> MENU GESTION DU POSTE COMMERCIAL",
+              "name": "Close Menu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When sub menu is Saisie des Avenants",
+      "description": "Here we are using 'Saisie des Avenants' sub-menu under Vision Globale Client",
+      "condition": "'@{var=submenu}' == 'Saisie des Avenants'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "When Periodicite is Mensuel",
+          "description": "This is used when Periodicite is Mensuel",
+          "condition": "'@{var=periodicite}' == 'Mensuel'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION DU POSTE COMMERCIAL -> MENU VISION GLOBALE CLIENT -> GESTION VISION GLOBALE CLIENT -> Vision Globale Client",
+              "name": "Vision Globale Client"
+            },
+            {
+              "type": "sab",
+              "name": "Vision_Global_Cleint_Mensuel"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "GESTION VISION GLOBALE CLIENT -> MENU VISION GLOBALE CLIENT -> MENU GESTION DU POSTE COMMERCIAL",
+              "name": "Close Menu"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When Periodicite is Semestriel",
+          "description": "This is used when Periodicite is Semestriel",
+          "condition": "'@{var=periodicite}' == 'Semestriel'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION DU POSTE COMMERCIAL -> MENU VISION GLOBALE CLIENT -> GESTION VISION GLOBALE CLIENT -> Vision Globale Client",
+              "name": "Vision Globale Client"
+            },
+            {
+              "type": "sab",
+              "name": "Vision_Global_Cleint_Semestriel"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Vision_Global_Cleint_Semestriel1"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "GESTION VISION GLOBALE CLIENT -> MENU VISION GLOBALE CLIENT -> MENU GESTION DU POSTE COMMERCIAL",
+              "name": "Close Menu"
+            },
+            {
+              "type": "tsql",
+              "name": "Assert the number of rows ",
+              "description": "",
+              "script": "assert '@{var=nombreRelves}' == '2';"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
