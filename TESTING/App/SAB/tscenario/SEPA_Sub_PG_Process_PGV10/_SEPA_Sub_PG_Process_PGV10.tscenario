@@ -28,18 +28,79 @@ fileName=API.PGV10.xml;
 currentDate=SELECT TO_CHAR(SYSDATE, 'YYYY-MM-DD') FROM DUAL;
 timeStamp=SELECT TO_CHAR(SYSDATE, 'HH24MISS') FROM DUAL;
 currentDate_TimeStamp=SELECT TO_CHAR(SYSDATE, 'HH24:MI:SS') FROM DUAL;
-randomNumber=@{number=random(0000,9999)};",
+randomNumber=@{number=random(0000,9999)};
+address=true;",
       "campaign": "",
       "name": "Input variables for Date",
       "file": ""
     },
     {
-      "type": "txmlgen",
-      "xsdFileName": "FIToFICustomerCreditTransferV08.xsd",
-      "header": "",
-      "name": "FI_To_FI_Customer_Credit_Transfer_V08_Xsd",
-      "fileName": "@{var=fileName}",
-      "varPath": "path"
+      "type": "if",
+      "name": "If address is not mandatory",
+      "condition": "@{var=address} == 'undefined'",
+      "groupingSteps": [
+        {
+          "type": "txmlgen",
+          "xsdFileName": "FIToFICustomerCreditTransferV08.xsd",
+          "header": "",
+          "name": "FI_To_FI_Customer_Credit_Transfer_V08_Xsd",
+          "fileName": "@{var=fileName}",
+          "varPath": "path"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If address is mandatory",
+      "condition": "'@{var=address}' == 'true'",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "-- PstlAdr Fields for VOP
+ 
+dept_Dbtr=Dept-Debtor;
+subDept_Dbtr=SubDept-Debtor;
+strtNm_Dbtr=StrtNm-Debtor;
+bldgNb_Dbtr=BldgNb-Debtor;
+bldgNm_Dbtr=BldgNm-Debtor;
+flr_Dbtr=Flr-Debtor;
+pstBx_Dbtr=PstBx-Debtor;
+room_Dbtr=Room-Debtor;
+pstCd_Dbtr=PstCd-Debtor;
+twnNm_Dbtr=TwnNm-Debtor;
+twnLctnNm_Dbtr=TwnLctnNm-Debtor;
+dstrctNm_Dbtr=DstrctNm-Debtor;
+ctrySubDvsn_Dbtr=CtrySubDvsn-Debtor;
+ctry_Dbtr=FR;
+ 
+ 
+dept_Cdtr=Dept-Creditor;
+subDept_Cdtr=SubDept-Creditor;
+strtNm_Cdtr=StrtNm-Creditor;
+bldgNb_Cdtr=BldgNb-Creditor;
+bldgNm_Cdtr=BldgNm-Creditor;
+flr_Cdtr=Flr-Creditor;
+pstBx_Cdtr=PstBx-Creditor;
+room_Cdtr=Room-Creditor;
+pstCd_Cdtr=PstCd-Creditor;
+twnNm_Cdtr=TwnNm-Creditor;
+twnLctnNm_Cdtr=TwnLctnNm-Creditor;
+dstrctNm_Cdtr=DstrctNm-Creditor;
+ctrySubDvsn_Cdtr=CtrySubDvsn-Creditor;
+ctry_Cdtr=FR;",
+          "campaign": "",
+          "name": "Define the input variables for Address",
+          "file": ""
+        },
+        {
+          "type": "txmlgen",
+          "xsdFileName": "FIToFICustomerCreditTransferV08.xsd",
+          "header": "",
+          "name": "FI_To_FI_Customer_Credit_Transfer_V08_Xsd1",
+          "fileName": "@{var=fileName}",
+          "varPath": "path"
+        }
+      ]
     },
     {
       "type": "tupfile",
