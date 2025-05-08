@@ -21,7 +21,8 @@ It contains details about the debtor (who is sending the money), creditor (who i
     "[cdtrBICFI]",
     "[cdtrNm]",
     "[cdtrIBAN]",
-    "[instrId]"
+    "[instrId]",
+    "address"
   ],
   "results": [
     "fileName"
@@ -29,24 +30,84 @@ It contains details about the debtor (who is sending the money), creditor (who i
   "steps": [
     {
       "type": "tsetup",
-      "scenario": "--timeHHMMSS = @{string=replace($timeStamp,$businessDate_internal,$blank)};
-fileName=API.PGV11.xml;
+      "scenario": "fileName=API.PGV11.xml;
+
 currentDate=SELECT TO_CHAR(SYSDATE, 'YYYY-MM-DD') FROM DUAL;
 timeStamp=SELECT TO_CHAR(SYSDATE, 'HH24MISS') FROM DUAL;
 currentDate_TimeStamp=SELECT TO_CHAR(SYSDATE, 'HH24:MI:SS') FROM DUAL;
-formattedCurrentDate = @{date=convertfromto($currentDate,input,output)};
+formattedCurrentDate=SELECT TO_CHAR(SYSDATE, 'YYYY-DD-MM') FROM DUAL;
 randomNumber=@{number=random(0000,9999)};",
       "campaign": "",
-      "name": "",
+      "name": "Define Date Variables",
       "file": ""
     },
     {
-      "type": "txmlgen",
-      "xsdFileName": "CustomerCreditTransferInitiationV09.xsd",
-      "header": "",
-      "name": "Customer_Credit_Transfer_Initiation_V09_XSD",
-      "fileName": "@{var=fileName}",
-      "varPath": "path"
+      "type": "if",
+      "name": "If address is not mandatory",
+      "condition": "@{var=address} == false",
+      "groupingSteps": [
+        {
+          "type": "txmlgen",
+          "xsdFileName": "CustomerCreditTransferInitiationV09.xsd",
+          "header": "",
+          "name": "Customer_Credit_Transfer_Initiation_V09_XSD",
+          "fileName": "@{var=fileName}",
+          "varPath": "path"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If address is mandatory",
+      "condition": "@{var=address} == true",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "-- PstlAdr Fields for VOP
+
+dept_Dbtr=Dept-Debtor;
+subDept_Dbtr=SubDept-Debtor;
+strtNm_Dbtr=StrtNm-Debtor;
+bldgNb_Dbtr=BldgNb-Debtor;
+bldgNm_Dbtr=BldgNm-Debtor;
+flr_Dbtr=Flr-Debtor;
+pstBx_Dbtr=PstBx-Debtor;
+room_Dbtr=Room-Debtor;
+pstCd_Dbtr=PstCd-Debtor;
+twnNm_Dbtr=TwnNm-Debtor;
+twnLctnNm_Dbtr=TwnLctnNm-Debtor;
+dstrctNm_Dbtr=DstrctNm-Debtor;
+ctrySubDvsn_Dbtr=CtrySubDvsn-Debtor;
+ctry_Dbtr=FR;
+
+dept_Cdtr=Dept-Creditor;
+subDept_Cdtr=SubDept-Creditor;
+strtNm_Cdtr=StrtNm-Creditor;
+bldgNb_Cdtr=BldgNb-Creditor;
+bldgNm_Cdtr=BldgNm-Creditor;
+flr_Cdtr=Flr-Creditor;
+pstBx_Cdtr=PstBx-Creditor;
+room_Cdtr=Room-Creditor;
+pstCd_Cdtr=PstCd-Creditor;
+twnNm_Cdtr=TwnNm-Creditor;
+twnLctnNm_Cdtr=TwnLctnNm-Creditor;
+dstrctNm_Cdtr=DstrctNm-Creditor;
+ctrySubDvsn_Cdtr=CtrySubDvsn-Creditor;
+ctry_Cdtr=FR;
+",
+          "campaign": "",
+          "name": "Define Address Variables",
+          "file": ""
+        },
+        {
+          "type": "txmlgen",
+          "xsdFileName": "CustomerCreditTransferInitiationV09.xsd",
+          "header": "",
+          "name": "Customer_Credit_Transfer_Initiation_V09_XSD_Addr",
+          "fileName": "@{var=fileName}",
+          "varPath": "path"
+        }
+      ]
     },
     {
       "type": "tupfile",
