@@ -10,6 +10,7 @@ a. MENU SEPA --> MENU DE GESTION SEPA --> Saisie des ordres EUP
 b. Entry “A0V” in the field “Code operation”. Entry “EXT” in the field “Nature d’opération”. Click on « Soumettre » button.
 c. Entry “010000149CA” in the field “Compte”. Entry “15,00” in the field “Montant”. Entry “FR”, “76”, “20041010080000001234518” in the fields “Destinataire”. Entry “PSSTFRPPMAR” in the field “Code BIC”. Entry “SARL JAIMELEFLOUZ” in the field “Nom”. Click on « Valider » button.
 d. Retrieve the operation number “00000nnnn” for checks via SQL query.
+e. To Check VOP - Inserted SQL query to execute the count in table  SABSTD.ZVOPHIS0 for the code operation followed by numoperation. There should be 1 row.
 
 Step 2 : Processing of the operation
 a. MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
@@ -200,7 +201,7 @@ DB_NumOPeration=;
         {
           "type": "subscenario",
           "name": "SEPA_Sub_Saisie_Des_Ordres_EUP",
-          "stepName": "Entering the operation",
+          "stepName": "Creation of Outgoing Payment",
           "application": "SAB",
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario enters an operation, with :
@@ -392,7 +393,7 @@ Path=;"
               "stepName": "Download PCAS8 - File generated - XML file",
               "application": "SAB",
               "technicalGroup": "SAB",
-              "parentDescription": "EUPED008P1 edition file download- eg: EUPED008P1_1250509084204802016750.txt",
+              "parentDescription": "EUPED008P1 edition file download- eg: EUPED008P1_%.txt",
               "inputs": {
                 "fichierFolderName": "ISOALOPT",
                 "fichierPath": "IN",
@@ -480,7 +481,7 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
               "application": "SAB",
               "technicalGroup": "SAB",
               "parentDescription": "To check the  flow support (bank remittance) on EUPED008P1 edition
-This sub scenario aims to download file EUPED008P1 which represnts SUMMARY OF DISCOUNTS UPON SENDING VALIDATION. eg EUPED008P1_1250509084204802016750.txt
+This sub scenario aims to download file EUPED008P1 which represnts SUMMARY OF DISCOUNTS UPON SENDING VALIDATION. eg EUPED008P1_%.txt
 we check for the operation number mentioned in the file",
               "inputs": {
                 "fichierPath": "OUT",
@@ -545,7 +546,7 @@ assert '@{var=ZSCHCRE0_DB}' == '6';"
               "stepName": "EUPED008P3 - File Download",
               "application": "SAB",
               "technicalGroup": "SAB",
-              "parentDescription": "This sub scenario aims to download file EUPED008P3 which represnts DETAILED REPORT OF PREPARED OPERATIONS. eg EUPED008P3_1250509084327182017282.txt
+              "parentDescription": "This sub scenario aims to download file EUPED008P3 which represnts DETAILED REPORT OF PREPARED OPERATIONS. eg EUPED008P3_%.txt
 we check for the operation number mentioned in the file",
               "inputs": {
                 "fichierPath": "OUT",
@@ -561,7 +562,7 @@ we check for the operation number mentioned in the file",
               "stepName": "EUPED014P1 - File Download",
               "application": "SAB",
               "technicalGroup": "SAB",
-              "parentDescription": "This sub scenario aims to download file EUPED014P1  which represntsLIST OF ACCOUNTED OPERATIONS. eg EUPED014P1_1250509084327912017282.txt
+              "parentDescription": "This sub scenario aims to download file EUPED014P1  which represntsLIST OF ACCOUNTED OPERATIONS. eg EUPED014P1_%.txt
 ",
               "inputs": {
                 "fichierPath": "OUT",
