@@ -1,6 +1,8 @@
 {
   "type": "subscenario",
-  "description": "This subscenario aims to generate PGV10 xml and upload the file on the server inside the directory having path (/data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/ISOREOP1/).",
+  "description": "This subscenario aims to generate PGV10 xml and upload the file on the server inside the directory having path (/data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/ISOREOP1/).
+
+VOP condition added for structured address. Set structuredAddress variable to true if address details need to be added to uploaded file.",
   "versionNumber": 2,
   "parameters": [
     "amount",
@@ -15,7 +17,8 @@
     "numberOfPayments",
     "uploadPath",
     "endtoendId",
-    "txId"
+    "txId",
+    "structuredAddress"
   ],
   "results": [
     "fileName"
@@ -23,21 +26,27 @@
   "steps": [
     {
       "type": "tsetup",
-      "scenario": "--timeHHMMSS = @{string=replace($timeStamp,$businessDate_internal,$blank)};
+      "scenario": "
 fileName=API.PGV10.xml;
 currentDate=SELECT TO_CHAR(SYSDATE, 'YYYY-MM-DD') FROM DUAL;
 timeStamp=SELECT TO_CHAR(SYSDATE, 'HH24MISS') FROM DUAL;
 currentDate_TimeStamp=SELECT TO_CHAR(SYSDATE, 'HH24:MI:SS') FROM DUAL;
-randomNumber=@{number=random(0000,9999)};
-address=true;",
+randomNumber=@{number=random(0000,9999)};",
       "campaign": "",
       "name": "Input variables for Date",
       "file": ""
     },
     {
+      "type": "tjython",
+      "name": "Set Default Values",
+      "description": "",
+      "script": "if ttool.getVariable('structuredAddress') is None:
+\tttool.setVariable('structuredAddress', 'false')"
+    },
+    {
       "type": "if",
       "name": "If address is not mandatory",
-      "condition": "@{var=address} == 'undefined'",
+      "condition": "'@{var=structuredAddress}' == 'false'",
       "groupingSteps": [
         {
           "type": "txmlgen",
@@ -52,7 +61,7 @@ address=true;",
     {
       "type": "if",
       "name": "If address is mandatory",
-      "condition": "'@{var=address}' == 'true'",
+      "condition": "'@{var=structuredAddress}' == 'true'",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -89,7 +98,7 @@ dstrctNm_Cdtr=DstrctNm-Creditor;
 ctrySubDvsn_Cdtr=CtrySubDvsn-Creditor;
 ctry_Cdtr=FR;",
           "campaign": "",
-          "name": "Define the input variables for Address",
+          "name": "Define the input variables for structuredAddress",
           "file": ""
         },
         {
