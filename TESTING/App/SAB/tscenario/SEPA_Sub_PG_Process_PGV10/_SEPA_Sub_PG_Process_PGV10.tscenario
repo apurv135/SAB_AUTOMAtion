@@ -18,17 +18,26 @@ VOP condition added for structured address. Set structuredAddress variable to tr
     "uploadPath",
     "endtoendId",
     "txId",
-    "structuredAddress"
+    "structuredAddress",
+    "fileName"
   ],
   "results": [
     "fileName"
   ],
   "steps": [
     {
+      "type": "tjython",
+      "name": "Set Default Values",
+      "description": "",
+      "script": "if ttool.getVariable('fileName') is None:
+\tttool.setVariable('fileName', 'API.PGV10.xml')
+
+if ttool.getVariable('structuredAddress') is None:
+\tttool.setVariable('structuredAddress', 'false')"
+    },
+    {
       "type": "tsetup",
-      "scenario": "
-fileName=API.PGV10.xml;
-currentDate=SELECT TO_CHAR(SYSDATE, 'YYYY-MM-DD') FROM DUAL;
+      "scenario": "currentDate=SELECT TO_CHAR(SYSDATE, 'YYYY-MM-DD') FROM DUAL;
 timeStamp=SELECT TO_CHAR(SYSDATE, 'HH24MISS') FROM DUAL;
 currentDate_TimeStamp=SELECT TO_CHAR(SYSDATE, 'HH24:MI:SS') FROM DUAL;
 randomNumber=@{number=random(0000,9999)};",
@@ -37,15 +46,8 @@ randomNumber=@{number=random(0000,9999)};",
       "file": ""
     },
     {
-      "type": "tjython",
-      "name": "Set Default Values",
-      "description": "",
-      "script": "if ttool.getVariable('structuredAddress') is None:
-\tttool.setVariable('structuredAddress', 'false')"
-    },
-    {
       "type": "if",
-      "name": "If address is not mandatory",
+      "name": "If structuredAddress is not mandatory",
       "condition": "'@{var=structuredAddress}' == 'false'",
       "groupingSteps": [
         {
@@ -60,7 +62,7 @@ randomNumber=@{number=random(0000,9999)};",
     },
     {
       "type": "if",
-      "name": "If address is mandatory",
+      "name": "If structuredAddress is mandatory",
       "condition": "'@{var=structuredAddress}' == 'true'",
       "groupingSteps": [
         {
