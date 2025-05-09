@@ -344,6 +344,19 @@ assert @{var=ZEUPG1C0_EU1_DB} == 1;"
 "
             },
             {
+              "type": "tjython",
+              "name": "New",
+              "description": "",
+              "script": "Accounting_date=ttool.getVariable('Accounting_date')
+
+day=Accounting_date[6:7]
+month=Accounting_date[4:5]
+year=Accounting_date[1:3]
+
+ttool.setVariable('Accounting_date_formatted', day.zfill(2) + '/' + month.zfill(2) + '/20' + year)
+"
+            },
+            {
               "type": "subscenario",
               "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
               "stepName": " Modifying env date to accounting date",
@@ -351,7 +364,7 @@ assert @{var=ZEUPG1C0_EU1_DB} == 1;"
               "technicalGroup": "SAB",
               "parentDescription": "Modification of the environment date with the accounting date to be able to account the operation.",
               "inputs": {
-                "accountingDate": "@{var=Accounting_date}"
+                "accountingDate": "@{var=Accounting_date_formatted}"
               },
               "outputs": {}
             }
