@@ -43,6 +43,13 @@ Nature of Operation is EXT",
       "name": "Saisie des ordres EUP"
     },
     {
+      "type": "tjython",
+      "name": "reject - New Variable",
+      "description": "",
+      "script": "if ttool.getVariable('reject') is None:
+\tttool.setVariable('reject', 'false')"
+    },
+    {
       "type": "if",
       "name": "If Code Operation is A0P",
       "condition": "'@{var=code_Operation}' == 'A0P'",
@@ -192,7 +199,7 @@ assert '@{var=ZMDTG2A0_DB}' == '1';"
             {
               "type": "if",
               "name": "If reject is false (accept)",
-              "condition": "@{var=reject}  == false",
+              "condition": "'@{var=reject}' == 'false'",
               "groupingSteps": [
                 {
                   "type": "sab",
@@ -203,7 +210,7 @@ assert '@{var=ZMDTG2A0_DB}' == '1';"
             {
               "type": "if",
               "name": "If reject is true",
-              "condition": "@{var=reject}  == true",
+              "condition": "'@{var=reject}' == 'true'",
               "groupingSteps": [
                 {
                   "type": "sab",
@@ -249,7 +256,8 @@ ZEUPG2A0_DB=select COUNT(*) from sabstd.ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and 
 
 ZEUPH2A0_DB=select COUNT(*) FROM sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2ACOP = '@{var=code_Operation}' and EUPH2AEVE = 'CREATI' and EUPH2ANUM = @{var=numOperation} ;
 
-ZVOPHIS0_DB=SELECT * FROM SABSTD.ZVOPHIS0 WHERE VOPHISIDD LIKE '@{var=code_Operation}/%/@{var=numOperation}%' AND VOPHISRES = 'CMTC' AND VOPHISDEC = 'A' ;",
+ZVOPHIS0_DB=SELECT count( *) FROM SABSTD.ZVOPHIS0 WHERE VOPHISIDD LIKE '@{var=code_Operation}/%/@{var=numOperation}%' AND VOPHISRES = 'NMTC' AND VOPHISDEC = 'R' ;
+",
               "variableResult": ""
             },
             {

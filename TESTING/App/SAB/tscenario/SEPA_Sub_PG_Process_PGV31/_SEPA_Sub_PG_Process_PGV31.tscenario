@@ -1,7 +1,10 @@
 {
   "type": "subscenario",
   "description": "The aim of this subscenario is to generate and upload XML file API.PGV31 in the incoming directory i.e. /data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6/ on the server. It is used in SEPA Direct Debit (SDD) to initiate direct debit between banks within the SEPA zone. It’s a standard format that ensures uniformity and efficiency in cross-border payments in euros.
-It contains details about the debtor (who is sending the money), creditor (who is receiving the money), and the amount to be transferred, along with other relevant transaction details.",
+
+It contains details about the debtor (who is sending the money), creditor (who is receiving the money), and the amount to be transferred, along with other relevant transaction details.
+
+VOP condition added for structured address. Set structuredAddress variable to true if address details need to be added to uploaded file.",
   "versionNumber": 2,
   "parameters": [
     "cdtrAgt_BIC",
@@ -23,7 +26,7 @@ It contains details about the debtor (who is sending the money), creditor (who i
     "[dtofSgntr]",
     "formattedDate",
     "[e2eId]",
-    "address"
+    "structuredAddress"
   ],
   "results": [
     "fileName"
@@ -42,9 +45,16 @@ randomNumber=@{number=random(1,10)};",
       "file": ""
     },
     {
+      "type": "tjython",
+      "name": "Set Default Values",
+      "description": "",
+      "script": "if ttool.getVariable('structuredAddress') is None:
+\tttool.setVariable('structuredAddress', 'false')"
+    },
+    {
       "type": "if",
-      "name": "If address is not mandatory",
-      "condition": "@{var=address} == false",
+      "name": "If structuredAddress is not mandatory",
+      "condition": "'@{var=structuredAddress}' == 'false'",
       "groupingSteps": [
         {
           "type": "txmlgen",
@@ -59,8 +69,8 @@ randomNumber=@{number=random(1,10)};",
     },
     {
       "type": "if",
-      "name": "If address is mandatory",
-      "condition": "@{var=address} == true",
+      "name": "If structuredAddress is mandatory",
+      "condition": "'@{var=structuredAddress}' == 'true'",
       "groupingSteps": [
         {
           "type": "tsetup",
