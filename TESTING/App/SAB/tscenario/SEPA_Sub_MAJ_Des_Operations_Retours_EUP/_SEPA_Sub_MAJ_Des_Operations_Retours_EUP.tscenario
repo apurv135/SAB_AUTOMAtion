@@ -5,7 +5,11 @@
   "parameters": [
     "code_ope",
     "num_d_option",
-    "correction_Rejet"
+    "correction_Rejet",
+    "action",
+    "code_rejet_Interne",
+    "partie_Declenchant",
+    "rembourser"
   ],
   "results": [],
   "steps": [
@@ -13,11 +17,47 @@
       "type": "tmenubar",
       "menu": "sab",
       "item": "MENU SEPA -> MENU DE GESTION SEPA -> MAJ des opérations retours EUP",
-      "name": ""
+      "name": "MAJ des opérations retours EUP"
     },
     {
-      "type": "sab",
-      "name": "New"
+      "type": "if",
+      "name": "Code operation is R0P",
+      "condition": "'@{var=code_ope}' == 'R0P'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Action is Correction du rejet",
+          "condition": "'@{var=action}' == 'Correction du rejet'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "MAJ_Des_Operations_Retours_EUP"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Action is Remourser",
+          "condition": "'@{var=action}' == 'Remourser'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "MAJ_Des_Operations_Retours_EUP2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Code operation is R0V",
+      "condition": "'@{var=code_ope}' == 'R0V'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "MAJ_Des_Operations_Retours_EUP1"
+        }
+      ]
     },
     {
       "type": "tmenubar",
