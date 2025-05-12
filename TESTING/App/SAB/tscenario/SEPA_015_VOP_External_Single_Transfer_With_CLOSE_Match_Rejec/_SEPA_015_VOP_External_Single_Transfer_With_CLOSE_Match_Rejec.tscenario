@@ -198,7 +198,7 @@ Code_BIC=CMCIFR2AXXX;
 Nom=MR BLACK ADAM;
 Reject=true;
 
-DB_NumOPeration=;
+DB_NumOperation=;
 
 ",
           "campaign": "",
@@ -229,7 +229,7 @@ DB_NumOPeration=;
           },
           "outputs": {
             "numOperation": "NumOperation",
-            "EUPG9ANUM": "DB_NumOPeration"
+            "EUPG9ANUM": "DB_NumOperation"
           }
         }
       ]
@@ -262,7 +262,8 @@ DB_NumOPeration=;
           "type": "subscenario",
           "name": "SEPA_Sub_Modification_Des_Ordres",
           "stepName": "Modification of the operation",
-          "application": "sab",
+          "application": "SAB",
+          "technicalGroup": "SAB",
           "parentDescription": "In this sub scenario we are updating the name of the user from 'MR BLACK ADAM' to  'MR WHITE ADAM' and saving the same",
           "inputs": {
             "code_Operation": "@{var=Code_Operation}",
@@ -317,10 +318,15 @@ OutputFileName=;
               "outputs": {}
             },
             {
+              "type": "tpause",
+              "description": "",
+              "timeout": 20
+            },
+            {
               "type": "tsql",
               "name": "EU3 8490",
               "description": "These SQL query confirms the end of the processing and results assert that the processing is done correctly",
-              "script": "ZEUPH2A0_DB = select COUNT(*) from sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = '1' and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ANUM = '@{var=DB_NumOPeration}' and EUPH2AEVE = 'PREPAR' and EUPH2ACTA = '1' ;
+              "script": "ZEUPH2A0_DB = select COUNT(*) from sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = '1' and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ANUM = '@{var=DB_NumOperation}' and EUPH2AEVE = 'PREPAR' and EUPH2ACTA = '1' ;
 
 assert '@{var=ZEUPH2A0_DB}' == '1' "
             },
@@ -335,7 +341,7 @@ assert '@{var=ZEUPH2A0_DB}' == '1' "
                 "fichierPath": "OUT",
                 "file": "@{var=File}",
                 "fileIdentifier_Name": "Y",
-                "numOperation": "@{var=DB_NumOPeration}",
+                "numOperation": "@{var=DB_NumOperation}",
                 "outputFileName": "@{var=OutputFileName}"
               },
               "outputs": {}
@@ -399,7 +405,7 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
                 "fichierPath": "OUT",
                 "file": "@{var=File1}",
                 "fileIdentifier_Name": "Y",
-                "numOperation": "@{var=DB_NumOPeration}",
+                "numOperation": "@{var=DB_NumOperation}",
                 "outputFileName": "@{var=OutputFileName}"
               },
               "outputs": {}
@@ -424,7 +430,7 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
                 "fichierPath": "OUT",
                 "file": "@{var=File2}",
                 "fileIdentifier_Name": "N",
-                "numOperation": "@{var=DB_NumOPeration}",
+                "numOperation": "@{var=DB_NumOperation}",
                 "outputFileName": "@{var=PGFileName}"
               },
               "outputs": {}
@@ -446,7 +452,7 @@ Path=;"
               "inputs": {
                 "fichierFolderName": "ISOALOPT",
                 "fichierPath": "IN",
-                "numOperation": "@{var=DB_NumOPeration}",
+                "numOperation": "@{var=DB_NumOperation}",
                 "outputFileName": "@{var=XMLFileName}"
               },
               "outputs": {
@@ -617,7 +623,7 @@ we check for the operation number mentioned in the file",
                 "fichierPath": "OUT",
                 "file": "@{var=File2}",
                 "fileIdentifier_Name": "Y",
-                "numOperation": "@{var=DB_NumOPeration}"
+                "numOperation": "@{var=DB_NumOperation}"
               },
               "outputs": {}
             }
