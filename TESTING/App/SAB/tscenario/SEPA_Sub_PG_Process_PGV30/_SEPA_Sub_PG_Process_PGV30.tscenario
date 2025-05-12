@@ -19,12 +19,22 @@ The pacs.003.001.08 message is used to provide the status of a previously sent p
     "endtoendId",
     "txId",
     "prvtId",
-    "address"
+    "structuredAddress"
   ],
   "results": [
     "fileName"
   ],
   "steps": [
+    {
+      "type": "tjython",
+      "name": "Set Default Values",
+      "description": "",
+      "script": "if ttool.getVariable('fileName') is None:
+\tttool.setVariable('fileName', 'API.PGV10.xml')
+
+if ttool.getVariable('structuredAddress') is None:
+\tttool.setVariable('structuredAddress', 'false')"
+    },
     {
       "type": "tsetup",
       "scenario": "--timeHHMMSS = @{string=replace($timeStamp,$businessDate_internal,$blank)};
@@ -40,8 +50,8 @@ futureDate=@{date=after($currentDate,1)};",
     },
     {
       "type": "if",
-      "name": "If address is not mandatory",
-      "condition": "'@{var=address}' == 'false'",
+      "name": "If structuredAddress is not mandatory",
+      "condition": "'@{var=structuredAddress}' == 'false'",
       "groupingSteps": [
         {
           "type": "txmlgen",
@@ -55,8 +65,8 @@ futureDate=@{date=after($currentDate,1)};",
     },
     {
       "type": "if",
-      "name": "If address is mandatory",
-      "condition": "'@{var=address}' == 'true'",
+      "name": "If structuredAddress is mandatory",
+      "condition": "'@{var=structuredAddress}' == 'true'",
       "groupingSteps": [
         {
           "type": "tsetup",
