@@ -423,50 +423,57 @@ It will pull the latest date from unix server  and update the same on SAB env.",
           "description": "",
           "groupingSteps": [
             {
-              "type": "tsetup",
-              "scenario": "Code_Flux=ISOREOP;
+              "type": "section",
+              "name": "Processing pacs.008.001.08_2025.xml",
+              "description": "Processing pacs.008.001.08_2025.xml",
+              "groupingSteps": [
+                {
+                  "type": "tsetup",
+                  "scenario": "Code_Flux=ISOREOP;
 Selectionne=Oui;
 
 ",
-              "campaign": "",
-              "name": "Define input variables",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "SEPA_Sub_Integration_D_Un_Flux_Entrant",
-              "stepName": "Validate the incoming SCT file - PACS8",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "Validate the incoming SCT file - PACS8",
-              "inputs": {
-                "code_Flux": "@{var=Code_Flux}",
-                "fichier": "@{var=XML_File}",
-                "selectionne": "@{var=Selectionne}"
-              },
-              "outputs": {}
-            },
-            {
-              "type": "tpause",
-              "description": "Wait for process to complete",
-              "timeout": 10
-            },
-            {
-              "type": "subscenario",
-              "name": "FWK_Sub_Check_Status_Batch_Execution",
-              "stepName": "Loop until Query execute to get correct results based on Num d Operation",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "Get correct results based on Num d Operation",
-              "inputs": {
-                "numero_D_Option": "0020565"
-              },
-              "outputs": {}
+                  "campaign": "",
+                  "name": "Define input variables",
+                  "file": ""
+                },
+                {
+                  "type": "subscenario",
+                  "name": "SEPA_Sub_Integration_D_Un_Flux_Entrant",
+                  "stepName": "Validate the incoming SCT file - PACS8",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "Validate the incoming SCT file - PACS8",
+                  "inputs": {
+                    "code_Flux": "@{var=Code_Flux}",
+                    "fichier": "@{var=XML_File}",
+                    "selectionne": "@{var=Selectionne}"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "tpause",
+                  "description": "Wait for process to complete",
+                  "timeout": 10
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Check_Status_Batch_Execution",
+                  "stepName": "Loop until Query execute to get correct results based on Num d Operation",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "Get correct results based on Num d Operation",
+                  "inputs": {
+                    "numero_D_Option": "0020565"
+                  },
+                  "outputs": {}
+                }
+              ]
             },
             {
               "type": "section",
-              "name": "Download files and assert the values in database",
-              "description": "Download files and assert the values in database",
+              "name": "Download EUPED004P1 and PGFANOP1",
+              "description": "Download EUPED004P1 and PGFANOP1",
               "groupingSteps": [
                 {
                   "type": "tsql",
@@ -519,7 +526,14 @@ Selectionne=Oui;
                     "outputFileName": "@{var=PGFileName}"
                   },
                   "outputs": {}
-                },
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "name": "Verify status from DB based on num operation",
+              "description": "Verify status from DB based on num operation",
+              "groupingSteps": [
                 {
                   "type": "tsql",
                   "name": "Verify status from DB based on num operation",
@@ -550,50 +564,57 @@ assert @{var=DB_ZEUPG1C0} == 2;
       "description": "Processing of the operation - EU1",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Code_Traitement=JOURB1;
+          "type": "section",
+          "name": "Batch EU1 - 8520",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Code_Traitement=JOURB1;
 Numero_d_option=8520;
 Option_Traiter_En_Batch=Oui;
 Periodicite_Controler=Non;
 
 File_Name=EUPED008P2;",
-          "campaign": "",
-          "name": "Define input variables",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "FWK_Sub_Batch_Execution",
-          "stepName": "8520 Batch Execution",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "8520 Batch Execution",
-          "inputs": {
-            "code_Traitement": "@{var=Code_Traitement}",
-            "numero_D_Option": "@{var=Numero_d_option}",
-            "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
-            "periodicite_Controler": "@{var=Periodicite_Controler}"
-          },
-          "outputs": {}
-        },
-        {
-          "type": "tpause",
-          "description": "Wait for process to complete",
-          "timeout": 10
-        },
-        {
-          "type": "tsql",
-          "name": "EU1 8520 - Query execution after batch executed",
-          "description": "Query execution after batch executed",
-          "script": "ZEUPG1C0_EU1_DB=SELECT COUNT(*) FROM SABSTD.ZEUPG1A0, SABSTD.ZEUPG1C0, SABSTD.ZEUPH1C0, SABSTD.ZPGFVAR0 WHERE ZEUPG1A0.SAB_MBR = 'ZEUPG1A0' AND ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' AND ZEUPH1C0.SAB_MBR = 'ZEUPH1C0' AND ZPGFVAR0.SAB_MBR = 'ZPGFVAR0' AND EUPG1CETB = 1 AND EUPG1AETB = 1 AND EUPH1CETB = 1 AND PGFVARETA = 1 AND EUPG1COPE = EUPG1AOPE AND EUPG1CMTE = EUPG1AMTE AND EUPG1CLOT = EUPG1AREM AND EUPG1CDTS = EUPG1ASEA AND EUPG1CCRE = EUPG1ACRE AND EUPG1COPE = 'R0V' AND PGFVARRFL = EUPG1ARFP AND EUPG1ARFP = EUPG1CRFP AND EUPG1AETA = 2 AND EUPG1CETA = 2 AND PGFVARSTA = '05' AND EUPG1CREJ = ' ' AND EUPG1COPE = EUPH1COPE AND EUPG1CORD = EUPH1CORD AND EUPG1CCRE = EUPH1CCRE AND EUPH1CEV1 = 'VALIDA' AND EUPG1CORD = '@{var=DB_NumOperation}' ;
+              "campaign": "",
+              "name": "Define input variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Batch_Execution",
+              "stepName": "8520 Batch Execution",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "8520 Batch Execution",
+              "inputs": {
+                "code_Traitement": "@{var=Code_Traitement}",
+                "numero_D_Option": "@{var=Numero_d_option}",
+                "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
+                "periodicite_Controler": "@{var=Periodicite_Controler}"
+              },
+              "outputs": {}
+            },
+            {
+              "type": "tpause",
+              "description": "Wait for process to complete",
+              "timeout": 10
+            },
+            {
+              "type": "tsql",
+              "name": "EU1 8520 - Query execution after batch executed",
+              "description": "Query execution after batch executed",
+              "script": "ZEUPG1C0_EU1_DB=SELECT COUNT(*) FROM SABSTD.ZEUPG1A0, SABSTD.ZEUPG1C0, SABSTD.ZEUPH1C0, SABSTD.ZPGFVAR0 WHERE ZEUPG1A0.SAB_MBR = 'ZEUPG1A0' AND ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' AND ZEUPH1C0.SAB_MBR = 'ZEUPH1C0' AND ZPGFVAR0.SAB_MBR = 'ZPGFVAR0' AND EUPG1CETB = 1 AND EUPG1AETB = 1 AND EUPH1CETB = 1 AND PGFVARETA = 1 AND EUPG1COPE = EUPG1AOPE AND EUPG1CMTE = EUPG1AMTE AND EUPG1CLOT = EUPG1AREM AND EUPG1CDTS = EUPG1ASEA AND EUPG1CCRE = EUPG1ACRE AND EUPG1COPE = 'R0V' AND PGFVARRFL = EUPG1ARFP AND EUPG1ARFP = EUPG1CRFP AND EUPG1AETA = 2 AND EUPG1CETA = 2 AND PGFVARSTA = '05' AND EUPG1CREJ = ' ' AND EUPG1COPE = EUPH1COPE AND EUPG1CORD = EUPH1CORD AND EUPG1CCRE = EUPH1CCRE AND EUPH1CEV1 = 'VALIDA' AND EUPG1CORD = '@{var=DB_NumOperation}' ;
 
 
 assert @{var=ZEUPG1C0_EU1_DB} == 1;"
+            }
+          ]
         },
         {
           "type": "section",
-          "name": "Download File",
-          "description": "Download File",
+          "name": "Download EUPED008P2",
+          "description": "Download EUPED008P2",
           "groupingSteps": [
             {
               "type": "tshell",
@@ -715,8 +736,8 @@ assert '@{var=ZEUPG1C0_EU2_DB}' == '1';
         },
         {
           "type": "section",
-          "name": "Download EUP file",
-          "description": "Download EUP file",
+          "name": "Download EUPED006P1",
+          "description": "Download EUPED006P1",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -846,7 +867,7 @@ Periodicite_Controler=Non;",
         },
         {
           "type": "section",
-          "name": "Batch EU4 and Download EUPED010P1 and PGFANOP1",
+          "name": "Batch EU4",
           "description": "",
           "groupingSteps": [
             {
@@ -890,7 +911,14 @@ WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB 
 
 assert @{var=ZEUPH2A0_DB} == 1;
 "
-            },
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Download EUPED010P1 and PGFANOP1",
+          "description": "",
+          "groupingSteps": [
             {
               "type": "subscenario",
               "name": "FWK_Sub_Download_File_From_Server",
@@ -930,7 +958,14 @@ assert @{var=ZEUPH2A0_DB} == 1;
                 "outputFileName": "@{var=PGFileName}"
               },
               "outputs": {}
-            },
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Validate XML with XSD",
+          "description": "Validate XML with XSD",
+          "groupingSteps": [
             {
               "type": "tsql",
               "name": "Get the XML File name from Database generated against Num d Operation",
