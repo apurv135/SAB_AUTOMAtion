@@ -4,6 +4,10 @@
     "nbrOccurrence": "1",
     "attributes": [
       {
+        "name": "xmlns",
+        "value": "urn:iso:std:iso:20022:tech:xsd:pain.008.001.08"
+      },
+      {
         "name": "xmlns:xsi",
         "value": "http://www.w3.org/2001/XMLSchema-instance"
       }
@@ -23,7 +27,7 @@
                 "name": "MsgId",
                 "nbrOccurrence": "1",
                 "attributes": [],
-                "value": "MsgId-@{var=currentDate}-P@{var=randomNumber}"
+                "value": "MsgId-@{var=formattedDate}-P@{var=randomNumber}"
               },
               {
                 "name": "CreDtTm",
@@ -67,7 +71,7 @@
                 "name": "PmtInfId",
                 "nbrOccurrence": "1",
                 "attributes": [],
-                "value": "PmtInfId-@{var=currentDate}-P@{var=randomNumber}"
+                "value": "PmtInfId-@{var=formattedDate}-P@{var=randomNumber}"
               },
               {
                 "name": "PmtMtd",
@@ -120,7 +124,7 @@
                         "name": "Cd",
                         "nbrOccurrence": "1",
                         "attributes": [],
-                        "value": "CORE"
+                        "value": "B2B"
                       }
                     ]
                   },
@@ -355,13 +359,13 @@
                         "name": "InstrId",
                         "nbrOccurrence": "1",
                         "attributes": [],
-                        "value": "InstrId-@{var=currentDate}-P2C@{array=get(e2eId, $_DrctDbtTxInf)}"
+                        "value": "InstrId-@{var=formattedDate}-P2C@{array=get(e2eId, $_DrctDbtTxInf)}"
                       },
                       {
                         "name": "EndToEndId",
                         "nbrOccurrence": "1",
                         "attributes": [],
-                        "value": "EndToEndId-@{var=currentDate}-P2C@{array=get(e2eId, $_DrctDbtTxInf)}"
+                        "value": "EndToEndId-@{var=formattedDate}-P2C@{array=get(e2eId, $_DrctDbtTxInf)}"
                       }
                     ]
                   },
@@ -392,7 +396,7 @@
                             "name": "Cd",
                             "nbrOccurrence": "1",
                             "attributes": [],
-                            "value": "CORE"
+                            "value": "B2B"
                           }
                         ]
                       },
@@ -441,7 +445,7 @@
                             "name": "DtOfSgntr",
                             "nbrOccurrence": "1",
                             "attributes": [],
-                            "value": "@{array=get(dtofSgntr, $_DrctDbtTxInf)}"
+                            "value": "@{var=currentDate}"
                           },
                           {
                             "name": "AmdmntInd",
@@ -456,6 +460,19 @@
                             "value": "ElctrncSgntr-P2C@{array=get(elctrncSgntr, $_DrctDbtTxInf)}"
                           }
                         ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "UltmtCdtr",
+                    "nbrOccurrence": "1",
+                    "attributes": [],
+                    "children": [
+                      {
+                        "name": "Nm",
+                        "nbrOccurrence": "1",
+                        "attributes": [],
+                        "value": "Ultimate Creditor Name-P2C@{array=get(ultmtCdtr, $_DrctDbtTxInf)}"
                       }
                     ]
                   },
