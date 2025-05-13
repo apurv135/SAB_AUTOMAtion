@@ -9,8 +9,10 @@ Step1:  Transaction entry
 a. MENU SEPA --> MENU DE GESTION SEPA --> Saisie des ordres EUP
 b. Entry “A0V” in the field “Code operation”. Entry “EXT” in the field “Nature d’opération”. Click on « Soumettre » button.
 c. Entry “010000149CA” in the field “Compte”. Entry “17,00” in the field “Montant”. Entry “FR”, “76”, “15519002900000000000783” in the fields “Destinataire”. Entry “CMCIFR2AXXX” in the field “Code BIC”. Entry “MR BLACK ADAM” in the field “Nom”. Click on « Valider » button.
-d. Retrieve the operation number “00000nnnn” for checks via SQL query.
-e. To Check VOP - Inserted SQL query to execute the count in table  SABSTD.ZVOPHIS0 for the code operation followed by numoperation. There should be 1 row.
+d. On the next screen, Click on « Refuser » button
+e. The error message “EUP0139   VoP : NO-MATCH bloquant” should appear.Click on « Enregistrer » button
+f. Retrieve the operation number “00000nnnn” for checks via SQL query.
+g. To Check VOP - Inserted SQL query to execute the count in table  SABSTD.ZVOPHIS0 for the code operation followed by numoperation. There should be 1 row.
 
 Step 2 : Modification of the operation
 a. MENU SEPA  MENU DE GESTION SEPA  Modification des ordres
@@ -184,7 +186,9 @@ ttool.print(AccountBalance);"
     {
       "type": "section",
       "name": "Entering the operation",
-      "description": "Entering the operation",
+      "description": "Entering the operation
+In this section, the sub scenario, first creates a record for operation with the given values with Code operation” as A0V and “Nature d’opération” as EXT. and then clicks on REFUSER button 
+",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -213,7 +217,9 @@ DB_NumOperation=;
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario enters an operation, with :
 “Code operation” as A0V and
-“Nature d’opération” as EXT
+“Nature d’opération” as EXT.
+
+Then the operation crteated is refused by clicking on Refuser button
 ",
           "inputs": {
             "code_BIC": "@{var=Code_BIC}",
@@ -237,7 +243,7 @@ DB_NumOperation=;
     {
       "type": "section",
       "name": "Modification of the operation",
-      "description": "Modification of the operation",
+      "description": "Modification of the operation by updating Name",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -536,7 +542,7 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
               "application": "SAB",
               "technicalGroup": "SAB",
               "parentDescription": "To check the  flow support (bank remittance) on EUPED008P1 edition
-This sub scenario aims to download file EUPED008P1 which represnts SUMMARY OF DISCOUNTS UPON SENDING VALIDATION. eg EUPED008P1_1250509084204802016750.txt
+This sub scenario aims to download file EUPED008P1 which represnts SUMMARY OF DISCOUNTS UPON SENDING VALIDATION. eg EUPED008P1_%.txt
 we check for the operation number mentioned in the file",
               "inputs": {
                 "fichierPath": "OUT",
@@ -601,7 +607,7 @@ assert '@{var=ZSCHCRE0_DB}' == '6';"
               "stepName": "EUPED008P3 - File Download",
               "application": "SAB",
               "technicalGroup": "SAB",
-              "parentDescription": "This sub scenario aims to download file EUPED008P3 which represnts DETAILED REPORT OF PREPARED OPERATIONS. eg EUPED008P3_1250509084327182017282.txt
+              "parentDescription": "This sub scenario aims to download file EUPED008P3 which represnts DETAILED REPORT OF PREPARED OPERATIONS. eg EUPED008P3_%.txt
 we check for the operation number mentioned in the file",
               "inputs": {
                 "fichierPath": "OUT",
