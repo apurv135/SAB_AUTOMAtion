@@ -2,6 +2,47 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "This scenario aims to create the Punctual transfer remittance with MATCH and CLOSE- Match Accepted order transaction based on transaction code i.e. V0P and transaction type i.e. LIE and then processing and accouting the created operation by running the batches.
+ 
+It includes 3 steps:
+Step1:  Transaction entry 
+a. MENU SEPA -> MENU DE GESTION SEPA -> Saisie des remises EUP
+b. Entry “A0V” in the field “Code operation”. Entry “LIE” in the field “Nature d’opération”. Click on « Soumettre » button.
+c. Entry “010000149CA” in the field “Compte”. Entry “23,00” in the field “Montant”.Click on « Soumettre » button.
+d. Entry \"11,00” in the field “Montant”,“FR”, “76”, “15519002900000000000783” in the fields “Destinataire”. Entry “CMCIFR2AXXX” in the field “Code BIC”. Entry “MR WHITE ADAM” in the field “Nom”. 
+e. Entry “12” in second “Montant” ,“FR”, “76”, “20041010080000001234518” in the second field “Destinataire”, “PSSTFRPPMAR” in the second field “Bic”,“SARL JAIMELEFLOUZ” in the second field “Nom”.Click on « Valider » button.
+f. Retrieve the operation number “00000nnnn” for checks via SQL query.
+g. To Check VOP - Inserted SQL query to execute the count in table  SABSTD.ZEUPG2A0  for the code operation followed by numoperation. There should be 1 row.
+ 
+Step 2 : Processing of the operation
+a. MENU ORDONNANCEUR EXPLOITATION -> MENU ORDONNANCEUR – GESTION ->d Lancement d’une opération d’exploitation
+b. Launching the scheduler tasks « EU3 – PREPARATION ENVOI EUP ». This processing allows you to process validated operations with the good status and date.
+c. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
+d. Entry “8490” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on « Soumettre button.
+e. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. Verifying that the operation is write on EUPED005P1 edition with the number nnnnnnnnn. 
+f. MENU ORDONNANCEUR EXPLOITATION -> MENU ORDONNANCEUR – GESTION -> Lancement d’une opération d’exploitation
+g. Launching the scheduler tasks « EU4 – ENVOI EUP ».
+h. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
+i. Entry “8495” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on « Soumettre »button.
+j. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. Verifying that the operation is write on EUPED010P1 edition with the number nnnnnnnnn. Checking the generation of the outgoing flow on the PGFANOP1 edition. Generating the file A0V-000000999-1250429 in the directory given in PGFANOP1 i.e. /data/sab/sabcore/SABSTD/fichiers_externes/EUP/ALL/ISOALOPT
+k. Validation of the flow generated via the EPC .xsd
+ 
+3. Accounting the operation
+a. MENU ORDONNANCEUR EXPLOITATION -> MENU ORDONNANCEUR – GESTION -> Lancement d’une opération d’exploitation
+b. Launching the scheduler tasks « EU5 – VALIDATION ENVOI EUP ». This processing allows the validation of sending the file and the global accounting of the file to be carried out.
+c. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
+d. Entry “8497” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on Soumettre button.
+e. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. Checking flow support (bank remittance) on EUPED008P1 edition. Modification the environment date with the accounting date to be able to account the operation. 
+f. Enter the EUPG3CSEA value returned by the SQL query in the “Date de traitement comptable” field. Click on « Valider button.
+g. MENU ORDONNANCEUR EXPLOITATION -> MENU ORDONNANCEUR – GESTION -> Lancement d’une opération d’exploitation
+h. Launching the scheduler tasks « EU6 – COMPTABILITÉ ÉCHÉANCES ALLER EUP ». 
+i. Entry “JOURB1” in field “Code traitement”. Click on « Soumettre » button.
+j. Entry “8500” in field “Numéro d’option”. Select « Non” on combo box “Périodicité à contrôler ». Select « Oui” on combo box “Option à traiter en batch ». Click on Soumettre button.
+k. Now run the SQL checks when processing is complete. SQL query to confirm the end of the processing. SQL query to confirm the good processing. 
+l. Checking flow support (bank remittance) on EUPED008P3 edition
+m. Checking flow support (bank remittance) on EUPED014P1 edition 
+n. Modification of the environment date with the accounting date to be able to system date.
+o. Enter the TODAYDATE value returned by the SQL query in the “Date de traitement comptable” field. Click on « Valider » button.",
   "versionNumber": 2,
   "steps": [
     {
@@ -336,7 +377,7 @@ DB_NumOPeration_Plus1=;
 WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND ZEUPH3A0.SAB_MBR = 'ZEUPH3A0' AND ZEUPG3C0.SAB_MBR = 'ZEUPG3C0'
 AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = '@{var=Code_operation}' AND EUPH2ACOP = EUPG3COPE AND EUPH2AEVE = 'ENVOYE' AND EUPH2AEVE = EUPH3AEVE AND EUPH2ACTA = 3 AND EUPG3CREM = EUPH3AREM AND EUPG3CETA = 1 AND EUPH2AETB = EUPH3AETB AND EUPH2ACOP = EUPH3AOPE AND EUPH2ANUM = EUPH3ANUM AND EUPH2ANUM = @{var=NumOperation} ;
 
-assert '@{var=ZEUPH2A0_DB}' == '3';"
+assert '@{var=ZEUPH2A0_DB}' == '2';"
             },
             {
               "type": "tjython",
