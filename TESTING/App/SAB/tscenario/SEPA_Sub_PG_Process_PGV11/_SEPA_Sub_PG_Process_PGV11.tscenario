@@ -25,7 +25,8 @@ VOP condition added for structured address. Set structuredAddress variable to tr
     "[cdtrNm]",
     "[cdtrIBAN]",
     "[instrId]",
-    "address"
+    "address",
+    "fileName"
   ],
   "results": [
     "fileName"
@@ -33,9 +34,7 @@ VOP condition added for structured address. Set structuredAddress variable to tr
   "steps": [
     {
       "type": "tsetup",
-      "scenario": "fileName=API.PGV11.xml;
-
-currentDate=SELECT TO_CHAR(SYSDATE, 'YYYY-MM-DD') FROM DUAL;
+      "scenario": "currentDate=SELECT TO_CHAR(SYSDATE, 'YYYY-MM-DD') FROM DUAL;
 timeStamp=SELECT TO_CHAR(SYSDATE, 'HH24MISS') FROM DUAL;
 currentDate_TimeStamp=SELECT TO_CHAR(SYSDATE, 'HH24:MI:SS') FROM DUAL;
 formattedCurrentDate=SELECT TO_CHAR(SYSDATE, 'YYYY-DD-MM') FROM DUAL;
@@ -48,7 +47,10 @@ randomNumber=@{number=random(0000,9999)};",
       "type": "tjython",
       "name": "Set Default Values",
       "description": "",
-      "script": "if ttool.getVariable('structuredAddress') is None:
+      "script": "if ttool.getVariable('fileName') is None:
+\tttool.setVariable('fileName', 'API.PGV11.xml')
+
+if ttool.getVariable('structuredAddress') is None:
 \tttool.setVariable('structuredAddress', 'false')"
     },
     {
