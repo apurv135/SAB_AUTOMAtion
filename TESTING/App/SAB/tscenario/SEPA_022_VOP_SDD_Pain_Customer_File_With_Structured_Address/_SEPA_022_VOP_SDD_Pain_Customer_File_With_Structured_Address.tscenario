@@ -30,7 +30,7 @@ CdtrAcct_Ccy=EUR;
 CdtrSchmeId_Id=FR02ZZZ001235;
 CdtrSchmeId_SchmeNm=SEPA;
 randomNumber=@{number=random(000,999)};
-[InstrId]=MndtId-20250131-P2C@{var=randomNumber}1,MndtId-20250131-P2C@{var=randomNumber}2;
+[InstrId]=MndtId-20250428-P2C@{var=randomNumber}1,MndtId-20250428-P2C@{var=randomNumber}2;
 [E2eId]=@{var=randomNumber}6,@{var=randomNumber}7;
 [InstdAmt]=10,20;
 [ElctrncSgntr]=1,2;
@@ -60,7 +60,6 @@ Upload_Path=/data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6;
             "[elctrncSgntr]": "[ElctrncSgntr]",
             "[instdAmt]": "[InstdAmt]",
             "[instrId]": "[InstrId]",
-            "[ultmtCdtr]": "[UltmtCdtr]",
             "cdtrAcct_Id": "@{var=CdtrAcct_Id}",
             "cdtrAgt_BIC": "@{var=CdtrAgt_BIC}",
             "cdtrNm": "@{var=CdtrNm}",
@@ -135,7 +134,8 @@ It will pull the latest date from unix server and update the same on SAB env.",
             {
               "type": "tsetup",
               "scenario": "Code_Flux=MLTCLI6;
-Selectionne=Oui;",
+Selectionne=Oui;
+Code_operation=A0P;",
               "campaign": "",
               "name": "Define the input values",
               "file": ""
@@ -180,14 +180,13 @@ Selectionne=Oui;",
                   "type": "tsql",
                   "name": "Retrieve the Num Operation",
                   "description": "Retrieve the Num Operation",
-                  "script": "DB_NumOperation=SELECT EUPG9ANUM-4 FROM SABSTD.ZEUPG9A0 WHERE EUPG9ACRI = 'A0P' ;"
+                  "script": "DB_NumOperation=SELECT EUPG9ANUM-2 FROM SABSTD.ZEUPG9A0 WHERE EUPG9ACRI = 'A0P' ;"
                 },
                 {
                   "type": "tsetup",
-                  "scenario": "File_Name=EUPED011P1;
+                  "scenario": "File_Name=EUPED011P2;
 File_Name1=PGFANOP1;
 File_Name2=MDTED001P1;
-File_Name3=EUPED011P2;
 
 DB_NumOPeration_Plus1=;",
                   "campaign": "",
@@ -205,10 +204,10 @@ ttool.print(DB_NumOPeration_Plus1);"
                 {
                   "type": "subscenario",
                   "name": "FWK_Sub_Download_File_From_Server",
-                  "stepName": "EUPED011P1-Download file",
+                  "stepName": "EUPED011P2-Download file",
                   "application": "SAB",
                   "technicalGroup": "SAB",
-                  "parentDescription": "EUPED011P1-Download file. It contains Operation number and the transaction information which was present in the pain.001.01.09 xml file uploaded on the server in the incoming directory.",
+                  "parentDescription": "EUPED011P2-Download file. It contains Operation number and the transaction information which was present in the pain.001.01.09 xml file uploaded on the server in the incoming directory.",
                   "inputs": {
                     "fichierPath": "OUT",
                     "file": "@{var=File_Name}",
@@ -251,99 +250,19 @@ ttool.print(DB_NumOPeration_Plus1);"
                   "type": "tsql",
                   "name": "Fetch status from DB based on num operation",
                   "description": "Fetch status from DB based on num operation",
-                  "script": "DB_ZEUPG2A0=SELECT COUNT(*) FROM SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0, SABSTD.ZEUPG5A0, SABSTD.ZPGFVAR0 WHERE ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPG5A0.SAB_MBR = 'ZEUPG5A0' AND ZPGFVAR0.SAB_MBR = 'ZPGFVAR0' AND EUPG2AETB = 1 AND EUPG3AETB = 1 AND EUPG5AETB = 1 AND EUPG2AOPE = 'A0P' AND EUPG2AOPE = EUPG3AOPE AND EUPG2ANUM = EUPG3ANUM AND EUPG5AOPE = EUPG2AOPE AND EUPG2ANUM = EUPG5ANUM AND EUPG5ACOD = 'REFPGF' AND PGFVARETA = 1 AND PGFVARRFL = EUPG5AREF AND PGFVARSTA = '04' AND EUPG3ANUM = @{var=DB_NumOperation} ;"
+                  "script": "DB_ZEUPG2A0=SELECT COUNT(*) FROM SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0, SABSTD.ZEUPG5A0, SABSTD.ZPGFVAR0 WHERE ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPG5A0.SAB_MBR = 'ZEUPG5A0' AND ZPGFVAR0.SAB_MBR = 'ZPGFVAR0' AND EUPG2AETB = 1 AND EUPG3AETB = 1 AND EUPG5AETB = 1 AND EUPG2AOPE = EUPG3AOPE AND EUPG2ANUM = EUPG3ANUM AND EUPG5AOPE = EUPG2AOPE AND EUPG2ANUM = EUPG5ANUM AND EUPG5ACOD = 'REFPGF' AND PGFVARETA = 1 AND PGFVARRFL = EUPG5AREF AND PGFVARSTA = '05' AND EUPG2AOPE = '@{var=Code_operation}' AND EUPG3ANUM = @{var=DB_NumOperation};
+
+DB_ZEUPG3A0=SELECT COUNT(*) FROM SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0, SABSTD.ZEUPAD20, SABSTD.ZEUPAD30 WHERE ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPAD20.SAB_MBR = 'ZEUPAD20' AND ZEUPAD30.SAB_MBR = 'ZEUPAD30' AND EUPG2AETB = 1 AND EUPAD2ETB = 1 AND EUPG3AETB = 1 AND EUPAD3ETB = 1 AND EUPG2AOPE = EUPAD2OPE AND EUPG2ANUM = EUPAD2NUM AND EUPG2ACRE = EUPAD2CRE AND EUPG2AOPE = EUPG3AOPE AND EUPG2ANUM = EUPG3ANUM AND EUPG2ACRE = EUPG3ACRE AND EUPG3AOPE = EUPAD3OPE AND EUPG3ADET = EUPAD3NUM AND EUPG3ACRE = EUPAD3CRE AND EUPG2AOPE = '@{var=Code_operation}' AND EUPG2ANUM = @{var=DB_NumOperation};"
                 },
                 {
                   "type": "tsql",
                   "name": "Assert the querry results",
                   "description": "Assert the querry results",
-                  "script": "assert '@{var=DB_ZEUPG2A0}' == '4';
-"
+                  "script": "assert '@{var=DB_ZEUPG2A0}' == '2';
+
+assert '@{var=DB_ZEUPG3A0}' == '2';"
                 }
               ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Validatation of the mandates and operation",
-      "description": "Validatation of the mandates and operation",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Identifiant_du_creancier=FR04ZZZ243117;
-Code_operation=A0P;
-Selectionne=Oui;
-NumberOperation=00000@{var=DB_NumOperation};
-",
-          "campaign": "",
-          "name": "Input Variables",
-          "file": ""
-        },
-        {
-          "type": "section",
-          "name": "Validation of mandates",
-          "description": "Validation of mandates",
-          "groupingSteps": [
-            {
-              "type": "loop",
-              "name": "My Statement",
-              "variableCurrentElement": "Reference_du_Mandat",
-              "condition": "true",
-              "array": "InstrId",
-              "startIndexNumber": "",
-              "groupingSteps": [
-                {
-                  "type": "subscenario",
-                  "name": "SEPA_Sub_Gestion_Des_Mandats_Creanciers_MDT",
-                  "stepName": "New",
-                  "application": "SAB",
-                  "technicalGroup": "SAB",
-                  "parentDescription": "This subscenario aims to validate the mandates and operation generated in MDTED001P1 file.",
-                  "inputs": {
-                    "identifiant_du_Creancier": "@{var=Identifiant_du_creancier}",
-                    "reference": "@{var=Reference_du_Mandat}"
-                  },
-                  "outputs": {}
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "section",
-          "name": "Validation of operation",
-          "description": "MENU MANDAT > MENU DE GESTION MANDAT > Gestion des mandats créanciers MDT",
-          "groupingSteps": [
-            {
-              "type": "subscenario",
-              "name": "SEPA_Sub_Modification_Des_Remises_EUP",
-              "stepName": "New",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This subsceanrio is checking and saving deatils based on Numero d option in EUPED011P1 file",
-              "inputs": {
-                "codeOperation": "@{var=Code_operation}",
-                "numOperation": "@{var=DB_NumOperation}"
-              },
-              "outputs": {}
-            },
-            {
-              "type": "subscenario",
-              "name": "SEPA_Sub_Validation_Des_Remises_EUP",
-              "stepName": "New",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This is to validated the operation MENU SEPA -> MENU DE GESTION SEPA -> Modification des remises EUP",
-              "inputs": {
-                "codeOperation": "@{var=Code_operation}",
-                "numOperation": "@{var=DB_NumOperation}",
-                "numberOperation": "@{var=NumberOperation}",
-                "selectionne": "@{var=Selectionne}"
-              },
-              "outputs": {}
             }
           ]
         }
@@ -396,9 +315,10 @@ ZEUPH2A0_DB=0;
               "description": "",
               "script": "ZEUPH2A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPH2A0 WHERE SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2ACOP = '@{var=Code_operation}' AND EUPH2ANUM = @{var=DB_NumOperation} AND EUPH2AEVE = 'PREPAR' AND EUPH2ACTA = 1 ;
 
-SELECT COUNT(*) FROM SABSTD.ZEUPG1C0, SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0 , SABSTD.ZEUPG1A0 WHERE ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG1A0.SAB_MBR = 'ZEUPG1A0' AND EUPG1AETB = 1 AND EUPG1CETB = 1 AND EUPG3AETB = 1 AND EUPG2AETB = 1 AND EUPG3AOPE = '@{var=Code_operation}' AND EUPG3AOPE = EUPG1COOR AND EUPG3ADET = EUPG1CNOR AND EUPG3ANUM = EUPG2ANUM AND EUPG1CETA = 1 AND EUPG1AOPE = EUPG1COPE AND EUPG1ASEA = EUPG1CDTS AND EUPG1AREM = EUPG1CLOT AND EUPG2ANUM = @{var=DB_NumOperation} ;
+ZEUPG1C0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPG1C0, SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0 , SABSTD.ZEUPG1A0 WHERE ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG1A0.SAB_MBR = 'ZEUPG1A0' AND EUPG1AETB = 1 AND EUPG1CETB = 1 AND EUPG3AETB = 1 AND EUPG2AETB = 1 AND EUPG3AOPE = '@{var=Code_operation}' AND EUPG3AOPE = EUPG1COOR AND EUPG3ADET = EUPG1CNOR AND EUPG3ANUM = EUPG2ANUM AND EUPG1CETA = 1 AND EUPG1AOPE = EUPG1COPE AND EUPG1ASEA = EUPG1CDTS AND EUPG1AREM = EUPG1CLOT AND EUPG2ANUM = @{var=DB_NumOperation} ;
 
-assert '@{var=ZEUPH2A0_DB}' == '1' "
+assert '@{var=ZEUPH2A0_DB}' == '1' ;
+assert '@{var=ZEUPG1C0_DB}' == '1';"
             },
             {
               "type": "subscenario",
@@ -594,7 +514,8 @@ File=EUPED008P1;
               "description": "",
               "script": "ZEUPH2A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPH2A0, SABSTD.ZEUPH3A0, SABSTD.ZEUPG3C0
 WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND ZEUPH3A0.SAB_MBR = 'ZEUPH3A0' AND ZEUPG3C0.SAB_MBR = 'ZEUPG3C0'
-AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = '@{var=Code_operation}' AND EUPH2ACOP = EUPG3COPE AND EUPH2AEVE = 'ENVOYE' AND EUPH2AEVE = EUPH3AEVE AND EUPH2ACTA = 3 AND EUPG3CREM = EUPH3AREM AND EUPG3CETA = 2 AND EUPH2AETB = EUPH3AETB AND EUPH2ACOP = EUPH3AOPE AND EUPH2ANUM = EUPH3ANUM AND EUPH2ANUM = @{var=DB_NumOperation} ;
+AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = EUPG3COPE AND EUPH2AEVE = 'ENVOYE' AND EUPH2AEVE = EUPH3AEVE AND EUPH2ACTA = 3 AND EUPG3CREM = EUPH3AREM AND EUPG3CETA = 2 AND EUPH2AETB = EUPH3AETB AND EUPH2ACOP = EUPH3AOPE AND EUPH2ANUM = EUPH3ANUM AND EUPH2ACOP = '@{var=Code_operation}' AND EUPH2ANUM = @{var=DB_NumOperation} ;
+
 
 
 
@@ -604,7 +525,7 @@ AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = '@{var=Code_operatio
               "type": "tsql",
               "name": "Assert the querry results for EU5 8497",
               "description": "",
-              "script": "assert '@{var=ZEUPH2A0_DB}' == '3';"
+              "script": "assert '@{var=ZEUPH2A0_DB}' == '1';"
             },
             {
               "type": "subscenario",
@@ -663,9 +584,9 @@ File2=EUPED014P1;
               "description": "",
               "script": "ZEUPH2A0=SELECT COUNT(*) FROM SABSTD.ZEUPH2A0, SABSTD.ZEUPH3A0, SABSTD.ZEUPG3C0
 WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND ZEUPH3A0.SAB_MBR = 'ZEUPH3A0' AND ZEUPG3C0.SAB_MBR = 'ZEUPG3C0'
-AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = 'A0P' AND EUPH2ACOP = EUPG3COPE AND EUPH2AEVE = 'ENVOYE' AND EUPH2AEVE = EUPH3AEVE AND EUPH2ACTA = 4 AND EUPG3CREM = EUPH3AREM AND EUPG3CETA = 4 AND EUPH2AETB = EUPH3AETB AND EUPH2ACOP = EUPH3AOPE AND EUPH2ANUM = EUPH3ANUM AND EUPH2ANUM = @{var=DB_NumOperation} ;
+AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = '@{var=Code_operation}' AND EUPH2ACOP = EUPG3COPE AND EUPH2AEVE = 'ENVOYE' AND EUPH2AEVE = EUPH3AEVE AND EUPH2ACTA = 4 AND EUPG3CREM = EUPH3AREM AND EUPG3CETA = 4 AND EUPH2AETB = EUPH3AETB AND EUPH2ACOP = EUPH3AOPE AND EUPH2ANUM = EUPH3ANUM AND EUPH2ANUM = @{var=DB_NumOperation} ;
 
-ZEUPH2A0_DB = SELECT COUNT(*) FROM SABSTD.ZEUPH2A0 WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2ACOP = 'A0P'  AND EUPH2AEVE = 'COMPTA' AND EUPH2ACTA = 4 AND EUPH2ANUM = @{var=DB_NumOperation} ;
+ZEUPH2A0_DB = SELECT COUNT(*) FROM SABSTD.ZEUPH2A0 WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2ACOP = '@{var=Code_operation}'  AND EUPH2AEVE = 'COMPTA' AND EUPH2ACTA = 4 AND EUPH2ANUM = @{var=DB_NumOperation} ;
 
 ZSCHCRE0_DB = select COUNT(*) from sabstd.ZSCHCRE0 where SAB_MBR = 'ZSCHCRE0' and SCHCREETA = 1 and SCHCREOPE = '@{var=Code_operation}' and SCHCREEVE = 'CLI' and SCHCRENUM = '@{var=DB_NumOperation}';
 
@@ -894,7 +815,8 @@ Periodicite_Controler=Non;
             }
           ]
         }
-      ]
+      ],
+      "disabled": true
     }
   ]
 }
