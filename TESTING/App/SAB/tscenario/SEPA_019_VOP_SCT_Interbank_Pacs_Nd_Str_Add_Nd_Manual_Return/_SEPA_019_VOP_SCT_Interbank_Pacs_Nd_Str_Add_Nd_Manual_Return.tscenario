@@ -223,7 +223,9 @@ structuredAddress is true",
             "uploadPath": "@{var=Upload_Path}"
           },
           "outputs": {
-            "fileName": "XML_File"
+            "fileName": "XML_File",
+            "currentDate": "currentDate",
+            "timeStamp": "timeStamp"
           }
         }
       ]
@@ -371,7 +373,9 @@ Selectionne=Oui;
                     "fileIdentifier_Name": "Y",
                     "numOperation": "@{var=DB_NumOperation}"
                   },
-                  "outputs": {}
+                  "outputs": {
+                    "path": "Path"
+                  }
                 },
                 {
                   "type": "tshell",
@@ -394,7 +398,9 @@ Selectionne=Oui;
                     "fileIdentifier_Name": "N",
                     "outputFileName": "@{var=PGFileName}"
                   },
-                  "outputs": {}
+                  "outputs": {
+                    "path": "Path"
+                  }
                 }
               ]
             },
@@ -429,7 +435,7 @@ assert @{var=DB_ZEUPG1C0} == 2;
     },
     {
       "type": "section",
-      "name": "Processing of the operation - EU1",
+      "name": "Processing of the operation -  EU1",
       "description": "Processing of the operation - EU1",
       "groupingSteps": [
         {
@@ -486,6 +492,13 @@ assert @{var=ZEUPG1C0_EU1_DB} == 1;"
           "description": "Download EUPED008P2",
           "groupingSteps": [
             {
+              "type": "tsetup",
+              "scenario": "MsgId=MsgId-@{var=currentDate}-@{var=timeStamp};",
+              "campaign": "",
+              "name": "Define input variables",
+              "file": ""
+            },
+            {
               "type": "subscenario",
               "name": "FWK_Sub_Download_File_From_Server",
               "stepName": "EUPED008P2 -Download Text File",
@@ -496,9 +509,11 @@ assert @{var=ZEUPG1C0_EU1_DB} == 1;"
                 "fichierPath": "OUT",
                 "file": "@{var=File_Name}",
                 "fileIdentifier_Name": "Y",
-                "numOperation": "@{var=DB_NumOperation}"
+                "numOperation": "@{var=MsgId}"
               },
-              "outputs": {}
+              "outputs": {
+                "path": "Path"
+              }
             }
           ]
         }
@@ -620,7 +635,9 @@ assert '@{var=ZEUPG1C0_EU2_DB}' == '1';
                 "fileIdentifier_Name": "Y",
                 "numOperation": "@{var=DB_NumOperation}"
               },
-              "outputs": {}
+              "outputs": {
+                "path": "Path"
+              }
             }
           ]
         },
@@ -795,7 +812,9 @@ assert @{var=ZEUPH2A0_DB} == 1;
                 "fileIdentifier_Name": "Y",
                 "numOperation": "@{var=DB_NumOperation}"
               },
-              "outputs": {}
+              "outputs": {
+                "path": "Path"
+              }
             },
             {
               "type": "tshell",
@@ -820,7 +839,9 @@ assert @{var=ZEUPH2A0_DB} == 1;
                 "numOperation": "@{var=DB_NumOperation}",
                 "outputFileName": "@{var=PGFileName}"
               },
-              "outputs": {}
+              "outputs": {
+                "path": "Path"
+              }
             }
           ]
         },
@@ -881,7 +902,7 @@ Numero_d_option=8497;
 Option_Traiter_En_Batch=Oui;
 Periodicite_Controler=Non;
 
-File_Name=EUPED008P2;",
+File_Name=EUPED008P1;",
               "campaign": "",
               "name": "Define input variables",
               "file": ""
@@ -921,9 +942,11 @@ assert @{var=ZEUPH2A0_DB} == 1;
                 "fichierPath": "OUT",
                 "file": "@{var=File_Name}",
                 "fileIdentifier_Name": "Y",
-                "numOperation": "@{var=DB_NumOperation}"
+                "numOperation": "@{var=XMLFileName}"
               },
-              "outputs": {}
+              "outputs": {
+                "path": "Path"
+              }
             }
           ]
         },
@@ -969,8 +992,8 @@ ttool.setVariable('Accounting_date_formatted', day.zfill(2) + '/' + month.zfill(
         },
         {
           "type": "section",
-          "name": "Batch EU6 and Download EUPED008P1",
-          "description": "",
+          "name": "Batch EU6 and Download EUPED008P3 and EUPED014P1",
+          "description": "Batch EU6 and Download EUPED008P3 and EUPED014P1",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -1022,9 +1045,11 @@ assert @{var=ZSCHCRE0_DB} == 6;"
                 "fichierPath": "OUT",
                 "file": "@{var=File_Name}",
                 "fileIdentifier_Name": "Y",
-                "numOperation": "@{var=DB_NumOperation}"
+                "numOperation": "@{var=XMLFileName}"
               },
-              "outputs": {}
+              "outputs": {
+                "path": "Path"
+              }
             },
             {
               "type": "subscenario",
@@ -1039,7 +1064,9 @@ assert @{var=ZSCHCRE0_DB} == 6;"
                 "fileIdentifier_Name": "Y",
                 "numOperation": "@{var=DB_NumOperation}"
               },
-              "outputs": {}
+              "outputs": {
+                "path": "Path"
+              }
             }
           ]
         },
