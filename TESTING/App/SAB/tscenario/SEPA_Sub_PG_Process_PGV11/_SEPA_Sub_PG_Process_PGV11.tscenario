@@ -25,8 +25,8 @@ VOP condition added for structured address. Set structuredAddress variable to tr
     "[cdtrNm]",
     "[cdtrIBAN]",
     "[instrId]",
-    "address",
-    "fileName"
+    "fileName",
+    "structuredAddress"
   ],
   "results": [
     "fileName"
@@ -51,7 +51,16 @@ randomNumber=@{number=random(0000,9999)};",
 \tttool.setVariable('fileName', 'API.PGV11.xml')
 
 if ttool.getVariable('structuredAddress') is None:
-\tttool.setVariable('structuredAddress', 'false')"
+\tttool.setVariable('structuredAddress', 'false')
+
+cdtrNm1 = []
+for nm in ttool.getArray('[cdtrNm]'):
+\tif(nm == \"SARL JAIMELEFLOUZ\"):
+\t\tcdtrNm1.append(nm)
+\telse:
+\t\tcdtrNm1.append(\"Creditor Name-T3C\" + nm)
+ttool.setArray('[cdtrNm]', cdtrNm1)
+ttool.print(ttool.getArray('[cdtrNm]'))"
     },
     {
       "type": "if",
@@ -91,6 +100,7 @@ twnLctnNm_Dbtr=TwnLctnNm-Debtor;
 dstrctNm_Dbtr=DstrctNm-Debtor;
 ctrySubDvsn_Dbtr=CtrySubDvsn-Debtor;
 ctry_Dbtr=FR;
+adrLine_Dbtr=AdrLine-Debtor;
 
 dept_Cdtr=Dept-Creditor;
 subDept_Cdtr=SubDept-Creditor;
