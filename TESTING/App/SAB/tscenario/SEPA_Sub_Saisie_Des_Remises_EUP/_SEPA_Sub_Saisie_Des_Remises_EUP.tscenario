@@ -69,6 +69,47 @@ Nature of Operation is LSP",
         {
           "type": "sab",
           "name": "Saisie_Des_Remises_EUP_A0P_2"
+        },
+        {
+          "type": "section",
+          "name": "Verification of Results using SQL A0P",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "Retrieve Results",
+              "description": "",
+              "script": "EUPG9ANUM_3=select EUPG9ANUM-2 from SABSTD.ZEUPG9A0 where EUPG9ACRI = '@{var=code_Operation}' ;
+
+ZEUPG2A0_DB=select COUNT(*) from SABSTD.ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = '@{var=code_Operation}' and EUPG2ANUM = @{var=numOperation} ;
+
+ZEUPH2A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPH2A0 WHERE SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2ACOP = '@{var=code_Operation}' AND EUPH2AEVE = 'CREATI' AND EUPH2ANUM = @{var=numOperation} ;
+
+ZEUPG3A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPG3A0 WHERE SAB_MBR = 'ZEUPG3A0' AND EUPG3AETB = 1 AND EUPG3AOPE = '@{var=code_Operation}' AND EUPG3ANUM = @{var=numOperation} ;
+
+ZEUPH3A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPH3A0 WHERE SAB_MBR = 'ZEUPH3A0' AND EUPH3AETB = 1 AND EUPH3AOPE = '@{var=code_Operation}' AND EUPH3AEVE = 'CREATI' AND EUPH3ANUM = @{var=numOperation} ;
+
+"
+            },
+            {
+              "type": "tjython",
+              "name": "New",
+              "description": "",
+              "script": "assert ttool.getVariable('numOperation').lstrip('0') == ttool.getVariable('EUPG9ANUM_3')"
+            },
+            {
+              "type": "tsql",
+              "name": "Assert Results",
+              "description": "",
+              "script": "assert '@{var=ZEUPG2A0_DB}' == '1';
+assert '@{var=ZEUPH2A0_DB}' == '1';
+assert '@{var=ZEUPG3A0_DB}' == '2';
+assert '@{var=ZEUPH3A0_DB}' == '2';
+
+
+"
+            }
+          ]
         }
       ]
     },
@@ -85,90 +126,49 @@ Nature of Operation is LSP",
         {
           "type": "tpause",
           "description": "Wait for screen to reload",
-          "timeout": 15
+          "timeout": 5
         },
         {
           "type": "sab",
           "name": "Saisie_Des_Remises_EUP_A0P_21"
-        }
-      ]
-    },
-    {
-      "type": "tmenubar",
-      "menu": "sab",
-      "item": "MENU DE GESTION SEPA -> MENU SEPA",
-      "name": "Close"
-    },
-    {
-      "type": "section",
-      "name": "Verification of Results using SQL A0P",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "tsql",
-          "name": "Retrieve Results",
-          "description": "",
-          "script": "EUPG9ANUM_3=select EUPG9ANUM-2 from SABSTD.ZEUPG9A0 where EUPG9ACRI = '@{var=code_Operation}' ;
-
-ZEUPG2A0_DB=select COUNT(*) from SABSTD.ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = '@{var=code_Operation}' and EUPG2ANUM = @{var=numOperation} ;
-
-ZEUPH2A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPH2A0 WHERE SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2ACOP = '@{var=code_Operation}' AND EUPH2AEVE = 'CREATI' AND EUPH2ANUM = @{var=numOperation} ;
-
-ZEUPG3A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPG3A0 WHERE SAB_MBR = 'ZEUPG3A0' AND EUPG3AETB = 1 AND EUPG3AOPE = '@{var=code_Operation}' AND EUPG3ANUM = @{var=numOperation} ;
-
-ZEUPH3A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPH3A0 WHERE SAB_MBR = 'ZEUPH3A0' AND EUPH3AETB = 1 AND EUPH3AOPE = '@{var=code_Operation}' AND EUPH3AEVE = 'CREATI' AND EUPH3ANUM = @{var=numOperation} ;
-
-"
         },
         {
-          "type": "tjython",
-          "name": "New",
+          "type": "section",
+          "name": "Verification of Results using SQL A0V",
           "description": "",
-          "script": "assert ttool.getVariable('numOperation').lstrip('0') == ttool.getVariable('EUPG9ANUM_3')"
-        },
-        {
-          "type": "tsql",
-          "name": "Assert Results",
-          "description": "",
-          "script": "assert '@{var=ZEUPG2A0_DB}' == '1';
-assert '@{var=ZEUPH2A0_DB}' == '1';
-assert '@{var=ZEUPG3A0_DB}' == '2';
-assert '@{var=ZEUPH3A0_DB}' == '2';
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "New",
+              "description": "",
+              "script": "Current_Date=Select TO_CHAR(SYSDATE, 'YYYY-MM-DD') FROM DUAL;",
+              "disabled": true
+            },
+            {
+              "type": "tsql",
+              "name": "VOP Match Check in Database",
+              "description": "VOP Match Check in Database",
+              "script": "
+ZVOPHIS0_DB_MTCH=SELECT COUNT(*) FROM SABSTD.ZVOPHIS0 JOIN SABSTD.ZEUPG3A0 ON VOPHISIDD LIKE 'A0V/%/@{var=numOperation}%' || LPAD(ZEUPG3A0.EUPG3ADET, 9, '0') || '%' WHERE VOPHISRES = 'MTCH' AND EUPG3AOPE = 'A0V' AND EUPG3ANUM = '@{var=numOperation}' ;
 
-
-"
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Verification of Results using SQL A0V",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "tsql",
-          "name": "VOP Match Check in Database",
-          "description": "VOP Match Check in Database",
-          "script": "ZVOPHIS0_DB_MTCH=SELECT COUNT(*) FROM SABSTD.ZVOPHIS0 JOIN SABSTD.ZEUPG3A0 ON VOPHISIDD LIKE '@{var=code_Operation}/%/@{var=numOperation}' || LPAD(ZEUPG3A0.EUPG3ADET, 9, '0') || '%' WHERE VOPHISRES = 'MTCH' AND EUPG3AOPE = '@{var=code_Operation}' AND EUPG3ANUM = '@{var=numOperation}';
-
-ZVOPHIS0_DB_CMTC=SELECT COUNT(*) FROM SABSTD.ZVOPHIS0 JOIN SABSTD.ZEUPG3A0 ON VOPHISIDD LIKE '@{var=code_Operation}/%/@{var=numOperation}' || LPAD(ZEUPG3A0.EUPG3ADET, 9, '0') || '%' WHERE VOPHISRES = 'CMTC' AND EUPG3AOPE =  '@{var=code_Operation}' AND EUPG3ANUM = '@{var=numOperation}' ;
+ZVOPHIS0_DB_CMTC=SELECT COUNT(*) FROM SABSTD.ZVOPHIS0 JOIN SABSTD.ZEUPG3A0 ON VOPHISIDD LIKE 'A0V/%/@{var=numOperation}%' || LPAD(ZEUPG3A0.EUPG3ADET, 9, '0') || '%' WHERE VOPHISRES = 'CMTC' AND EUPG3AOPE = 'A0V' AND EUPG3ANUM = nnnnnnnnn ;
 
 
 assert '@{var=ZVOPHIS0_DB_MTCH}' == '1';
 assert '@{var=ZVOPHIS0_DB_CMTC}' == '1';
 "
-        },
-        {
-          "type": "tjython",
-          "name": "Get the num operation without appended 0",
-          "description": "Get the num operation without appended 0",
-          "script": "assert ttool.getVariable('numOperation').lstrip('0') == ttool.getVariable('EUPG9ANUM_3')"
-        },
-        {
-          "type": "tsql",
-          "name": "Retrieve Results",
-          "description": "",
-          "script": "EUPG9ANUM_2=SELECT EUPG9ANUM-2 FROM SABSTD.ZEUPG9A0 WHERE EUPG9ACRI = '@{var=code_Operation}' ;
+            },
+            {
+              "type": "tjython",
+              "name": "Get the num operation without appended 0",
+              "description": "Get the num operation without appended 0",
+              "script": "assert ttool.getVariable('numOperation').lstrip('0') == ttool.getVariable('EUPG9ANUM_3')"
+            },
+            {
+              "type": "tsql",
+              "name": "Retrieve Results",
+              "description": "",
+              "script": "EUPG9ANUM_2=SELECT EUPG9ANUM-2 FROM SABSTD.ZEUPG9A0 WHERE EUPG9ACRI = '@{var=code_Operation}' ;
 
 ZEUPG2A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPG2A0 WHERE SAB_MBR = 'ZEUPG2A0' AND EUPG2AETB = 1 AND EUPG2AOPE = '@{var=code_Operation}' AND EUPG2ANUM = '@{var=numOperation}' ;
 
@@ -177,18 +177,26 @@ ZEUPH2A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPH2A0 WHERE SAB_MBR = 'ZEUPH2A0' AND 
 ZEUPG3A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPG3A0 WHERE SAB_MBR = 'ZEUPG3A0' AND EUPG3AETB = 1 AND EUPG3AOPE = '@{var=code_Operation}' AND EUPG3ANUM = @{var=numOperation} ;
 
 ZEUPH3A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPH3A0 WHERE SAB_MBR = 'ZEUPH3A0' AND EUPH3AETB = 1 AND EUPH3AOPE = '@{var=code_Operation}' AND EUPH3AEVE = 'CREATI' AND EUPH3ANUM = @{var=numOperation} ;"
-        },
-        {
-          "type": "tsql",
-          "name": "Assert Results",
-          "description": "",
-          "script": "assert '@{var=ZEUPG2A0_DB}' == '1';
+            },
+            {
+              "type": "tsql",
+              "name": "Assert Results",
+              "description": "",
+              "script": "assert '@{var=ZEUPG2A0_DB}' == '1';
 assert '@{var=ZEUPH2A0_DB}' == '1';
 assert '@{var=ZEUPG3A0_DB}' == '@{var=nombre}';
 assert '@{var=ZEUPH3A0_DB}' == '@{var=nombre}';
 "
+            }
+          ]
         }
       ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU DE GESTION SEPA -> MENU SEPA",
+      "name": "Close"
     }
   ]
 }
