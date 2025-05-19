@@ -21,10 +21,11 @@ VOP condition added for structured address. Set structuredAddress variable to tr
     "dbtrBICFI",
     "chrgBr",
     "[instdAmt]",
-    "[cdtrBICFI]",
-    "[cdtrNm]",
     "[cdtrIBAN]",
     "[instrId]",
+    "[cdtrNm]",
+    "[cdtrBICFI]",
+    "[cdtrEndToEndId]",
     "fileName",
     "structuredAddress"
   ],
@@ -55,11 +56,19 @@ if ttool.getVariable('structuredAddress') is None:
 
 cdtrNm1 = []
 for nm in ttool.getArray('[cdtrNm]'):
-\tif(nm == \"SARL JAIMELEFLOUZ\" or nm == \"Creditor Name One\" or nm == \"Creditor Name Two\" or nm == \"Creditor Name Three\"):
+\tif(nm == \"SARL JAIMELEFLOUZ\" or nm == \"MR BLACK ADAM\" or nm == \"Creditor Name One\" or nm == \"Creditor Name Two\" or nm == \"Creditor Name Three\" or nm == \"Creditor Name Four\"):
 \t\tcdtrNm1.append(nm)
 \telse:
 \t\tcdtrNm1.append(\"Creditor Name-T3C\" + nm)
-ttool.setArray('[cdtrNm]', cdtrNm1)"
+ttool.setArray('[cdtrNm]', cdtrNm1)
+
+cdtrEndToEndId1 = []
+for e2eid in ttool.getArray('[cdtrEndToEndId]'):
+\tif(e2eid == \"NOTPROVIDED\"):
+\t\tcdtrEndToEndId1.append(e2eid)
+\telse:
+\t\tcdtrEndToEndId1.append(\"EndToEndId-\" + ttool.getVariable('formattedCurrentDate') + \"-T3C\" + e2eid)
+ttool.setArray('[cdtrEndToEndId]', cdtrEndToEndId1)"
     },
     {
       "type": "if",

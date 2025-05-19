@@ -91,12 +91,12 @@ DbtrBICFI=BOCEFRPPXXX;
 ChrgBr=SLEV;
 RemotePath=/data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6;
 RandomID=@{number=random(1,1000)};
-[InstdAmt]=10, 20, 30, 40;
-[CdtrBICFI]=PSSTFRPPMAR, CMCIFR2AXXX, SOGEFRPPXXX, AKBKDEFFXXX;
-[CdtrIBAN]=FR7620041010080000001234518, FR7615519002900000000000783, FR7630003000200000000300058, DE28100196100000000001;
-[CdtrNm]=Creditor Name One, MR BLACK ADAM, Creditor Name Three, Creditor Name Four;
-[CdtrEndToEndId]=NOTPROVIDED, NOTPROVIDED, NOTPROVIDED, NOTPROVIDED;
-FileName=API.PGV11.voi;",
+[InstdAmt]=10,20,30,40;
+[CdtrBICFI]=PSSTFRPPMAR,CMCIFR2AXXX,SOGEFRPPXXX,AKBKDEFFXXX;
+[CdtrIBAN]=FR7620041010080000001234518,FR7615519002900000000000783,FR7630003000200000000300058,DE28100196100000000001;
+[CdtrEndToEndId]=NOTPROVIDED,NOTPROVIDED,NOTPROVIDED,NOTPROVIDED;
+[CdtrNm]=Creditor Name One,MR BLACK ADAM,Creditor Name Three,Creditor Name Four;
+FileName=API.PGV11_ko.voi;",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
@@ -110,7 +110,8 @@ FileName=API.PGV11.voi;",
           "parentDescription": "Deposit the pain.001.01.09_ko.voi file in the incoming directory « /data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6/ ».",
           "inputs": {
             "[cdtrBICFI]": "[CdtrBICFI]",
-            "[cdtrIBAN]": "[CdtrBAN]",
+            "[cdtrEndToEndId]": "[CdtrEndToEndId]",
+            "[cdtrIBAN]": "[CdtrIBAN]",
             "[cdtrNm]": "[CdtrNm]",
             "[instdAmt]": "[InstdAmt]",
             "[instrId]": "[CdtrNm]",
@@ -269,23 +270,12 @@ File_Name3=PGFANOP1;",
 
 DB_ZEUPG3A0=SELECT COUNT(*) FROM SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0, SABSTD.ZEUPG4A0 WHERE ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPG4A0.SAB_MBR = 'ZEUPG4A0' AND EUPG2AETB = 1 AND EUPG3AETB = 1 AND EUPG4AETB = 1 AND EUPG2AOPE = 'A0V' AND EUPG2AOPE = EUPG3AOPE AND EUPG2ANUM = EUPG3ANUM AND EUPG4AOPE = EUPG3AOPE AND EUPG4ANUM = EUPG3ADET AND EUPG3ANUM = @{var=DB_NumOperation};
 
+DB_ZVOPHIS0=SELECT COUNT(*) FROM SABSTD.ZVOPHIS0b WHERE VOPHISRES = 'MTCH' AND EXISTS (SELECT 1 FROM SABSTD.ZEUPG3A0 WHERE EUPG3AOPE = 'A0V' AND EUPG3ANUM = '@{var=DB_NumOperation}' AND ZVOPHIS0.VOPHISIDD LIKE 'A0V/%' || LPAD(ZEUPG3A0.EUPG3ADET, 9, '0') || '%' ) ;
+
 
 assert @{var=DB_ZEUPG2A0} == 4;
-assert @{var=DB_ZEUPG3A0} == 1;"
-            },
-            {
-              "type": "tjython",
-              "name": "Fetch status from DB based on num operation",
-              "description": "Fetch status from DB based on num operation",
-              "script": "DB_ZVOPHIS0 = ttool.executeSqlQuery(\"SELECT COUNT(*) FROM SABSTD.ZVOPHIS0 JOIN SABSTD.ZEUPG3A0 ON VOPHISIDD LIKE 'A0V/%/' || LPAD(ZEUPG3A0.EUPG3ADET, 9, '0') || '%' WHERE VOPHISRES = 'MTCH' AND EUPG3AOPE = 'A0V' AND EUPG3ANUM = \" + ttool.getVariable('DB_NumOperation') + \";\")
-
-DB_VOPHISIDD = ttool.executeSqlQuery(\"SELECT COUNT(*) FROM SABSTD.ZVOPHIS0 JOIN SABSTD.ZEUPG3A0 ON VOPHISIDD LIKE 'A0V/%/' || LPAD(ZEUPG3A0.EUPG3ADET, 9, '0') || '%' WHERE VOPHISRES = 'CMTC' AND EUPG3AOPE = 'A0V' AND EUPG3ANUM = \" + ttool.getVariable('DB_NumOperation') + \";\")
-
-if(DB_ZVOPHIS0 == 3):
-\tttool.print(\"Success: 3==3\")
-
-if(DB_VOPHISIDD == 1):
-\tttool.print(\"Success: 1==1\")"
+assert @{var=DB_ZEUPG3A0} == 1;
+assert @{var=DB_ZVOPHIS0} == 3;"
             }
           ]
         }
