@@ -6,7 +6,8 @@
     "codeOperation",
     "numOperation",
     "accepter",
-    "refuser"
+    "refuser",
+    "supprimer"
   ],
   "results": [],
   "steps": [
@@ -24,12 +25,15 @@
 \tttool.setVariable('accepter', 'false')
 
 if ttool.getVariable('refuser') is None:
-\tttool.setVariable('refuser', 'false')"
+\tttool.setVariable('refuser', 'false')
+
+if ttool.getVariable('supprimer') is None:
+\tttool.setVariable('supprimer', 'false')"
     },
     {
       "type": "if",
-      "name": "If neither accepter nor refuser",
-      "condition": "'@{var=accepter}' != 'true' && '@{var=refuser}' != 'true'",
+      "name": "If neither accepter nor refuser nor supprimer",
+      "condition": "'@{var=accepter}' == 'false' && '@{var=refuser}' == 'false' && '@{var=supprimer}' == 'false'",
       "groupingSteps": [
         {
           "type": "sab",
@@ -45,6 +49,28 @@ if ttool.getVariable('refuser') is None:
         {
           "type": "sab",
           "name": "Accept_Modification_Of_EUP_Discount"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If refuser",
+      "condition": "'@{var=refuser}' == 'true'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Accept_Modification_Of_EUP_Discount2"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If supprimer",
+      "condition": "'@{var=supprimer}' == 'true'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Accept_Modification_Of_EUP_Discount1"
         }
       ]
     },
