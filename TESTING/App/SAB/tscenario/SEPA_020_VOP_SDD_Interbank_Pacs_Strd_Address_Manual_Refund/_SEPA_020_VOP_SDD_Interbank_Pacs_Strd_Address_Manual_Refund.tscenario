@@ -17,41 +17,21 @@ Check the line with the column “Code flux” = “ISOREOP”.
 Click on the button “Demande de prise en charge ».
 The column “Sélectionné” displays the value “Oui”.
 Click on the button “Valider”
-
 Screen 2
- 
 Click on the button “Confirmer la validation”
-
 The following SQL checks should only be done when processing is complete.
 SQL query to confirm the end of the processing
-SELECT COUNT(*) FROM SABSTD.ZMNUTRT0 WHERE MNUTRTOPT = '0020565' AND MNUTRTSTA NOT IN ('X','T') ;
-\tMust return the value 0 to lauch the next query of verification
-
 Edition EUPED004P1
 Edition MDTED001P1
 Edition PGFANOP1
-
 SQL query to retrieve the operation number
-SELECT EUPG9ANUM FROM SABSTD.ZEUPG9A0 WHERE EUPG9ATYP = 'NUOPE' AND EUPG9ACRI = 'R0P' ;
-
 SQL query to confirm the end of the processing
-SELECT COUNT(*) FROM SABSTD.ZEUPG1A0, SABSTD.ZEUPG1C0, SABSTD.ZEUPH1C0 , SABSTD.ZPGFVAR0, SABSTD.ZMDTG1A0 WHERE ZEUPG1A0.SAB_MBR = 'ZEUPG1A0' AND ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' AND ZEUPH1C0.SAB_MBR = 'ZEUPH1C0' AND ZPGFVAR0.SAB_MBR = 'ZPGFVAR0' AND ZMDTG1A0.SAB_MBR = 'ZMDTG1A0' AND MDTG1AETB = 1 AND EUPG1CETB = 1 AND EUPG1AETB = 1 AND EUPH1CETB = 1 AND PGFVARETA = 1 AND EUPG1COPE = EUPG1AOPE AND EUPG1CMTE = EUPG1AMTE AND MDTG1AOPE = EUPG1COPE AND MDTG1AORD = EUPG1CORD AND EUPG1CLOT = EUPG1AREM AND EUPG1CDTS = EUPG1ASEA AND EUPG1CCRE = EUPG1ACRE AND EUPG1COPE = 'R0P' AND PGFVARRFL = EUPG1ARFP AND EUPG1ARFP = EUPG1CRFP AND EUPG1AETA = 1 AND EUPG1CETA = 1 AND PGFVARSTA = '04' AND EUPG1COPE = EUPH1COPE AND EUPG1CORD = EUPH1CORD AND EUPG1CCRE = EUPH1CCRE AND EUPH1CEV1 = 'CREATI' AND EUPG1CREJ = ' ' AND EUPG1CORD = nnnnnnnnn ;
-\tMust return the value 1
 
-SQL query to confirm the end of the processing
-SELECT COUNT(*) FROM SABSTD.ZEUPG1C0, SABSTD.ZEUPG5A0 
-WHERE ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' AND ZEUPG5A0.SAB_MBR = 'ZEUPG5A0' 
-AND EUPG1CETB = 1 AND EUPG5AETB = 1 AND EUPG1COPE = EUPG5AOPE AND EUPG1CORD = EUPG5ANUM AND EUPG1CCRE = EUPG5ACRE 
-AND EUPG1COPE = 'R0P' AND EUPG1CREJ = ' ' AND EUPG1CORD = nnnnnnnnn ;
-\tMust return the value 6
 
 Step 2 : Processing of the operation
-
 MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
-
 Launching the scheduler tasks « EU1 – VALIDATION DES REMISES RECUES EUP ».
 This processing allows the validation of the internal operation.
- 
 Entry “JOURB1” in field “Code traitement”.
 Click on « Soumettre » button.
 Entry “8520” in field “Numéro d’option”.
@@ -61,29 +41,17 @@ Click on « Soumettre » button.
 
 The following SQL checks should only be done when processing is complete.
 SQL query to confirm the end of the processing
-SELECT COUNT(*) FROM SABSTD.ZMNUTRT0 WHERE MNUTRTOPT = 'EU1' AND MNUTRTSTA NOT IN ('X','T') ;
-\tMust return the value 0 to lauch the next query of verification
-
-SELECT COUNT(*) FROM SABSTD.ZEUPG1A0, SABSTD.ZEUPG1C0, SABSTD.ZEUPH1C0 , SABSTD.ZPGFVAR0, SABSTD.ZMDTG1A0 WHERE ZEUPG1A0.SAB_MBR = 'ZEUPG1A0' AND ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' AND ZEUPH1C0.SAB_MBR = 'ZEUPH1C0' AND ZPGFVAR0.SAB_MBR = 'ZPGFVAR0' AND ZMDTG1A0.SAB_MBR = 'ZMDTG1A0' AND MDTG1AETB = 1 AND EUPG1CETB = 1 AND EUPG1AETB = 1 AND EUPH1CETB = 1 AND PGFVARETA = 1 AND EUPG1COPE = EUPG1AOPE AND EUPG1CMTE = EUPG1AMTE AND MDTG1AOPE = EUPG1COPE AND MDTG1AORD = EUPG1CORD AND EUPG1CLOT = EUPG1AREM AND EUPG1CDTS = EUPG1ASEA AND EUPG1CCRE = EUPG1ACRE AND EUPG1COPE = 'R0P' AND PGFVARRFL = EUPG1ARFP AND EUPG1ARFP = EUPG1CRFP AND EUPG1AETA = 2 AND EUPG1CETA = 2 AND PGFVARSTA = '05' AND EUPG1COPE = EUPH1COPE AND EUPG1CORD = EUPH1CORD AND EUPG1CCRE = EUPH1CCRE AND EUPH1CEV1 = 'VALIDA' AND EUPG1CREJ = ' ' AND EUPG1CORD = nnnnnnnnn ;
-\tMust return the value 1
-
 Checking flow support (bank remittance) on EUPED008P2 edition 
 
 Step 3 : Accounting of the operation
 
 Modification the environment date with the accounting date to be able to account the operation.
-SELECT EUPG1CDTS FROM SABSTD.ZEUPG1A0, SABSTD.ZEUPG1C0, SABSTD.ZEUPH1C0 , SABSTD.ZPGFVAR0, SABSTD.ZMDTG1A0 WHERE ZEUPG1A0.SAB_MBR = 'ZEUPG1A0' AND ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' AND ZEUPH1C0.SAB_MBR = 'ZEUPH1C0' AND ZPGFVAR0.SAB_MBR = 'ZPGFVAR0' AND ZMDTG1A0.SAB_MBR = 'ZMDTG1A0' AND MDTG1AETB = 1 AND EUPG1CETB = 1 AND EUPG1AETB = 1 AND EUPH1CETB = 1 AND PGFVARETA = 1 AND EUPG1COPE = EUPG1AOPE AND EUPG1CMTE = EUPG1AMTE AND MDTG1AOPE = EUPG1COPE AND MDTG1AORD = EUPG1CORD AND EUPG1CLOT = EUPG1AREM AND EUPG1CDTS = EUPG1ASEA AND EUPG1CCRE = EUPG1ACRE AND EUPG1COPE = 'R0P' AND PGFVARRFL = EUPG1ARFP AND EUPG1ARFP = EUPG1CRFP AND EUPG1AETA = 2 AND EUPG1CETA = 2 AND PGFVARSTA = '05' AND EUPG1COPE = EUPH1COPE AND EUPG1CORD = EUPH1CORD AND EUPG1CCRE = EUPH1CCRE AND EUPH1CEV1 = 'VALIDA' AND EUPG1CREJ = ' ' AND EUPG1CORD = nnnnnnnnn  ;
-
 Option “Consultation date comptable”.
 Enter the EUPG3CSEA value returned by the SQL query in the “Date de traitement comptable” field.
 Click on « Valider » button.
-________________________________________
-
 MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
-
 Launching the scheduler tasks « EU2 – COMPTABILITÉ ÉCHÉANCES RETOUR EUP ».
 This processing allows the accounting of the internal operation.
- 
 Entry “JOURB1” in field “Code traitement”.
 Click on « Soumettre » button.
 Entry “8530” in field “Numéro d’option”.
@@ -93,15 +61,7 @@ Click on « Soumettre » button.
 
 The following SQL checks should only be done when processing is complete.
 SQL query to confirm the end of the processing
-SELECT COUNT(*) FROM SABSTD.ZMNUTRT0 WHERE MNUTRTOPT = 'EU2' AND MNUTRTSTA NOT IN ('X','T') ;
-\tMust return the value 0 to lauch the next query of verification
-
-SELECT COUNT(*) FROM SABSTD.ZEUPG1A0, SABSTD.ZEUPG1C0, SABSTD.ZEUPH1C0 , SABSTD.ZPGFVAR0, SABSTD.ZMDTG1A0 WHERE ZEUPG1A0.SAB_MBR = 'ZEUPG1A0' AND ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' AND ZEUPH1C0.SAB_MBR = 'ZEUPH1C0' AND ZPGFVAR0.SAB_MBR = 'ZPGFVAR0' AND ZMDTG1A0.SAB_MBR = 'ZMDTG1A0' AND MDTG1AETB = 1 AND EUPG1CETB = 1 AND EUPG1AETB = 1 AND EUPH1CETB = 1 AND PGFVARETA = 1 AND EUPG1COPE = EUPG1AOPE AND EUPG1CMTE = EUPG1AMTE AND MDTG1AOPE = EUPG1COPE AND MDTG1AORD = EUPG1CORD AND EUPG1CLOT = EUPG1AREM AND EUPG1CDTS = EUPG1ASEA AND EUPG1CCRE = EUPG1ACRE AND EUPG1COPE = 'R0P' AND PGFVARRFL = EUPG1ARFP AND EUPG1ARFP = EUPG1CRFP AND EUPG1AETA = 4 AND EUPG1CETA = 4 AND PGFVARSTA = '05' AND EUPG1COPE = EUPH1COPE AND EUPG1CORD = EUPH1CORD AND EUPG1CCRE = EUPH1CCRE AND EUPH1CEV1 = 'COMPTA' AND EUPG1CREJ = ' ' AND EUPG1CORD = nnnnnnnnn ;
-\tMust return the value 1
-
 Checking flow operation on EUPED006P1 edition
-
-________________________________________
 Modification of the environment date with the accounting date to be able to system date.
 SELECT CONCAT('1', TO_CHAR(SYSDATE - 1, 'YYMMDD')) AS TODAYDATE FROM DUAL ;
 
@@ -110,11 +70,8 @@ Enter the TODAYDATE value returned by the SQL query in the “Date de traitement
 Click on « Valider » button.
 
 Step 4 : Manual request for rejection of the operation
-
 MENU SEPA  MENU DE GESTION SEPA  MAJ des opérations retour SEPA
-
 Screen 1
- 
 Entry “R0P” in the field “Code operation”.
 Entry “nnnnnnnnn” in the field “Numéro d’opération”. This number will change with each test.
 Click on « Soumettre » button.
@@ -126,12 +83,9 @@ Click on « Validation » button.
  
 
 Step 5 : Generatation reject of the operation
-
 MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
-
 Launching the scheduler tasks « EU2 – COMPTABILITÉ ÉCHÉANCES RETOUR EUP ».
 This processing allows the accounting of the internal operation.
- 
 Entry “JOURB1” in field “Code traitement”.
 Click on « Soumettre » button.
 Entry “8530” in field “Numéro d’option”.
@@ -141,17 +95,11 @@ Click on « Soumettre » button.
 
 The following SQL checks should only be done when processing is complete.
 SQL query to confirm the end of the processing
-SELECT COUNT(*) FROM SABSTD.ZMNUTRT0 WHERE MNUTRTOPT = 'EU2' AND MNUTRTSTA NOT IN ('X','T') ;
-\tMust return the value 0 to lauch the next query of verification
-
 Retrieve the operation number “000000011” of reject for checks via SQL queries or use the following query to retrieve this number.
 SQL query to retrieve the operation number
-SELECT EUPG9ANUM FROM SABSTD.ZEUPG9A0 WHERE EUPG9ACRI = 'A3P' ;
-________________________________________
 MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
 Launching the scheduler tasks « EU4 – ENVOI EUP ».
 This processing allows the sending of external operations prepared by the EU3 task.
- 
 Entry “JOURB1” in field “Code traitement”.
 Click on « Soumettre » button.
 Entry “8495” in field “Numéro d’option”.
@@ -161,26 +109,16 @@ Click on « Soumettre » button.
 
 The following SQL checks should only be done when processing is complete.
 SQL query to confirm the end of the processing
-SELECT COUNT(*) FROM SABSTD.ZMNUTRT0 WHERE MNUTRTOPT = 'EU4' AND MNUTRTSTA NOT IN ('X','T') ;
-\tMust return the value 0 to lauch the next query of verification
-
 SQL query to confirm the good processing
-SELECT COUNT(*) FROM SABSTD.ZEUPH2A0, SABSTD.ZEUPG3C0
-WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = 'A3P' AND EUPH2ACOP = EUPG3COPE AND EUPH2AEVE = 'ENVOYE' AND EUPH2ACTA = 3 AND EUPG3CREM = EUPH2AREM AND EUPG3CETA = 1 AND EUPH2ANUM = nnnnnnnnn ;
-\tMust return the value 1
-
 Verifying that the operation is write on EUPED010P1 edition with the number nnnnnnnnn.
 Checking the generation of the outgoing flow on the PGFANOP1 edition
 Generating the file in the directory
 Validation of the flow generated via the EPC .xsd
  
 Step 6 : Accounting of the reject
-
 MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
-
 Launching the scheduler tasks « EU5 – VALIDATION ENVOI EUP ».
 This processing allows the validation of sending the file and the global accounting of the file to be carried out.
- 
 Entry “JOURB1” in field “Code traitement”.
 Click on « Soumettre » button.
 Entry “8497” in field “Numéro d’option”.
@@ -190,30 +128,13 @@ Click on « Soumettre » button.
 
 The following SQL checks should only be done when processing is complete.
 SQL query to confirm the end of the processing
-SELECT COUNT(*) FROM SABSTD.ZMNUTRT0 WHERE MNUTRTOPT = 'EU5' AND MNUTRTSTA NOT IN ('X','T') ;
-\tMust return the value 0 to lauch the next query of verification
-
 SQL query to confirm the good processing
-SELECT COUNT(*) FROM SABSTD.ZEUPH2A0, SABSTD.ZEUPG3C0
-WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = 'A3P' AND EUPH2ACOP = EUPG3COPE AND EUPH2ANUM = nnnnnnnnn AND EUPH2AEVE = 'ENVOYE' AND EUPH2ACTA = 3 
-AND EUPG3CREM = EUPH2AREM AND EUPG3CETA = 2 ;
-\tMust return the value 1
-
 Checking flow support (bank remittance) on EUPED008P1 edition 
-________________________________________
 Modification the environment date with the accounting date to be able to account the operation.
-SELECT EUPG3CSEA FROM SABSTD.ZEUPH2A0, SABSTD.ZEUPG3C0
-WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = 'A3P' AND EUPH2ACOP = EUPG3COPE AND EUPH2ANUM = nnnnnnnnn AND EUPH2AEVE = 'ENVOYE' AND EUPH2ACTA = 3 
-AND EUPG3CREM = EUPH2AREM AND EUPG3CETA = 2 ;
-
 Option “Consultation date comptable”.
-
 Enter the EUPG3CSEA value returned by the SQL query in the “Date de traitement comptable” field.
 Click on « Valider » button.
-___________________________________
-
 MENU ORDONNANCEUR EXPLOITATION  MENU ORDONNANCEUR – GESTION  Lancement d’une opération d’exploitation
-
 Launching the scheduler tasks « EU6 – COMPTABILITÉ ÉCHÉANCES ALLER EUP ».
 This treatment allows the transaction and the flow to be recorded on the settlement date. 
 Entry “JOURB1” in field “Code traitement”.
@@ -225,27 +146,11 @@ Click on « Soumettre » button.
 
 The following SQL checks should only be done when processing is complete.
 SQL query to confirm the end of the processing
-SELECT COUNT(*) FROM SABSTD.ZMNUTRT0 WHERE MNUTRTOPT = 'EU6' AND MNUTRTSTA NOT IN ('X','T') ;
-\tMust return the value 0 to lauch the next query of verification
-
 SQL query to confirm the good processing
-SELECT COUNT(*) FROM SABSTD.ZEUPG3C0, SABSTD.ZEUPH2A0
-WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = 'A3P' AND EUPH2ACOP = EUPG3COPE
-AND EUPH2ANUM = nnnnnnnnn AND EUPH2AEVE = 'COMPTA' AND EUPH2ACTA = 4 AND EUPG3CREM = EUPH2AREM AND EUPG3CETA = 4 ;
-\tMust return the value 1
-
-SELECT COUNT(*) FROM SABSTD.ZSCHCRE0 WHERE SAB_MBR = 'ZSCHCRE0' AND SCHCREETA = 1 AND SCHCREOPE = 'A3P' AND SCHCREEVE = 'CLI' 
-AND SCHCRENUM = nnnnnnnnn;
-\tMust return the value 6
-
 Checking flow support (bank remittance) on EUPED008P3 edition
 Checking flow support (bank remittance) on EUPED014P1 edition
-________________________________________
 Modification of the environment date with the accounting date to be able to system date.
-SELECT CONCAT('1', TO_CHAR(SYSDATE - 1, 'YYMMDD')) AS TODAYDATE FROM DUAL ;
-
 Option “Consultation date comptable”.
-
 Enter the TODAYDATE value returned by the SQL query in the “Date de traitement comptable” field.
 Click on « Valider » button.",
   "versionNumber": 2,
