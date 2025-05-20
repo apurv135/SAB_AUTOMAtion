@@ -16,8 +16,6 @@ VOP condition added for structured address. Set structuredAddress variable to tr
     "instgAgt",
     "numberOfPayments",
     "uploadPath",
-    "endtoendId",
-    "txId",
     "structuredAddress"
   ],
   "results": [
@@ -27,22 +25,23 @@ VOP condition added for structured address. Set structuredAddress variable to tr
   ],
   "steps": [
     {
-      "type": "tjython",
-      "name": "Set Default Values",
-      "description": "",
-      "script": "if ttool.getVariable('structuredAddress') is None:
-\tttool.setVariable('structuredAddress', 'false')"
-    },
-    {
       "type": "tsetup",
       "scenario": "fileName=API.PGV10.xml;
 currentDate=SELECT TO_CHAR(SYSDATE, 'YYYY-MM-DD') FROM DUAL;
 timeStamp=SELECT TO_CHAR(SYSDATE, 'HH24MISS') FROM DUAL;
 currentDate_TimeStamp=SELECT TO_CHAR(SYSDATE, 'HH24:MI:SS') FROM DUAL;
+formattedCurrentDate=SELECT TO_CHAR(SYSDATE, 'YYYY-DD-MM') FROM DUAL;
 randomNumber=@{number=random(0000,9999)};",
       "campaign": "",
       "name": "Input variables for Date",
       "file": ""
+    },
+    {
+      "type": "tjython",
+      "name": "Set Default Values",
+      "description": "",
+      "script": "if ttool.getVariable('structuredAddress') is None:
+\tttool.setVariable('structuredAddress', 'false')"
     },
     {
       "type": "if",
