@@ -2,6 +2,64 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "SEPA_018_VOP: Integration of a customer file pain.001.001.09.voi (SCT) with result NO-MATCH followed by a rejection
+
+Prerequisites:
+1. Login into SAB application
+2. Changement Agence
+3.  Modify env date to system date
+
+
+Step 1 : Flow integration
+Deposit the pain.001.01.09_ko.voi file in the incoming directory « /data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6/ ».
+PLATEFORME DE GESTION DES FLUX -> MENU GESTION PGF -> Intégration d’un flux entrant
+
+Screen 1
+Entry « MLTCLIE6 » in the filed “Code flux”.
+Check the line with the column “Code flux” = “MLTCLIE6”.
+Click on the button “Demande de prise en charge ».
+The column “Sélectionné” displays the value “Oui”.
+Click on the button “Valider”
+
+Screen 2
+Click on the button “Confirmer la validation”
+
+File Download and DB check
+The following SQL checks should only be done when processing is complete.
+SQL query to confirm end of processing
+Edition EUPED011P1 with a error « EUP1139 - VoP : NO-MATCH bloquant” on the fourth order 
+Edition EUPED011P2 
+Edition PGFANOP1
+SQL query to retrieve the operation number
+SQL query to confirm end of processing
+
+
+Step 2 : Rejected the VOP
+MENU SEPA -> MENU DE GESTION SEPA -> Modification des ordres
+
+Screen 1 
+Entry “A0V” in field “Code opération”.
+Entry « nnnnnnnnn » in field “Numéro d’opération ». This number will change with each test.
+Click on « Soumettre » button.
+Click on « Détails » button.
+Click on « Ordres suivants » button.
+Click on « Soumettre » button.
+Click on « Refuser » button.
+The error message “EUP1139 VoP : NO-MATCH bloquant” must be appear.
+Click on « Enregistrer » button.
+
+
+Step 3 : Delete the operation
+MENU SEPA -> MENU DE GESTION SEPA -> Modification des ordres
+
+Screen 1 
+Entry “A0V” in field “Code opération”.
+Entry « nnnnnnnnn » in field “Numéro d’opération ». This number will change with each test.
+Click on « Soumettre » button.
+Click on « Supprimer » button.
+Click on « Valider la suppression » button.
+SQL query to confirm the end of the processing
+",
   "versionNumber": 2,
   "steps": [
     {
@@ -153,7 +211,7 @@ Code_Flux=MLTCLI6;
 Selectionne=Oui;
 Numero_D_Option=0020565;",
               "campaign": "",
-              "name": "Define input variables",
+              "name": "Define Input Variables",
               "file": ""
             },
             {
@@ -200,7 +258,7 @@ Numero_D_Option=0020565;",
 File_Name2=EUPED011P2;
 File_Name3=PGFANOP1;",
               "campaign": "",
-              "name": "Files to download",
+              "name": "Define File  Variables",
               "file": ""
             },
             {
@@ -270,12 +328,15 @@ File_Name3=PGFANOP1;",
 
 DB_ZEUPG3A0=SELECT COUNT(*) FROM SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0, SABSTD.ZEUPG4A0 WHERE ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPG4A0.SAB_MBR = 'ZEUPG4A0' AND EUPG2AETB = 1 AND EUPG3AETB = 1 AND EUPG4AETB = 1 AND EUPG2AOPE = 'A0V' AND EUPG2AOPE = EUPG3AOPE AND EUPG2ANUM = EUPG3ANUM AND EUPG4AOPE = EUPG3AOPE AND EUPG4ANUM = EUPG3ADET AND EUPG3ANUM = @{var=DB_NumOperation};
 
-DB_ZVOPHIS0=SELECT COUNT(*) FROM SABSTD.ZVOPHIS0b WHERE VOPHISRES = 'MTCH' AND EXISTS (SELECT 1 FROM SABSTD.ZEUPG3A0 WHERE EUPG3AOPE = 'A0V' AND EUPG3ANUM = '@{var=DB_NumOperation}' AND ZVOPHIS0.VOPHISIDD LIKE 'A0V/%' || LPAD(ZEUPG3A0.EUPG3ADET, 9, '0') || '%' ) ;
+DB_ZVOPHIS0=SELECT COUNT(*) FROM SABSTD.ZVOPHIS0 WHERE VOPHISRES = 'MTCH' AND EXISTS ( SELECT 1 FROM SABSTD.ZEUPG3A0 WHERE EUPG3AOPE = 'A0V' AND EUPG3ANUM = '@{var=DB_NumOperation}' AND ZVOPHIS0.VOPHISIDD LIKE 'A0V/%' || LPAD(ZEUPG3A0.EUPG3ADET, 9, '0') || '%' ) ;
+
+DB_ZVOPHIS0_2=SELECT COUNT(*) FROM SABSTD.ZVOPHIS0 WHERE VOPHISRES = 'NMTC' AND EXISTS ( SELECT 1 FROM SABSTD.ZEUPG3A0 WHERE EUPG3AOPE = 'A0V' AND EUPG3ANUM = '@{var=DB_NumOperation}' AND ZVOPHIS0.VOPHISIDD LIKE 'A0V/%' || LPAD(ZEUPG3A0.EUPG3ADET, 9, '0') || '%' ) ;
 
 
 assert @{var=DB_ZEUPG2A0} == 4;
 assert @{var=DB_ZEUPG3A0} == 1;
-assert @{var=DB_ZVOPHIS0} == 3;"
+assert @{var=DB_ZVOPHIS0} == 3;
+assert @{var=DB_ZVOPHIS0_2} == 1;"
             }
           ]
         }
@@ -292,7 +353,7 @@ assert @{var=DB_ZVOPHIS0} == 3;"
 
 Refuser=true;",
           "campaign": "",
-          "name": "Define input variables",
+          "name": "Define Input Variables",
           "file": ""
         },
         {
@@ -322,7 +383,7 @@ Refuser=true;",
 
 Supprimer=true;",
           "campaign": "",
-          "name": "Define input variables",
+          "name": "Define Input Variables",
           "file": ""
         },
         {
