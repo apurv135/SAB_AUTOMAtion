@@ -36,7 +36,36 @@ There can be 3 cases as follows:
     "compte_reception_C",
     "reglement_reception_C",
     "donneur_Ordre",
-    "beneficiaire"
+    "beneficiaire",
+    "beneficiaire_banque",
+    "beneficiaire_bic_code",
+    "beneficiaire_client",
+    "beneficiaire_client_id",
+    "beneficiaire_client_nm",
+    "beneficiaire_client_validation",
+    "beneficiaire_client_validation_id",
+    "bloquant",
+    "check_codeBDF",
+    "check_detail_operation",
+    "detail_du_paiement_1",
+    "detail_du_paiement_2",
+    "detail_du_paiement_3",
+    "detail_du_paiement_4",
+    "donneur_Ordre_id",
+    "donneur_Ordre_Nm",
+    "info_compl_1",
+    "info_compl_2",
+    "info_compl_3",
+    "info_compl_4",
+    "info_couver_1",
+    "info_couver_2",
+    "info_couver_3",
+    "info_couver_4",
+    "numoperation",
+    "puursuivre",
+    "type_message",
+    "type_message_1",
+    "type_message_2"
   ],
   "results": [
     "retreive_montant",
@@ -81,7 +110,7 @@ if __name__ == \"__main__\":
       "scenario": "day1after=@{number=calculate($day+1)};
 --day1after = @{date=after($day, 1)};",
       "campaign": "",
-      "name": "",
+      "name": "Calculate 1 Day After",
       "file": ""
     },
     {
@@ -90,8 +119,74 @@ if __name__ == \"__main__\":
       "condition": "'@{var=code_operation}' =='TRF'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "To_Create_Operations_For_Money_Transfer"
+          "type": "if",
+          "name": "If Sens de Operation is Emis",
+          "condition": "'@{var=sens_de_operation}' =='Emis'",
+          "groupingSteps": [
+            {
+              "type": "tjython",
+              "name": "New",
+              "description": "",
+              "script": "if ttool.getVariable('bloquant') is None:
+\tttool.setVariable('bloquant', false)
+
+if ttool.getVariable('puursuivre') is None:
+\tttool.setVariable('puursuivre', '0')"
+            },
+            {
+              "type": "if",
+              "name": "If bloquant is false",
+              "condition": "'@{var=bloquant}' =='false'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "To_Create_Operations_For_Money_Transfer2"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "If bloquant is true",
+              "condition": "'@{var=bloquant}' =='true'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "To_Create_Operations_For_Money_Transfer"
+                },
+                {
+                  "type": "tpause",
+                  "description": "Wait for data to load",
+                  "timeout": 5
+                },
+                {
+                  "type": "sab",
+                  "name": "To_Create_Operations_For_Money_Transfer4"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "If puursuivre is 1",
+              "condition": "'@{var=puursuivre}' =='1'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "To_Create_Operations_For_Money_Transfer3"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "If puursuivre is 2",
+              "condition": "'@{var=puursuivre}' =='2'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "To_Create_Operations_For_Money_Transfer31"
+                }
+              ]
+            }
+          ]
         }
       ]
     },
