@@ -1,0 +1,388 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Changement_Agence",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Changement_Agence",
+          "stepName": "Changement Agence",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario will change the agence value",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Saisie_opérat.- Validat.sans_compta)",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+Code_Operation=TRF;
+Nature_Operation=CLT;
+Devise=EUR;
+Montant=250;
+Sens_De_Operation=Emis;
+Identifiant=0000009;
+Nom=GLOAGUEN;
+CodeBDF=033;
+--Check_CodeBDF=NON DECLARAB;
+Code_Pays=FR;
+Compte_Reception_C=CAV0211EUR3;
+Check_Compte=CAV0211EUR2;
+Check_Reglement_Nom=Mme Anna GLOAGUEN;
+Reglement_Reception_C=CCO;
+--Detail_Operation=TRSFER CLIENT DETAILLE;
+Vos_References=TRANSFERT4;
+Nos_References=TRANSFERT4;
+Identifiant_Beneficiaire=0000013;
+Nom_beneficiaire=BK OCEANE;",
+          "campaign": "",
+          "name": "Define input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Saisie_Operat_Validat_Sans_Compta",
+          "stepName": "Creation",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario aims to gather all the necessary details required to transfer money from one account to another when the Code Operation is TRF i.e the money is transferred from one account to another in the same currency.
+Code Operation is TRF and nature operation is CLT.",
+          "inputs": {
+            "beneficiaire": "@{var=Identifiant_Beneficiaire}",
+            "check_compte": "@{var=Check_Compte}",
+            "check_reglement_nom": "@{var=Check_Reglement_Nom}",
+            "codeBDF": "@{var=CodeBDF}",
+            "code_operation": "@{var=Code_Operation}",
+            "code_pays": "@{var=Code_Pays}",
+            "compte_reception_C": "@{var=Compte_Reception_C}",
+            "devise": "@{var=Devise}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "nature_operation": "@{var=Nature_Operation}",
+            "nom": "@{var=Nom}",
+            "nom_beneficiaire": "@{var=Nom_beneficiaire}",
+            "nos_references": "@{var=Nos_References}",
+            "reglement_reception_C": "@{var=Reglement_Reception_C}",
+            "sens_de_operation": "@{var=Sens_De_Operation}",
+            "vos_references": "@{var=Vos_References}"
+          },
+          "outputs": {
+            "check_codeBDF": "Check_CodeBDF",
+            "check_detail_operation": "Check_Detail_Operation",
+            "numoperation": "NumOperation",
+            "retreive_montant": "Retreive_Montant"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Database Queries",
+      "description": "Data to check via DB queries ",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "ZCHGOPE0",
+          "description": "- Check if the transaction has been created",
+          "script": "DB_ZCHGOPE0=Select count (*) from sabstd.ZCHGOPE0 where chgopeope = '@{var=Code_Operation}' and chgopedos = '@{var=}';
+
+assert '@{var=DB_ZCHGOPE0}' == '1';"
+        },
+        {
+          "type": "tsql",
+          "name": "PACS008_ZSWICLA0",
+          "description": "- Check if the pacs.008 has been generated",
+          "script": "PACS008_ZSWICLA0=Select count (*) from sabstd.ZSWICLA0 where SWICLAOPR = '@{var=Code_Operation}' and SWICLANUM = '@{var=}'  and SWICLATFL = 'P08';
+
+assert '@{var=PACS008_ZSWICLA0}' == '1';"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_CRD-CPT-OTHR",
+          "description": "- Checking the values of the pacs.008’s tags
+-The returned value must be equal to the one of CHGMESCPT",
+          "script": "DB_CRD-CPT-OTHR=SELECT  SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55384' and SWIFTYBAL ='CRD-CPT-OTHR'  ;
+
+
+assert '@{var=DB_CRD-CPT-OTHR}' == 'FR7612548029982349873429314 ';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_CRDAGT_BIC",
+          "description": "- The returned value must be equal to the one of CHGMESBI3",
+          "script": "DB_CRDAGT_BIC =SELECT  SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55384' and SWIFTYBAL = 'CRDAGT-BIC';
+
+assert '@{var=DB_CRDAGT_BIC}' == 'BPCEFRPPXXX';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_ENDTOEND",
+          "description": "- The returned value must be equal to the one of  CHGMESVOS",
+          "script": "DB_ENDTOEND =SELECT  SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55384' and SWIFTYBAL = 'ENDTOEND' ;
+
+assert '@{var=DB_ENDTOEND}' == 'VOSREF11';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_INSTDAGT_BIC",
+          "description": "- The returned value must be equal to the one of  CHGMESBI3",
+          "script": "DB_INSTDAGT_BIC =SELECT  SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55384' and SWIFTYBAL = 'INSTDAGT-BIC';
+
+
+assert '@{var=DB_INSTDAGT_BIC}' == 'AXABFRPPXXX';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_INSTDAMT",
+          "description": "- The returned value must be equal to the one of CHGOPEMO1",
+          "script": "DB_INSTDAMT =SELECT  SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55384' and SWIFTYBAL = 'INSTDAMT';
+
+assert '@{var=DB_INSTDAMT}' == '250';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_INSTDRMB_BIC",
+          "description": "- The returned value must be equal to the one of CHGMESBI6",
+          "script": "DB_INSTDRMB_BIC =SELECT  SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55384' and SWIFTYBAL = 'INSTDRMB-BIC';
+
+assert '@{var=DB_INSTDRMB_BIC}' == 'BPCEFRPPXXX';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_INSTGAGT_BIC",
+          "description": "- The returned value must be equal to the one of CHGMESBI6",
+          "script": "DB_INSTGAGT_BIC =SELECT  SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55384' and SWIFTYBAL = 'INSTGAGT-BIC';
+
+assert '@{var=DB_INSTGAGT_BIC}' == 'BOCEFRPPXXX';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_zswixml0 ",
+          "description": "- The returned value must be equal to the one of swixmlbic",
+          "script": "DB_zswixml0 =select swixmlbic FROM sabstd.zswixml0 WHERE SWIXMLRGL = 'CBPR';
+
+assert '@{var=DB_zswixml0}' == 'BOCEFRPPXXX';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_INSTRCUR   ",
+          "description": "- The returned value must be equal to the one of CHGOPEDE1",
+          "script": "DB_INSTRCUR =SELECT  SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55384' and SWIFTYBAL = 'INSTRCUR';
+
+assert '@{var=DB_INSTRCUR}' == 'EUR';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_STLMMTD",
+          "description": "-The returned value must be ‘COVE’",
+          "script": "DB_STLMMTD =SELECT  SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55384' and SWIFTYBAL = 'STLMMTD';
+
+assert '@{var=DB_STLMMTD}' == 'COVE';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_STTLMAMT",
+          "description": "-The returned value must be equal to the one of CHGOPEMO1",
+          "script": "DB_STTLMAMT =SELECT  SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55384' and SWIFTYBAL = 'STTLMAMT';
+
+assert '@{var=DB_STTLMAMT}' == '249,87';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_STTLMCUR",
+          "description": "-The returned value must be equal to the one of CHGOPEDE1",
+          "script": "DB_STTLMCUR =SELECT  SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55384' and SWIFTYBAL = 'STTLMCUR';
+
+assert '@{var=DB_STTLMCUR}' == 'EUR';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "PACS009_ZSWICLA0",
+          "description": "-Check if the pacs.009COV has been generated",
+          "script": "PACS009_ZSWICLA0=Select count (*) from sabstd.ZSWICLA0 where SWICLAOPR = '@{var=Code_Operation}' and SWICLANUM = '@{var=}'  and SWICLATFL = 'P09';
+
+assert '@{var=PACS009_ZSWICLA0}' == '1';"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_CRD_BIC",
+          "description": "-The returned value must be equal to the one of  CHGMESBI3",
+          "script": "DB_CRD_BIC =SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55385' and SWIFTYBAL ='CRD-BIC';
+
+assert '@{var=DB_CRD_BIC}' == 'AXABFRPPXXX';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_CRDAGT_BIC",
+          "description": "-The returned value must be equal to the one of CHGMESBI6",
+          "script": "DB_CRDAGT_BIC =SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55385' and SWIFTYBAL ='CRDAGT-BIC';
+
+assert '@{var=DB_CRD_BIC}' == 'BPCEFRPPXXX';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_DEB_BIC",
+          "description": "-The returned value must be equal to the one of swixmlbic",
+          "script": "DB_DEB_BIC =SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55385' and SWIFTYBAL ='DEB-BIC';
+
+assert '@{var=DB_DEB_BIC}' == 'BOCEFRPPXXX';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_zswixml0 ",
+          "description": "- The returned value must be equal to the one of swixmlbic",
+          "script": "DB_zswixml0 =select swixmlbic FROM sabstd.zswixml0 WHERE SWIXMLRGL = 'CBPR';
+
+assert '@{var=DB_zswixml0}' == 'BOCEFRPPXXX';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_INSTGAGT_BIC",
+          "description": "-The returned value must be equal to the one of swixmlbic",
+          "script": "DB_INSTGAGT_BIC =SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55385' and SWIFTYBAL ='INSTGAGT-BIC';
+
+assert '@{var=DB_INSTGAGT_BIC}' == 'BOCEFRPPXXX';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_STLMMTD_2",
+          "description": "-The returned value must be ‘INDA’",
+          "script": "DB_STLMMTD_2 =SELECT  SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55385' and SWIFTYBAL = 'STLMMTD';
+
+assert '@{var=DB_STLMMTD_2}' == 'INDA';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_STTLMAMT_2",
+          "description": "-The returned value must be equal to the one of CHGOPEMO1",
+          "script": "DB_STTLMAMT_2 =SELECT  SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55385' and SWIFTYBAL = 'STTLMAMT';
+
+assert '@{var=DB_STTLMAMT_2}' == '249,87';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_STTLMCUR_2",
+          "description": "-The returned value must be equal to the one of CHGOPEDE1",
+          "script": "DB_STTLMCUR_2 =SELECT  SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55385' and SWIFTYBAL = 'STTLMCUR';
+
+assert '@{var=DB_STTLMCUR_2}' == 'EUR';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_COV_CRD_CPT_OTHR",
+          "description": "-The returned value must be equal to the one of CHGOPEDE1",
+          "script": "DB_COV_CRD_CPT_OTHR =SELECT  SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55385' and SWIFTYBAL = 'COV-CRD-CPT-OTHR';
+
+assert '@{var=DB_COV_CRD_CPT_OTHR}' == 'FR7612548029982349873429314';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_COV_CRDAGT_BIC",
+          "description": "-The returned value must be equal to the one of CHGOPEDE1",
+          "script": "DB_COV_CRDAGT_BIC =SELECT  SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55385' and SWIFTYBAL = 'COV-CRDAGT-BIC';
+
+assert '@{var=DB_COV_CRDAGT_BIC}' == 'AXABFRPPXXX';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_COV_DEBAGT_BIC",
+          "description": "-The returned value must be equal to the one of CHGOPEDE1",
+          "script": "DB_COV_DEBAGT_BIC =SELECT  SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55385' and SWIFTYBAL = 'COV-DEBAGT-BIC';
+
+assert '@{var=DB_COV_DEBAGT_BIC}' == 'BOCEFRPPXXX';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_COV_INSTDAMT",
+          "description": "-The returned value must be equal to the one of CHGOPEDE1",
+          "script": "DB_COV_INSTDAMT =SELECT  SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55385' and SWIFTYBAL = 'COV-INSTDAMT';
+
+assert '@{var=DB_COV_INSTDAMT}' == '250';
+--replace with variable"
+        },
+        {
+          "type": "tsql",
+          "name": "DB_COV_INSTDCUR",
+          "description": "-The returned value must be equal to the one of CHGOPEDE1",
+          "script": "DB_COV_INSTDCUR =SELECT  SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = '55385' and SWIFTYBAL = 'COV-INSTDCUR';
+
+assert '@{var=DB_COV_INSTDCUR}' == 'EUR';
+--replace with variable"
+        }
+      ]
+    }
+  ]
+}
