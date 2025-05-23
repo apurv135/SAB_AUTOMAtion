@@ -12,14 +12,19 @@
     },
     {
       "type": "section",
-      "name": "Consultation_Date_Compatable",
-      "description": "Consultation_Date_Compatable",
+      "name": "Modify accounting date to current date",
+      "description": "",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "EmptyVar=;",
+          "scenario": "EmptyVar=;
+
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
           "campaign": "",
-          "name": "Define the input values",
+          "name": "Define Input Variables",
           "file": ""
         },
         {
@@ -43,7 +48,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     },
     {
       "type": "section",
-      "name": "Changement_Agence",
+      "name": "Change Agency",
       "description": "",
       "groupingSteps": [
         {
@@ -68,25 +73,53 @@ It will pull the latest date from unix server  and update the same on SAB env.",
           "scenario": "--Input Variables
 Code_Operation=TRF;
 Nature_Operation=CLT;
+Sens_De_Operation=Emis;
+Puursuivre=2;
+
 Devise=EUR;
 Montant=250;
-Sens_De_Operation=Emis;
 Identifiant=0000009;
 Nom=GLOAGUEN;
 CodeBDF=033;
---Check_CodeBDF=NON DECLARAB;
 Code_Pays=FR;
-Compte_Reception_C=CAV0211EUR3;
-Check_Compte=CAV0211EUR2;
-Check_Reglement_Nom=Mme Anna GLOAGUEN;
-Reglement_Reception_C=CCO;
---Detail_Operation=TRSFER CLIENT DETAILLE;
-Vos_References=TRANSFERT4;
-Nos_References=TRANSFERT4;
-Identifiant_Beneficiaire=0000013;
-Nom_beneficiaire=BK OCEANE;",
+
+Compte_Reception_C=NOSEUR00007;
+Reglement_Reception_C=SWF;
+
+Vos_References=VOSREF11;
+Nos_References=NOSREF11;
+Beneficiaire_banque=BIC;
+Beneficiaire_bic_code=AXABFRPPXXX;
+Beneficiaire_client=Client de passage;
+Beneficiaire_client_id=0000022;
+Beneficiaire_client_bic_code=ADM EXPERT;
+Beneficiaire_client_validation=Autres;
+Beneficiaire_client_validation_id=FR7612548029982349873429314;
+Banques_destinataire=BIC;
+Banques_destinataire_bic_code=AXABFRPPXXX;
+Banques_couverture=BIC;
+Banques_couverture_bic_code=BPCEFRPPXXX;
+
+Detail_du_paiement_1=PMT DETAIL1;
+Detail_du_paiement_2=PMT DETAIL2;
+Detail_du_paiement_3=PMT DETAIL3;
+Detail_du_paiement_4=PMT DETAIL4;
+Info_compl_1=INFOCOMP1;
+Info_compl_2=INFOCOMP2;
+Info_compl_3=INFOCOMP3;
+Info_compl_4=INFOCOMP4;
+Info_couver_1=INFOCOV1;
+Info_couver_2=INFOCOV2;
+Info_couver_3=INFOCOV3;
+Info_couver_4=INFOCOV4;
+
+Type_message=103;
+Type_message_2=202;
+
+--Output Variable
+NumOperation=;",
           "campaign": "",
-          "name": "Define input variables",
+          "name": "Define Input Variables",
           "file": ""
         },
         {
@@ -98,7 +131,17 @@ Nom_beneficiaire=BK OCEANE;",
           "parentDescription": "This subscenario aims to gather all the necessary details required to transfer money from one account to another when the Code Operation is TRF i.e the money is transferred from one account to another in the same currency.
 Code Operation is TRF and nature operation is CLT.",
           "inputs": {
-            "beneficiaire": "@{var=Identifiant_Beneficiaire}",
+            "banques_coverture": "@{var=Banques_couverture}",
+            "banques_coverture_bic_code": "@{var=Banques_couverture_bic_code}",
+            "banques_destinataire": "@{var=Banques_destinataire}",
+            "banques_destinataire_bic_code": "@{var=Banques_destinataire_bic_code}",
+            "beneficiaire_banque": "@{var=Beneficiaire_banque}",
+            "beneficiaire_bic_code": "@{var=Beneficiaire_bic_code}",
+            "beneficiaire_client": "@{var=Beneficiaire_client}",
+            "beneficiaire_client_bic_code": "@{var=Beneficiaire_client_bic_code}",
+            "beneficiaire_client_id": "@{var=Beneficiaire_client_id}",
+            "beneficiaire_client_validation": "@{var=Beneficiaire_client_validation}",
+            "beneficiaire_client_validation_id": "@{var=Beneficiaire_client_validation_id}",
             "check_compte": "@{var=Check_Compte}",
             "check_reglement_nom": "@{var=Check_Reglement_Nom}",
             "codeBDF": "@{var=CodeBDF}",
@@ -107,20 +150,28 @@ Code Operation is TRF and nature operation is CLT.",
             "compte_reception_C": "@{var=Compte_Reception_C}",
             "devise": "@{var=Devise}",
             "identifiant": "@{var=Identifiant}",
+            "info_compl_1": "@{var=Info_compl_1}",
+            "info_compl_2": "@{var=Info_compl_2}",
+            "info_compl_3": "@{var=Info_compl_3}",
+            "info_compl_4": "@{var=Info_compl_4}",
+            "info_couver_1": "@{var=Info_couver_1}",
+            "info_couver_2": "@{var=Info_couver_2}",
+            "info_couver_3": "@{var=Info_couver_3}",
+            "info_couver_4": "@{var=Info_couver_4}",
             "montant": "@{var=Montant}",
             "nature_operation": "@{var=Nature_Operation}",
             "nom": "@{var=Nom}",
             "nom_beneficiaire": "@{var=Nom_beneficiaire}",
             "nos_references": "@{var=Nos_References}",
+            "puursuivre": "@{var=Puursuivre}",
             "reglement_reception_C": "@{var=Reglement_Reception_C}",
             "sens_de_operation": "@{var=Sens_De_Operation}",
+            "type_message": "@{var=Type_message}",
+            "type_message_2": "@{var=Type_message_2}",
             "vos_references": "@{var=Vos_References}"
           },
           "outputs": {
-            "check_codeBDF": "Check_CodeBDF",
-            "check_detail_operation": "Check_Detail_Operation",
-            "numoperation": "NumOperation",
-            "retreive_montant": "Retreive_Montant"
+            "numoperation": "NumOperation"
           }
         }
       ]
