@@ -1,0 +1,146 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login into SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Modify accounting date to current date",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "formatted_date": "CurrentDate",
+            "month": "Month",
+            "year": "Year"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Change Agency",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Changement_Agence",
+          "stepName": "Changement Agence",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario will change the agence value",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Create Transaction",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+Code_Operation=TRF;
+Nature_Operation=CLT;
+Sens_De_Operation=Emis;
+Bloquant=true;
+
+Devise=EUR;
+Montant=1000;
+Identifiant=0000003;
+Nom=HOUAYEK;
+CodeBDF=033;
+Code_Pays=RU;
+
+Compte_Reception_C=NOSEUR00007;
+Reglement_Reception_C=SWF;
+
+Vos_References=VOSREF;
+Nos_References=NOSREF;
+Beneficiaire_banque=BIC;
+Beneficiaire_bic_code=SOGEFRPPXXX;
+Beneficiaire_client=Client de passage;
+Beneficiaire_client_id=0000022;
+Beneficiaire_client_nm=ADM EXPERT;
+Beneficiaire_client_validation=Autres;
+Beneficiaire_client_validation_id=FR7612548029982349873429314;
+
+Type_message=103;
+
+--Output Variable
+Num_Operation=;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Saisie_Operat_Validat_Sans_Compta",
+          "stepName": "Create Transaction",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario aims to gather all the necessary details required to transfer money from one account to another when the Code Operation is TRF i.e the money is transferred from one account to another in the same currency.
+
+Code Operation is TRF and nature operation is CLT.",
+          "inputs": {
+            "beneficiaire_banque": "@{var=Beneficiaire_banque}",
+            "beneficiaire_bic_code": "@{var=Beneficiaire_bic_code}",
+            "beneficiaire_client": "@{var=Beneficiaire_client}",
+            "beneficiaire_client_id": "@{var=Beneficiaire_client_id}",
+            "beneficiaire_client_nm": "@{var=Beneficiaire_client_nm}",
+            "beneficiaire_client_validation": "@{var=Beneficiaire_client_validation}",
+            "beneficiaire_client_validation_id": "@{var=Beneficiaire_client_validation_id}",
+            "bloquant": "true",
+            "codeBDF": "@{var=CodeBDF}",
+            "code_operation": "@{var=Code_Operation}",
+            "code_pays": "@{var=Code_Pays}",
+            "compte_reception_C": "@{var=Compte_Reception_C}",
+            "devise": "@{var=Devise}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "nature_operation": "@{var=Nature_Operation}",
+            "nom": "@{var=Nom}",
+            "nos_references": "@{var=Nos_References}",
+            "reglement_reception_C": "@{var=Reglement_Reception_C}",
+            "sens_de_operation": "@{var=Sens_De_Operation}",
+            "type_message": "@{var=Type_message}",
+            "vos_references": "@{var=Vos_References}"
+          },
+          "outputs": {
+            "numoperation": "Num_Operation"
+          }
+        }
+      ]
+    }
+  ]
+}
