@@ -41,7 +41,6 @@ There can be 3 cases as follows:
     "beneficiaire_bic_code",
     "beneficiaire_client",
     "beneficiaire_client_id",
-    "beneficiaire_client_nm",
     "beneficiaire_client_validation",
     "beneficiaire_client_validation_id",
     "bloquant",
@@ -65,7 +64,11 @@ There can be 3 cases as follows:
     "puursuivre",
     "type_message",
     "type_message_1",
-    "type_message_2"
+    "type_message_2",
+    "beneficiaire_client_bic_code",
+    "banques_destinataire",
+    "banques_destinataire_bic_code",
+    "beneficiaire_client_nm"
   ],
   "results": [
     "retreive_montant",
@@ -128,7 +131,7 @@ if __name__ == \"__main__\":
               "name": "New",
               "description": "",
               "script": "if ttool.getVariable('bloquant') is None:
-\tttool.setVariable('bloquant', false)
+\tttool.setVariable('bloquant', 'false')
 
 if ttool.getVariable('puursuivre') is None:
 \tttool.setVariable('puursuivre', '0')"
@@ -136,7 +139,7 @@ if ttool.getVariable('puursuivre') is None:
             {
               "type": "if",
               "name": "If bloquant is false",
-              "condition": "'@{var=bloquant}' =='false'",
+              "condition": "'@{var=bloquant}' =='false' && '@{var=puursuivre}' =='0'",
               "groupingSteps": [
                 {
                   "type": "sab",
@@ -172,6 +175,15 @@ if ttool.getVariable('puursuivre') is None:
                 {
                   "type": "sab",
                   "name": "To_Create_Operations_For_Money_Transfer3"
+                },
+                {
+                  "type": "tpause",
+                  "description": "Wait for data to load",
+                  "timeout": 5
+                },
+                {
+                  "type": "sab",
+                  "name": "To_Create_Operations_For_Money_Transfer32"
                 }
               ]
             },
