@@ -12,53 +12,295 @@
     },
     {
       "type": "section",
-      "name": "Modify accounting date to current date",
-      "description": "",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "EmptyVar=;
+          "type": "section",
+          "name": "Modify accounting date to current date",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;
 
 Day=;
 Month=;
 Year=;
 CurrentDate=;",
-          "campaign": "",
-          "name": "Define Input Variables",
-          "file": ""
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "formatted_date": "CurrentDate",
+                "month": "Month",
+                "year": "Year"
+              }
+            }
+          ]
         },
         {
-          "type": "subscenario",
-          "name": "CLI_Sub_Consultation_Date_Compatable",
-          "stepName": "Consultation_Date_Compatable",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario will update the date of the env to the system date. 
-It will pull the latest date from unix server  and update the same on SAB env.",
-          "inputs": {},
-          "outputs": {
-            "day": "Day",
-            "formatted_date": "CurrentDate",
-            "month": "Month",
-            "year": "Year"
-          }
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Change Agency",
-      "description": "",
-      "groupingSteps": [
+          "type": "section",
+          "name": "Client Creation of MR type",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+Civilte=MR;
+Nature_Des_Relation=TIERS CLIENT;
+
+Agence=0001;
+Responsable_Commercial=D01;
+Date_dentree_en_relation=@{var=CurrentDate};
+Motif_dentree_en_relation=SPONTANEE;
+
+Nom_de_famille=MICHEL;
+Prenom=DUPON;
+
+Raison_social=@{var=EmptyVar};
+Suite_De_La_Raison_Social=@{var=EmptyVar};
+SIREN=@{var=EmptyVar};
+Sigle_Usuel=@{var=EmptyVar};
+Code_APE=@{var=EmptyVar};
+Code_juridique=@{var=EmptyVar};
+Numero_et_nom_de_la_voie=1233 lavoizine;
+Code_postal=01001;
+Localite= L'ABERGEMENT-CLEMENCIAT;
+Numero_de_registre=@{var=EmptyVar};
+Nom_de_registre=@{var=EmptyVar};
+Langue_de_communication=@{var=EmptyVar};
+
+
+Pays_de_Residence=FR;
+Qualite_de_tiers=PAR;
+Pay_de_naissance=FR;
+Commune_de_naissance=LANFAINS;
+Portable=@{var=EmptyVar};
+Cotation_interne=@{var=EmptyVar};
+
+
+Categorie_De_Tiers=@{var=EmptyVar};
+Capital_Social_Entite=@{var=EmptyVar};
+Devise_Entite=@{var=EmptyVar};
+Identifiant_Dirigeant=@{var=EmptyVar};
+
+Commune_de_naissance=LANFAINS;
+
+
+
+--Telephone
+Indicatif_pays=@{var=EmptyVar};
+Coordonnee=@{var=EmptyVar};
+OptIn=@{var=EmptyVar};
+
+Pays_de_residence=@{var=EmptyVar};
+Cotation_interne=@{var=EmptyVar};
+
+Centre_interet=1;
+Profession=004;
+
+Categorie_de_tiers=@{var=EmptyVar};
+Capital_Social_Entite=@{var=EmptyVar};
+Devise_Entite=@{var=EmptyVar};
+Identifiant_Dirigeant=@{var=EmptyVar};
+
+--Output Variable
+Numero_EtNom_De_La_Voie=;
+Identifiant=;
+NumVoie=;
+CodePostal=;
+CodeProfession=;",
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Entree_A_Relation_Complete",
+              "stepName": "Creation of MR type of client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create MR type of client.",
+              "inputs": {
+                "agence": "@{var=Agence}",
+                "capitalsocialEntite": "@{var=Capital_Social_Entite}",
+                "centre_interet": "@{var=Centre_interet}",
+                "civilte": "@{var=Civilte}",
+                "codeAPE": "@{var=Code_APE}",
+                "codeJuridique": "@{var=Code_juridique}",
+                "codePostal": "@{var=Code_postal}",
+                "commune_de_naissance": "@{var=Commune_de_naissance}",
+                "cotationInterne": "@{var=Cotation_interne}",
+                "date_dentree_en_relation": "@{var=Date_dentree_en_relation}",
+                "deviseEntite": "@{var=Devise_Entite}",
+                "identifiantDirigeant": "@{var=Identifiant_Dirigeant}",
+                "languedeCommunication": "@{var=Langue_de_communication}",
+                "localite": "@{var=Localite}",
+                "motifdentreeenRelation": "@{var=Motif_dentree_en_relation}",
+                "naturedesRelation": "@{var=Nature_Des_Relation}",
+                "nomDeFamille": "@{var=Nom_de_famille}",
+                "nomDeRegistre": "@{var=Nom_de_registre}",
+                "nsecurite_Social": "@{var=Centre_interet}",
+                "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
+                "numerodeRegistre": "@{var=Numero_de_registre}",
+                "paydeNaissance": "@{var=Pay_de_naissance}",
+                "paysResidence": "@{var=Pays_de_Residence}",
+                "prenom": "@{var=Prenom}",
+                "profession": "@{var=Profession}",
+                "qualiteTiers": "@{var=Qualite_de_tiers}",
+                "raisonSocial": "@{var=Raison_social}",
+                "responsableCommercial": "@{var=Responsable_Commercial}",
+                "sigleUsuel": "@{var=Sigle_Usuel}",
+                "siren": "@{var=SIREN}",
+                "suiteRaisonSocial": "@{var=Suite_De_La_Raison_Social}",
+                "typeIdentifiant": "@{var=EmptyVar}"
+              },
+              "outputs": {
+                "identifiant": "Identifiant"
+              }
+            }
+          ]
+        },
         {
-          "type": "subscenario",
-          "name": "CHG_Sub_Changement_Agence",
-          "stepName": "Changement Agence",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario will change the agence value",
-          "inputs": {},
-          "outputs": {}
+          "type": "section",
+          "name": "Account Creation",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+Code_Compte=CAV;
+Compte_Principal=Oui;
+
+--Output Variables
+Plan=;
+Numcpt=;
+Titulaire=;
+Codecpt=;
+Rubrique=;
+Agence=;
+Abragence=;
+Devise=;
+Lorinos=;
+Classec=;
+Abrclasse=;
+Succession=;
+Codfonct=;
+CptMultiple=;
+Respcpt=;
+CptPrincp=;
+InterditBanc=;
+Num_Cli=;
+
+--Check Variables
+Check_Compte_Plan=001;
+Check_Rubrique=251190;
+Check_Num_Titulaires=@{var=Identifiant};
+",
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Creation_Clients_Comptes",
+              "stepName": "Creation of CAV type Client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario aims to update values on screen for Creation_Clients_Comptes screen flow to create a new account.",
+              "inputs": {
+                "check_compte_plan": "@{var=Check_Compte_Plan}",
+                "check_num_titulaires": "@{var=Check_Num_Titulaires}",
+                "check_rubrique": "@{var=Check_Rubrique}",
+                "client": "@{var=Identifiant}",
+                "code_compte": "@{var=Code_Compte}",
+                "compte_principal": "@{var=Compte_Principal}",
+                "day": "@{var=Day}",
+                "empty_var": "@{var=EmptyVar}",
+                "month": "@{var=Month}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {
+                "abragence": "Abragence",
+                "abrclasse": "Abrclasse",
+                "agence": "Agence",
+                "classec": "Classec",
+                "codecpt": "Codecpt",
+                "codfonct": "Codfonct",
+                "cptmultiple": "CptMultiple",
+                "cptprincp": "CptPrincp",
+                "devise": "Devise",
+                "interditbanc": "InterditBanc",
+                "lorinos": "Lorinos",
+                "num_cli": "Num_Cli",
+                "numcpt": "Numcpt",
+                "plan": "Plan",
+                "respcpt": "Respcpt",
+                "rubrique": "Rubrique",
+                "succession": "Succession",
+                "titulaire": "Titulaire"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Add money in account",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Montant=1000;",
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CHG_Sub_Add_Money",
+              "stepName": "Add Money",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subsceanrio is used to add money into account.",
+              "inputs": {
+                "compte": "@{var=Numcpt}",
+                "montant": "@{var=Montant}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Change Agency",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CHG_Sub_Changement_Agence",
+              "stepName": "Changement Agence",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario will change the agence value",
+              "inputs": {},
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
@@ -66,7 +308,50 @@ It will pull the latest date from unix server  and update the same on SAB env.",
       "type": "section",
       "name": "Create Transaction",
       "description": "",
-      "groupingSteps": []
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Devise=USD;
+Montant=300;
+Beneficiaire_type=Client de passage;
+N_client=0000022;
+Beneficiaire_bic=ADM EXPERT;
+Beneficiaire_compte=FR7612548029982349873429314;
+Banque_beneficiaire_type=BIC;
+Banque_beneficiaire_bic=AXABFRPPXXX;
+
+Vos_references=VOSREF;
+Nos_references=NOSREF;
+
+Type_message=103;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Creation_Transfert_Valid",
+          "stepName": "Creation_Transfert_Valid",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "banque_beneficiaire_Type": "@{var=Banque_beneficiaire_type}",
+            "beneficiaire_Type": "@{var=Beneficiaire_type}",
+            "code_BIC": "@{var=Banque_beneficiaire_bic}",
+            "devise": "@{var=Devise}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "n_Client": "@{var=N_client}",
+            "nos_References": "@{var=Nos_references}",
+            "numCpt": "@{var=Numcpt}",
+            "type_Message": "@{var=Type_message}",
+            "vos_References": "@{var=Vos_references}"
+          },
+          "outputs": {
+            "numOperation_Retrieved": "NumOperation"
+          }
+        }
+      ]
     },
     {
       "type": "section",
@@ -77,7 +362,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
           "type": "tsql",
           "name": "Check if transaction created",
           "description": "",
-          "script": "DB_ZCHGOPE0 = SELECT COUNT(*) from SABSTD.ZCHGOPE0 where CHGOPEOPE = ‘CPT’ and CHGOPEDOS = @{var=NumOperation};
+          "script": "DB_ZCHGOPE0 = SELECT COUNT(*) from SABSTD.ZCHGOPE0 where CHGOPEOPE = 'CPT' and CHGOPEDOS = @{var=NumOperation};
 
 assert @{var=DB_ZCHGOPE0} == 1;"
         },
@@ -85,9 +370,9 @@ assert @{var=DB_ZCHGOPE0} == 1;"
           "type": "tsql",
           "name": "Check if pacs.008 generated",
           "description": "",
-          "script": "DB_ZSWICLA0 = SELECT COUNT(*) from SABSTD.ZSWICLA0 where SWICLAOPR = 'CPT' and SWICLANUM = @{var=NumOperation} and SWICLATFL = 'P08';
+          "script": "PACS008_ZSWICLA0 = SELECT COUNT(*) from SABSTD.ZSWICLA0 where SWICLAOPR = 'CPT' and SWICLANUM = @{var=NumOperation} and SWICLATFL = 'P08';
 
-assert @{var=DB_ZSWICLA0} == 1;
+assert @{var=PACS008_ZSWICLA0} == 1;
 
 DB_SWICLAINT = SELECT SWICLAINT from SABSTD.ZSWICLA0 where SWICLAOPR = 'CPT' and SWICLANUM = @{var=NumOperation} and SWICLATFL = 'P08';"
         },
@@ -105,7 +390,9 @@ DB_XGRATE = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWI
 
 DB_INSTDAMT = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'INSTDAMT';   
 
-DB_INSTDRMB_BIC = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'INSTDRMB-BIC';
+DB_INSTDRMB_BIC = SELECT COUNT(*) from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'INSTDRMB-BIC';
+
+DB_INSTGRMB_BIC = SELECT COUNT(*) from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'INSTGRMB-BIC';
 
 DB_INSTGAGT_BIC = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'INSTGAGT-BIC';
 
@@ -119,18 +406,19 @@ DB_STTLMAMT = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_S
 
 DB_STTLMCUR = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'STTLMCUR';
 
-assert '@{var=DB_CRD_CPT_OTHR}' == '1';
-assert '@{var=DB_CRDAGT_BIC}' == '1';
-assert '@{var=DB_ENDTOEND}' == '1';
-assert '@{var=DB_XGRATE}' == '1';
-assert '@{var=DB_INSTDAMT}' == '1';
-assert '@{var=DB_INSTDRMB_BIC}' == '1';
-assert '@{var=DB_INSTGAGT_BIC}' == '1';
-assert '@{var=DB_CBPR}' == '1';
-assert '@{var=DB_INSTRCUR}' == '1';
-assert '@{var=DB_STLMMTD}' == '1';
-assert '@{var=DB_STTLMAMT}' == '1';
-assert '@{var=DB_STTLMCUR}' == '1';
+assert '@{var=DB_CRD_CPT_OTHR}' == 'FR7612548029982349873429314';
+assert '@{var=DB_CRDAGT_BIC}' == 'AXABFRPPXXX';
+assert '@{var=DB_ENDTOEND}' == 'VOSREF';
+assert '@{var=DB_XGRATE}' == '1,130000000';
+assert '@{var=DB_INSTDAMT}' == '265,49';
+assert @{var=DB_INSTDRMB_BIC} == 0;
+assert @{var=DB_INSTGRMB_BIC} == 0;
+assert '@{var=DB_INSTGAGT_BIC}' == 'BOCEFRPPXXX';
+assert '@{var=DB_CBPR}' == 'BOCEFRPPXXX';
+assert '@{var=DB_INSTRCUR}' == 'EUR';
+assert '@{var=DB_STLMMTD}' == 'INDA';
+assert '@{var=DB_STTLMAMT}' == '300';
+assert '@{var=DB_STTLMCUR}' == 'USD';
 "
         }
       ]
