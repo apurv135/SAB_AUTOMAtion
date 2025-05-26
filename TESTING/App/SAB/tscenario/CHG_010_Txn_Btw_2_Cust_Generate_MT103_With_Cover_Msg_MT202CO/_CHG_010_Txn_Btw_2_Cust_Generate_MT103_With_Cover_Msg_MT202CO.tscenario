@@ -333,12 +333,14 @@ Code_BIC=AAAGFRP1XXX;
 Code_BIC2=AAAMFRP1XXX;
 Compte_type=Format inconnu;
 Devise=EUR;
-Montant=500,00;
+Montant=500;
 N_client=0000022;
 Nos_references=NOSREF12;
 Vos_references=VOSREF12;
 Couverture_type=BIC;
-Destinataire_type=BIC;",
+Destinataire_type=BIC;
+
+NumOperation_Retrieved=;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -364,7 +366,126 @@ Destinataire_type=BIC;",
             "nos_References": "@{var=Nos_references}",
             "vos_References": "@{var=Vos_references}"
           },
-          "outputs": {}
+          "outputs": {
+            "numOperation_Retrieved": "NumOperation_Retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Data to check",
+      "description": "Data to check",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "PACS.008",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "SQL Query to check the if the transaction is created and PACS.008 is generated",
+              "description": "",
+              "script": "DB_ZCHGOPE0 = Select COUNT(*) from SABSTD.ZCHGOPE0 where chgopeope = 'TRF' and chgopedos = @{var=NumOperation_Retrieved};
+DB_ZSWICLA0 = Select COUNT(*) from SABSTD.ZSWICLA0 where SWICLAOPR = 'TRF' and SWICLANUM = @{var=NumOperation_Retrieved} and SWICLATFL = 'P08';"
+            },
+            {
+              "type": "tsql",
+              "name": "Assert values",
+              "description": "",
+              "script": "assert '@{var=DB_ZCHGOPE0}' =='1';
+assert '@{var=DB_ZSWICLA0}' =='1';"
+            },
+            {
+              "type": "tsql",
+              "name": "Retrieve values of the PACS.008 tags",
+              "description": "",
+              "script": "DB_SWICLAINT=SELECT SWICLAINT from SABSTD.ZSWICLA0 where SWICLAOPR = 'TRF' and SWICLANUM = @{var=NumOperation_Retrieved} and SWICLATFL = 'P08';
+DB_CRD_CPT_OTHR=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'CRD-CPT-OTHR';   
+DB_CRDAGT_BIC=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'CRDAGT-BIC';   
+DB_ENDTOEND=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'ENDTOEND';
+DB_INSTDAGT_BIC=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'INSTDAGT-BIC';    
+DB_INSTDAMT=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'INSTDAMT';
+DB_INSTDRMB_BIC=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'INSTDRMB-BIC';
+DB_INSTGAGT_BIC=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'INSTGAGT-BIC';    
+DB_INSTRCUR=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'INSTRCUR';  
+DB_STLMMTD=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'STLMMTD';
+DB_STTLMAMT=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'STTLMAMT';
+DB_STTLMCUR=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'STTLMCUR';
+"
+            },
+            {
+              "type": "tsql",
+              "name": "Assert values of the PACS.008 tags",
+              "description": "",
+              "script": "assert @{var=DB_CRD_CPT_OTHR}==FR7612548029982349873429314;
+assert '@{var=DB_CRDAGT_BIC}'== '@{var=Code_BIC}';
+assert '@{var=DB_ENDTOEND}'== '@{var=Vos_references}';
+assert '@{var=DB_INSTDAGT_BIC}'=='@{var=Code_BIC}';
+assert '@{var=DB_INSTDAMT}'== '@{var=Montant}';
+assert '@{var=DB_INSTDRMB_BIC}'=='@{var=Code_BIC2}';
+assert '@{var=DB_INSTGAGT_BIC}'=='BOCEFRPPXXX';
+assert '@{var=DB_INSTRCUR}'=='@{var=Devise}';
+assert '@{var=DB_STLMMTD}'=='COVE';
+assert '@{var=DB_STTLMAMT}'=='@{var=Montant}';
+assert '@{var=DB_STTLMCUR}'=='@{var=Devise}';"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "PACS.009",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "SQL Query to check the if the PACS.009 is generated",
+              "description": "",
+              "script": "DB_ZSWICLA0 = Select COUNT(*) from SABSTD.ZSWICLA0 where SWICLAOPR = 'TRF' and SWICLANUM = @{var=NumOperation_Retrieved} and SWICLATFL = 'P09';"
+            },
+            {
+              "type": "tsql",
+              "name": "Assert the Query",
+              "description": "",
+              "script": "assert '@{var=DB_ZSWICLA0}' =='1';"
+            },
+            {
+              "type": "tsql",
+              "name": "Retrieve values of the PACS.009 tags",
+              "description": "",
+              "script": "DB_SWICLAINT=SELECT SWICLAINT from SABSTD.ZSWICLA0 where SWICLAOPR = 'TRF' and SWICLANUM = @{var=NumOperation_Retrieved} and SWICLATFL = 'P09';
+DB_CRD_BIC=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'CRD-BIC';   
+DB_CRDAGT_BIC=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'CRDAGT-BIC';   
+DB_DEB_BIC=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'DEB-BIC';
+DB_swixmlbic=SELECT swixmlbic FROM sabstd.zswixml0 WHERE SWIXMLRGL = 'CBPR';
+DB_INSTGAGT_BIC=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'INSTGAGT-BIC';
+DB_STLMMTD=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'STLMMTD';
+DB_STTLMAMT=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'STTLMAMT';
+DB_STTLMCUR=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'STTLMCUR';
+DB_COV_CRD_CPT_OTHR=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'COV-CRD-CPT-OTHR';
+DB_COV_CRDAGT_BIC=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'COV-CRDAGT-BIC';
+DB_COV_DEBAGT_BIC=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'COV-DEBAGT-BIC';    
+DB_COV_INSTDAMT=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'COV-INSTDAMT';  
+DB_COV_INSTDCUR=SELECT SWIFTYVAL FROM sabstd.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'COV-INSTDCUR';  "
+            },
+            {
+              "type": "tsql",
+              "name": "Assert values of the PACS.009 tags",
+              "description": "",
+              "script": "assert '@{var=DB_CRD_BIC}'== '@{var=Code_BIC}';
+assert '@{var=DB_CRDAGT_BIC}'== '@{var=Code_BIC2}';
+assert '@{var=DB_DEB_BIC}'== '@{var=DB_swixmlbic}';
+assert '@{var=DB_INSTGAGT_BIC}'== '@{var=DB_swixmlbic}';
+assert '@{var=DB_STLMMTD}'== 'INDA';
+assert '@{var=DB_STTLMAMT}'== '@{var=Montant}';
+assert '@{var=DB_STTLMCUR}'== '@{var=Devise}';
+assert '@{var=DB_COV_CRD_CPT_OTHR}'== 'FR7612548029982349873429314';
+assert '@{var=DB_COV_CRDAGT_BIC}'== '@{var=Code_BIC}';
+assert '@{var=DB_COV_DEBAGT_BIC}'== '@{var=DB_swixmlbic}';
+assert '@{var=DB_COV_INSTDAMT}'== '@{var=Montant}';
+assert '@{var=DB_COV_INSTDCUR}'== '@{var=Devise}';"
+            }
+          ]
         }
       ]
     }
