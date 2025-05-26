@@ -1,0 +1,273 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login into SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Modify accounting date to current date",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "formatted_date": "CurrentDate",
+            "month": "Month",
+            "year": "Year"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Change Agency",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Changement_Agence",
+          "stepName": "Changement Agence",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario will change the agence value",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Create Transaction",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Devise=USD;
+Montant=1000;
+",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Creation_Transfert_Valid",
+          "stepName": "Creation_Transfert_Valid",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Create transaction",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Data to check",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Data to check",
+          "description": "",
+          "script": "DB_CHGOPEFIL = SELECT CHGOPEFIL from SABSTD.ZCHGOPE0 where CHGOPEDOS = @{var=NumOperation} and CHGOPEOPE = 'CPT';
+
+DB_SWIMVTCOD = SELECT SWIMVTCOD from SABSTD.ZSWIMVT0 where SWIMVTNUM = @{var=NumOperation} and SWIMVTOPR = 'CPT';
+
+assert '@{var=DB_CHGOPEFIL}' == 'P';
+assert @{var=DB_SWIMVTCOD} == 1;"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Adjust the accounting date",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "formatted_date": "CurrentDate",
+            "month": "Month",
+            "year": "Year"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Launch the accounting ",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Agence=9999;
+Service=MP;
+Sous_service=MP;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Comptabilisation_Des_Operations",
+          "stepName": "Comptabilisation_Des_Operations",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Add the transaction for accounting in the queue.",
+          "inputs": {
+            "agence": "@{var=Agence}",
+            "service": "@{var=Service}",
+            "sous-Service": "@{var=Sous_service}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Data to check",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Data to check",
+          "description": "",
+          "script": "DB_CHGOPEDTP = SELECT CHGOPEDTP from SABSTD.ZCHGOPE0 where CHGOPEDOS = @{var=NumOperation} and CHGOPEOPE = 'CPT'; 
+
+DB_SWIMVTCOD = SELECT SWIMVTCOD from SABSTD.ZSWIMVT0 where SWIMVTNUM = @{var=NumOperation} and SWIMVTOPR = 'CPT';
+
+
+assert @{var=DB_CHGOPEDTP} != 9999999;
+assert @{var=DB_SWIMVTCOD} == 1;"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Adjust the accounting date by adding 2 business days to chgopedtp",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Launch the accounting ",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Agence=9999;
+Service=MP;
+Sous_service=MP;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Comptabilisation_Des_Operations",
+          "stepName": "Comptabilisation_Des_Operations",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Add the transaction for accounting in the queue.",
+          "inputs": {
+            "agence": "@{var=Agence}",
+            "service": "@{var=Service}",
+            "sous-Service": "@{var=Sous_service}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Data to check",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Data to check",
+          "description": "",
+          "script": "DB_CHGOPEFIL = SELECT CHGOPEFIL from SABSTD.ZCHGOPE0 where CHGOPEDOS = @{var=NumOperation} and CHGOPEOPE = 'CPT';
+
+DB_CHGOPEEEN = SELECT CHGOPEEEN from SABSTD.ZCHGOPE0 where CHGOPEDOS = @{var=NumOperation} and CHGOPEOPE = 'CPT';
+
+DB_SWIMVTCOD = SELECT SWIMVTCOD from SABSTD.ZSWIMVT0 where SWIMVTNUM = @{var=NumOperation} and SWIMVTOPR = 'CPT';
+
+assert '@{var=DB_CHGOPEFIL}' == '';
+assert '@{var=DB_CHGOPEEEN}' == 'ENG';
+assert @{var=DB_SWIMVTCOD} == 2;"
+        }
+      ]
+    }
+  ]
+}
