@@ -2,6 +2,20 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Transaction between two bank accounts generating a MT202(pacs.009) 
+For this test, there is a  bank customer with its Loro account. The account has to be fed in order to be debited later.
+1. Set the accounting date to the current date.
+2.Select the agency  as 9999/MP/MP|AGENCE BO/MOYENS
+3.Create the transaction.
+a. Code Opreation as TRF and Nature_Operation as CLT.
+b. Provide Sens_De_Operation, Montant , Devise,Counterpartie,Code BDF , Code Pays,
+c. Compte_Reception andswift code
+d.Beneficiaries Bic and bic code
+e.Make commission as 0
+f.Select Type_message=202
+g. finish the operation and fetch the transaction  number .
+4. Validate the DB data with fetched transaction  number 
+",
   "versionNumber": 2,
   "steps": [
     {
@@ -65,7 +79,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     {
       "type": "section",
       "name": "Create Transaction",
-      "description": "",
+      "description": "In this section   Create the transaction with  Code Opreation as TRF and Nature_Operation as CLT.",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -93,6 +107,7 @@ Banques_destinataire=BIC;
 Banques_destinataire_bic_code=AAAMFRP1XXX;
 
 Type_message=202;
+Commission_mont = 0;
 
 --Output Variable
 NumOperation=;",
@@ -108,7 +123,8 @@ NumOperation=;",
           "technicalGroup": "SAB",
           "parentDescription": "Transfer money from one account to another when the Code Operation is TRF i.e the money is transferred from one account to another in the same currency.
 
-Code Operation is TRF and nature operation is CLT.",
+Code Operation is TRF and nature operation is CLT
+Type_message=202",
           "inputs": {
             "banques_destinataire": "@{var=Banques_destinataire}",
             "banques_destinataire_bic_code": "@{var=Banques_destinataire_bic_code}",
@@ -119,6 +135,7 @@ Code Operation is TRF and nature operation is CLT.",
             "codeBDF": "@{var=CodeBDF}",
             "code_operation": "@{var=Code_Operation}",
             "code_pays": "@{var=Code_Pays}",
+            "commission_Mont": "@{var=Commission_mont}",
             "compte_reception_C": "@{var=Compte_Reception_C}",
             "devise": "@{var=Devise}",
             "identifiant": "@{var=Identifiant}",
@@ -137,14 +154,64 @@ Code Operation is TRF and nature operation is CLT.",
       ]
     },
     {
-      "type": "subscenario",
-      "name": "CHG_Sub_Maj_Cours_A_Zero_CPT_Par_Etablis",
-      "stepName": "Maj_Cours_A_Zero_CPT_Par_Etablis",
-      "application": "SAB",
-      "technicalGroup": "SAB",
-      "parentDescription": "",
-      "inputs": {},
-      "outputs": {}
+      "type": "section",
+      "name": "DB Validation",
+      "description": "Validate the DB data through transaction number genrated from UI Operations.
+Link between files
+CHGOPE0 and ZCHGMES0
+CHGOPEOPE = CHGMESOPE
+CHGOPEDOS = CHGMESDOS
+ZCHGOPE0 and ZSWICLA0
+CHGOPEOPE = SWICLAOPR 
+CHGOPEDOS = SWICLANUM
+",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "DB Query",
+          "description": "",
+          "script": "ZCHGOPE0_DB = SELECT  COUNT(*) FROM SABSTD.ZCHGOPE0 where chgopeope = 'TRF' and chgopedos = @{var=NumOperation};
+ZSWICLA0_DB = SELECT  COUNT(*) FROM SABSTD.ZSWICLA0 where SWICLAOPR = 'TRF' and SWICLANUM = @{var=NumOperation} and SWICLATFL = 'P09';
+SWICLAINT_DB = SELECT  SWICLAINT from SABSTD.ZSWICLA0 where SWICLAOPR = 'TRF' and SWICLANUM = @{var=NumOperation} and SWICLATFL = 'P09';
+ZSWIFTX0_DB = SELECT  COUNT(*) from SABSTD.ZSWIFTX0 where SWIFTXNIN = @{var=SWICLAINT_DB};
+
+ZSWIFTY0CRD_DB = SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=SWICLAINT_DB} and SWIFTYBAL = 'CRD-BIC';
+ZSWIFTY0CRDAGT_DB = SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=SWICLAINT_DB} and SWIFTYBAL = 'CRDAGT-BIC';
+ZSWIFTY0DEB_DB = SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=SWICLAINT_DB} and SWIFTYBAL = 'DEB-BIC'; 
+ZSWIXML0_DB = SELECT   swixmlbic FROM SABSTD.zswixml0 WHERE SWIXMLRGL = 'CBPR';
+ZSWIFTY0INST_DB = SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=SWICLAINT_DB} and SWIFTYBAL = 'INSTGAGT-BIC';
+
+CHGOPECON_DB = SELECT  CHGOPECON from SABSTD.ZCHGOPE0 where chgopeope = 'TRF' and chgopedos = @{var=NumOperation};
+ZADRESS0_DB = SELECT   AdressBIC from SABSTD.zadress0 where adressnum = @{var=CHGOPECON_DB}  and adresstyp = '4';
+
+ZSWIFTY0STL_DB = SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=SWICLAINT_DB} and SWIFTYBAL = 'STLMMTD';
+ZSWIFTY0STTT_DB = SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=SWICLAINT_DB} and SWIFTYBAL = 'STTLMAMT';
+ZSWIFTY0STTR_DB = SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=SWICLAINT_DB} and SWIFTYBAL = 'STTLMCUR';
+ZSWIFTY0DEB_DB1 = SELECT   COUNT(*) FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=SWICLAINT_DB} and (SWIFTYBAL = 'COV-CRD-CPT-OTHR' or SWIFTYBAL = 'COV-CRDAGT-BIC');
+ZSWIFTY0DEB_DB2 = SELECT   COUNT(*) FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=SWICLAINT_DB} and (SWIFTYBAL = ' INSTGRMB-BIC' or SWIFTYBAL = 'INSTDRMB-BIC');"
+        },
+        {
+          "type": "tsql",
+          "name": "DB query Validation",
+          "description": "",
+          "script": "assert '@{var=ZCHGOPE0_DB}' != '0';
+assert '@{var=ZSWICLA0_DB}' != '0';
+assert '@{var=SWICLAINT_DB}' != '0';
+assert '@{var=ZSWIFTX0_DB}' != '0';
+assert '@{var=ZSWIFTY0CRD_DB}' == '@{var=Beneficiaire_client_bic_code}';
+assert '@{var=ZSWIFTY0CRDAGT_DB}' == '@{var=Beneficiaire_bic_code}';
+assert '@{var=ZSWIFTY0DEB_DB}' == 'CHASUS33XXX';
+assert '@{var=ZSWIXML0_DB}' != '0';
+assert '@{var=ZSWIFTY0INST_DB}' == '@{var=ZSWIXML0_DB}';
+assert '@{var=ZADRESS0_DB}' == 'CHASUS33XXX';
+assert '@{var=ZSWIFTY0STL_DB}' == 'INDA';
+assert '@{var=ZSWIFTY0STTT_DB}' == '3000';
+assert '@{var=ZSWIFTY0STTR_DB}' == 'EUR';
+assert '@{var=ZSWIFTY0DEB_DB1}' == '0';
+assert '@{var=ZSWIFTY0DEB_DB2}' == '0';
+assert '@{var=CHGOPECON_DB}' != '0';"
+        }
+      ]
     }
   ]
 }
