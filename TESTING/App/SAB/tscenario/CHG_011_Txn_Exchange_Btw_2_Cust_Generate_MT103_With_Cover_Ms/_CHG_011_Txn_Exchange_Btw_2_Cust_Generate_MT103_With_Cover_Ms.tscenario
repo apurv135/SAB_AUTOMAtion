@@ -6,8 +6,134 @@
   "steps": [
     {
       "type": "tswitch",
-      "channel": "B2O",
-      "profile": "officer"
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login into SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Modify accounting date to current date",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "formatted_date": "CurrentDate",
+            "month": "Month",
+            "year": "Year"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Change Agency",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Changement_Agence",
+          "stepName": "Changement Agence",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario will change the agence value",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Create Transaction",
+      "description": "",
+      "groupingSteps": []
+    },
+    {
+      "type": "section",
+      "name": "Data to check",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Check if transaction created",
+          "description": "",
+          "script": "DB_ZCHGOPE0 = SELECT COUNT(*) from SABSTD.ZCHGOPE0 where CHGOPEOPE = ‘CPT’ and CHGOPEDOS = @{var=NumOperation};
+
+assert @{var=DB_ZCHGOPE0} == 1;"
+        },
+        {
+          "type": "tsql",
+          "name": "Check if pacs.008 generated",
+          "description": "",
+          "script": "DB_ZSWICLA0 = SELECT COUNT(*) from SABSTD.ZSWICLA0 where SWICLAOPR = 'CPT' and SWICLANUM = @{var=NumOperation} and SWICLATFL = 'P08';
+
+assert @{var=DB_ZSWICLA0} == 1;
+
+DB_SWICLAINT = SELECT SWICLAINT from SABSTD.ZSWICLA0 where SWICLAOPR = 'CPT' and SWICLANUM = @{var=NumOperation} and SWICLATFL = 'P08';"
+        },
+        {
+          "type": "tsql",
+          "name": "Check values of pacs.008 tags",
+          "description": "",
+          "script": "DB_CRD_CPT_OTHR = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'CRD-CPT-OTHR'; 
+
+DB_CRDAGT_BIC = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'CRDAGT-BIC';  
+
+DB_ENDTOEND = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'ENDTOEND';
+
+DB_XGRATE = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'XGRATE';
+
+DB_INSTDAMT = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'INSTDAMT';   
+
+DB_INSTDRMB_BIC = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'INSTDRMB-BIC';
+
+DB_INSTGAGT_BIC = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'INSTGAGT-BIC';
+
+DB_CBPR = SELECT SWIXMLBIC from SABSTD.ZSWIXML0 where SWIXMLRGL = 'CBPR';
+
+DB_INSTRCUR = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'INSTRCUR';  
+
+DB_STLMMTD = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'STLMMTD'; 
+
+DB_STTLMAMT = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'STTLMAMT';  
+
+DB_STTLMCUR = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'STTLMCUR';
+
+assert '@{var=DB_CRD_CPT_OTHR}' == '1';
+assert '@{var=DB_CRDAGT_BIC}' == '1';
+assert '@{var=DB_ENDTOEND}' == '1';
+assert '@{var=DB_XGRATE}' == '1';
+assert '@{var=DB_INSTDAMT}' == '1';
+assert '@{var=DB_INSTDRMB_BIC}' == '1';
+assert '@{var=DB_INSTGAGT_BIC}' == '1';
+assert '@{var=DB_CBPR}' == '1';
+assert '@{var=DB_INSTRCUR}' == '1';
+assert '@{var=DB_STLMMTD}' == '1';
+assert '@{var=DB_STTLMAMT}' == '1';
+assert '@{var=DB_STTLMCUR}' == '1';
+"
+        }
+      ]
     }
   ]
 }
