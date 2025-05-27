@@ -286,7 +286,17 @@ Check_Num_Titulaires=@{var=Identifiant};
           "type": "tsetup",
           "scenario": "Devise=USD;
 Montant=1000;
-",
+Beneficiaire_type=Client de passage;
+N_client=0000022;
+Beneficiaire_bic=ADM EXPERT;
+Beneficiaire_compte=FR7612548029982349873429314;
+Banque_beneficiaire_type=BIC;
+Banque_beneficiaire_bic=AXABFRPPXXX;
+
+Vos_references=;
+Nos_references=;
+
+Type_message=103;",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
@@ -297,9 +307,27 @@ Montant=1000;
           "stepName": "Creation_Transfert_Valid",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "Create transaction",
-          "inputs": {},
-          "outputs": {}
+          "parentDescription": "Create transaction between two customer accounts.
+This will generate a pacs.008 
+
+Following conditions is used:
+Device =USD with exchange and tested for insufficient funds also. ",
+          "inputs": {
+            "banque_beneficiaire_Type": "@{var=Banque_beneficiaire_type}",
+            "beneficiaire_Type": "@{var=Beneficiaire_type}",
+            "code_BIC": "@{var=Banque_beneficiaire_bic}",
+            "devise": "@{var=Devise}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "n_Client": "@{var=N_client}",
+            "nos_References": "@{var=Nos_references}",
+            "numCpt": "@{var=Numcpt}",
+            "type_Message": "@{var=Type_message}",
+            "vos_References": "@{var=Vos_references}"
+          },
+          "outputs": {
+            "numOperation_Retrieved": "NumOperation"
+          }
         }
       ]
     },
