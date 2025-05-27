@@ -439,24 +439,34 @@ assert @{var=DB_SWIMVTCOD} == 1;"
       "description": "",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "EmptyVar=;
-
-Day=;
-Month=;
-Year=;
-CurrentDate=;",
-          "campaign": "",
-          "name": "Define Input Variables",
-          "file": ""
+          "type": "tsql",
+          "name": "Calculate 2 days after today",
+          "description": "",
+          "script": "BusinessDate=SELECT to_char(SYSDATE, 'yyyy-mm-dd') from DUAL;
+DatePlus2=@{date=after($BusinessDate,2,0,0)};"
+        },
+        {
+          "type": "tjython",
+          "name": "Format accounting date",
+          "description": "",
+          "script": "DatePlus2=ttool.getVariable('DatePlus2')
+ 
+day=DatePlus2[8:10]
+month=DatePlus2[5:7]
+year=DatePlus2[2:4]
+ 
+ttool.setVariable('Accounting_date', day.zfill(2) + '/' + month.zfill(2) + '/20' + year)"
         },
         {
           "type": "subscenario",
           "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
-          "stepName": "New",
+          "stepName": "Adjust the accounting date by adding 2 business days to chgopedtp",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "parentDescription": "Update env date to 2 days after the accounting date",
+          "inputs": {
+            "accountingDate": "@{var=Accounting_date}"
+          },
           "outputs": {}
         }
       ]
