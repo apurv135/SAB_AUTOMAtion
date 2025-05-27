@@ -2,6 +2,25 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "CHG_010: Transaction with exchange between two customer accounts generating a MT103(pacs.008) with a cover message MT202COV(pacs.009COV)
+
+For this test, there is a need to create a new client with a EUR account. The new account must be fed with funds allowing it to be debited 
+A. Pre-requisites:
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation
+4. Add money into account
+5. Change Agency
+
+B. Create the transaction
+
+C. Data to check
+
+-Check if the transaction has been created
+-Check if the pacs.008 has been generated
+- Checking the values of the pacs.008’s tags
+- Check if the pacs.009COV has been generated
+- Checking the values of the pacs.009’s tags",
   "versionNumber": 2,
   "steps": [
     {
@@ -16,7 +35,9 @@
       "description": "This section includes 
 1. Consultation_Date_Compatable
 2. Client Creation
-3. Account Creation",
+3. Account Creation
+4. Add money into account
+5. Change Agency",
       "groupingSteps": [
         {
           "type": "section",
@@ -351,6 +372,7 @@ NumOperation_Retrieved=;",
           "stepName": "Creation_Transfert_Valid",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to create the transaction between 2 customer acccounts without exchange.",
           "inputs": {
             "banque_beneficiaire_Type": "@{var=Banque_beneficiaire_type}",
             "beneficiaire_Type": "@{var=Beneficiaire_type}",
@@ -384,7 +406,7 @@ NumOperation_Retrieved=;",
           "groupingSteps": [
             {
               "type": "tsql",
-              "name": "SQL Query to check the if the transaction is created and PACS.008 is generated",
+              "name": "SQL Query to check if the transaction is created and PACS.008 is generated",
               "description": "",
               "script": "DB_ZCHGOPE0 = Select COUNT(*) from SABSTD.ZCHGOPE0 where chgopeope = 'TRF' and chgopedos = @{var=NumOperation_Retrieved};
 DB_ZSWICLA0 = Select COUNT(*) from SABSTD.ZSWICLA0 where SWICLAOPR = 'TRF' and SWICLANUM = @{var=NumOperation_Retrieved} and SWICLATFL = 'P08';"
@@ -439,7 +461,7 @@ assert '@{var=DB_STTLMCUR}'=='@{var=Devise}';"
           "groupingSteps": [
             {
               "type": "tsql",
-              "name": "SQL Query to check the if the PACS.009 is generated",
+              "name": "SQL Query to check if the PACS.009 is generated",
               "description": "",
               "script": "DB_ZSWICLA0 = Select COUNT(*) from SABSTD.ZSWICLA0 where SWICLAOPR = 'TRF' and SWICLANUM = @{var=NumOperation_Retrieved} and SWICLATFL = 'P09';"
             },
