@@ -75,7 +75,9 @@ There can be cases as follows:
     "banques_coverture",
     "banques_coverture_bic_code",
     "commission_Mont",
-    "type_message_selected_count"
+    "type_message_selected_count",
+    "client_Type",
+    "n_client"
   ],
   "results": [
     "retreive_montant",
@@ -229,8 +231,35 @@ if ttool.getVariable('type_message_selected_count') is None:
           "condition": "'@{var=sens_de_operation}' =='Vente'",
           "groupingSteps": [
             {
-              "type": "sab",
-              "name": "To_Create_Operations_For_Money_Transfer1"
+              "type": "if",
+              "name": "If Reglement Reception C is CCO",
+              "condition": "'@{var=reglement_reception_C}' == 'CCO'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "To_Create_Operations_For_Money_Transfer1"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "If Reglement Reception C is SWF",
+              "condition": "'@{var=reglement_reception_C}' == 'SWF'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "To_Create_Operations_For_Money_Transfer_SWF"
+                },
+                {
+                  "type": "tpause",
+                  "description": "",
+                  "timeout": 5
+                },
+                {
+                  "type": "sab",
+                  "name": "To_Create_Operations_For_Money_Transfer_SWF1"
+                }
+              ]
             }
           ]
         },
