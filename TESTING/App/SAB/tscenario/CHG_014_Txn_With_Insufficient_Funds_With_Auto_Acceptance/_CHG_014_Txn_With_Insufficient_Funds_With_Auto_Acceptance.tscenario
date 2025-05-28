@@ -2,6 +2,90 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "CHG_014: Transaction with insufficient funds (automatic acceptance)
+
+Prerequisites:
+1. Login into SAB application
+2. Modify accounting date to current date
+3. Client Creation of MR type
+4. Create EUR account
+5. Change agency
+
+
+Step 1: Create the transaction
+MENU CHANGE/TRANSFERT -> MENU GESTION TRANSFERT/RAPAT. -> Creation Transfert Valid
+
+Screen 1: Enter following data:
+Devise=USD;
+Montant=1000;
+Beneficiaire_type=Client de passage;
+N_client=0000022;
+Beneficiaire_bic=ADM EXPERT;
+Beneficiaire_compte=FR7612548029982349873429314;
+Banque_beneficiaire_type=BIC;
+Banque_beneficiaire_bic=AXABFRPPXXX;
+Identifiant and compte should be the one created in prerequisite
+Click on Ecran suivant button
+
+Screen 2:
+Click on Ecran suivant button
+
+Screen 3:
+Insufficient fund message appears
+Click on Ecran suivant button
+
+Screen 4:
+Click on Valider button
+
+Screen 5:
+Operation number of the transaction gets created which needs to be saved for following steps of verification.
+Click on Poursuivre button
+
+Screen 6:
+Select rows with following data:
+Type_message=103;
+Click on Selectionner button
+
+Screen 7:
+Click on Poursuivre button
+
+Screen 8:
+Click on Valider button
+
+Step 2: Data to check in database
+1. chgopefil  must contain the value ‘P’
+2. SWIMVTCOD must contain the value 1
+
+Step 3: Adjust the accounting date
+This date must be equal to the one in the field chgopedtp
+
+Step 4: Launch the accounting
+MENU CHANGE/TRANSFERT -> MENU COMPTABILISATION CHANGE -> Comptabilisation des operations
+Enter following data:
+Agence=9999
+Service=MP
+Sous_service=MP
+Click on Valider button
+
+Step 5: Data to check in database
+1. Chgopedtp must be different from 9999999
+2. SWIMVTCOD must contain the value 1
+
+Step 6: Adjust the accounting date by adding 2 business days to chgopedtp
+
+Step 7: Launch the accounting
+MENU CHANGE/TRANSFERT -> MENU COMPTABILISATION CHANGE -> Comptabilisation des operations
+
+Enter following data:
+Agence=9999
+Service=MP
+Sous_service=MP
+Click on Valider button
+
+Step 8: Data to check in database
+1. chgopefil must contain the value blank
+2. chgopeeen must contain the value ‘ENG’
+3. SWIMVTCOD must contain the value 2",
   "versionNumber": 2,
   "steps": [
     {
