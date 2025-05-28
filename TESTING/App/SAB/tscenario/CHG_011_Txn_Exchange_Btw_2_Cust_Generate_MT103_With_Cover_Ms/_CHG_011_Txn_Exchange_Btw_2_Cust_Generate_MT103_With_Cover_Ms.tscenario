@@ -2,6 +2,52 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "CHG_011: Transaction with exchange between two customer accounts generating a MT103(pacs.008) with a cover message MT202COV(pacs.009COV)
+
+Prerequisites:
+1. Login into SAB application
+2. Client Creation of MR type
+3. Create EUR account
+4. Add money in account
+5. Change agency
+
+
+Step 1: Create the transaction
+
+
+MENU CHANGE/TRANSFERT -> MENU GESTION TRANSFERT/RAPAT. -> Creation Transfert Valid
+
+Screen 1: Enter following data:
+Devise=USD;
+Montant=300;
+Beneficiaire_type=Client de passage;
+N_client=0000022;
+Beneficiaire_bic=ADM EXPERT;
+Beneficiaire_compte=FR7612548029982349873429314;
+Banque_beneficiaire_type=BIC;
+Banque_beneficiaire_bic=AXABFRPPXXX;
+Identifiant and compte should be the one created in prerequisite
+
+Screen 2: Enter following data:
+Vos_references=VOSREF;
+Nos_references=NOSREF;
+
+Screen 4:
+Operation number of the transaction gets created which needs to be saved for following steps of verification.
+
+Screen 5: Select rows with following data:
+Type_message=103;
+
+
+Step 2: Data to check in database
+
+1. Check if transaction has been created
+If no row selected -> test KO
+
+2. Check if pacs.008 has been generated
+If no row is selected -> test KO
+
+3. Check the values of pacs.008’s tags",
   "versionNumber": 2,
   "steps": [
     {
