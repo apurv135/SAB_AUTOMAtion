@@ -2,6 +2,19 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Checking the automatic rejection functionality due to insufficient funds.
+1. Set the accounting date to the current date.
+2. Select the agency as 9999/MP/MP|AGENCE BO/MOYENS
+3.Create the transaction.
+a. Code Opreation as TRF and Nature_Operation as CLT.
+b. Provide Sens_De_Operation, Montant , Devise,Counterpartie,Code BDF , Code Pays,
+c. Compte and Reglement
+d.Beneficiaries ,Counterpartie, operation detail
+e.Select Type_message=103
+f. finish the operation and fetch the transaction  number .
+4. Launch the accounting and check data in DB
+5. Change the system date = current date +2
+6. Launch the accounting and check data in DB",
   "versionNumber": 2,
   "steps": [
     {
@@ -38,9 +51,9 @@ It will pull the latest date from unix server  and update the same on SAB env.",
           "inputs": {},
           "outputs": {
             "day": "Day",
-            "formatted_date": "CurrentDate",
             "month": "Month",
-            "year": "Year"
+            "year": "Year",
+            "formatted_date": "CurrentDate"
           }
         }
       ]
@@ -139,6 +152,146 @@ Code Operation is TRF and nature operation is CLT.",
           "outputs": {
             "numoperation": "Num_Operation"
           }
+        },
+        {
+          "type": "tsql",
+          "name": "DB Before Execute accounting ",
+          "description": "Check the DB data before accounting execution",
+          "script": "DB_ZCHGOPE0=select chgopefil from sabstd.zchgope0 where chgopedos = @{var=Num_Operation} and chgopeope = 'TRF';
+DB_ZSWIMVT0=select SWIMVTCOD from sabstd.zswimvt0 where swimvtnum = @{var=Num_Operation} and SWIMVTOPR = 'TRF';
+
+DB_ZCHOPE0_Date=select chgopedtp from sabstd.zchgope0 where chgopedos = @{var=Num_Operation} and chgopeope = 'TRF'; 
+
+assert '@{var=DB_ZCHGOPE0}' == 'P';
+assert '@{var=DB_ZSWIMVT0}' == '1';
+assert '@{var=DB_ZCHOPE0_Date}' == '@{var=DB_ZCHOPE0_Date}';"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Comptabilisation des opérations at current date",
+      "description": "Execute Comptabilisation des opérations batch through UI",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+Agence=9999;
+Service=MP;
+Sous_Service=MP;
+",
+          "campaign": "",
+          "name": "Define input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Comptabilisation_Des_Operations",
+          "stepName": "Comptabilisation Des Operations",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario will add the transaction of type TRF in the accounting queue ",
+          "inputs": {
+            "agence": "@{var=Agence}",
+            "service": "@{var=Service}",
+            "sous-Service": "@{var=Sous_Service}"
+          },
+          "outputs": {}
+        },
+        {
+          "type": "tsql",
+          "name": "DB After Execute accounting current date",
+          "description": "DB After Execute accounting current date",
+          "script": "DB_ZCHGOPE01=select chgopedtp from sabstd.zchgope0 where chgopedos = @{var=Num_Operation} and chgopeope = 'TRF'; 
+DB_ZSWIMVT01= select SWIMVTCOD from sabstd.zswimvt0 where swimvtnum = @{var=Num_Operation} and SWIMVTOPR = 'TRF';
+
+
+assert '@{var=DB_ZCHGOPE01}' != '9999999';
+assert '@{var=DB_ZSWIMVT01}' == '1';"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": " Modifying system date after 2 BD",
+      "description": "Change system date to after 2 Business date from current date",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Retrieve system date",
+          "description": "Retrieve system date",
+          "script": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+DatePlus2= @{date=after($NewDate,2,0,0)};
+DateAfter2=@{date=day($DatePlus2)};
+MonthAfter2=@{date=month($DatePlus2)};
+YearAfter2=@{date=year($DatePlus2)};"
+        },
+        {
+          "type": "tjython",
+          "name": "Formatting system date",
+          "description": "Formatting system date",
+          "script": "Accounting_date=ttool.getVariable('DatePlus2')
+
+day=Accounting_date[8:10]
+month=Accounting_date[5:7]
+year=Accounting_date[2:4]
+
+ttool.setVariable('Accounting_date_formatted', day.zfill(2) + '/' + month.zfill(2) + '/20' + year)
+"
+        },
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": " Modifying env date to accounting date",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Modification of the system date to current date + 2 business day",
+          "inputs": {
+            "accountingDate": "@{var=Accounting_date_formatted}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Comptabilisation des opérations after 2 BD",
+      "description": "Comptabilisation des opérations after 2 Business day",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+Agence=9999;
+Service=MP;
+Sous_Service=MP;
+",
+          "campaign": "",
+          "name": "Define input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Comptabilisation_Des_Operations",
+          "stepName": "Comptabilisation Des Operations",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario will add the transaction of type TRF in the accounting queue ",
+          "inputs": {
+            "agence": "@{var=Agence}",
+            "service": "@{var=Service}",
+            "sous-Service": "@{var=Sous_Service}"
+          },
+          "outputs": {}
+        },
+        {
+          "type": "tsql",
+          "name": "DB Validation after  accounting 2 business day",
+          "description": "DB Validation after  accounting execution after 2 business day",
+          "script": "DB_ZCHGOPE02=select chgopeann from sabstd.zchgope0 where chgopedos = @{var=Num_Operation} and chgopeope = 'TRF';
+DB_ZSWIMVT02=select COUNT(*) from sabstd.zswimvt0 where swimvtnum = @{var=Num_Operation} and SWIMVTOPR = 'TRF';
+
+assert '@{var=DB_ZCHGOPE02}' == 'A';
+assert '@{var=DB_ZSWIMVT02}' == '0';"
         }
       ]
     }
