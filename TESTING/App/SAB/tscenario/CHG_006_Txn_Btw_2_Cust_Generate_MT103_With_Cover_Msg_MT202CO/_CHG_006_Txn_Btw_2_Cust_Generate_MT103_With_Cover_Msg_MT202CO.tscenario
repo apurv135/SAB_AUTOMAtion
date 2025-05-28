@@ -2,6 +2,90 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "CHG Scenario 006: Transaction between two customer accounts generating a MT103(pacs.008) with a cover message MT202COV(pacs.009COV)
+
+Prerequisites:
+1. Login into SAB application
+2. Modify accounting date to current date
+3. Client creation of MR type
+4. EUR account creation
+5. Adding money to the account
+6. Change Agency
+
+
+Step 1: Create the transaction
+
+
+MENU CHANGE/TRANSFERT -> MENU GESTION CHANGE -> Saisie operat.-Validat.sans compta
+
+Screen 1: Enter TRF and CLT in fields
+
+Screen 2: Enter following data:
+Sens_De_Operation=Emis;
+Devise=EUR;
+Montant=250;
+CodeBDF=033;
+Code_Pays=FR;
+Identifiant should be the one created in prerequisite
+
+Screen 3: Enter following data:
+Compte_Reception_C=NOSEUR00007;
+Reglement_Reception_C=SWF;
+Date de valeur: <Accounting Date>
+
+Screen 4: Enter following data:
+Vos_References=VOSREF11;
+Nos_References=NOSREF11;
+Beneficiaire_banque=BIC;
+Beneficiaire_bic_code=AXABFRPPXXX;
+Beneficiaire_client=Client de passage;
+Beneficiaire_client_id=0000022;
+Beneficiaire_client_bic_code=ADM EXPERT;
+Beneficiaire_client_validation=Autres;
+Beneficiaire_client_validation_id=FR7612548029982349873429314;
+Banques_destinataire=BIC;
+Banques_destinataire_bic_code=AXABFRPPXXX;
+Banques_couverture=BIC;
+Banques_couverture_bic_code=BPCEFRPPXXX;
+
+Screen 5: Enter following data:
+Detail_du_paiement_1=PMT DETAIL1;
+Detail_du_paiement_2=PMT DETAIL2;
+Detail_du_paiement_3=PMT DETAIL3;
+Detail_du_paiement_4=PMT DETAIL4;
+Info_compl_1=INFOCOMP1;
+Info_compl_2=INFOCOMP2;
+Info_compl_3=INFOCOMP3;
+Info_compl_4=INFOCOMP4;
+Info_couver_1=INFOCOV1;
+Info_couver_2=INFOCOV2;
+Info_couver_3=INFOCOV3;
+Info_couver_4=INFOCOV4;
+
+Screen 8: Select rows with following data:
+Type_message_1=103;
+Type_message_2=202;
+ 
+Screen 12:
+Operation number of the transaction gets created which needs to be saved for following steps of verification.
+
+
+Step 2: Data to check in database
+
+1. Check if transaction has been created
+If no row selected -> test KO
+
+2. Check if pacs.008 has been generated
+If no row is selected -> test KO
+
+3. Check the values of pacs.008’s tags
+                
+4. Check if pacs.009COV has been generated
+If no row is selected -> test KO
+                                   
+5. Check values of pacs.009’s tags
+
+",
   "versionNumber": 2,
   "steps": [
     {
@@ -321,7 +405,6 @@ Type_message_selected_count=2;
 
 Devise=EUR;
 Montant=250;
-Nom=GLOAGUEN;
 CodeBDF=033;
 Code_Pays=FR;
 
@@ -354,6 +437,8 @@ Info_couver_1=INFOCOV1;
 Info_couver_2=INFOCOV2;
 Info_couver_3=INFOCOV3;
 Info_couver_4=INFOCOV4;
+
+Frais_corr_a_payer=0;
 
 Type_message_1=103;
 Type_message_2=202;
@@ -395,6 +480,7 @@ Code Operation is TRF and nature operation is CLT.
             "detail_du_paiement_3": "@{var=Detail_du_paiement_3}",
             "detail_du_paiement_4": "@{var=Detail_du_paiement_4}",
             "devise": "@{var=Devise}",
+            "frais_corr_a_payer": "@{var=Frais_corr_a_payer}",
             "identifiant": "@{var=Identifiant}",
             "info_compl_1": "@{var=Info_compl_1}",
             "info_compl_2": "@{var=Info_compl_2}",
@@ -406,7 +492,6 @@ Code Operation is TRF and nature operation is CLT.
             "info_couver_4": "@{var=Info_couver_4}",
             "montant": "@{var=Montant}",
             "nature_operation": "@{var=Nature_Operation}",
-            "nom": "@{var=Nom}",
             "nos_references": "@{var=Nos_References}",
             "reglement_reception_C": "@{var=Reglement_Reception_C}",
             "sens_de_operation": "@{var=Sens_De_Operation}",
@@ -442,48 +527,104 @@ assert @{var=DB_ZCHGOPE0} == 1;"
 
 assert @{var=PACS008_ZSWICLA0} == 1;
 
-DB_SWICLAINT = SELECT SWICLAINT from SABSTD.ZSWICLA0 where SWICLAOPR = 'TRF' and SWICLANUM = @{var=NumOperation} and SWICLATFL = 'P08';"
+DB_SWICLAINT_08 = SELECT SWICLAINT from SABSTD.ZSWICLA0 where SWICLAOPR = 'TRF' and SWICLANUM = @{var=NumOperation} and SWICLATFL = 'P08';"
         },
         {
           "type": "tsql",
           "name": "Check values of pacs.008 tags",
           "description": "",
-          "script": "DB_CRD_CPT_OTHR = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'CRD-CPT-OTHR'; 
+          "script": "DB_CRD_CPT_OTHR_08 = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_08} and SWIFTYBAL = 'CRD-CPT-OTHR'; 
 
-DB_CRDAGT_BIC = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'CRDAGT-BIC';  
+DB_CRDAGT_BIC_08 = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_08} and SWIFTYBAL = 'CRDAGT-BIC';  
 
-DB_ENDTOEND = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'ENDTOEND';
+DB_ENDTOEND_08 = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_08} and SWIFTYBAL = 'ENDTOEND';
 
-DB_INSTDAGT_BIC = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL ='INSTDAGT-BIC' ;
+DB_INSTDAGT_BIC_08 = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_08} and SWIFTYBAL ='INSTDAGT-BIC' ;
 
-DB_INSTDAMT = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'INSTDAMT';   
+DB_INSTDAMT_08 = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_08} and SWIFTYBAL = 'INSTDAMT';   
 
-DB_INSTDRMB_BIC = SELECT COUNT(*) from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'INSTDRMB-BIC';
+DB_INSTDRMB_BIC_08 = SELECT COUNT(*) from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_08} and SWIFTYBAL = 'INSTDRMB-BIC';
 
-DB_INSTGAGT_BIC = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'INSTGAGT-BIC';
+DB_INSTGAGT_BIC_08 = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_08} and SWIFTYBAL = 'INSTGAGT-BIC';
 
-DB_CBPR = SELECT SWIXMLBIC from SABSTD.ZSWIXML0 where SWIXMLRGL = 'CBPR';
+DB_CBPR_08 = SELECT SWIXMLBIC from SABSTD.ZSWIXML0 where SWIXMLRGL = 'CBPR';
 
-DB_INSTRCUR = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'INSTRCUR';  
+DB_INSTRCUR_08 = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_08} and SWIFTYBAL = 'INSTRCUR';  
 
-DB_STLMMTD = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'STLMMTD'; 
+DB_STLMMTD_08 = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_08} and SWIFTYBAL = 'STLMMTD'; 
 
-DB_STTLMAMT = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'STTLMAMT';  
+DB_STTLMAMT_08 = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_08} and SWIFTYBAL = 'STTLMAMT';  
 
-DB_STTLMCUR = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'STTLMCUR';
+DB_STTLMCUR_08 = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_08} and SWIFTYBAL = 'STTLMCUR';
 
-assert '@{var=DB_CRD_CPT_OTHR}' == 'FR7612548029982349873429314';
-assert '@{var=DB_CRDAGT_BIC}' == 'AXABFRPPXXX';
-assert '@{var=DB_ENDTOEND}' == 'VOSREF11';
-assert '@{var=DB_INSTDAGT_BIC}' == 'AXABFRPPXXX';
-assert '@{var=DB_INSTDAMT}' == '250';
-assert @{var=DB_INSTDRMB_BIC} == 1;
-assert '@{var=DB_INSTGAGT_BIC}' == 'BOCEFRPPXXX';
-assert '@{var=DB_CBPR}' == 'BOCEFRPPXXX';
-assert '@{var=DB_INSTRCUR}' == 'EUR';
-assert '@{var=DB_STLMMTD}' == 'COVE';
-assert '@{var=DB_STTLMAMT}' == '249,87';
-assert '@{var=DB_STTLMCUR}' == 'EUR';
+assert '@{var=DB_CRD_CPT_OTHR_08}' == 'FR7612548029982349873429314';
+assert '@{var=DB_CRDAGT_BIC_08}' == 'AXABFRPPXXX';
+assert '@{var=DB_ENDTOEND_08}' == 'VOSREF11';
+assert '@{var=DB_INSTDAGT_BIC_08}' == 'AXABFRPPXXX';
+assert '@{var=DB_INSTDAMT_08}' == '250';
+assert @{var=DB_INSTDRMB_BIC_08} == 1;
+assert '@{var=DB_INSTGAGT_BIC_08}' == 'BOCEFRPPXXX';
+assert '@{var=DB_CBPR_08}' == 'BOCEFRPPXXX';
+assert '@{var=DB_INSTRCUR_08}' == 'EUR';
+assert '@{var=DB_STLMMTD_08}' == 'COVE';
+assert '@{var=DB_STTLMAMT_08}' == '250';
+assert '@{var=DB_STTLMCUR_08}' == 'EUR';
+"
+        },
+        {
+          "type": "tsql",
+          "name": "Check if pacs.009COV generated",
+          "description": "",
+          "script": "PACS009_ZSWICLA0 = SELECT COUNT(*) from SABSTD.ZSWICLA0 where SWICLAOPR = 'TRF' and SWICLANUM = @{var=NumOperation} and SWICLATFL = 'P09';
+
+assert @{var=PACS009_ZSWICLA0} == 1;
+
+DB_SWICLAINT_09 = SELECT SWICLAINT from SABSTD.ZSWICLA0 where SWICLAOPR = 'TRF' and SWICLANUM = @{var=NumOperation} and SWICLATFL = 'P09';"
+        },
+        {
+          "type": "tsql",
+          "name": "Check values of pacs.009 tags",
+          "description": "",
+          "script": "DB_CRD_BIC_09 = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_09} and SWIFTYBAL = 'CRD-BIC'; 
+
+DB_CRDAGT_BIC_09 = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_09} and SWIFTYBAL = 'CRDAGT-BIC';  
+
+DB_DEB_BIC_09 = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_09} and SWIFTYBAL = 'DEB-BIC';
+
+DB_INSTGAGT_BIC_09 = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_09} and SWIFTYBAL = 'INSTGAGT-BIC';
+
+DB_CBPR_09 = SELECT SWIXMLBIC from SABSTD.ZSWIXML0 where SWIXMLRGL = 'CBPR';
+
+DB_STLMMTD_09 = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_09} and SWIFTYBAL = 'STLMMTD'; 
+
+DB_STTLMAMT_09 = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_09} and SWIFTYBAL = 'STTLMAMT';
+
+DB_STTLMCUR_09 = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_09} and SWIFTYBAL = 'STTLMCUR';
+
+DB_COV_CRD_CPT_OTHR_09 = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_09} and SWIFTYBAL = 'COV-CRD-CPT-OTHR';
+
+DB_COV_CRDAGT_BIC_09 = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_09} and SWIFTYBAL = 'COV-CRDAGT-BIC';
+
+DB_COV_DEBAGT_BIC_09 = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_09} and SWIFTYBAL = 'COV-DEBAGT-BIC';
+
+DB_COV_INSTDAMT_09 = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_09} and SWIFTYBAL = 'COV-INSTDAMT';
+
+DB_COV_INSTDCUR_09 = SELECT SWIFTYVAL from SABSTD.ZSWIFTY0 where SWIFTYNIN = @{var=DB_SWICLAINT_09} and SWIFTYBAL = 'COV-INSTDCUR';
+
+
+assert '@{var=DB_CRD_BIC_09}' == 'AXABFRPPXXX';
+assert '@{var=DB_CRDAGT_BIC_09}' == 'BPCEFRPPXXX';
+assert '@{var=DB_DEB_BIC_09}' == 'BOCEFRPPXXX';
+assert '@{var=DB_INSTGAGT_BIC_09}' == 'BOCEFRPPXXX';
+assert '@{var=DB_CBPR_09}' == 'BOCEFRPPXXX';
+assert '@{var=DB_STLMMTD_09}' == 'INDA';
+assert @{var=DB_STTLMAMT_09} == 250;
+assert '@{var=DB_STTLMCUR_09}' == 'EUR';
+assert '@{var=DB_COV_CRD_CPT_OTHR_09}' == 'FR7612548029982349873429314';
+assert '@{var=DB_COV_CRDAGT_BIC_09}' == 'AXABFRPPXXX';
+assert '@{var=DB_COV_DEBAGT_BIC_09}' == 'BOCEFRPPXXX';
+assert '@{var=DB_COV_INSTDAMT_09}' == '250';
+assert '@{var=DB_COV_INSTDCUR_09}' == 'EUR';
 "
         }
       ]
