@@ -2,6 +2,61 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "CHG_011: Transaction with exchange between two customer accounts generating a MT103(pacs.008) with a cover message MT202COV(pacs.009COV)
+
+Prerequisites:
+1. Login into SAB application
+2. Modify accounting date to current date
+3. Client Creation of MR type
+4. Create EUR account
+5. Add money in account
+6. Change agency
+
+
+Step 1: Create the transaction
+MENU CHANGE/TRANSFERT -> MENU GESTION TRANSFERT/RAPAT. -> Creation Transfert Valid
+
+Screen 1:
+Enter following data:
+Devise=USD
+Montant=300
+Beneficiaire_type=Client de passage
+N_client=0000022
+Beneficiaire_bic=ADM EXPERT
+Beneficiaire_compte=FR7612548029982349873429314
+Banque_beneficiaire_type=BIC
+Banque_beneficiaire_bic=AXABFRPPXXX
+Identifiant and compte should be the one created in prerequisite
+Click on Ecran suivant button
+
+Screen 2: Enter following data:
+Vos_references=VOSREF
+Nos_references=NOSREF
+Click on Ecran suivant button
+
+Screen 3:
+Click on Valider button
+
+Screen 4:
+Operation number of the transaction gets created which needs to be saved for following steps of verification.
+Click on Poursuivre button
+
+Screen 5:
+Select rows with following data:
+Type_message=103
+Click on Selectionner button
+
+Screen 6:
+Click on Poursuivre button
+
+Screen 7:
+Click on Valider button
+
+Step 2: Data to check in database
+
+1. Check if transaction has been created (If no row selected -> test KO)
+2. Check if pacs.008 has been generated (If no row is selected -> test KO)
+3. Check the values of pacs.008’s tags",
   "versionNumber": 2,
   "steps": [
     {
@@ -14,9 +69,11 @@
       "type": "section",
       "name": "Prerequisite",
       "description": "This section includes 
-1. Consultation_Date_Compatable
-2. Client Creation
-3. Account Creation",
+1. Modify accounting date to current date
+2. Client creation
+3. Account creation
+4. Add money to account
+5. Change agency",
       "groupingSteps": [
         {
           "type": "section",
@@ -334,6 +391,11 @@ Type_message=103;",
           "stepName": "Creation_Transfert_Valid",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "Create transaction between two customer accounts.
+This will generate a pacs.008 
+
+Following conditions is used:
+Devise = USD i.e. with exchange ",
           "inputs": {
             "banque_beneficiaire_Type": "@{var=Banque_beneficiaire_type}",
             "beneficiaire_Type": "@{var=Beneficiaire_type}",

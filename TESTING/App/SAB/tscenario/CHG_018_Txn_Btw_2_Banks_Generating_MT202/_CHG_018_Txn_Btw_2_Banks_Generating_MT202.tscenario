@@ -171,46 +171,46 @@ CHGOPEDOS = SWICLANUM
           "type": "tsql",
           "name": "DB Query",
           "description": "",
-          "script": "ZCHGOPE0_DB = SELECT  COUNT(*) FROM SABSTD.ZCHGOPE0 where chgopeope = 'TRF' and chgopedos = @{var=NumOperation};
-ZSWICLA0_DB = SELECT  COUNT(*) FROM SABSTD.ZSWICLA0 where SWICLAOPR = 'TRF' and SWICLANUM = @{var=NumOperation} and SWICLATFL = 'P09';
-SWICLAINT_DB = SELECT  SWICLAINT from SABSTD.ZSWICLA0 where SWICLAOPR = 'TRF' and SWICLANUM = @{var=NumOperation} and SWICLATFL = 'P09';
-ZSWIFTX0_DB = SELECT  COUNT(*) from SABSTD.ZSWIFTX0 where SWIFTXNIN = @{var=SWICLAINT_DB};
+          "script": "DB_ZCHGOPE0 =  SELECT  COUNT(*) FROM SABSTD.ZCHGOPE0 where chgopeope = 'TRF' and chgopedos = @{var=NumOperation};
+DB_ZSWICLA0 =  SELECT  COUNT(*) FROM SABSTD.ZSWICLA0 where SWICLAOPR = 'TRF' and SWICLANUM = @{var=NumOperation} and SWICLATFL = 'P09';
+DB_SWICLAINT =  SELECT  SWICLAINT from SABSTD.ZSWICLA0 where SWICLAOPR = 'TRF' and SWICLANUM = @{var=NumOperation} and SWICLATFL = 'P09';
+DB_ZSWIFTX0 =  SELECT  COUNT(*) from SABSTD.ZSWIFTX0 where SWIFTXNIN = @{var=DB_SWICLAINT};
 
-ZSWIFTY0CRD_DB = SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=SWICLAINT_DB} and SWIFTYBAL = 'CRD-BIC';
-ZSWIFTY0CRDAGT_DB = SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=SWICLAINT_DB} and SWIFTYBAL = 'CRDAGT-BIC';
-ZSWIFTY0DEB_DB = SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=SWICLAINT_DB} and SWIFTYBAL = 'DEB-BIC'; 
-ZSWIXML0_DB = SELECT   swixmlbic FROM SABSTD.zswixml0 WHERE SWIXMLRGL = 'CBPR';
-ZSWIFTY0INST_DB = SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=SWICLAINT_DB} and SWIFTYBAL = 'INSTGAGT-BIC';
+DB_ZSWIFTY0CRD =  SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'CRD-BIC';
+DB_ZSWIFTY0CRDAGT =  SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'CRDAGT-BIC';
+DB_ZSWIFTY0DEB =  SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'DEB-BIC'; 
+DB_ZSWIXML0 =  SELECT   swixmlbic FROM SABSTD.zswixml0 WHERE SWIXMLRGL = 'CBPR';
+DB_ZSWIFTY0INST =  SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'INSTGAGT-BIC';
 
-CHGOPECON_DB = SELECT  CHGOPECON from SABSTD.ZCHGOPE0 where chgopeope = 'TRF' and chgopedos = @{var=NumOperation};
-ZADRESS0_DB = SELECT   AdressBIC from SABSTD.zadress0 where adressnum = @{var=CHGOPECON_DB}  and adresstyp = '4';
+DB_CHGOPECON =  SELECT  CHGOPECON from SABSTD.ZCHGOPE0 where chgopeope = 'TRF' and chgopedos = @{var=NumOperation};
+DB_ZADRESS0 =  SELECT   AdressBIC from SABSTD.zadress0 where adressnum = @{var=DB_CHGOPECON}  and adresstyp = '4';
 
-ZSWIFTY0STL_DB = SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=SWICLAINT_DB} and SWIFTYBAL = 'STLMMTD';
-ZSWIFTY0STTT_DB = SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=SWICLAINT_DB} and SWIFTYBAL = 'STTLMAMT';
-ZSWIFTY0STTR_DB = SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=SWICLAINT_DB} and SWIFTYBAL = 'STTLMCUR';
-ZSWIFTY0DEB_DB1 = SELECT   COUNT(*) FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=SWICLAINT_DB} and (SWIFTYBAL = 'COV-CRD-CPT-OTHR' or SWIFTYBAL = 'COV-CRDAGT-BIC');
-ZSWIFTY0DEB_DB2 = SELECT   COUNT(*) FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=SWICLAINT_DB} and (SWIFTYBAL = ' INSTGRMB-BIC' or SWIFTYBAL = 'INSTDRMB-BIC');"
+DB_ZSWIFTY0STL =  SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'STLMMTD';
+DB_ZSWIFTY0STTT =  SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'STTLMAMT';
+DB_ZSWIFTY0STTR =  SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'STTLMCUR';
+DB_ZSWIFTY0DEB_DB1 = SELECT   COUNT(*) FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and (SWIFTYBAL = 'COV-CRD-CPT-OTHR' or SWIFTYBAL = 'COV-CRDAGT-BIC');
+DB_ZSWIFTY0DEB_DB2 = SELECT   COUNT(*) FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and (SWIFTYBAL = ' INSTGRMB-BIC' or SWIFTYBAL = 'INSTDRMB-BIC');"
         },
         {
           "type": "tsql",
           "name": "DB query Validation",
           "description": "",
-          "script": "assert '@{var=ZCHGOPE0_DB}' != '0';
-assert '@{var=ZSWICLA0_DB}' != '0';
-assert '@{var=SWICLAINT_DB}' != '0';
-assert '@{var=ZSWIFTX0_DB}' != '0';
-assert '@{var=ZSWIFTY0CRD_DB}' == '@{var=Beneficiaire_client_bic_code}';
-assert '@{var=ZSWIFTY0CRDAGT_DB}' == '@{var=Beneficiaire_bic_code}';
-assert '@{var=ZSWIFTY0DEB_DB}' == 'CHASUS33XXX';
-assert '@{var=ZSWIXML0_DB}' != '0';
-assert '@{var=ZSWIFTY0INST_DB}' == '@{var=ZSWIXML0_DB}';
-assert '@{var=ZADRESS0_DB}' == 'CHASUS33XXX';
-assert '@{var=ZSWIFTY0STL_DB}' == 'INDA';
-assert '@{var=ZSWIFTY0STTT_DB}' == '3000';
-assert '@{var=ZSWIFTY0STTR_DB}' == 'EUR';
-assert '@{var=ZSWIFTY0DEB_DB1}' == '0';
-assert '@{var=ZSWIFTY0DEB_DB2}' == '0';
-assert '@{var=CHGOPECON_DB}' != '0';"
+          "script": "assert '@{var=DB_ZCHGOPE0}' != '0';
+assert '@{var=DB_ZSWICLA0}' != '0';
+assert '@{var=DB_SWICLAINT}' != '0';
+assert '@{var=DB_ZSWIFTX0}' != '0';
+assert '@{var=DB_ZSWIFTY0CRD}' == '@{var=Beneficiaire_client_bic_code}';
+assert '@{var=DB_ZSWIFTY0CRDAGT}' == '@{var=Beneficiaire_bic_code}';
+assert '@{var=DB_ZSWIFTY0DEB}' == 'CHASUS33XXX';
+assert '@{var=DB_ZSWIXML0}' != '0';
+assert '@{var=DB_ZSWIFTY0INST}' == '@{var=DB_ZSWIXML0}';
+assert '@{var=DB_ZADRESS0}' == 'CHASUS33XXX';
+assert '@{var=DB_ZSWIFTY0STL}' == 'INDA';
+assert '@{var=DB_ZSWIFTY0STTT}' == '3000';
+assert '@{var=DB_ZSWIFTY0STTR}' == 'EUR';
+assert '@{var=DB_ZSWIFTY0DEB_DB1}' == '0';
+assert '@{var=DB_ZSWIFTY0DEB_DB2}' == '0';
+assert '@{var=DB_CHGOPECON}' != '0';"
         }
       ]
     }
