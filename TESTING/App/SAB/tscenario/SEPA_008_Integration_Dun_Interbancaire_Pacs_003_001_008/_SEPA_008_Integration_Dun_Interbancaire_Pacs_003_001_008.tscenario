@@ -365,19 +365,19 @@ assert '@{var=ZEUPG1C0_EU1_DB}' == '1';"
           "type": "tsql",
           "name": "Retrieve the next value date of the operation",
           "description": "This SQL queru is used to retrieve the next value date of operation",
-          "script": "EUPG2AEXE_DB = SELECT EUPG2AEXE FROM SABSTD.ZEUPG2A0 WHERE SAB_MBR = 'ZEUPG2A0' AND EUPG2AETB = 1 AND EUPG2AOPE = 'A0P' AND EUPG2ANUM = @{var=DB_NumOperation} ;
+          "script": "EUPG1CDTS_DB = SELECT EUPG1CDTS FROM SABSTD.ZEUPG1A0, SABSTD.ZEUPG1C0, SABSTD.ZEUPH1C0 , SABSTD.ZPGFVAR0, SABSTD.ZMDTG1A0 WHERE ZEUPG1A0.SAB_MBR = 'ZEUPG1A0' AND ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' AND ZEUPH1C0.SAB_MBR = 'ZEUPH1C0' AND ZPGFVAR0.SAB_MBR = 'ZPGFVAR0' AND ZMDTG1A0.SAB_MBR = 'ZMDTG1A0' AND MDTG1AETB = 1 AND EUPG1CETB = 1 AND EUPG1AETB = 1 AND EUPH1CETB = 1 AND PGFVARETA = 1 AND EUPG1COPE = EUPG1AOPE AND EUPG1CMTE = EUPG1AMTE AND MDTG1AOPE = EUPG1COPE AND MDTG1AORD = EUPG1CORD AND EUPG1CLOT = EUPG1AREM AND EUPG1CDTS = EUPG1ASEA AND EUPG1CCRE = EUPG1ACRE AND EUPG1COPE = 'R0P' AND PGFVARRFL = EUPG1ARFP AND EUPG1ARFP = EUPG1CRFP AND EUPG1AETA = 2 AND EUPG1CETA = 2 AND PGFVARSTA = '05' AND EUPG1COPE = EUPH1COPE AND EUPG1CORD = EUPH1CORD AND EUPG1CCRE = EUPH1CCRE AND EUPH1CEV1 = 'VALIDA' AND EUPG1CREJ = ' ' AND EUPG1CORD = @{var=DB_NumOperation} ;
 "
         },
         {
           "type": "tjython",
           "name": "Jython script to convert the date retieved from DB into day month and year format",
           "description": "This script is used to convert next value date retrieved from database into day month and year.",
-          "script": "EUPG2AEXE_DB=ttool.getVariable('EUPG2AEXE_DB');
-Day2=EUPG2AEXE_DB[5]+EUPG2AEXE_DB[6];
+          "script": "EUPG1CDTS_DB=ttool.getVariable('EUPG1CDTS_DB');
+Day2=EUPG1CDTS_DB[5]+EUPG1CDTS_DB[6];
 ttool.setVariable('Day2', Day2);
-Month2=EUPG2AEXE_DB[3]+EUPG2AEXE_DB[4];
+Month2=EUPG1CDTS_DB[3]+EUPG1CDTS_DB[4];
 ttool.setVariable('Month2', Month2);
-Year2='20'+EUPG2AEXE_DB[1]+EUPG2AEXE_DB[2];
+Year2='20'+EUPG1CDTS_DB[1]+EUPG1CDTS_DB[2];
 ttool.setVariable('Year2', Year2);
 NextDate=Day2+'/'+Month2+'/'+Year2;
 ttool.setVariable('NextDate', NextDate);
