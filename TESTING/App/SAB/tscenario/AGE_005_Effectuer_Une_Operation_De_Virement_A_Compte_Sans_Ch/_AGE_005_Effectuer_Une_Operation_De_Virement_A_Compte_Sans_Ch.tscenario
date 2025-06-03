@@ -2,6 +2,73 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scénario : AGE_005_Effectuer_une_operation_de_virement_a_compte_sans_change (Perform a transfer to an account without exchange)\t
+
+Scenario Steps:
+1. Login into SAB application
+2. Pre-requisite:
+       Consultation Date Compatable
+
+Steps:
+1\tThe user chooses the browser (CHROME)\t\t
+2\tThe user opens theURL : (http://dlnxsabu20xat624.marc.fr.ssg:9087/CCLCom/Welcome.jsp?samewindow=yes)\t\t
+4\tThe user logs in with the login (QA002) et and password (QA02002)\t\t
+6\tThe user opens the menu and submenu (Consultation date comptable)\t\t
+8\tThe user enters the data :\t| Date traitement |\t| $DATEDUJOUR |
+9\tThe user clicks on the button :\t Opérations Clientèles\t|  Valider |
+11\tThe user opens the menu and submenu (MENU COMPTABLE -> MENU GESTION COMPTABLE-> Interrogation soldes et mouvements )\t\t
+14\tThe user enters the data :\t| Compte |\t| 010000081CA |
+16\tThe user clicks on the button :\t| Soumettre|\t| Soumettre |
+18\tThe user stores the data in variables:\t| Compte |\t| #NumeroCompteDO |
+19\tThe user clicks on the button :\t| Abandonner |\t| Abandonner |
+21\tThe user opens the menu and submenu (MENU COMPTABLE -> MENU GESTION COMPTABLE-> Interrogation soldes et mouvements )\t\t
+24\tThe user enters the data :\t| Compte |\t| 510000081CA |
+26\tThe user clicks on the button :\t| Soumettre |\t| Soumettre |
+28\tThe user stores the data in variables:\t| Compte |\t| #NumeroCompteBenef |
+29\tThe user clicks on the button :\t| Abandonner |\t| Abandonner |
+31\tThe user opens the menu and submenu (POSTE AGENCE -> OPÉRATIONS GUICHET -> Opérations Clientèles)\t\t
+34\tThe user clicks on the button :\t| Check |\t| Check |
+37\tThe user enters the data :\t| Compte |\t| 010000081CA |
+39\tThe user enters the data :\t| Réference |\t|  |
+40\tThe user clicks on the button :\t| Etape suivante |\t| Etape suivante |
+42\t@Caisse l'utilisateur choisit dans l'onglet le menu (VIREMENTS) et le sous-menu (COMPTE A COMPTE SANS CHANGE)\t\t
+45\tThe user stores the data in variables:\t| Compte | Nature | Devise | Numero client | Code civilité | Raison sociale | Role | Agence | Responsable |\t| #NuméroCompteDO | #Nature | #DeviseCompteOperation | #NumeroClient | #CodeCivilité | #RaisonSociale | #Role | #Agence | #Responsable |
+47\tThe user enters the data :\t| Compte du client |\t| #NumeroCompteBenef |
+49\tThe user enters the data :\t| Montant |\t| 150 |
+51\tThe user clicks on the button :\t| Calculer |\t| Calculer |
+54\tThe user stores the data in variables:\t| Date valeur | Date valeur BENEF |\t| #DATEVALEUR | #DATEVALEURBENEF |
+55\tThe user enters the data :\t| Type pièce | Numéro | Délivrée par | à | Date émission | Date validité |\t| Pièce d'identité | 77645 | ETAB1 | ETAB2 | 05/10/2020 | 28/10/2022 |
+57\tThe user stores the data in variables:\t| Opération | Heure operation | Date Opération | Solde | Sens | Montant | Devise | Date valeur D.O | Date valeur Bénéf | Type pièce | Numéro | Délivrée par | à | Date émission | Date validité |\t| #numéroOpération | #HeureOperation | #DATEOPERATION | #SoldeCompte1 | #SensSolde | #Montant | #Devise | #DATEVALEUR | #DATEVALEURBENEF | #TypePièce | #NuméroPièce | #DélivréePar | #à | #DateEmission | #DateValidité |
+58\tThe user stores the data in variables:\t| Montant émis | Commissions | Montant net émis | Montant reçu | Commissions | Montant net reçu |\t| #MontantEmis | #CommissionsDO | #MontantNetEmis | #MontantReçu | #CommissionsBenef | #MontantNetReçu |
+60\tThe user clicks on the button :\t| Commentaire |\t| Commentaire |
+62\tThe user enters the data :\t| Ligne 1 | Ligne 2 | Ligne 3 |\t| Commentaire 1 | Commentaire 2 | Commentaire 3 |
+64\tThe user stores the data in variables:\t| Ligne 1 | Ligne 2 | Ligne 3 |\t| #Commentaire1 | #Commentaire2 | #Commentaire3 |
+65\tThe user clicks on the button :\t| OK |\t| OK |
+67\tThe user clicks on the button :\t| Valider |\t| Valider |
+69\tl'utilisateur ferme la fenetre\t\t
+70\tThe user opens the menu and submenu (POSTE AGENCE -> OPÉRATIONS GUICHET -> Liste des opérations)\t\t
+73\tThe user enters the data :\t| Numéro opération |\t| #numéroOpération |
+75\tThe user stores the data in variables:\t| Numéro opération |\t| #numéroOpé |
+76\tThe user clicks on the button :\t| Rechercher |\t| Rechercher |
+78\t@Caisse l'utilisateur vérifie les données du liste des opérations:\t| Opération | Référence | Compte | Date opération | Montant | Devise | Statut |\t| COMPTE A COMPTE SANS CHANGE | #numéroOpé | #NuméroCompteDO | #DATEOPERATION | #Montant | #Devise | Comptabilisé |
+79\t@Caisse l'utilisateur clique sur detail.\t\t
+82\tThe user checks the data :\t| Opération | Heure operation | Date Opération | Solde | Montant | Devise | Date valeur D.O | Date valeur Bénéf | Type pièce | Numéro | Délivrée par | à | Date émission | Date validité |\t| #numéroOpé | #HeureOperation | #DATEOPERATION | #SoldeCompte1 | #Montant | #Devise | #DATEVALEUR | #DATEVALEURBENEF | IDENTI | #NuméroPièce | #DélivréePar | #à | #DateEmission | #DateValidité |
+83\tThe user checks the data :\t| Compte | Nature | Devise | Numero client | Code civilité | Raison sociale | Role | Agence | Responsable |\t| #NuméroCompteDO | #Nature | #DeviseCompteOperation | #NumeroClient | #CodeCivilité | #RaisonSociale | #Role | #Agence | #Responsable |
+85\tThe user checks the data :\t| Montant émis   | Commissions |Montant net émis | Montant reçu | Commissions | Montant net reçu  |\t| #MontantEmis | #CommissionsDO | #MontantNetEmis | #MontantReçu | #CommissionsBenef | #MontantNetReçu |
+87\tThe user clicks on the button :\t| Commentaire |\t| Commentaire |
+89\tThe user checks the data :\t| Ligne 1 | Ligne 2 | Ligne 3 |\t| #Commentaire1 | #Commentaire2 | #Commentaire3 |
+90\t@Post_Agence l'utilisateur ferme le PopUp Commentaires\t\t
+92\tThe user clicks on the button :\t| Abandonner |\t| Abandonner |
+94\tThe user opens the menu and submenu (MENU COMPTABLE ->  MENU GESTION COMPTABLE -> Consultation position minute)\t\t
+97\tThe user enters the data :\t| Compte |\t| #NuméroCompteDO |
+98\tThe user clicks on the button :\t| Soumettre |\t|  |
+101\t@Caisse l'utilisateur stock les détails de solde:\t| Solde |\t| #SoldeCompteDO |
+102\t@Caisse l'utilisateur vérifie le soustraction du Solde de l'opération:\t| Solde | Montant |\t| #SoldeCompteDO | #MontantNetEmis |
+103\tThe user clicks on the button :\t| Abandonner |\t| Abandonner |
+106\tThe user enters the data :\t| Compte |\t| #NumeroCompteBenef |
+107\tThe user clicks on the button :\t| Soumettre |\t|  |
+110\t@Caisse l'utilisateur stock les détails de solde:\t| Solde |\t| #SoldeCompteBenef |
+111\t@Caisse l'utilisateur vérifie le Solde de l'opération:\t| Solde | Montant |\t| #SoldeCompteBenef | #Montant |",
   "versionNumber": 2,
   "steps": [
     {
@@ -40,35 +107,6 @@ It will pull the latest date from unix server  and update the same on SAB env.",
           }
         }
       ]
-    },
-    {
-      "type": "section",
-      "name": "Interrogation soldes et mouvements (Balance and movement query)",
-      "description": "Interrogation soldes et mouvements (Balance and movement query)",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Numcpt=010000081CA;
-",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
-          "stepName": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {
-            "balance": "@{var=Balance}",
-            "compte": "@{var=Numcpt}",
-            "numcpt": "@{var=Numcpt}"
-          },
-          "outputs": {}
-        }
-      ],
-      "disabled": true
     },
     {
       "type": "section",
@@ -131,35 +169,6 @@ It will pull the latest date from unix server  and update the same on SAB env.",
           "name": "Close Interrogation soldes et mouvements>"
         }
       ]
-    },
-    {
-      "type": "section",
-      "name": "Interrogation soldes et mouvements (Balance and movement query)",
-      "description": "Interrogation soldes et mouvements (Balance and movement query)",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Numcpt=510000081CA;
-Balance=Store;
-",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
-          "stepName": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {
-            "balance": "@{var=Balance}",
-            "numcpt": "@{var=Numcpt2}"
-          },
-          "outputs": {}
-        }
-      ],
-      "disabled": true
     },
     {
       "type": "section",
