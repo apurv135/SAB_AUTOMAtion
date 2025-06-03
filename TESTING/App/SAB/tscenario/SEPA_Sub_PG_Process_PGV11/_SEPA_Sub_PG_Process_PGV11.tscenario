@@ -1,7 +1,10 @@
 {
   "type": "subscenario",
   "description": "The aim of this subscenario is to generate and upload XML file pain.001.01.09 in the incoming directory i.e. /data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6/ on the server with the name API.PGV11. It is used in SEPA Credit Transfers (SCT) to initiate credit transfers between banks within the SEPA zone. It’s a standard format that ensures uniformity and efficiency in cross-border payments in euros.
-It contains details about the debtor (who is sending the money), creditor (who is receiving the money), and the amount to be transferred, along with other relevant transaction details.",
+
+It contains details about the debtor (who is sending the money), creditor (who is receiving the money), and the amount to be transferred, along with other relevant transaction details.
+
+VOP condition added for structured address. Set structuredAddress variable to true if address details need to be added to uploaded file.",
   "versionNumber": 2,
   "parameters": [
     "remotePath",
@@ -18,10 +21,13 @@ It contains details about the debtor (who is sending the money), creditor (who i
     "dbtrBICFI",
     "chrgBr",
     "[instdAmt]",
-    "[cdtrBICFI]",
-    "[cdtrNm]",
     "[cdtrIBAN]",
-    "[instrId]"
+    "[instrId]",
+    "[cdtrNm]",
+    "[cdtrBICFI]",
+    "[cdtrEndToEndId]",
+    "fileName",
+    "structuredAddress"
   ],
   "results": [
     "fileName"
@@ -29,24 +35,109 @@ It contains details about the debtor (who is sending the money), creditor (who i
   "steps": [
     {
       "type": "tsetup",
-      "scenario": "--timeHHMMSS = @{string=replace($timeStamp,$businessDate_internal,$blank)};
-fileName=API.PGV11.xml;
-currentDate=SELECT TO_CHAR(SYSDATE, 'YYYY-MM-DD') FROM DUAL;
+      "scenario": "currentDate=SELECT TO_CHAR(SYSDATE, 'YYYY-MM-DD') FROM DUAL;
 timeStamp=SELECT TO_CHAR(SYSDATE, 'HH24MISS') FROM DUAL;
 currentDate_TimeStamp=SELECT TO_CHAR(SYSDATE, 'HH24:MI:SS') FROM DUAL;
-formattedCurrentDate = @{date=convertfromto($currentDate,input,output)};
+formattedCurrentDate=SELECT TO_CHAR(SYSDATE, 'YYYY-DD-MM') FROM DUAL;
 randomNumber=@{number=random(0000,9999)};",
       "campaign": "",
-      "name": "",
+      "name": "Define Date Variables",
       "file": ""
     },
     {
-      "type": "txmlgen",
-      "xsdFileName": "CustomerCreditTransferInitiationV09.xsd",
-      "header": "",
-      "name": "Customer_Credit_Transfer_Initiation_V09_XSD",
-      "fileName": "@{var=fileName}",
-      "varPath": "path"
+      "type": "tjython",
+      "name": "Set Default Values",
+      "description": "",
+      "script": "if ttool.getVariable('fileName') is None:
+\tttool.setVariable('fileName', 'API.PGV11.xml')
+
+if ttool.getVariable('structuredAddress') is None:
+\tttool.setVariable('structuredAddress', 'false')
+
+cdtrNm1 = []
+for nm in ttool.getArray('[cdtrNm]'):
+\tif(nm == \"SARL JAIMELEFLOUZ\" or nm == \"MR BLACK ADAM\" or nm == \"Creditor Name One\" or nm == \"Creditor Name Two\" or nm == \"Creditor Name Three\" or nm == \"Creditor Name Four\"):
+\t\tcdtrNm1.append(nm)
+\telse:
+\t\tcdtrNm1.append(\"Creditor Name-T3C\" + nm)
+ttool.setArray('[cdtrNm]', cdtrNm1)
+
+cdtrEndToEndId1 = []
+for e2eid in ttool.getArray('[cdtrEndToEndId]'):
+\tif(e2eid == \"NOTPROVIDED\"):
+\t\tcdtrEndToEndId1.append(e2eid)
+\telse:
+\t\tcdtrEndToEndId1.append(\"EndToEndId-\" + ttool.getVariable('formattedCurrentDate') + \"-T3C\")
+ttool.setArray('[cdtrEndToEndId]', cdtrEndToEndId1)"
+    },
+    {
+      "type": "if",
+      "name": "If structuredAddress is not mandatory",
+      "condition": "@{var=structuredAddress}==false",
+      "groupingSteps": [
+        {
+          "type": "txmlgen",
+          "xsdFileName": "CustomerCreditTransferInitiationV09.xsd",
+          "header": "",
+          "name": "Customer_Credit_Transfer_Initiation_V09_XSD",
+          "fileName": "@{var=fileName}",
+          "varPath": "path"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If structuredAddress is mandatory",
+      "condition": "@{var=structuredAddress}==true",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "-- PstlAdr Fields for VOP
+
+dept_Dbtr=Dept-Debtor;
+subDept_Dbtr=SubDept-Debtor;
+strtNm_Dbtr=StrtNm-Debtor;
+bldgNb_Dbtr=BldgNb-Debtor;
+bldgNm_Dbtr=BldgNm-Debtor;
+flr_Dbtr=Flr-Debtor;
+pstBx_Dbtr=PstBx-Debtor;
+room_Dbtr=Room-Debtor;
+pstCd_Dbtr=PstCd-Debtor;
+twnNm_Dbtr=TwnNm-Debtor;
+twnLctnNm_Dbtr=TwnLctnNm-Debtor;
+dstrctNm_Dbtr=DstrctNm-Debtor;
+ctrySubDvsn_Dbtr=CtrySubDvsn-Debtor;
+ctry_Dbtr=FR;
+adrLine_Dbtr=AdrLine-Debtor;
+
+dept_Cdtr=Dept-Creditor;
+subDept_Cdtr=SubDept-Creditor;
+strtNm_Cdtr=StrtNm-Creditor;
+bldgNb_Cdtr=BldgNb-Creditor;
+bldgNm_Cdtr=BldgNm-Creditor;
+flr_Cdtr=Flr-Creditor;
+pstBx_Cdtr=PstBx-Creditor;
+room_Cdtr=Room-Creditor;
+pstCd_Cdtr=PstCd-Creditor;
+twnNm_Cdtr=TwnNm-Creditor;
+twnLctnNm_Cdtr=TwnLctnNm-Creditor;
+dstrctNm_Cdtr=DstrctNm-Creditor;
+ctrySubDvsn_Cdtr=CtrySubDvsn-Creditor;
+ctry_Cdtr=FR;
+",
+          "campaign": "",
+          "name": "Define Address Variables",
+          "file": ""
+        },
+        {
+          "type": "txmlgen",
+          "xsdFileName": "CustomerCreditTransferInitiationV09.xsd",
+          "header": "",
+          "name": "Customer_Credit_Transfer_Initiation_V09_XSD_Addr",
+          "fileName": "@{var=fileName}",
+          "varPath": "path"
+        }
+      ]
     },
     {
       "type": "tupfile",

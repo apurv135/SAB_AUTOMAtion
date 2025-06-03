@@ -27,7 +27,9 @@ Nature of Operation is EXT",
     "sequence",
     "nombre_d_echeances",
     "address1",
-    "address2"
+    "address2",
+    "nombre",
+    "reject"
   ],
   "results": [
     "numOperation",
@@ -39,6 +41,13 @@ Nature of Operation is EXT",
       "menu": "sab",
       "item": "MENU SEPA -> MENU DE GESTION SEPA -> Saisie des ordres EUP",
       "name": "Saisie des ordres EUP"
+    },
+    {
+      "type": "tjython",
+      "name": "reject - New Variable",
+      "description": "",
+      "script": "if ttool.getVariable('reject') is None:
+\tttool.setVariable('reject', 'false')"
     },
     {
       "type": "if",
@@ -188,8 +197,42 @@ assert '@{var=ZMDTG2A0_DB}' == '1';"
               "timeout": 5
             },
             {
-              "type": "sab",
-              "name": "Saisie_Des_Ordres_EUP_A0V_02"
+              "type": "if",
+              "name": "If reject is false (accept)",
+              "condition": "'@{var=reject}' == 'false'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_Des_Ordres_EUP_A0V_Accept"
+                },
+                {
+                  "type": "tsql",
+                  "name": "Verify the VOP Status in DB",
+                  "description": "",
+                  "script": "ZVOPHIS0_DB=SELECT count( *) FROM SABSTD.ZVOPHIS0 WHERE VOPHISIDD LIKE '@{var=code_Operation}/%/@{var=numOperation}%' AND VOPHISRES = 'CMTC' AND VOPHISDEC = 'A' ;
+
+assert '@{var=ZVOPHIS0_DB}' == '1';"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "If reject is true",
+              "condition": "'@{var=reject}' == 'true'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_Des_Ordres_EUP_A0V_Reject"
+                },
+                {
+                  "type": "tsql",
+                  "name": "Verify the VOP Status in DB",
+                  "description": "",
+                  "script": "ZVOPHIS0_DB=SELECT count( *) FROM SABSTD.ZVOPHIS0 WHERE VOPHISIDD LIKE '@{var=code_Operation}/%/@{var=numOperation}%' AND VOPHISRES = 'NMTC' AND VOPHISDEC = 'R' ;
+
+assert '@{var=ZVOPHIS0_DB}' == '1';"
+                }
+              ]
             }
           ]
         },
@@ -225,9 +268,10 @@ assert '@{var=ZMDTG2A0_DB}' == '1';"
               "description": "SQL query to confirm the creation of operation",
               "script": "EUPG9ANUM=select EUPG9ANUM from sabstd.ZEUPG9A0 where EUPG9ACRI='@{var=code_Operation}';
 
-ZEUPG2A0_DB=select COUNT(*) from sabstd.ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = '@{var=code_Operation}' and EUPG2ANUM = @{var=numOperation};
+ZEUPG2A0_DB=select COUNT(*) from sabstd.ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = '@{var=code_Operation}' and EUPG2ANUM = @{var=numOperation} ;
 
 ZEUPH2A0_DB=select COUNT(*) FROM sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2ACOP = '@{var=code_Operation}' and EUPH2AEVE = 'CREATI' and EUPH2ANUM = @{var=numOperation} ;
+
 
 ",
               "variableResult": ""
@@ -244,7 +288,8 @@ ZEUPH2A0_DB=select COUNT(*) FROM sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and 
               "name": "Assert Results",
               "description": "",
               "script": "assert '@{var=ZEUPG2A0_DB}' == '1';
-assert '@{var=ZEUPH2A0_DB}' == '1';"
+assert '@{var=ZEUPH2A0_DB}' == '1';
+"
             }
           ]
         }

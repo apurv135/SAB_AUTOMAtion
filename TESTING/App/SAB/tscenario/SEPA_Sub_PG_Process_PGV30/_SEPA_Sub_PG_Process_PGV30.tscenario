@@ -18,12 +18,23 @@ The pacs.003.001.08 message is used to provide the status of a previously sent p
     "uploadPath",
     "endtoendId",
     "txId",
-    "prvtId"
+    "prvtId",
+    "structuredAddress"
   ],
   "results": [
     "fileName"
   ],
   "steps": [
+    {
+      "type": "tjython",
+      "name": "Set Default Values",
+      "description": "",
+      "script": "if ttool.getVariable('fileName') is None:
+\tttool.setVariable('fileName', 'API.PGV10.xml')
+
+if ttool.getVariable('structuredAddress') is None:
+\tttool.setVariable('structuredAddress', 'false')"
+    },
     {
       "type": "tsetup",
       "scenario": "--timeHHMMSS = @{string=replace($timeStamp,$businessDate_internal,$blank)};
@@ -38,12 +49,72 @@ futureDate=@{date=after($currentDate,1)};",
       "file": ""
     },
     {
-      "type": "txmlgen",
-      "xsdFileName": "FIToFICustomerDirectDebitV08.xsd",
-      "header": "",
-      "name": "FI_To_FI_Customer_Direct_Debit_V08_Xsd",
-      "fileName": "@{var=fileName}",
-      "varPath": "path"
+      "type": "if",
+      "name": "If structuredAddress is not mandatory",
+      "condition": "'@{var=structuredAddress}' == 'false'",
+      "groupingSteps": [
+        {
+          "type": "txmlgen",
+          "xsdFileName": "FIToFICustomerDirectDebitV08.xsd",
+          "header": "",
+          "name": "FI_To_FI_Customer_Direct_Debit_V08_Xsd",
+          "fileName": "@{var=fileName}",
+          "varPath": "path"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If structuredAddress is mandatory",
+      "condition": "'@{var=structuredAddress}' == 'true'",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "-- PstlAdr Fields for VOP
+ 
+dept_Dbtr=Dept-Debtor;
+subDept_Dbtr=SubDept-Debtor;
+strtNm_Dbtr=StrtNm-Debtor;
+bldgNb_Dbtr=BldgNb-Debtor;
+bldgNm_Dbtr=BldgNm-Debtor;
+flr_Dbtr=Flr-Debtor;
+pstBx_Dbtr=PstBx-Debtor;
+room_Dbtr=Room-Debtor;
+pstCd_Dbtr=PstCd-Debtor;
+twnNm_Dbtr=TwnNm-Debtor;
+twnLctnNm_Dbtr=TwnLctnNm-Debtor;
+dstrctNm_Dbtr=DstrctNm-Debtor;
+ctrySubDvsn_Dbtr=CtrySubDvsn-Debtor;
+ctry_Dbtr=FR;
+ 
+ 
+dept_Cdtr=Dept-Creditor;
+subDept_Cdtr=SubDept-Creditor;
+strtNm_Cdtr=StrtNm-Creditor;
+bldgNb_Cdtr=BldgNb-Creditor;
+bldgNm_Cdtr=BldgNm-Creditor;
+flr_Cdtr=Flr-Creditor;
+pstBx_Cdtr=PstBx-Creditor;
+room_Cdtr=Room-Creditor;
+pstCd_Cdtr=PstCd-Creditor;
+twnNm_Cdtr=TwnNm-Creditor;
+twnLctnNm_Cdtr=TwnLctnNm-Creditor;
+dstrctNm_Cdtr=DstrctNm-Creditor;
+ctrySubDvsn_Cdtr=CtrySubDvsn-Creditor;
+ctry_Cdtr=FR;",
+          "campaign": "",
+          "name": "Define the input variables for Address",
+          "file": ""
+        },
+        {
+          "type": "txmlgen",
+          "xsdFileName": "FIToFICustomerDirectDebitV08.xsd",
+          "header": "",
+          "name": "FI_To_FI_Customer_Direct_Debit_V08_Xsd1",
+          "fileName": "@{var=fileName}",
+          "varPath": "path"
+        }
+      ]
     },
     {
       "type": "tupfile",
