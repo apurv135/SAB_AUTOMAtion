@@ -1,0 +1,41 @@
+{
+  "type": "subscenario",
+  "description": "Sub Scenarios Details
+Check the status of this extraction in the consultation screen 
+MENU DECLARATIF FATCA>MENU GESTION DECLARATIF FATCA>Consultation
+Check that the XML declaration file FATCA1 has been generated in the directory indicated in the “Répertoire des declarations générées” in the “Paramétrage general” screen. 
+",
+  "versionNumber": 2,
+  "parameters": [
+    "anneCiv"
+  ],
+  "results": [
+    "FADP0GEN_DB"
+  ],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU DECLARATIF FATCA -> MENU GESTION DECLARATIF FATCA -> Consultation ",
+      "name": ""
+    },
+    {
+      "type": "sab",
+      "name": "FATCA_Consultation"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU GESTION DECLARATIF FATCA -> MENU DECLARATIF FATCA ",
+      "name": ""
+    },
+    {
+      "type": "tsql",
+      "name": "FADP0GEN_Path",
+      "description": "SELECT NOMREPDECGEN FROM FADP0GEN WHERE ETAB=1;
+
+Check that the XML declaration file FATCA1 has been generated in the directory",
+      "script": "FADP0GEN_DB=SELECT NOMREPDECGEN FROM SABSJS.FADP0GEN WHERE ETAB=1;"
+    }
+  ]
+}

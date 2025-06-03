@@ -1,0 +1,849 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "FATCA_001: Data_Collection_Processes (This use-case describe end-of-the-year data processing on which FATCA declaration is based)
+
+
+Prerequisite: 
+1. Check content of ZMNUORI0 file (File must not be empty)
+2. Run SQL query (It should return 3)
+
+
+Step 0: Photographing database (To backup the current data in a dedicated data library)
+
+1. If the accounting date is in 2025, then all the processes will be based on the 31/12/2024 data.  
+MENU FATCA > MENU PARAMETRAGE FATCA > Bibliothèques de sauvegarde FATCA 
+The SABFAT20 scheme will have to be used in this processing.  
+Check that the field FATT001007 of the ZFATT0010 table contains the value of the schema that was just parameterized.
+The decision has been taken to always use the SABFAT20 schema to save the data.  
+
+MENU FATCA> MENU GESTION FATCA >Sauvegarde annuelle données Fatca
+The field values of this screen (SABSTD and SABFAT20) are manually entered but these values will never change.   
+Click on the validate button
+The blue wheel is turning while the data processing is running. The screen disappears once the data processing is finished.  
+Run SQL statement to check that the data processing is completed. The result of this query should be 0.
+
+If no error has occurred in the ZSAUORA0 table, check that required tables have been created in the SABFAT20 schema. Notice that it won’t be necessary to check the value of the data. 
+Check that the BCKYEAR field is filled in with the saved year (31/12/AA 00:00:00,000000000) in the tables of the main database (SABSJS schema).
+All the queries should NOT return any line if the backup process was successfully completed.  
+
+
+Step 1: “ Traitement Arrêté changement de contexte au 31/12“ processing 
+
+Prerequisites
+Check that the following parameters are filled in:
+MENU FATCA>MENU PARAMETRAGE FATCA> Paramétrage général FATCA
+To check this, run sql query (Result should be 1)
+
+MENU FATCA>MENU PARAMETRAGE FATCA>Paramétrage des statuts FATCA
+To check this, run sql query (Result should be at least one line per type of person (typper))
+
+MENU FATCA>MENU PARAMETRAGE FATCA>Paramétrage Indices d'Américanité
+To check this, run sql query (Result should be at least 1)
+
+MENU FATCA>MENU PARAMETRAGE FATCA>Paramétrage des documents FATCA  
+To check this, run sql query (Result should be greater or equal to 1)
+
+MENU FATCA>MENU PARAMETRAGE FATCA>Paramétrage des critères de classification
+To check this, run sql queries
+1. List of the criteria (Result should be 4)
+2. Detail of the beneficiaries (Result must be greater or equal to 1)
+3. Details of the family codes (Result must be greater or equal to 1)
+4. Detail of criteria per family code (Result must be greater or equal to 1)
+5. Features of the following criteria SECACT, STAJUR and PAYS (ex: SARL, SCP) (Result  must be greater or equal to 1)
+
+MENU FATCA>MENU PARAMETRAGE FATCA Paramétrage des Règles de déduction statut
+To check this, run sql query (Result should be greater or equal to 1 per TYPPER)
+
+The “Sauvegarde annuelle données Fatca” processing described above should have been successfully completed before running this processing. 
+Execute the processing
+MENU FATCA>MENU GESTION FATCA>Traitement Arrêté changement de contexte au 31/12
+Click on the Validate button (Message appears)
+ 
+Go to Travaux de l’utilisateur option
+It may happen that the treatment is not visible anymore because it is very quick or that it is aborted.
+In that case, change the parameters by clicking on the green double arrow.
+Then select all the existing status and refresh the page by clicking on the Afficher / Rafraichir button. 
+
+Check that the job is successfully completed by running sql query (Result should be at least 1)
+
+Check that the following XML files have been generated in the following front directory:
+/data/sab/SAB-FRONT/InstanceX3S_01/X3S/X3SEditique/XML_Reports/PRT01/USER/XTR
+/data/sab/SAB-FRONT/InstanceX3S_01/X3S/X3SEditique/Batch/XML/USER
+FATCONTEXT0 – List of the clients whose context has changed
+FATCONNON0 - List of the clients that were not processed
+
+The FATINDCLIAG0 OF THE SABSJS SCHEMA table should be filled in.
+
+
+Step 2 “ Traitement Arrêté des avoirs au 31/12 » processing
+
+Prerequisites
+The « Traitement Arrêté changement de contexte au 31/12” data processing should be successfully completed (check already done above).
+The query should return (at least) one line (depending if the same user has launched the process several times on the same day).
+
+The following parameters should be filled in.
+MENU FATCA>MENU PARAMETRAGE FATCA>Paramétrage des rubriques comptables
+Result of sql query should be greater or equal to 1.
+
+MENU FATCA>MENU PARAMETRAGE FATCA>Paramétrage des codes autorisation
+Result of sql query should be greater or equal to 1.
+
+Execute the process
+MENU FATCA>MENU GESTION FATCA> Traitement Arrêté des avoirs au 31/12
+Click on the validate button (Message appears)
+ 
+Go to Travaux de l’utilisateur 
+It may happen that the treatment is not visible anymore because it is very quick or that it is aborted.
+In that case, change the parameters by clicking on the green double arrow.
+Then select all the existing status and refresh the page by clicking on the Afficher / Rafraichir button. 
+
+Check that the job is successfully completed
+Query should return (at least) one line (depending if the same user has launched the process several times on the same day).
+Check that the following XML files have been generated in the following front directory:
+/data/sab/SAB-FRONT/InstanceX3S_01/X3S/X3SEditique/XML_Reports/PRT01/USER/XTR
+/data/sab/SAB-FRONT/InstanceX3S_01/X3S/X3SEditique/Batch/XML/USER
+FATAVOIRS – List of the clients whose assets has changed from one slice to another one
+FATAVONON0 - List of the clients who couldn’t be processed
+Rsult must not be empty. If it is empty, check first that the process is terminated.
+
+The FATCPTCLIAG0 OF THE SABSJS SCHEMA table should be filled with the accounts that have been processed. 
+Result must not be empty. If it is empty, check first that the process is terminated.
+
+
+Step 3 “Traitement arrêté déduction statut au 31/12 » process
+
+Prerequisites
+The « Traitement Arrêté des avoirs au 31/12” data processing should be successfully completed (check already done above). 
+The following parameters should be filled in.
+
+MENU FATCA>MENU PARAMETRAGE FATCA>Règles de déduction statut
+Result of sql query should be greater or equal to 1 per type of person (TYPPER= 1 & 2)
+
+Execute the process
+MENU FATCA>MENU GESTION FATCA> Traitement Arrêté déduction statut au 31/12
+Click on the validate button (Message appears)
+ 
+Go to Travaux de l’utilisateur 
+It may happen that the treatment is not visible anymore because it is very quick or that it is aborted.
+In that case, change the parameters by clicking on the green double arrow.
+Select all the existing status and refresh the page by clicking on the Afficher / Rafraichir button. 
+
+Check that the job is successfully completed.
+This query should return (at least) one line (depending if the same user has launched the process several times on the same day)
+Check that the following XML files have been generated in the following front directory:
+/data/sab/SAB-FRONT/InstanceX3S_01/X3S/X3SEditique/XML_Reports/PRT01/USER/XTR
+/data/sab/SAB-FRONT/InstanceX3S_01/X3S/X3SEditique/Batch/XML/USER
+FATSTATUT0 – List of the clients whose status has changed 
+FATSTANON0 - List of the clients who were not processed
+Result must not be empty. If it is empty, check first that the process is terminated.
+
+
+",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login into SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "To check the content of the ZMNUORI0 file
+
+This file must not be empty. Run the following query and check that it returns 3 lines. 
+
+SELECT * FROM ZMNUORI0 WHERE MNUORIAPP IN ('REFERENTIEL', 'BASE', 'CHGTRANS') AND MNUORIETB='1';
+
+This query should return 3 lines
+",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Check ZMNUORI0 file content",
+          "description": "",
+          "script": "ZMNUORI0_DB=SELECT COUNT(*) from SABSTD.ZMNUORI0 where MNUORIAPP in ('REFERENTIEL', 'BASE', 'CHGTRANS') and MNUORIETB='1';
+
+assert @{var=ZMNUORI0_DB} == 3"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Step 0: Photographing database",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation Date Compatable",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Update env date to  system date",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "formatted_date": "CurrentDate",
+                "month": "Month",
+                "year": "Year"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Set Default Variables",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "Set Default Variables",
+              "description": "",
+              "script": "Schema=SABFAT20;
+Bibliotheque_origine=SABSTD;
+Biblioxtheque_destination=SABFAT20;
+
+ABBREVIATED_CURRENT_MONTH=SELECT TO_CHAR(TO_DATE(@{var=Month}, 'MM'), 'MON') AS monthname FROM DUAL;
+ABBREVIATED_CURRENT_YEAR=SELECT TO_CHAR(sysdate, 'YY') FROM DUAL;
+ABBREVIATED_PREVIOUS_YEAR=SELECT TO_CHAR(trunc(add_months(sysdate,-12),'YEAR'),'YY') FROM DUAL;
+BCKYEAR_DB=31/12/@{var=ABBREVIATED_PREVIOUS_YEAR};
+DATCRE_DB=@{var=Day}-@{var=ABBREVIATED_CURRENT_MONTH}-@{var=ABBREVIATED_CURRENT_YEAR};
+DATSOLDE_DB=31-DEC-@{var=ABBREVIATED_PREVIOUS_YEAR};
+Execution_date=31/12/@{var=ABBREVIATED_PREVIOUS_YEAR};
+Processing_date=1@{var=ABBREVIATED_CURRENT_YEAR}@{var=Month}@{var=Day};"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "FATCA Backup Libraries",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU FATCA -> MENU PARAMETRAGE FATCA -> Bibliothèques de sauvegarde FATCA",
+              "name": ""
+            },
+            {
+              "type": "sab",
+              "name": "FATCA_Backup_Libraries"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU PARAMETRAGE FATCA -> MENU FATCA",
+              "name": ""
+            },
+            {
+              "type": "tsql",
+              "name": "ZFATT0010 - Check schema value",
+              "description": "",
+              "script": "ZFATT0010_DB=SELECT COUNT(*) from SABSTD.ZFATT0010 where FATT001001=1 and FATT001007='@{var=Schema}';
+
+assert @{var=ZFATT0010_DB} == 1;"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Annual backup of Fatca data",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU FATCA -> MENU GESTION FATCA -> Sauvegarde annuelle données Fatca",
+              "name": ""
+            },
+            {
+              "type": "sab",
+              "name": "Annual_Backup_Of_Fatca_Data"
+            },
+            {
+              "type": "tpause",
+              "description": "Waiting for data processing to finish",
+              "timeout": 20
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION FATCA -> MENU FATCA",
+              "name": ""
+            },
+            {
+              "type": "tsql",
+              "name": "ZSAUORA0 - Check processing is complete",
+              "description": "",
+              "script": "ZSAUORA0_DB=SELECT COUNT(*) from SABSTD.ZSAUORA0 where SAUORADAT like '@{var=CurrentDate}%' and SAUORAINP like '%SABFAT20%'; 
+
+assert @{var=ZSAUORA0_DB} == 0;"
+            },
+            {
+              "type": "tsql",
+              "name": "Check if tables created",
+              "description": "",
+              "script": "ZCLIENA0_DB=SELECT COUNT(*) from SABSTD.ZCLIENA0;
+ZCLIENB0_DB=SELECT COUNT(*) from SABSTD.ZCLIENB0;
+ZCLIENC0_DB=SELECT COUNT(*) from SABSTD.ZCLIENC0;
+ZCLIEND0_DB=SELECT COUNT(*) from SABSTD.ZCLIEND0;
+ZCLIFIS0_DB=SELECT COUNT(*) from SABSTD.ZCLIFIS0;
+ZCLIGRM0_DB=SELECT COUNT(*) from SABSTD.ZCLIGRM0;
+ZCLISEL0_DB=SELECT COUNT(*) from SABSTD.ZCLISEL0;
+ZCLINOW0_DB=SELECT COUNT(*) from SABSTD.ZCLINOW0;
+ZCLIVAL0_DB=SELECT COUNT(*) from SABSTD.ZCLIVAL0;
+ZADRESS0_DB=SELECT COUNT(*) from SABSTD.ZADRESS0;
+ZCLIREF0_DB=SELECT COUNT(*) from SABSTD.ZCLIREF0;
+ZCOMREF0_DB=SELECT COUNT(*) from SABSTD.ZCOMREF0;
+ZTITULA0_DB=SELECT COUNT(*) from SABSTD.ZTITULA0;
+ZCOMPTE0_DB=SELECT COUNT(*) from SABSTD.ZCOMPTE0;
+ZCPTBIS0_DB=SELECT COUNT(*) from SABSTD.ZCPTBIS0;
+ZCPTSEL0_DB=SELECT COUNT(*) from SABSTD.ZCPTSEL0;
+ZCPTVAL0_DB=SELECT COUNT(*) from SABSTD.ZCPTVAL0;
+ZCLICFI0_DB=SELECT COUNT(*) from SABSTD.ZCLICFI0;
+ZCLIGRP0_DB=SELECT COUNT(*) from SABSTD.ZCLIGRP0;
+ZBAGPIE0_DB=SELECT COUNT(*) from SABSTD.ZBAGPIE0;
+ZCLINTA0_DB=SELECT COUNT(*) from SABSTD.ZCLINTA0;
+ZCLIMAN0_DB=SELECT COUNT(*) from SABSTD.ZCLIMAN0;
+ZMANDAT0_DB=SELECT COUNT(*) from SABSTD.ZMANDAT0;
+ZCLIREL0_DB=SELECT COUNT(*) from SABSTD.ZCLIREL0;
+ZAUTENA0_DB=SELECT COUNT(*) from SABSTD.ZAUTENA0;
+ZAUTENG0_DB=SELECT COUNT(*) from SABSTD.ZAUTENG0;
+ZAUTBNA0_DB=SELECT COUNT(*) from SABSTD.ZAUTBNA0;
+ZAUTBNG0_DB=SELECT COUNT(*) from SABSTD.ZAUTBNG0;
+ZFATPIE0_DB=SELECT COUNT(*) from SABSTD.ZFATPIE0;
+ZCHGP100_DB=SELECT COUNT(*) from SABSTD.ZCHGP100;
+ZBAGDOS0_DB=SELECT COUNT(*) from SABSTD.ZBAGDOS0;
+ZTITBIS0_DB=SELECT COUNT(*) from SABSTD.ZTITBIS0;
+ZSAUFIC0_DB=SELECT COUNT(*) from SABSTD.ZSAUFIC0;
+ZSAUMBR0_DB=SELECT COUNT(*) from SABSTD.ZSAUMBR0;
+ZSAUORA0_DB=SELECT COUNT(*) from SABSTD.ZSAUORA0;
+
+
+assert @{var=ZCLIENA0_DB} >= 0;
+assert @{var=ZCLIENB0_DB} >= 0;
+assert @{var=ZCLIENC0_DB} >= 0;
+assert @{var=ZCLIEND0_DB} >= 0;
+assert @{var=ZCLIFIS0_DB} >= 0;
+assert @{var=ZCLIGRM0_DB} >= 0;
+assert @{var=ZCLISEL0_DB} >= 0;
+assert @{var=ZCLINOW0_DB} >= 0;
+assert @{var=ZCLIVAL0_DB} >= 0;
+assert @{var=ZADRESS0_DB} >= 0;
+assert @{var=ZCLIREF0_DB} >= 0;
+assert @{var=ZCOMREF0_DB} >= 0;
+assert @{var=ZTITULA0_DB} >= 0;
+assert @{var=ZCOMPTE0_DB} >= 0;
+assert @{var=ZCPTBIS0_DB} >= 0;
+assert @{var=ZCPTSEL0_DB} >= 0;
+assert @{var=ZCPTVAL0_DB} >= 0;
+assert @{var=ZCLICFI0_DB} >= 0;
+assert @{var=ZCLIGRP0_DB} >= 0;
+assert @{var=ZBAGPIE0_DB} >= 0;
+assert @{var=ZCLINTA0_DB} >= 0;
+assert @{var=ZCLIMAN0_DB} >= 0;
+assert @{var=ZMANDAT0_DB} >= 0;
+assert @{var=ZCLIREL0_DB} >= 0;
+assert @{var=ZAUTENA0_DB} >= 0;
+assert @{var=ZAUTENG0_DB} >= 0;
+assert @{var=ZAUTBNA0_DB} >= 0;
+assert @{var=ZAUTBNG0_DB} >= 0;
+assert @{var=ZFATPIE0_DB} >= 0;
+assert @{var=ZCHGP100_DB} >= 0;
+assert @{var=ZBAGDOS0_DB} >= 0;
+assert @{var=ZTITBIS0_DB} >= 0;
+assert @{var=ZSAUFIC0_DB} >= 0;
+assert @{var=ZSAUMBR0_DB} >= 0;
+assert @{var=ZSAUORA0_DB} >= 0;
+"
+            },
+            {
+              "type": "tsql",
+              "name": "Check if tables created in main db",
+              "description": "",
+              "script": "ZFCLIENA0_DB=SELECT COUNT(*) from SABSTD.ZFCLIENA0;
+ZFCLIENB0_DB=SELECT COUNT(*) from SABSTD.ZFCLIENB0;
+ZFCLIENC0_DB=SELECT COUNT(*) from SABSTD.ZFCLIENC0;
+ZFCLIEND0_DB=SELECT COUNT(*) from SABSTD.ZFCLIEND0;
+ZFCLIFIS0_DB=SELECT COUNT(*) from SABSTD.ZFCLIFIS0;
+ZFCLIGRM0_DB=SELECT COUNT(*) from SABSTD.ZFCLIGRM0;
+ZFCLISEL0_DB=SELECT COUNT(*) from SABSTD.ZFCLISEL0;
+ZFCLINOW0_DB=SELECT COUNT(*) from SABSTD.ZFCLINOW0;
+ZFCLIVAL0_DB=SELECT COUNT(*) from SABSTD.ZFCLIVAL0;
+ZFADRESS0_DB=SELECT COUNT(*) from SABSTD.ZFADRESS0;
+ZFCLIREF0_DB=SELECT COUNT(*) from SABSTD.ZFCLIREF0;
+ZFCOMREF0_DB=SELECT COUNT(*) from SABSTD.ZFCOMREF0;
+ZFTITULA0_DB=SELECT COUNT(*) from SABSTD.ZFTITULA0;
+ZFCOMPTE0_DB=SELECT COUNT(*) from SABSTD.ZFCOMPTE0;
+ZFCPTBIS0_DB=SELECT COUNT(*) from SABSTD.ZFCPTBIS0;
+ZFCPTSEL0_DB=SELECT COUNT(*) from SABSTD.ZFCPTSEL0;
+ZFCPTVAL0_DB=SELECT COUNT(*) from SABSTD.ZFCPTVAL0;
+ZFCLICFI0_DB=SELECT COUNT(*) from SABSTD.ZFCLICFI0;
+ZFCLIGRP0_DB=SELECT COUNT(*) from SABSTD.ZFCLIGRP0;
+ZFBAGPIE0_DB=SELECT COUNT(*) from SABSTD.ZFBAGPIE0;
+ZFCLINTA0_DB=SELECT COUNT(*) from SABSTD.ZFCLINTA0;
+ZFCLIMAN0_DB=SELECT COUNT(*) from SABSTD.ZFCLIMAN0;
+ZFMANDAT0_DB=SELECT COUNT(*) from SABSTD.ZFMANDAT0;
+ZFCLIREL0_DB=SELECT COUNT(*) from SABSTD.ZFCLIREL0;
+ZFAUTENA0_DB=SELECT COUNT(*) from SABSTD.ZFAUTENA0;
+ZFAUTENG0_DB=SELECT COUNT(*) from SABSTD.ZFAUTENG0;
+ZFAUTBNA0_DB=SELECT COUNT(*) from SABSTD.ZFAUTBNA0;
+ZFAUTBNG0_DB=SELECT COUNT(*) from SABSTD.ZFAUTBNG0;
+ZFFATPIE0_DB=SELECT COUNT(*) from SABSTD.ZFFATPIE0;
+ZFCHGP100_DB=SELECT COUNT(*) from SABSTD.ZFCHGP100;
+ZFBAGDOS0_DB=SELECT COUNT(*) from SABSTD.ZFBAGDOS0;
+ZFTITBIS0_DB=SELECT COUNT(*) from SABSTD.ZFTITBIS0;
+
+assert @{var=ZFCLIENA0_DB} >= 0;
+assert @{var=ZFCLIENB0_DB} >= 0;
+assert @{var=ZFCLIENC0_DB} >= 0;
+assert @{var=ZFCLIEND0_DB} >= 0;
+assert @{var=ZFCLIFIS0_DB} >= 0;
+assert @{var=ZFCLIGRM0_DB} >= 0;
+assert @{var=ZFCLISEL0_DB} >= 0;
+assert @{var=ZFCLINOW0_DB} >= 0;
+assert @{var=ZFCLIVAL0_DB} >= 0;
+assert @{var=ZFADRESS0_DB} >= 0;
+assert @{var=ZFCLIREF0_DB} >= 0;
+assert @{var=ZFCOMREF0_DB} >= 0;
+assert @{var=ZFTITULA0_DB} >= 0;
+assert @{var=ZFCOMPTE0_DB} >= 0;
+assert @{var=ZFCPTBIS0_DB} >= 0;
+assert @{var=ZFCPTSEL0_DB} >= 0;
+assert @{var=ZFCPTVAL0_DB} >= 0;
+assert @{var=ZFCLICFI0_DB} >= 0;
+assert @{var=ZFCLIGRP0_DB} >= 0;
+assert @{var=ZFBAGPIE0_DB} >= 0;
+assert @{var=ZFCLINTA0_DB} >= 0;
+assert @{var=ZFCLIMAN0_DB} >= 0;
+assert @{var=ZFMANDAT0_DB} >= 0;
+assert @{var=ZFCLIREL0_DB} >= 0;
+assert @{var=ZFAUTENA0_DB} >= 0;
+assert @{var=ZFAUTENG0_DB} >= 0;
+assert @{var=ZFAUTBNA0_DB} >= 0;
+assert @{var=ZFAUTBNG0_DB} >= 0;
+assert @{var=ZFFATPIE0_DB} >= 0;
+assert @{var=ZFCHGP100_DB} >= 0;
+assert @{var=ZFBAGDOS0_DB} >= 0;
+assert @{var=ZFTITBIS0_DB} >= 0;
+"
+            },
+            {
+              "type": "tsql",
+              "name": "Check BCKYEAR field == saved year",
+              "description": "",
+              "script": "FATCLIENTBCKG0_DB=SELECT COUNT(*) from SABSJS.FATCLIENTBCKG0 where BCKYEAR like '@{var=BCKYEAR_DB}%';
+FATINDCLIBCKG0_DB=SELECT COUNT(*) from SABSJS.FATINDCLIBCKG0 where BCKYEAR like '@{var=BCKYEAR_DB}%';
+FATDOCCLIBCKG0_DB=SELECT COUNT(*) from SABSJS.FATDOCCLIBCKG0 where BCKYEAR like '@{var=BCKYEAR_DB}%';
+FATCRITEREBCKG0_DB=SELECT COUNT(*) from SABSJS.FATCRITEREBCKG0 where BCKYEAR like '@{var=BCKYEAR_DB}%';
+FATBENBCKG0_DB=SELECT COUNT(*) from SABSJS.FATBENBCKG0 where BCKYEAR like '@{var=BCKYEAR_DB}%';
+FATCPTCLIBCKG0_DB=SELECT COUNT(*) from SABSJS.FATCPTCLIBCKG0 where BCKYEAR like '@{var=BCKYEAR_DB}%';
+
+assert @{var=FATCLIENTBCKG0_DB} == 0;
+assert @{var=FATINDCLIBCKG0_DB} == 0;
+assert @{var=FATDOCCLIBCKG0_DB} == 0;
+assert @{var=FATCRITEREBCKG0_DB} == 0;
+assert @{var=FATBENBCKG0_DB} == 0;
+assert @{var=FATCPTCLIBCKG0_DB} == 0;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Step 1: Processing stopped context change on 31/12",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Prerequisites",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "Check parameters in db",
+              "description": "",
+              "script": "FATGENP0_DB=SELECT COUNT(*) from SABSJS.FATGENP0 where ENVETAB=1;
+
+FATINDP0_DB=SELECT COUNT(*) from SABSJS.FATINDP0 where ENVETAB=1;
+
+FATDOCP0_DB=SELECT COUNT(*) from SABSJS.FATDOCP0 where ENVETAB=1;
+
+FATCRITEREI0_DB=SELECT COUNT(*) from SABSJS.FATCRITEREI0;
+
+FATCRIVALP0_DB=SELECT COUNT(*)  from SABSJS.FATCRIVALP0;
+
+FATFAMILLEP0_DB=SELECT COUNT(*) from SABSJS.FATFAMILLEP0;
+
+FATFAMDETP0_DB=SELECT COUNT(*) from SABSJS.FATFAMDETP0; 
+
+FATFAMILLEP0_DB=SELECT COUNT(*) from SABSJS.FATFAMILLEP0;
+
+assert @{var=FATGENP0_DB} == 1;
+assert @{var=FATINDP0_DB} > 0;
+assert @{var=FATDOCP0_DB} > 0;
+assert @{var=FATCRITEREI0_DB} == 4;
+assert @{var=FATCRIVALP0_DB} > 0;
+assert @{var=FATFAMILLEP0_DB} > 0;
+assert @{var=FATFAMDETP0_DB} > 0;
+assert @{var=FATFAMILLEP0_DB} > 0;
+
+"
+            },
+            {
+              "type": "tjython",
+              "name": "Check person parameters in db",
+              "description": "",
+              "script": "FATSTATP0_DB = ttool.executeSqlQuery(\"SELECT typper, COUNT(*) FROM SABSJS.FATSTATP0 where ENVETAB=1 GROUP BY typper ORDER BY typper\");
+for typper_count in FATSTATP0_DB:
+\tfor key, value in typper_count.items():
+\t\tif(key == \"COUNT(*)\" and value == 0):
+\t\t\tttool.fail(\"Failure: count for typper - \" + typper + \" - is 0\")
+\t\tif(key == \"COUNT(*)\" and value > 0):
+\t\t\tttool.print(\"Success: This query returned at least one line per type of person (typper)\")
+
+
+
+FATDEDSTATP0_DB = ttool.executeSqlQuery(\"SELECT typper, COUNT(*) from SABSJS.FATDEDSTATP0 where 1=1 GROUP BY typper ORDER BY typper\");
+for typper_count in FATDEDSTATP0_DB:
+\tfor key, value in typper_count.items():
+\t\tif(key == \"COUNT(*)\" and value == 0):
+\t\t\tttool.fail(\"Failure: count for typper - \" + typper + \" - is 0\")
+\t\tif(key == \"COUNT(*)\" and value > 0):
+\t\t\tttool.print(\"Success: This query returned at least one line per type of person (typper)\")"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": " Execute the processing",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU FATCA -> MENU GESTION FATCA -> Traitement Arrêté changement de contexte au 31/12",
+              "name": ""
+            },
+            {
+              "type": "sab",
+              "name": "Processing_Stopped_Change_Of_Context_On_12_31"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION FATCA -> MENU FATCA",
+              "name": ""
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Travaux de l’utilisateur - User work",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Travaux de l'utilisateur",
+              "name": ""
+            },
+            {
+              "type": "sab",
+              "name": "Job_Management_01"
+            },
+            {
+              "type": "tsql",
+              "name": "Check job completion status",
+              "description": "",
+              "script": "ZSAUBAT0_DB=SELECT COUNT(*) from SABSTD.ZSAUBAT0 where saubatlib = 'Traitement Arrêté changemt contexte' and saubatuti='@{var=_userid}' and saubatdat='@{var=Processing_date}'  and saubateta = 'T';
+
+assert @{var=ZSAUBAT0_DB} > 0;"
+            },
+            {
+              "type": "tshell",
+              "name": "Retrieving the Latest File generated - FATCONTEXT0",
+              "description": "This Process will get the latest file generated with name starting with FATAVOIRS
+
+FATCONTEXT0 – List of the clients whose context has changed",
+              "command": "find /data/sab/SAB-FRONT/InstanceX3S_01/X3S/X3SEditique/XML_Reports/PRT01/@{var=_userid} -type f -name \"FATCONTEXT0\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
+              "variableResult": "Status",
+              "serverName": "bes",
+              "stdOutVariable": "Processed_Client_File"
+            },
+            {
+              "type": "tshell",
+              "name": "Retrieving the Latest File generated - FATCONNON0",
+              "description": "This Process will get the latest file generated with name starting with FATAVOIRS
+
+FATCONNON0 - List of the clients who couldn’t be processed",
+              "command": "find /data/sab/SAB-FRONT/InstanceX3S_01/X3S/X3SEditique/XML_Reports/PRT01/@{var=_userid} -type f -name \"FATCONNON0\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
+              "variableResult": "Status",
+              "serverName": "bes",
+              "stdOutVariable": "Processed_Client_File"
+            },
+            {
+              "type": "tsql",
+              "name": "FATCLIENTAG0 - Data check",
+              "description": "",
+              "script": "FATCLIENTAG0_DB=SELECT COUNT(*) from SABSJS.FATCLIENTAG0 where DATCRE like '@{var=DATCRE_DB}%' and CODUTICRE='@{var=_userid}' and SOLDECPT=0 and SOLDEASS=0 and SOLDEAVOIR = 0 and INDDECLARABLE=2 and IDESTAT is null and TYPMODIF='T';
+
+assert @{var=FATCLIENTAG0_DB} > 0;"
+            },
+            {
+              "type": "tsql",
+              "name": "FATINDCLIAG0 - Data Check",
+              "description": "",
+              "script": "FATINDCLIAG0_DB=SELECT COUNT(*) from SABSJS.FATINDCLIAG0 where DATCRE like '@{var=DATCRE_DB}%' and CODUTICRE='@{var=_userid}';
+
+assert @{var=FATINDCLIAG0_DB} > 0;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Step 2: Processing stopped context change on 31/12",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Prerequisites",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "Check parameters in db",
+              "description": "",
+              "script": "ZSAUBAT0_DB=SELECT COUNT(*) from SABSTD.ZSAUBAT0 where saubatlib = 'Traitement Arrêté changemt contexte' and saubatuti= '@{var=_userid}' and saubatdat='@{var=Processing_date}'  and saubateta = 'T';
+
+FATRUBCPTP0_DB=SELECT COUNT(*) from SABSJS.FATRUBCPTP0;
+
+FATAUTP0_DB=SELECT COUNT(*) from SABSJS.FATAUTP0;
+
+assert @{var=ZSAUBAT0_DB} > 0;
+assert @{var=FATRUBCPTP0_DB} > 0;
+assert @{var=FATAUTP0_DB} > 0;"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": " Execute the process",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU FATCA -> MENU GESTION FATCA -> Traitement Arrêté des avoirs au 31/12",
+              "name": ""
+            },
+            {
+              "type": "sab",
+              "name": "Processing_Of_Assets_As_Of_12_31"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION FATCA -> MENU FATCA",
+              "name": ""
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Travaux de l’utilisateur - User work",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Travaux de l'utilisateur",
+              "name": ""
+            },
+            {
+              "type": "sab",
+              "name": "Job_Management_02"
+            },
+            {
+              "type": "tsql",
+              "name": "Check job completion status",
+              "description": "",
+              "script": "ZSAUBAT0_DB=SELECT COUNT(*) from SABSTD.ZSAUBAT0 where saubatlib = 'Traitement Arrêté des avoirs' and saubatuti= '@{var=_userid}' and saubatdat='@{var=Processing_date}'  and saubateta = 'T';
+
+assert @{var=ZSAUBAT0_DB} > 0;"
+            },
+            {
+              "type": "tpause",
+              "description": "Wait for process to complete",
+              "timeout": 150
+            },
+            {
+              "type": "tshell",
+              "name": "Retrieving the Latest File generated - FATAVOIRS",
+              "description": "This Process will get the latest file generated with name starting with FATAVOIRS
+
+FATAVOIRS – List of the clients whose assets has changed from one slice to another one",
+              "command": "find /data/sab/SAB-FRONT/InstanceX3S_01/X3S/X3SEditique/XML_Reports/PRT01/@{var=_userid} -type f -name \"FATAVOIRS\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
+              "variableResult": "Status",
+              "serverName": "bes",
+              "stdOutVariable": "Processed_Client_File"
+            },
+            {
+              "type": "tshell",
+              "name": "Retrieving the Latest File generated - FATAVONON0",
+              "description": "This Process will get the latest file generated with name starting with FATAVONON0 
+
+FATAVONON0 - List of the clients who couldn’t be processed ",
+              "command": "find /data/sab/SAB-FRONT/InstanceX3S_01/X3S/X3SEditique/XML_Reports/PRT01/@{var=_userid} -type f -name \"FATAVONON0\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
+              "variableResult": "Status",
+              "serverName": "bes",
+              "stdOutVariable": "Unprocessed_Client_File"
+            },
+            {
+              "type": "tsql",
+              "name": "FATCLIENTAG0 - Data check",
+              "description": "",
+              "script": "FATCLIENTAG0_DB=SELECT COUNT(*) from SABSJS.FATCLIENTAG0 where DATCRE like '@{var=DATCRE_DB}%' and CODUTICRE='@{var=_userid}' and DATSOLDE like '@{var=DATSOLDE_DB}%' and TYPMODIF='T' and INDDECLARABLE=2 and IDESTAT is null and SOLDECPT<>0;
+
+assert @{var=FATCLIENTAG0_DB} > 0;"
+            },
+            {
+              "type": "tsql",
+              "name": "FATINDCLIAG0 - Data Check",
+              "description": "",
+              "script": "FATINDCLIAG0_DB=SELECT COUNT(*) from SABSJS.FATINDCLIAG0 where DATCRE like '@{var=DATCRE_DB}%' and CODUTICRE='@{var=_userid}';
+
+assert @{var=FATINDCLIAG0_DB} > 0;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Step 3: Processing stopped deduction status on 12/31",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Prerequisites",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tjython",
+              "name": "Check person parameters in db",
+              "description": "",
+              "script": "FATDEDSTATP0_DB = ttool.executeSqlQuery(\"SELECT TYPPER, COUNT(*) FROM SABSJS.FATDEDSTATP0 where 1=1 GROUP BY TYPPER ORDER BY TYPPER\");
+for typper_count in FATDEDSTATP0_DB:
+\tfor key, value in typper_count.items():
+\t\tif(key == \"COUNT(*)\" and value == 0):
+\t\t\tttool.fail(\"Failure: count for typper - \" + typper + \" - is 0\")
+\t\tif(key == \"COUNT(*)\" and value > 0):
+\t\t\tttool.print(\"Success: This query returned at least one line per type of person (typper)\")"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": " Execute the process",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU FATCA -> MENU GESTION FATCA -> Traitement Arrêté déduction statut au 31/12",
+              "name": ""
+            },
+            {
+              "type": "sab",
+              "name": "Processing_Of_Assets_As_Of_12_311"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION FATCA -> MENU FATCA",
+              "name": ""
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Travaux de l’utilisateur - User work",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Travaux de l'utilisateur",
+              "name": ""
+            },
+            {
+              "type": "sab",
+              "name": "Job_Management_03"
+            },
+            {
+              "type": "tsql",
+              "name": "Check job completion status",
+              "description": "",
+              "script": "ZSAUBAT0_DB=SELECT COUNT(*) from sabstd.ZSAUBAT0 where saubatlib = 'Traitement Arrêté déduction Statut' and saubatuti= '@{var=_userid}' and saubatdat='@{var=Processing_date}'  and saubateta = 'T';
+
+assert @{var=ZSAUBAT0_DB} > 0;"
+            },
+            {
+              "type": "tshell",
+              "name": "Retrieving the Latest File generated - FATSTATUT0",
+              "description": "This Process will get the latest file generated with name starting with FATSTATUT0
+
+FATSTATUT0 – List of the clients whose status has changed",
+              "command": "find /data/sab/SAB-FRONT/InstanceX3S_01/X3S/X3SEditique/XML_Reports/PRT01/@{var=_userid} -type f -name \"FATSTATUT0\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
+              "variableResult": "Status",
+              "serverName": "bes",
+              "stdOutVariable": "Processed_Client_File"
+            },
+            {
+              "type": "tshell",
+              "name": "Retrieving the Latest File generated - FATSTANON0",
+              "description": "This Process will get the latest file generated with name starting with FATAVONON0 
+
+FATSTANON0 - List of the clients who couldn’t be processed",
+              "command": "find /data/sab/SAB-FRONT/InstanceX3S_01/X3S/X3SEditique/XML_Reports/PRT01/@{var=_userid} -type f -name \"FATSTANON0\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
+              "variableResult": "Status",
+              "serverName": "bes",
+              "stdOutVariable": "Unprocessed_Client_File"
+            },
+            {
+              "type": "tsql",
+              "name": "FATCLIENTAG0 - Data check",
+              "description": "",
+              "script": "FATCLIENTAG0_DB=SELECT COUNT(*) from SABSJS.FATCLIENTAG0 where DATCRE like '@{var=DATCRE_DB}%' and CODUTICRE='@{var=_userid}' and DATSOLDE like '@{var=DATSOLDE_DB}%' and TYPMODIF='T' and INDDECLARABLE=2 and IDESTAT is null and SOLDECPT<>0;
+
+assert @{var=FATCLIENTAG0_DB} > 0;"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "type": "subscenario",
+  "description": "This sub-scenarios set the parameters up for extraction codes
+MENU DWH>MENU PARAMETRAGE DWH>Paramétrage des Codes extractions
+Verify DB Results in DB table - ZDWHA0310
+The result must be equal or less than 1 per domain (DAT, ECH, OD, TCN)",
+  "versionNumber": 2,
+  "parameters": [
+    "code_Extraction",
+    "definir",
+    "year"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU PILOTAGE (DWH) -> EXTRACTION DATAWAREHOUSE -> MENU PARAMETRAGE DWH -> Paramétrage des Codes extractions",
+      "name": ""
+    },
+    {
+      "type": "sab",
+      "name": "Parametrage_Des_Codes_Extractions"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU PARAMETRAGE DWH -> EXTRACTION DATAWAREHOUSE -> MENU PILOTAGE (DWH)",
+      "name": ""
+    },
+    {
+      "type": "section",
+      "name": "Verify DB Results",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "ZDWHA0230 - The result must be equal to 1",
+          "description": "The result must be equal to 1
+",
+          "script": "count_ZDWHA0230=select count(*) from sabstd.zdwha0230 where dwha023007 = 3 and dwha023045='@{var=year}' ;
+assert @{var=count_ZDWHA0230} ==1;"
+        },
+        {
+          "type": "tsql",
+          "name": "ZDWHA0310 - TCN",
+          "description": "The result must be equal or less than 1 per domain (DAT, ECH, OD, TCN)
+",
+          "script": "TCN_ZDWHA0310=SELECT COUNT(*) from sabstd.ZDWHA0310, sabstd.zdwha0230 where dwha031003=dwha023003 and dwha023007 = 3 and dwha023045=@{var=year} and dwha031004 in ('TCN') and dwha031010=1 group by dwha031004 order by dwha031004;
+
+assert @{var=TCN_ZDWHA0310} <=1;"
+        },
+        {
+          "type": "tsql",
+          "name": "ZDWHA0310 - DAT",
+          "description": "The result must be equal or less than 1 per domain (DAT, ECH, OD, TCN)",
+          "script": "DAT_ZDWHA0310=Select count(*) from sabstd.ZDWHA0310, sabstd.zdwha0230 where dwha031003=dwha023003 and dwha023007 = 3 and dwha023045='@{var=year}' and dwha031004 in ('DAT') and dwha031010=1 group by dwha031004 order by dwha031004;
+
+assert @{var=DAT_ZDWHA0310} <=1;"
+        },
+        {
+          "type": "tsql",
+          "name": "ZDWHA0310 -ECH",
+          "description": "The result must be equal or less than 1 per domain (DAT, ECH, OD, TCN)",
+          "script": "ECH_ZDWHA0310=Select count(*) from sabstd.ZDWHA0310, sabstd.zdwha0230 where dwha031003=dwha023003 and dwha023007 = 3 and dwha023045='@{var=year}' and dwha031004 in ('ECH') and dwha031010=1 group by dwha031004 order by dwha031004;
+
+assert @{var=ECH_ZDWHA0310} <=1;"
+        },
+        {
+          "type": "tsql",
+          "name": "ZDWHA0310-OD",
+          "description": "The result must be equal or less than 1 per domain (DAT, ECH, OD, TCN)",
+          "script": "OD_ZDWHA0310=Select count(*) from sabstd.ZDWHA0310, sabstd.zdwha0230 where dwha031003=dwha023003 and dwha023007 = 3 and dwha023045='@{var=year}' and dwha031004 in ('OD') and dwha031010=1 group by dwha031004 order by dwha031004;
+
+assert @{var=OD_ZDWHA0310} <=1;"
+        }
+      ]
+    }
+  ]
+}
