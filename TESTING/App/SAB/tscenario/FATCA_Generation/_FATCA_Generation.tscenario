@@ -1,0 +1,53 @@
+{
+  "type": "subscenario",
+  "description": "Sub Scenario Details 
+Select the Declaration year (Previous Year) by clicking into the corresponding tick-box. 
+The status of the 2024 entry is updated to “Génération en cours”.
+Click on the refresh icon   to check the progress of the process.
+The process is finished once the status is changed to “Flux généré”. 
+The refresh icon is not visible anymore. 
+",
+  "versionNumber": 2,
+  "parameters": [
+    "type_Declaration",
+    "appendedDate",
+    "anneeCiv"
+  ],
+  "results": [
+    "count_zmnutrt0_DB"
+  ],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU DECLARATIF FATCA -> MENU GESTION DECLARATIF FATCA -> Génération ",
+      "name": ""
+    },
+    {
+      "type": "sab",
+      "name": "FATCA_Data_Generation"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU GESTION DECLARATIF FATCA -> MENU DECLARATIF FATCA ",
+      "name": "CLOSE"
+    },
+    {
+      "type": "section",
+      "name": "Verify the DB details",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Zmnutrt0 DSWTABASE COUNT",
+          "description": "USER is the user who has launched the processing. 
+1AAMMJJ is the date of the launch of the processing - Appended Date",
+          "script": "count_zmnutrt0_DB=Select count(*)  from sabstd.zmnutrt0 where mnutrtuti='@{var=_userid}' and mnutrtlib='Génération' and mnutrtdde='@{var=appendedDate}'  and mnutrtsta='T' order by mnutrtdde desc;
+
+assert @{var=count_zmnutrt0_DB} == 1;"
+        }
+      ]
+    }
+  ]
+}

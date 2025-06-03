@@ -4,7 +4,10 @@
   "versionNumber": 2,
   "parameters": [
     "codeOperation",
-    "numOperation"
+    "numOperation",
+    "accepter",
+    "refuser",
+    "supprimer"
   ],
   "results": [],
   "steps": [
@@ -15,8 +18,61 @@
       "name": ""
     },
     {
-      "type": "sab",
-      "name": "New"
+      "type": "tjython",
+      "name": "Set Default Values",
+      "description": "",
+      "script": "if ttool.getVariable('accepter') is None:
+\tttool.setVariable('accepter', 'false')
+
+if ttool.getVariable('refuser') is None:
+\tttool.setVariable('refuser', 'false')
+
+if ttool.getVariable('supprimer') is None:
+\tttool.setVariable('supprimer', 'false')"
+    },
+    {
+      "type": "if",
+      "name": "If neither accepter nor refuser nor supprimer",
+      "condition": "'@{var=accepter}' == 'false' && '@{var=refuser}' == 'false' && '@{var=supprimer}' == 'false'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Default_Modification_Of_EUP_Discount"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If accepter",
+      "condition": "'@{var=accepter}' == 'true'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Accept_Modification_Of_EUP_Discount"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If refuser",
+      "condition": "'@{var=refuser}' == 'true'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Accept_Modification_Of_EUP_Discount2"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If supprimer",
+      "condition": "'@{var=supprimer}' == 'true'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Accept_Modification_Of_EUP_Discount1"
+        }
+      ]
     },
     {
       "type": "tmenubar",

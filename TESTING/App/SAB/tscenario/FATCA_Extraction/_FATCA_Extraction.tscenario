@@ -1,0 +1,94 @@
+{
+  "type": "subscenario",
+  "description": "Sub scenario details
+MENU DECLARATIF FATCA>MENU GESTION DECLARATIF FATCA>Extraction
+Fill in the declaration year and click on the “Exécuter” button
+A new entry is created at the top of the declaration list. The status is then “Extraction en cours”.
+Click on the refresh icon  to check the progress of the process.
+The process is finished once the status is changed to “Extraite”. 
+The refresh icon should not be visible anymore
+
+Execute the DB querry depening on user who extracted the data.",
+  "versionNumber": 2,
+  "parameters": [
+    "annee_Civile",
+    "appendedDate"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU DECLARATIF FATCA -> MENU GESTION DECLARATIF FATCA -> Extraction ",
+      "name": ""
+    },
+    {
+      "type": "sab",
+      "name": "FATCA_Extraction"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU GESTION DECLARATIF FATCA -> MENU DECLARATIF FATCA ",
+      "name": "Close"
+    },
+    {
+      "type": "tsql",
+      "name": "Database - ZMNUTRT0 Check status.",
+      "description": "USER is the user who has launched the processing. Check the process is finished once the status is changed to “Extraite”. 
+
+",
+      "script": "ZMNUTRT0_DB=SELECT COUNT(*) FROM sabstd.zmnutrt0 where mnutrtuti='@{var=_userid}' and mnutrtlib='Extraction' and mnutrtdde='@{var=appendedDate}' and mnutrtsta='T' and MNUTRTNUT like'@{var=annee_Civile}%' order by mnutrtdde desc;
+
+assert '@{var=ZMNUTRT0_DB}' == '1'"
+    },
+    {
+      "type": "tjython",
+      "name": "Python code to print the last date of the previous year in the format",
+      "description": "Python code to print the last date of the previous year in the format - dd-MMM-yy",
+      "script": "from datetime import datetime
+
+# Get the current year and subtract 1 to get the previous year
+previous_year = datetime.today().year - 1
+
+# Create a date for December 31st of the previous year
+last_date_prev_year = datetime(previous_year, 12, 31)
+
+# Format the date
+formatted_date = last_date_prev_year.strftime(\"%d-%b-%y\").upper()
+
+ttool.setVariable('db_date', formatted_date)"
+    },
+    {
+      "type": "tsql",
+      "name": "Database FADG0CLT",
+      "description": "Check that the FADG0CLT file is filled in with the FATCA declarable collected clients
+SELECT * FROM SABSJS.FADG0CLT WHERE DATSOLDE='31/12/24' AND NUMCLT IN (SELECT NUMEROCLIENT FROM FATCLIENTAG0 WHERE DATSOLDE LIKE '31/12/24%' AND INDDECLARABLE= ‘1’)",
+      "script": "FADG0CLT_DB=Select count(*)  FROM SABSJS.FADG0CLT WHERE DATSOLDE='@{var=db_date}' AND NUMCLT IN (SELECT NUMEROCLIENT FROM SABSJS.FATCLIENTAG0 WHERE DATSOLDE LIKE '@{var=db_date}%' AND INDDECLARABLE= '1');
+
+assert @{var=FADG0CLT_DB} > 0;"
+    },
+    {
+      "type": "tsql",
+      "name": "FADG0CPT",
+      "description": "Check that the FADG0CPT file is filled in with the accounts of the FATCA collected clients which are declarable.
+To check this, use the following SQL statement.
+",
+      "script": "FADG0CPT_DB=Select count(*)  FROM SABSJS.FADG0CPT WHERE DATSOLDE='@{var=db_date}' AND NUMCPT IN 
+(SELECT NUMEROCOMPTE FROM SABSJS.FATCPTCLIAG0 WHERE DATSOLDE LIKE '@{var=db_date}%');
+
+
+assert '@{var=FADG0CPT_DB}' == '1'"
+    },
+    {
+      "type": "tsql",
+      "name": "FADG0PAY",
+      "description": "Check that the FADG0PAY file is filled in with the FATCA clients with revenues and dividends.
+
+",
+      "script": "FADG0PAY_DB=Select count(*) FROM SABSJS.FADG0PAY, SABSTD.ZDWHDFI0 WHERE SUBSTR(DATEVE, 1, 4)='@{var=annee_Civile}' AND SRCINF=DWHDFISRC AND CODFIS=DWHDFICDF AND SUBSTR(DATEVE, 1, 4)=DWHDFIANF  AND NUMCLT=DWHDFICLI;
+
+assert @{var=FADG0PAY_DB} >= 1;"
+    }
+  ]
+}
