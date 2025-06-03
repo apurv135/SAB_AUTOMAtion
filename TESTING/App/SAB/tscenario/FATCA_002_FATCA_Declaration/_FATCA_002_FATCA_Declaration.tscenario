@@ -1,0 +1,374 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "FATCA Declaration 
+These use-cases describe the FATCA declaration processes.
+The user logs into SAB with the same session parameters as for the FATCA data collection process.
+
+Prerequisite: integration of the revenues provided by DAT, ECH and ERE modules into the DataWareHouse. 
+Step 1 Extraction 
+Step 2 Generation 
+Step 3 Consultation
+Step 4 Validation
+",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "Prerequisite: integration of the revenues provided by DAT, ECH and ERE modules into the DataWareHouse. ",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Paramétrage des codes fiscaux",
+          "description": "Paramétrage des codes fiscaux",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "FATCA_Parametrage_Des_Codes_Fiscaux",
+              "stepName": "FATCA_Parametrage_Des_Codes_FiscauxNew",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Verify the DB details for database table - ZDWHA0640.",
+              "inputs": {
+                "Count_ZDWHA0640": "4"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Paramétrage des rubriques fiscales (codes analytiques et codes opérations) ",
+          "description": "Setting up tax headings (analytical codes and operation codes)",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "FATCA_Parametrage_Des_Rubriques_Fiscales_Codes_Analytiques_E",
+              "stepName": "Paramétrage des rubriques fiscales (codes analytiques et codes opérations) ",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Verify the column values DWHA065001,DWHA067001, DWHA067001.
+The result must be greater or equal to 1 for those 3 queries. ",
+              "inputs": {},
+              "outputs": {
+                "ZDWHA0650_DB": "Count_ZDWHA0650",
+                "ZDWHA0670_DB": "Count_ZDWHA0670",
+                "ZDWHA0660_DB": "Count_ZDWHA0660"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Paramétrage des ODs pour FATCA ",
+      "description": "Paramétrage des ODs pour FATCA ",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FATCA_Parametrage_Des_O_Ds_Pour_FATCA",
+          "stepName": "Parametrage_Des_ODs_Pour_FATCA",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Setting up ODs for FATCA",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Paramétrage des Codes extractions",
+      "description": "Paramétrage des Codes extractions",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Code_extraction=FISC24;
+Definir=Données fiscales;
+LastYear=@{number=calculate($Year-1)};
+",
+          "campaign": "",
+          "name": "Define input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "FATCA_Parametrage_Des_Codes_Extractions",
+          "stepName": "Parametrage_Des_Codes_Extractions",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "A new extraction code must be created for the previous year. This operation has to be done each year. 
+Verify DB Results in DB table - ZDWHA0310",
+          "inputs": {
+            "code_Extraction": "@{var=Code_extraction}",
+            "definir": "@{var=Definir}",
+            "year": "@{var=LastYear}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Extraction des données fiscales ",
+      "description": "Extraction des données fiscales ",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FATCA_Extraction_Des_Donnees_Fiscales",
+          "stepName": "Extraction des données fiscales ",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Extraction of tax data on current date in dd/mm/yy format. ",
+          "inputs": {
+            "code_Extraction": "@{var=Code_extraction}",
+            "day": "@{var=Day}",
+            "month": "@{var=Month}",
+            "previous_year": "@{var=LastYear}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "FATCA_Data_Extraction ",
+      "description": "FATCA_Data_Extraction ",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Annee_civile=@{var=LastYear};",
+          "campaign": "",
+          "name": "Define input variables",
+          "file": ""
+        },
+        {
+          "type": "tsql",
+          "name": "Check count from DB table FADP0GEN",
+          "description": "MENU DECLARATIF FATCA>MENU PARAMETRAGE DECLARATIF FATCA>Paramétrage général
+The result of this query must be equal to 1
+
+",
+          "script": "FADP0GEN_DB=Select count(*) FROM SABSJS.FADP0GEN WHERE ETAB='1';
+
+assert '@{var=FADP0GEN_DB}' == '1'"
+        },
+        {
+          "type": "tsql",
+          "name": "Check count from DB table FADP0TYPO",
+          "description": "MENU FATCA DECLARATIF>MENU PARAMETRAGE FATCA DECLARATIF>Paramétrage typologie de compte 
+The result of this query must be equal to 1
+",
+          "script": "FADP0TYPO_DB=Select count(*) FROM SABSJS.FADP0TYPO WHERE ETAB='1';
+
+assert @{var=FADP0TYPO_DB} >= 1;"
+        },
+        {
+          "type": "tsql",
+          "name": "Check count from DB table ZDWHDFI0",
+          "description": "Check that the following parameters are filled in. ",
+          "script": "ZDWHDFI0_DB_2=SELECT COUNT(*) FROM SABSTD.ZDWHDFI0 WHERE DWHDFISRC <> 'TITRES' and DWHDFIANF='@{var=LastYear}';
+
+assert @{var=ZDWHDFI0_DB_2} >= 1;
+
+"
+        },
+        {
+          "type": "tsql",
+          "name": "Get the value of Identifiant ",
+          "description": "Getting error wihile extraction",
+          "script": "Identifiant=SELECT IDEDEC FROM SABSJS.FADG0DEC where 1=1 ORDER BY DATCRE DESC FETCH FIRST 1 ROWS ONLY;"
+        },
+        {
+          "type": "tjython",
+          "name": "NewGet date in format - '1AAMMJJ'  ",
+          "description": "",
+          "script": "from datetime import datetime
+
+# Get current date
+today = datetime.today()
+
+# Format the date as YYMMDD
+formatted_date = today.strftime(\"%y%m%d\")
+
+# Add '1' at the beginning
+final_date = \"1\" + formatted_date
+
+print(\"final_date\",final_date)
+ttool.setVariable('AppendedDate', final_date)"
+        },
+        {
+          "type": "if",
+          "name": "To check ZDWHDFI0 is not empty then perform the extraction process",
+          "description": "Prerequisites 
+The ZDWHDFI0 file must be filled in.  The following SQL statement returns at least one line",
+          "condition": "'@{var=ZDWHDFI0_DB_2}' >= '1' && '@{var=FADP0GEN_DB}' == '1' && '@{var=FADP0TYPO_DB}' >= '1'",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "FATCA_Extraction",
+              "stepName": "Data_Extraction",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Fill in the declaration year and click on the “Exécuter” button
+A new entry is created at the top of the declaration list. The status is then “Extraction en cours”.",
+              "inputs": {
+                "annee_Civile": "@{var=LastYear}",
+                "appendedDate": "@{var=AppendedDate}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Generation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Type_declaration=FATCA 1 : Données Nouvelles;
+
+ZMNUTRT0_DB_COUNT=;",
+          "campaign": "",
+          "name": "Define input variables",
+          "file": ""
+        },
+        {
+          "type": "tsql",
+          "name": "Check count from DB table FADP0GEN",
+          "description": "The result of this query must be equal to 1
+",
+          "script": "FADP0GEN_DB=Select count(*) FROM SABSJS.FADP0GEN WHERE ETAB=1;
+
+assert @{var=FADP0GEN_DB} == 1;"
+        },
+        {
+          "type": "tsql",
+          "name": "Check count from DB table Fatstatp0",
+          "description": "The result of this query should be greater than 0.
+",
+          "script": "Fatstatp0_DB=Select count(*) from sabsjs.fatstatp0 where envetab=1 and inddeclarable=1 and codsta not in (select codsta from sabsjs.FADP0TYPTC where etab=1); 
+
+assert @{var=Fatstatp0_DB} >= 1;"
+        },
+        {
+          "type": "if",
+          "name": "To check database for -  FADP0GEN , Fatstatp0 is not empty then perform the extraction process",
+          "condition": "@{var=FADP0GEN_DB} == 1 && @{var=Fatstatp0_DB} > 1",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "FATCA_Generation",
+              "stepName": "FATCA_Data_Generation",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Check your job is the one corresponding to the hour of treatment (MNUTRTHDE start of the process). ",
+              "inputs": {
+                "anneeCiv": "@{var=LastYear}",
+                "appendedDate": "@{var=AppendedDate}",
+                "type_Declaration": "@{var=Type_declaration}"
+              },
+              "outputs": {
+                "count_zmnutrt0_DB": "ZMNUTRT_DB_COUNT"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "FATCA_ReportPath=;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "FATCA_Consultation",
+          "stepName": "FATCA Data Consultation",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Consultation",
+          "inputs": {
+            "anneCiv": "@{var=LastYear}"
+          },
+          "outputs": {
+            "FADP0GEN_DB": "FATCA_ReportPath"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Validation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FATCA_Validation",
+          "stepName": "FATCA_Database_Validation.",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Click on the “Valider” button to execute the process.
+A new window opens indicating that the validation has been successfully executed. 
+",
+          "inputs": {
+            "annee_Civile": "@{var=LastYear}",
+            "appendedDate": "@{var=AppendedDate}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}
