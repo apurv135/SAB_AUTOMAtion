@@ -1,0 +1,178 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "day",
+    "month",
+    "year",
+    "check_Modele",
+    "code_Convention",
+    "compte_Destinataire",
+    "compte_Facturation",
+    "customMode",
+    "customSwitch",
+    "fullModeSwitch",
+    "identifiant",
+    "montant",
+    "montant_Adaptable",
+    "numero_Compte_Support",
+    "numero_Contrat",
+    "service",
+    "type_de_Compte"
+  ],
+  "results": [
+    "numero_Contrat"
+  ],
+  "steps": [
+    {
+      "type": "subscenario",
+      "name": "FWK_Sub_Custom_Mode_Selection",
+      "stepName": "Custom_Mode_Selection",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "parentDescription": "This subscenario defines the value of customSwitch and fullModeSwitch based on customMode.",
+      "inputs": {},
+      "outputs": {}
+    },
+    {
+      "type": "section",
+      "name": "Custom Mode",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Custom Mode - Entry Convention ",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'C' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Saisie conventions - Enregistrement",
+              "name": "Saisie conventions - Enregistrement"
+            },
+            {
+              "type": "if",
+              "name": "Service is excedent ***",
+              "condition": "'@{var=service}'=='excedent ***'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_Conventions_Enregistrement_Excedent"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Service is Coffre",
+              "condition": "'@{var=service}'=='Coffre'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_Conventions_Enregistrement_Coffre"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Service is GENRE1",
+              "condition": "'@{var=service}'=='GENRE1\t'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_Conventions_Enregistrement_GENER1"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Service is decouvert",
+              "condition": "'@{var=service}'=='decouvert'",
+              "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "Resiliation is False",
+                  "condition": "'@{var=resiliation}'=='false'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Saisie_Conventions_Enregistrement_Decouvert"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "Resiliation is True",
+                  "condition": "'@{var=resiliation}'=='true'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Saisie_Conventions_Enregistrement_Decouvert2"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Service is GCS DEFICIT",
+              "condition": "'@{var=service}'=='decouvert'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_Conventions_Enregistrement_GCS_DEFICIT"
+                }
+              ]
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION ABONNEMENTS CONTRATS -> MENU ABONNEMENTS CONTRATS -> MENU AGENCE",
+              "name": "Close Menu"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Custom Mode - Retrieve Convention",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'R' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Consultation conventions",
+              "name": "Consultation conventions"
+            },
+            {
+              "type": "if",
+              "name": "Service is excedent ***",
+              "condition": "'@{var=service}'=='excedent ***'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Consultation_Conventions"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Service is Coffre",
+              "condition": "'@{var=service}'=='Coffre'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Consultation_Conventions1"
+                }
+              ]
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION ABONNEMENTS CONTRATS -> MENU ABONNEMENTS CONTRATS -> MENU AGENCE",
+              "name": "Close Menu"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
