@@ -2,15 +2,20 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Pre-requist :
+1. Login to Sab application.
+2. Update the date of the env to the system date. 
+
+Test case : Create agreement for a client whose relationship end.
+1.Navigate to MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Saisie conventions - Enregistrement
+2. Enter Code convention as 001
+3. Click on Soumettre and navigate to next screen.
+4. Provide the cleint number and click enter .
+5. Error message displayed \"Création contrat non autorisé pour ce client\".
+6. Click on fermer.
+7. Quit the current screen.",
   "versionNumber": 2,
   "steps": [
-    {
-      "type": "tsetup",
-      "scenario": "",
-      "campaign": "",
-      "name": "",
-      "file": ""
-    },
     {
       "type": "tswitch",
       "channel": "SAB",
@@ -59,12 +64,14 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     },
     {
       "type": "section",
-      "name": "Validataion of error message at the end of a relationship client agreement ",
-      "description": "In this section entering an agreement for a client at the end of a relationship then error message pop up . Validationg the same error message.",
+      "name": "Validataion of error message when client not authorized to create contract ",
+      "description": "Validating the error message when contract creation is not authorized for client",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "--Input Variables",
+          "scenario": "--Input Variables
+Code_Convention=001;
+NumCli=0000079;",
           "campaign": "",
           "name": "Input Variables",
           "file": ""
@@ -78,6 +85,12 @@ It will pull the latest date from unix server  and update the same on SAB env.",
         {
           "type": "sab",
           "name": "Screen_For_Enregistrement"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Résiliation convention - > MENU AGENCE",
+          "name": "Close Enregistrement Menu"
         }
       ]
     }
