@@ -1,0 +1,85 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Validataion of error message at the end of a relationship client agreement ",
+      "description": "In this section entering an agreement for a client at the end of a relationship then error message pop up . Validationg the same error message.",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables",
+          "campaign": "",
+          "name": "Input Variables",
+          "file": ""
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Saisie conventions - Enregistrement",
+          "name": "Open Enregistrement Menu"
+        },
+        {
+          "type": "sab",
+          "name": "Screen_For_Enregistrement"
+        }
+      ]
+    }
+  ]
+}
