@@ -51,7 +51,8 @@
     "montant_Periodique3",
     "numCoffre_Retrieved",
     "taux",
-    "numero_Contrat1"
+    "numero_Contrat1",
+    "etat_du_Contrat"
   ],
   "results": [
     "numero_Contrat",
@@ -187,12 +188,41 @@ ttool.setVariable('numero_Contrat1',numero_Contrat1.lstrip('0'));"
             },
             {
               "type": "if",
-              "name": "Service is excedent ***",
-              "condition": "'@{var=service}'=='excedent ***'",
+              "name": "Service is excedent *** OR GENRE1 OR GCS DEFICIT",
+              "condition": "'@{var=service}'=='excedent ***'  || '@{var=service}'=='GENRE1' || '@{var=service}'=='GCS DEFICIT'",
               "groupingSteps": [
                 {
                   "type": "sab",
                   "name": "Consultation_Conventions"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Service is decouvert",
+              "condition": "'@{var=service}'=='decouvert'",
+              "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "Resiliation is False",
+                  "condition": "true",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Conventions_Decouvert"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "Resiliation is True",
+                  "condition": "true",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Conventions_Decouvert1"
+                    }
+                  ]
                 }
               ]
             },
