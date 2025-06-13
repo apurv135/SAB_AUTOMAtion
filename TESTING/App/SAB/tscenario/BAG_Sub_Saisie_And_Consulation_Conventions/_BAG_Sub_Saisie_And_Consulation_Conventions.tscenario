@@ -52,7 +52,8 @@
     "numCoffre_Retrieved",
     "taux",
     "numero_Contrat1",
-    "etat_du_Contrat"
+    "etat_du_Contrat",
+    "compte_Convention"
   ],
   "results": [
     "numero_Contrat",
@@ -237,8 +238,26 @@ ttool.setVariable('numero_Contrat1',numero_Contrat1.lstrip('0'));"
                   "condition": "'@{var=etablissement}' == 'SABSTD01'",
                   "groupingSteps": [
                     {
-                      "type": "sab",
-                      "name": "Consultation_Conventions_Coffre"
+                      "type": "if",
+                      "name": "Resiliation is false",
+                      "condition": "'@{var=resiliation}'=='false'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Consultation_Conventions_Coffre"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "if",
+                      "name": "Resiliation is true",
+                      "condition": "'@{var=resiliation}'=='true'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Consultation_Conventions_Coffre2"
+                        }
+                      ]
                     }
                   ]
                 },
