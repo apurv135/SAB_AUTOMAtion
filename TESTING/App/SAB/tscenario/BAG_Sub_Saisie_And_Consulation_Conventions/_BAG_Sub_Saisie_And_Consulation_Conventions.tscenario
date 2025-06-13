@@ -1,5 +1,20 @@
 {
   "type": "subscenario",
+  "description": "This sub scenario aims to create agreement for 'Saisie conventions - Enregistrement' screen, retrieve agreement for 'Consultation conventions' screen based on Code Convention and Service Type.
+Servcie Types
+1. excedent ***
+2. Coffre
+3. decouvert
+4. GENRE1
+5. GCS DEFICIT
+
+This subscenario has 1 modes full mode, custom mode and three operations
+Entry - Creation
+Retrieve - Consultation
+
+If the customMode is specified (C,R), the customSwitch will be activated and the fullModeSwitch will be forced at \"N\".
+If the customMode is empty, the fullModeSwitch will not be modified.
+",
   "versionNumber": 2,
   "parameters": [
     "day",
@@ -79,12 +94,13 @@
     },
     {
       "type": "section",
-      "name": "Custom Mode",
-      "description": "",
+      "name": "Full Mode",
+      "description": "This is a full mode section for Entry and retrieval of Agreement",
       "groupingSteps": [
         {
           "type": "if",
-          "name": "Custom Mode - Entry Convention ",
+          "name": "Custom Mode - Entry ",
+          "description": "Entry of Convention (Agreement)",
           "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'C' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
           "groupingSteps": [
             {
@@ -183,7 +199,8 @@ ttool.setVariable('numero_Contrat1',numero_Contrat1.lstrip('0'));"
         },
         {
           "type": "if",
-          "name": "Custom Mode - Retrieve Convention",
+          "name": "Custom Mode - Retrieve ",
+          "description": "Retrieval of Convention (Agreement)",
           "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'R' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
           "groupingSteps": [
             {

@@ -2,6 +2,50 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario BAG_001: Saisir_Une_Convention_Excedent_Pour_Un_Cli_De_La_Bnq (Enter a Surplus Agreement for a Bank Customer)
+
+Pre-requiste:
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation
+
+Steps:
+The user opens the menu and submenu (MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Saisie conventions - Enregistrement)\t\t
+The user enters the data :\t| Code convention |\t| 001 |
+The user stores the data in variables:\t| Code convention |\t| #codeConvention |
+The user clicks on the button :\t| Soumettre |\t| Soumettre |
+The user stores the data in variables:\t| Numéro de contrat | Convention | Date d'adhésion |\t| #numeroContrat | #codeConvention | #DATEDUJOUR |
+The user enters the data :\t| Client |\t| #identifiant |
+The user stores the data in variables:\t| Client |\t| #numeroClient |
+The user clicks on the ENTER button\t\t
+The user stores the data in variables:\t|Compte support de la convention  | Compte de facturation |\t| #numeroComptesupport | #comptefacturation |
+The user clicks on the button :\t| Ecran suivant|\t| Ecran suivant |
+The user clicks on the button :\t| Suivant |\t| Suivant |
+@SAISIE_CONVENTION_ENREGISTREMENT l'utilisateur coche le service (excedent ***)\t\t
+The user clicks on the button :\t| Sélectionner |\t| Sélectionner |
+@Convention vérifie l'affichage du (excedent ***) oui/non (Oui)\t\t
+@REFEXTERNE le message (La rubrique est obligatoire) s'affiche\t\t
+The user clicks on the button :\t| Fermer|\t| Fermer |
+@Convention l'utilisateur saisie les données (excedent ***) du date (#DATEDUJOUR)\t\t
+The user clicks on the button :\t| Gestion|\t| Gestion |
+The user checks the data :\t| Numéro de contrat | Convention | Service | Client | Modèle |\t| #numeroContrat | #codeConvention | EXCEDE | #numeroClient | EXCEDE |
+The user stores the data in variables:\t| Numéro de contrat|Convention|Service|Client | Modèle |Compte de support|Seuil de déclenchement|Type de solde |Minimum à traiter|Périodicité | Type de jour|Report|Durée de validité|Type de jour|Date de prise d'effet|Date de dernier traitement réel|Prochain traitement prévu|Prochain traitement reporté|Date limite de traitement prévue|\t| #numeroContrat | #codeConvention | #EXCEDE | #numeroClient | #codeModele | #numeroComptesupport | #seuilDeclenchement | #typeSolde | #MinimumàTraiter | #périodicite | #TypeDeJour | #typeReport | #duréeValidité | #TypeDeJourValidité | #DATEPRISEEFFET | #DATEDERNIERTRAITEMENT | #DATEPROCHAINTRAITPREVU | #DATETRAIEMENTREPORTE | #DATELIMITETRAIEMENTPREVUE |
+The user enters the data :\t| Type de compte | Compte destinataire | Montant | Montant adaptable |\t| 2 | 010000081CA | 100 | Montant adaptable |
+The user stores the data in variables:\t| Type de compte | Compte destinataire | Montant | Montant adaptable |\t| #TypeDeCompte | #CompteDestinataire | #pourcentage | #MontantAdaptable|
+The user clicks on the button :\t| Enregistrer |\t| Enregistrer |
+The user clicks on the button :\t| Enregistrer |\t| Enregistrer |
+The user clicks on the button :\t| Fermer|\t| Fermer |
+The user clicks on the button :\t| Enregistrer |\t| Enregistrer |
+The user clicks on the button :\t|Quitter|\t| Quitter |
+The user opens the menu and submenu (MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Consultation conventions)\t\t
+The user enters the data :\t| Numéro de contrat |\t| #numeroContrat |
+The user clicks on the button :\t| Soumettre |\t| Soumettre |
+The user clicks on the button :\t| Gestion |\t| Gestion |
+The user clicks on the button :\t| Abandonner |\t| Abandonner |
+The user clicks on the button :\t| Quitter |\t| Quitter |
+The user disconnects from the application\t\t
+
+",
   "versionNumber": 2,
   "steps": [
     {
@@ -278,15 +322,14 @@ Check_Num_Titulaires=@{var=Identifiant};
     },
     {
       "type": "section",
-      "name": "Entering Agreement",
-      "description": "Entering Agreement",
+      "name": "Entering and retrieving agreement",
+      "description": "Entering and retrieving agreement of excedent ** type in full mode",
       "groupingSteps": [
         {
           "type": "tsetup",
           "scenario": "--Input Variables
 CustomMode=;
 Numero_Contrat_Retrieved=;
-
 Code_convention=001;
 Service=excedent ***;
 Type_de_compte=2;
@@ -304,10 +347,13 @@ Check_modele=EXCEDE;
         {
           "type": "subscenario",
           "name": "BAG_Sub_Saisie_And_Consulation_Conventions",
-          "stepName": "New",
+          "stepName": "Entry and Retrieval of Agreemen of excedent *** type in full mode",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This sub sceanrio is used to enter agreement of excedent *** type and hen retrieving the details.",
           "inputs": {
+            "check_Modele": "@{var=Check_modele}",
+            "check_Service": "@{var=Check_service}",
             "code_Convention": "@{var=Code_convention}",
             "compte_Destinataire": "@{var=Compte_destinataire}",
             "customMode": "@{var=CustomMode}",
