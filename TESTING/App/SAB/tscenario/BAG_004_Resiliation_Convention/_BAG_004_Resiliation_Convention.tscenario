@@ -5,16 +5,10 @@
   "versionNumber": 2,
   "steps": [
     {
-      "type": "tsetup",
-      "scenario": "",
-      "campaign": "",
-      "name": "",
-      "file": ""
-    },
-    {
       "type": "tswitch",
       "channel": "SAB",
-      "profile": "officer"
+      "profile": "officer",
+      "name": "Login to SAB Application"
     },
     {
       "type": "section",
@@ -49,14 +43,75 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     },
     {
       "type": "section",
+      "name": "Entering and retrieving agreement",
+      "description": "Entering and retrieving agreement of excedent ** type in full mode",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+CustomMode=;
+Numero_Contrat_Retrieved=;
+Code_convention=001;
+Service=Coffre;
+Type_de_compte=2;
+Compte_destinataire=010000287CA;
+Montant=100;
+Montant_adaptable=Montant adaptable;
+Etat_du_contrat=ENREGISTRE;
+Etablissement=SABSTD01;
+Check_service=COFFRE;
+NumCoffre_Retrieved=;
+Check_modele=Coffre;
+Identifiant=0000287;
+Type_De_Coffre=001;
+Resiliation=false;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "BAG_Sub_Saisie_And_Consulation_Conventions",
+          "stepName": "Entry and Retrieval of Agreemen of excedent *** type in full mode",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub sceanrio is used to enter agreement of excedent *** type and hen retrieving the details.",
+          "inputs": {
+            "check_Modele": "@{var=Check_modele}",
+            "check_Service": "@{var=Check_service}",
+            "check_numCoffre": "@{var=NumCoffre_Retrieved}",
+            "code_Convention": "@{var=Code_convention}",
+            "compte_Destinataire": "@{var=Compte_destinataire}",
+            "customMode": "@{var=CustomMode}",
+            "day": "@{var=Day}",
+            "etablissement": "@{var=Etablissement}",
+            "etat_du_Contrat": "@{var=Etat_du_contrat}",
+            "montant": "@{var=Montant}",
+            "montant_Adaptable": "@{var=Montant_adaptable}",
+            "month": "@{var=Month}",
+            "numCli": "@{var=Identifiant}",
+            "numero_Contrat": "@{var=Numero_Contrat_Retrieved}",
+            "resiliation": "@{var=Resiliation}",
+            "service": "@{var=Service}",
+            "type_de_Coffre": "@{var=Type_De_Coffre}",
+            "type_de_Compte": "@{var=Type_de_compte}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {
+            "numero_Contrat": "Numero_Contrat_Retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Resiliation_Convention",
       "description": "In this section terminate the Agreement of client",
       "groupingSteps": [
         {
           "type": "tsetup",
           "scenario": "-- input 
-Numero_Contrat_Retrieved=000006280;
-Termination_Reason=CLIENT;",
+Motif_Resiliation=CLIENT;",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
@@ -70,9 +125,64 @@ Termination_Reason=CLIENT;",
           "parentDescription": "In this sub scenrio Terminate the agreement  with termination reason ",
           "inputs": {
             "contract_num": "@{var=Numero_Contrat_Retrieved}",
-            "termination_reason": "@{var=Termination_Reason}"
+            "termination_reason": "@{var=Motif_Resiliation}"
           },
-          "outputs": {}
+          "outputs": {
+            "termination_reason": "Motif_Resiliation"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Retrieving agreement",
+      "description": "Entering and retrieving agreement of excedent ** type in full mode",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+CustomMode=R;
+Service=Coffre;
+Etablissement=SABSTD01;
+Resiliation=true;
+Etat_du_contrat=RESILIE;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "BAG_Sub_Saisie_And_Consulation_Conventions",
+          "stepName": "Entry and Retrieval of Agreemen of excedent *** type in full mode",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub sceanrio is used to enter agreement of excedent *** type and hen retrieving the details.",
+          "inputs": {
+            "check_Modele": "@{var=Check_modele}",
+            "check_Service": "@{var=Check_service}",
+            "code_Convention": "@{var=Code_convention}",
+            "compte_Destinataire": "@{var=Compte_destinataire}",
+            "customMode": "@{var=CustomMode}",
+            "day": "@{var=Day}",
+            "etablissement": "@{var=Etablissement}",
+            "etat_du_Contrat": "@{var=Etat_du_contrat}",
+            "modif_resiliation": "@{var=Motif_Resiliation}",
+            "montant": "@{var=Montant}",
+            "montant_Adaptable": "@{var=Montant_adaptable}",
+            "month": "@{var=Month}",
+            "motif_de_Resiliation": "@{var=Motif_Resiliation}",
+            "numCli": "@{var=Identifiant}",
+            "numCoffre_Retrieved": "@{var=NumCoffre_Retrieved}",
+            "numero_Contrat": "@{var=Numero_Contrat_Retrieved}",
+            "resiliation": "@{var=Resiliation}",
+            "service": "@{var=Service}",
+            "type_de_Coffre": "@{var=Type_De_Coffre}",
+            "type_de_Compte": "@{var=Type_de_compte}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {
+            "numero_Contrat": "Numero_Contrat_Retrieved"
+          }
         }
       ]
     }
