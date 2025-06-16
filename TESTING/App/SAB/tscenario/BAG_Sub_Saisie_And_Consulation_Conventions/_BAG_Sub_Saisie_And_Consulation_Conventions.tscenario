@@ -130,6 +130,13 @@ If the customMode is empty, the fullModeSwitch will not be modified.
                   "name": "Saisie_Conventions_Enregistrement_Coffre"
                 },
                 {
+                  "type": "tjython",
+                  "name": "This script is used to remove extra zeros from Numero Contrat",
+                  "description": "",
+                  "script": "numero_Contrat1=ttool.getVariable('numero_Contrat');
+ttool.setVariable('numero_Contrat11',numero_Contrat1.lstrip('0'));"
+                },
+                {
                   "type": "tpause",
                   "description": "",
                   "timeout": 5
@@ -183,7 +190,7 @@ If the customMode is empty, the fullModeSwitch will not be modified.
             {
               "type": "if",
               "name": "Service is GCS DEFICIT",
-              "condition": "'@{var=service}'=='decouvert'",
+              "condition": "'@{var=service}'=='GCS DEFICIT'",
               "groupingSteps": [
                 {
                   "type": "sab",
@@ -196,13 +203,6 @@ If the customMode is empty, the fullModeSwitch will not be modified.
               "menu": "sab",
               "item": "MENU GESTION ABONNEMENTS CONTRATS -> MENU ABONNEMENTS CONTRATS -> MENU AGENCE",
               "name": "Close Menu"
-            },
-            {
-              "type": "tjython",
-              "name": "New",
-              "description": "",
-              "script": "numero_Contrat1=ttool.getVariable('numero_Contrat');
-ttool.setVariable('numero_Contrat1',numero_Contrat1.lstrip('0'));"
             }
           ]
         },
@@ -226,6 +226,17 @@ ttool.setVariable('numero_Contrat1',numero_Contrat1.lstrip('0'));"
                 {
                   "type": "sab",
                   "name": "Consultation_Conventions"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Service is GCS DEFICIT",
+              "condition": "'@{var=service}'=='GCS DEFICIT'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Consultation_Conventions_GCS_DEFICIT"
                 }
               ]
             },
@@ -276,6 +287,15 @@ ttool.setVariable('numero_Contrat1',numero_Contrat1.lstrip('0'));"
                         {
                           "type": "sab",
                           "name": "Consultation_Conventions_Coffre"
+                        },
+                        {
+                          "type": "tpause",
+                          "description": "",
+                          "timeout": 5
+                        },
+                        {
+                          "type": "sab",
+                          "name": "Consultation_Conventions_Coffre3"
                         }
                       ]
                     },
