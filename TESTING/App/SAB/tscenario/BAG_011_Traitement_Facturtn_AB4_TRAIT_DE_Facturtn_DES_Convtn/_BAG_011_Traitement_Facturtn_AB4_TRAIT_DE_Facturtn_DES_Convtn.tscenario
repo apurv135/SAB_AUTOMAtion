@@ -366,19 +366,120 @@ NumCoffre_Retrieved=;",
       "groupingSteps": [
         {
           "type": "section",
-          "name": "New Section",
+          "name": "AB4 184 TRAIT. DE FACTURATION DES CONVENTIONS",
           "description": "",
           "groupingSteps": [
             {
+              "type": "tsetup",
+              "scenario": "Code_Traitement=JOUR;
+Numero_d_option=184;
+Option_Traiter_En_Batch=Oui;
+Periodicite_Controler=Non;
+
+",
+              "campaign": "",
+              "name": "Define the input variables",
+              "file": ""
+            },
+            {
               "type": "subscenario",
               "name": "FWK_Sub_Batch_Execution",
-              "stepName": "New",
+              "stepName": "AB4 184 TRAIT. DE FACTURATION DES CONVENTIONS",
               "application": "SAB",
               "technicalGroup": "SAB",
-              "inputs": {},
+              "inputs": {
+                "code_Traitement": "@{var=Code_Traitement}",
+                "numero_D_Option": "@{var=Numero_d_option}",
+                "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
+                "periodicite_Controler": "@{var=Periodicite_Controler}"
+              },
               "outputs": {}
             }
           ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Entering and retrieving agreement for a new customer",
+      "description": "Entering and retrieving agreement of Coffre type in full mode",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+CustomMode=R;
+Numero_Contrat_Retrieved=;
+Code_convention=001;
+Service=Coffre;
+Type_de_coffre=001;
+Etat_du_contrat=ENREGISTRE;
+Check_service=COFFRE;
+Etablissement=SABSTD01;
+Resiliation=false;
+Code_service=COFFRE;
+Code_prestation=CODELC;
+Code_commission=CAPS;
+Code_commission1=OUVI01;
+Code_commission2=SERVI1;
+Code_commission3=PREST1;
+Montant_facturer=15,00;
+Montant_facturer1=0,00;
+Montant_facturer2=70,00;
+Montant_periodique=15,00;
+Montant_periodique1=100,00;
+Montant_periodique2=70,00;
+Montant_periodique3=40,00;
+Taux=0,00;
+Modification_permanente=Non;
+
+--Outpuit Variables
+NumCoffre_Retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "BAG_Sub_Saisie_And_Consulation_Conventions",
+          "stepName": "Entry and Retrieval of Agreemen of Coffre type in full mode",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub sceanrio is used to enter agreement of Coffre type and hen retrieving the details.",
+          "inputs": {
+            "check_Service": "@{var=Check_service}",
+            "check_numCoffre": "@{var=NumCoffre_Retrieved}",
+            "code_Commission": "@{var=Code_commission}",
+            "code_Commission1": "@{var=Code_commission1}",
+            "code_Commission2": "@{var=Code_commission2}",
+            "code_Commission3": "@{var=Code_commission3}",
+            "code_Convention": "@{var=Code_convention}",
+            "code_Prestation": "@{var=Code_prestation}",
+            "code_Service": "@{var=Code_service}",
+            "customMode": "@{var=CustomMode}",
+            "day": "@{var=Day}",
+            "etablissement": "@{var=Etablissement}",
+            "etat_du_Contrat": "@{var=Etat_du_contrat}",
+            "modification_Permanente": "@{var=Modification_permanente}",
+            "montant_Facturer": "@{var=Montant_facturer}",
+            "montant_Facturer1": "@{var=Montant_facturer1}",
+            "montant_Facturer2": "@{var=Montant_facturer2}",
+            "montant_Periodique": "@{var=Montant_periodique}",
+            "montant_Periodique1": "@{var=Montant_periodique1}",
+            "montant_Periodique2": "@{var=Montant_periodique2}",
+            "montant_Periodique3": "@{var=Montant_periodique3}",
+            "month": "@{var=Month}",
+            "numCli": "@{var=Identifiant}",
+            "numero_Contrat": "@{var=Numero_Contrat_Retrieved}",
+            "resiliation": "@{var=Resiliation}",
+            "service": "@{var=Service}",
+            "taux": "@{var=Taux}",
+            "type_de_Coffre": "@{var=Type_de_coffre}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {
+            "numero_Contrat": "Numero_Contrat_Retrieved",
+            "numCoffre_Retrieved": "NumCoffre_Retrieved"
+          }
         }
       ]
     }
