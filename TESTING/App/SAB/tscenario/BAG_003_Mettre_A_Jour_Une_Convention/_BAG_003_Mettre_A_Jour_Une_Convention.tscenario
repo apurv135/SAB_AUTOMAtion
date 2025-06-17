@@ -1,0 +1,175 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Creating agreement",
+      "description": "Entering and retrieving agreement of excedent ** type in full mode",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+CustomMode=C;
+Code_convention=001;
+Type_De_Coffre=001;
+Identifiant=0001000;
+Service=GENER1;
+Numero_Contrat_Retrieved=;
+Compte_facturation=010001000CA;
+Compte_destinataire=010001000CA;
+Motif_Resiliation=;
+Etat_du_contrat=ENREGISTRE;
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "BAG_Sub_Saisie_And_Consulation_Conventions",
+          "stepName": "Entry and Retrieval of Agreemen of excedent *** type in full mode",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub sceanrio is used to enter agreement of excedent *** type and hen retrieving the details.",
+          "inputs": {
+            "code_Convention": "@{var=Code_convention}",
+            "compte_Destinataire": "@{var=Compte_destinataire}",
+            "customMode": "@{var=CustomMode}",
+            "day": "@{var=Day}",
+            "etat_du_Contrat": "@{var=Etat_du_contrat}",
+            "month": "@{var=Month}",
+            "numCli": "@{var=Identifiant}",
+            "numero_Contrat": "@{var=Numero_Contrat_Retrieved}",
+            "service": "@{var=Service}",
+            "type_de_Coffre": "@{var=Type_De_Coffre}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {
+            "numero_Contrat": "Numero_Contrat_Retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "BAG_Sub_Mise_A_Jour_Des_Conventions",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variable
+Service1=GENER2;
+Numcpt=;
+Numcpt1=;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "BAG_Sub_Mise_A_Jour_Des_Conventions",
+          "stepName": "BAG_Sub_Mise_A_Jour_Des_Conventions",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "convention": "@{var=Code_convention}",
+            "day": "@{var=Day}",
+            "etat_contract": "@{var=Etat_du_contrat}",
+            "identificant": "@{var=Identifiant}",
+            "month": "@{var=Month}",
+            "numcpt": "@{var=Compte_destinataire}",
+            "numcpt1": "@{var=Compte_destinataire}",
+            "numero_contrat_retrieved": "@{var=Numero_Contrat_Retrieved}",
+            "service": "@{var=Service1}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {
+            "numcpt": "Numcpt",
+            "numcpt1": "Numcpt1"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Retrieving agreement",
+      "description": "Entering and retrieving agreement of excedent ** type in full mode",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+CustomMode=R;
+Service=GENER1;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "BAG_Sub_Saisie_And_Consulation_Conventions",
+          "stepName": "Entry and Retrieval of Agreemen of excedent *** type in full mode",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub sceanrio is used to enter agreement of excedent *** type and hen retrieving the details.",
+          "inputs": {
+            "code_Convention": "@{var=Compte_destinataire}",
+            "compte_Convention": "@{var=Compte_facturation}",
+            "compte_Destinataire": "@{var=Compte_destinataire}",
+            "compte_Facturation": "@{var=Compte_facturation}",
+            "customMode": "@{var=CustomMode}",
+            "day": "@{var=Day}",
+            "etat_du_Contrat": "@{var=Etat_du_contrat}",
+            "month": "@{var=Month}",
+            "numCli": "@{var=Identifiant}",
+            "numero_Contrat": "@{var=Numero_Contrat_Retrieved}",
+            "service": "@{var=Service}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {
+            "numero_Contrat": "Numero_Contrat_Retrieved"
+          }
+        }
+      ]
+    }
+  ]
+}
