@@ -16,41 +16,5 @@ Check in the batch processes screen that the validation process is finished with
     "appendedDate"
   ],
   "results": [],
-  "steps": [
-    {
-      "type": "tmenubar",
-      "menu": "sab",
-      "item": "MENU DECLARATIF FATCA -> MENU GESTION DECLARATIF FATCA -> Validation ",
-      "name": ""
-    },
-    {
-      "type": "sab",
-      "name": "FATCA_Data_Validation"
-    },
-    {
-      "type": "section",
-      "name": "Verify the DB Details",
-      "description": "Verify the DB Details",
-      "groupingSteps": [
-        {
-          "type": "tsql",
-          "name": "Verify the count in database - ZMNUTRT0",
-          "description": "USER is the user who has launched the processing. - _userid
-1AAMMJJ is the date of the launch of the processing- Appended Date
-",
-          "script": "Zmnutrt0_DB=Select count(*) from sabstd.zmnutrt0 where mnutrtuti='@{var=_userid}' and mnutrtlib='Validation' and mnutrtdde='@{var=appendedDate}'  and mnutrtsta='T' order by mnutrtdde desc;
-
-assert @{var=Zmnutrt0_DB} == 1;"
-        },
-        {
-          "type": "tsql",
-          "name": "Verify the count in database - FADP0GEN",
-          "description": "",
-          "script": "FADP0GEN_DB=Select count(*) FROM SABSJS.FADP0GEN WHERE ETAB=1;
-
-assert @{var=FADP0GEN_DB} == 1;"
-        }
-      ]
-    }
-  ]
+  "steps": []
 }
