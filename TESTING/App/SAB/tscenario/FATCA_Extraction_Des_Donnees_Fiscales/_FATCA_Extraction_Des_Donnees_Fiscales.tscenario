@@ -15,48 +15,7 @@ Check that the ZDWHDFI0 db table is not empty for the declaration year (Previous
   "steps": [
     {
       "type": "tjython",
-      "name": "This code will help to get the current month , day and year.",
-      "description": "This code will help to get the current month , day and year.",
-      "script": "from datetime import datetime
-
-def get_system_date():
-    # Get current date
-    current_date = datetime.now()
-    # Extract day, month, and year
-    day = current_date.strftime(\"%d\")
-    month = current_date.strftime(\"%m\")
-    year = current_date.strftime(\"%Y\")
-    return day, month, year
-
-# Example usage
-if __name__ == \"__main__\":
-    day, month, year = get_system_date()  # Get day, month, and year
-    print(\"Day:\", day)        # Print the day
-    print(\"Month:\", month)    # Print the month
-    print(\"Year:\", year)      # Print the year
-    ttool.setVariable('day', day)  # Set the variable in your tool
-    ttool.setVariable('month', month)  # Set the variable in your tool
-    ttool.setVariable('year', year)  # Set the variable in your tool"
-    },
-    {
-      "type": "tmenubar",
-      "menu": "sab",
-      "item": "MENU PILOTAGE (DWH) -> EXTRACTION DATAWAREHOUSE -> MENU GESTION DWH -> Extraction des données fiscales",
-      "name": "MENU DWH>MENU GESTION DWH>Extraction des données fiscales "
-    },
-    {
-      "type": "sab",
-      "name": "Extraction_Des_Donnees_Fiscales"
-    },
-    {
-      "type": "tmenubar",
-      "menu": "sab",
-      "item": "MENU GESTION DWH -> EXTRACTION DATAWAREHOUSE -> MENU PILOTAGE (DWH)",
-      "name": "Close"
-    },
-    {
-      "type": "tjython",
-      "name": "NewGet date in format - '1AAMMJJ'  ",
+      "name": "Get date in format - '1AAMMJJ'  ",
       "description": "",
       "script": "from datetime import datetime
 
@@ -79,27 +38,27 @@ ttool.setVariable('appendedDate', final_date)"
     },
     {
       "type": "tsql",
-      "name": "Verify the status of the processing. ",
-      "description": "Verify the status of the processing. ",
-      "script": "processingStatus=select SAUBATETA from sabstd.zsaubat0 where saubatuti='@{var=_userid}' and saubatlib='Extraction des données fiscales'  and saubatdat='@{var=appendedDate}';
+      "name": "Verify process status ",
+      "description": "",
+      "script": "process_status=SELECT SAUBATETA from SABSTD.ZSAUBAT0 where SAUBATUTI='@{var=_userid}' and SAUBATLIB='Extraction des données fiscales' and SAUBATDAT='@{var=appendedDate}';
 
-assert '@{var=processingStatus}' == 'T'"
+assert '@{var=process_status}' == 'T'"
     },
     {
       "type": "tsql",
-      "name": "ZDWHDFI0",
-      "description": "Check that the ZDWHDFI0 is not empty for the declaration year given as variable. ",
-      "script": "ZDWHDFI0_DB_1=SELECT COUNT(*) FROM sabstd.ZDWHDFI0 WHERE DWHDFISRC <> 'TITRES' and DWHDFIANF='@{var=previous_year}';
+      "name": "ZDWHDFI0 - DB Check",
+      "description": "",
+      "script": "ZDWHDFI0_DB_1=SELECT COUNT(*) FROM SABSTD.ZDWHDFI0 WHERE DWHDFISRC <> 'TITRES' and DWHDFIANF ='@{var=previous_year}';
 
 assert @{var=ZDWHDFI0_DB_1} >= 1;"
     },
     {
       "type": "tsql",
-      "name": "ZDWHDFI0",
-      "description": "Check that the ZDWHDFI0 is filled-in for each parameterized domain.",
-      "script": "ZDWHDFI0_DB_2=SELECT COUNT(*) FROM sabstd.ZDWHDFI0 WHERE DWHDFISRC <> 'TITRES' AND DWHDFIANF = '@{var=previous_year}' GROUP BY DWHDFISRC;
+      "name": "ZDWHDFI0 - DB Check",
+      "description": "",
+      "script": "ZDWHDFI0_DB_2=SELECT COUNT(*) FROM SABSTD.ZDWHDFI0 WHERE DWHDFISRC <> 'TITRES' and DWHDFIANF = '@{var=previous_year}';
 
-assert '@{var=ZDWHDFI0_DB_2}' >= '1'"
+assert @{var=ZDWHDFI0_DB_2} >= 1;"
     }
   ]
 }

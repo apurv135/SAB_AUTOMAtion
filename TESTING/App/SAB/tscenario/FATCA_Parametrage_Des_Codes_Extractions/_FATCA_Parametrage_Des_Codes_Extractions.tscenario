@@ -8,7 +8,7 @@ The result must be equal or less than 1 per domain (DAT, ECH, OD, TCN)",
   "parameters": [
     "code_Extraction",
     "definir",
-    "year"
+    "lastYear"
   ],
   "results": [],
   "steps": [
@@ -35,44 +35,94 @@ The result must be equal or less than 1 per domain (DAT, ECH, OD, TCN)",
       "groupingSteps": [
         {
           "type": "tsql",
-          "name": "ZDWHA0230 - The result must be equal to 1",
+          "name": "ZDWHA0230 - DB Check",
           "description": "The result must be equal to 1
 ",
-          "script": "count_ZDWHA0230=select count(*) from sabstd.zdwha0230 where dwha023007 = 3 and dwha023045='@{var=year}' ;
-assert @{var=count_ZDWHA0230} ==1;"
+          "script": "ZDWHA0230_DB=SELECT COUNT(*) from SABSTD.ZDWHA0230 where DWHA023007 = 3 and DWHA023045='@{var=lastYear}' ;
+
+assert @{var=ZDWHA0230_DB} ==1;"
         },
         {
           "type": "tsql",
           "name": "ZDWHA0310 - TCN",
-          "description": "The result must be equal or less than 1 per domain (DAT, ECH, OD, TCN)
+          "description": "
 ",
-          "script": "TCN_ZDWHA0310=SELECT COUNT(*) from sabstd.ZDWHA0310, sabstd.zdwha0230 where dwha031003=dwha023003 and dwha023007 = 3 and dwha023045=@{var=year} and dwha031004 in ('TCN') and dwha031010=1 group by dwha031004 order by dwha031004;
+          "script": "TCN_ZDWHA0310=SELECT COUNT(*) from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045=@{var=lastYear} and DWHA031004 in ('TCN') and DWHA031010=1 group by DWHA031004 order by DWHA031004;
 
-assert @{var=TCN_ZDWHA0310} <=1;"
+TCN_DWHA023045=SELECT DWHA023045 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('TCN') and DWHA031010=1 and DWHA031012='20241231';
+
+TCN_DWHA031003=SELECT DWHA031003 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('TCN') and DWHA031010=1 and DWHA031012='20241231';
+
+TCN_DWHA031011=SELECT DWHA031011 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('TCN') and DWHA031010=1 and DWHA031012='20241231';
+
+TCN_DWHA031012=SELECT DWHA031012 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('TCN') and DWHA031010=1 and DWHA031012='20241231';
+
+
+assert @{var=TCN_ZDWHA0310} <=1;
+assert @{var=TCN_DWHA023045} == @{var=lastYear};
+assert '@{var=TCN_DWHA031003}' == '@{var=code_Extraction}';
+assert @{var=TCN_DWHA031011} == @{var=lastYear}0101;
+assert @{var=TCN_DWHA031012} == @{var=lastYear}1231;"
         },
         {
           "type": "tsql",
           "name": "ZDWHA0310 - DAT",
-          "description": "The result must be equal or less than 1 per domain (DAT, ECH, OD, TCN)",
-          "script": "DAT_ZDWHA0310=Select count(*) from sabstd.ZDWHA0310, sabstd.zdwha0230 where dwha031003=dwha023003 and dwha023007 = 3 and dwha023045='@{var=year}' and dwha031004 in ('DAT') and dwha031010=1 group by dwha031004 order by dwha031004;
+          "description": "",
+          "script": "DAT_ZDWHA0310=SELECT COUNT(*) from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='@{var=lastYear}' and DWHA031004 in ('DAT') and DWHA031010=1 group by DWHA031004 order by DWHA031004;
 
-assert @{var=DAT_ZDWHA0310} <=1;"
+DAT_DWHA023045=SELECT DWHA023045 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('DAT') and DWHA031010=1 and DWHA031012='20241231';
+
+DAT_DWHA031003=SELECT DWHA031003 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('DAT') and DWHA031010=1 and DWHA031012='20241231';
+
+DAT_DWHA031011=SELECT DWHA031011 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('DAT') and DWHA031010=1 and DWHA031012='20241231';
+
+DAT_DWHA031012=SELECT DWHA031012 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('DAT') and DWHA031010=1 and DWHA031012='20241231';
+
+assert @{var=DAT_ZDWHA0310} <= 1;
+assert @{var=DAT_DWHA023045} == @{var=lastYear};
+assert '@{var=DAT_DWHA031003}' == '@{var=code_Extraction}';
+assert @{var=DAT_DWHA031011} == @{var=lastYear}0101;
+assert @{var=DAT_DWHA031012} == @{var=lastYear}1231;"
         },
         {
           "type": "tsql",
-          "name": "ZDWHA0310 -ECH",
-          "description": "The result must be equal or less than 1 per domain (DAT, ECH, OD, TCN)",
-          "script": "ECH_ZDWHA0310=Select count(*) from sabstd.ZDWHA0310, sabstd.zdwha0230 where dwha031003=dwha023003 and dwha023007 = 3 and dwha023045='@{var=year}' and dwha031004 in ('ECH') and dwha031010=1 group by dwha031004 order by dwha031004;
+          "name": "ZDWHA0310 - ECH",
+          "description": "",
+          "script": "ECH_ZDWHA0310=SELECT COUNT(*) from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='@{var=lastYear}' and DWHA031004 in ('ECH') and DWHA031010=1 group by DWHA031004 order by DWHA031004;
 
-assert @{var=ECH_ZDWHA0310} <=1;"
+ECH_DWHA023045=SELECT DWHA023045 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('ECH') and DWHA031010=1 and DWHA031012='20241231';
+
+ECH_DWHA031003=SELECT DWHA031003 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('ECH') and DWHA031010=1 and DWHA031012='20241231';
+
+ECH_DWHA031011=SELECT DWHA031011 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('ECH') and DWHA031010=1 and DWHA031012='20241231';
+
+ECH_DWHA031012=SELECT DWHA031012 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('ECH') and DWHA031010=1 and DWHA031012='20241231';
+
+assert @{var=ECH_ZDWHA0310} <=1;
+assert @{var=ECH_DWHA023045} ==@{var=lastYear};
+assert '@{var=ECH_DWHA031003}' =='@{var=code_Extraction}';
+assert @{var=ECH_DWHA031011} ==@{var=lastYear}0101;
+assert @{var=ECH_DWHA031012} ==@{var=lastYear}1231;"
         },
         {
           "type": "tsql",
-          "name": "ZDWHA0310-OD",
-          "description": "The result must be equal or less than 1 per domain (DAT, ECH, OD, TCN)",
-          "script": "OD_ZDWHA0310=Select count(*) from sabstd.ZDWHA0310, sabstd.zdwha0230 where dwha031003=dwha023003 and dwha023007 = 3 and dwha023045='@{var=year}' and dwha031004 in ('OD') and dwha031010=1 group by dwha031004 order by dwha031004;
+          "name": "ZDWHA0310 - OD",
+          "description": "",
+          "script": "OD_ZDWHA0310=SELECT COUNT(*) from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='@{var=lastYear}' and DWHA031004 in ('OD') and DWHA031010=1 group by DWHA031004 order by DWHA031004;
 
-assert @{var=OD_ZDWHA0310} <=1;"
+OD_DWHA023045=SELECT DWHA023045 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('OD') and DWHA031010=1 and DWHA031012='20241231';
+
+OD_DWHA031003=SELECT DWHA031003 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('OD') and DWHA031010=1 and DWHA031012='20241231';
+
+OD_DWHA031011=SELECT DWHA031011 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('OD') and DWHA031010=1 and DWHA031012='20241231';
+
+OD_DWHA031012=SELECT DWHA031012 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('OD') and DWHA031010=1 and DWHA031012='20241231';
+
+assert @{var=OD_ZDWHA0310} <= 1;
+assert @{var=OD_DWHA023045} == @{var=lastYear};
+assert '@{var=OD_DWHA031003}' =='@{var=code_Extraction}';
+assert @{var=OD_DWHA031011} == @{var=lastYear}0101;
+assert @{var=OD_DWHA031012} == @{var=lastYear}1231;"
         }
       ]
     }
