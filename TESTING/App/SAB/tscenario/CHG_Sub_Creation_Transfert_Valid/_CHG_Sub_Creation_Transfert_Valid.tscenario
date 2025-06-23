@@ -1,0 +1,131 @@
+{
+  "type": "subscenario",
+  "description": "This sub-sceanrio is use to create the transaction between two customer accounts generating a pacs.008 using  MENU CHANGE/TRANSFERT -> MENU GESTION TRANSFERT/RAPAT. -> Création Transfert Valid. 
+We have 3 conditions based on curreny exchange:
+1. Devise = EUR i.e. without exchange (generating a MT103(pacs.008) with a cover message MT202COV(pacs.009COV))
+2. Devise = USD i.e. with exchange 
+3. Device = USD with exchange and tested for insufficient funds also. 
+",
+  "versionNumber": 2,
+  "parameters": [
+    "banque_beneficiaire_Type",
+    "code_BIC",
+    "devise",
+    "identifiant",
+    "montant",
+    "n_Client",
+    "beneficiaire_Type",
+    "compte_Type",
+    "nos_References",
+    "vos_References",
+    "code_BIC2",
+    "type_Message",
+    "couverture_Type",
+    "destinataire_Type",
+    "numCpt"
+  ],
+  "results": [
+    "numOperation_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU CHANGE/TRANSFERT -> MENU GESTION TRANSFERT/RAPAT. -> Création Transfert Valid",
+      "name": "Creation Transfert Valid"
+    },
+    {
+      "type": "if",
+      "name": "When Devise is EUR",
+      "description": "This condition is used without currency exchange",
+      "condition": "'@{var=devise}' == 'EUR'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Creation_Transfert_Valid"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Creation_Transfert_Valid1"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Devise is USD",
+      "description": "This condition is used for currency exchange",
+      "condition": "'@{var=devise}' == 'USD'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "If Vos References is present",
+          "condition": "'@{var=vos_References}' == 'VOSREF'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Creation_Transfert_Valid2"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Creation_Transfert_Valid3"
+            },
+            {
+              "type": "tpause",
+              "description": "Waiting for data to load",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Creation_Transfert_Valid31"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "If Vos References is not present",
+          "condition": "'@{var=vos_References}' == ''",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Creation_Transfert_Valid4"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Creation_Transfert_Valid5"
+            },
+            {
+              "type": "tpause",
+              "description": "Waiting for data to load",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Creation_Transfert_Valid51"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU GESTION TRANSFERT/RAPAT. -> MENU CHANGE/TRANSFERT",
+      "name": "Close Menu"
+    }
+  ]
+}
