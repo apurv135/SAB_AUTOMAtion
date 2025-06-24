@@ -1,0 +1,107 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Pre-requist :
+1. Login to Sab application.
+2. Update the date of the env to the system date. 
+
+Test case : Validate the error message \"Création contrat non autorisé pour ce client\"when create agreement for a client whose relationship end,  Code convention as 001 
+
+Test Case Step :
+The user opens theURL : (http://dlnxsabu21xat624.marc.fr.ssg:9087/CCLCom/Welcome.jsp?samewindow=yes)\t\t
+The user logs in with the login (QA002) et and password (QA02002)\t\t
+The user opens the menu and submenu (Consultation date comptable)\t\t
+The user enters the data :\t| Date traitement |\t| $DATEDUJOUR |
+The user clicks on the button :\t| Valider |\t| Valider |
+The user opens the menu and submenu (MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Saisie conventions - Enregistrement)\t\tThe user enters the data :\t| Code convention |\t| 001 |
+The user stores the data in variables:\t| Code convention |\t| #codeConvention |
+The user clicks on the button :\t| Soumettre |\t| Soumettre |
+The user enters the data :\t| Client |\t| 0000079 |
+The user clicks on the ENTER button\t\t
+@REFEXTERNE le message (Création contrat non autorisé pour ce client) s'affiche\t\t
+The user clicks on the button :\t| Fermer|\t| Fermer |
+The user clicks on the button :\t| Quitter |\t| Quitter |",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to Sab application"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Validation  of error message when client not authorized to create contract ",
+      "description": "Validating the error message when contract creation is not authorized for client",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+Code_Convention=001;
+NumCli=0000079;",
+          "campaign": "",
+          "name": "Input Variables",
+          "file": ""
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Saisie conventions - Enregistrement",
+          "name": "Open Enregistrement Menu"
+        },
+        {
+          "type": "sab",
+          "name": "Screen_For_Enregistrement"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Résiliation convention - > MENU AGENCE",
+          "name": "Close Enregistrement Menu"
+        }
+      ]
+    }
+  ]
+}
