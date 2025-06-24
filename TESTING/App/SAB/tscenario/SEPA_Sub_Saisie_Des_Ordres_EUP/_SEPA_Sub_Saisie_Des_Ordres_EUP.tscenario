@@ -29,7 +29,8 @@ Nature of Operation is EXT",
     "address1",
     "address2",
     "nombre",
-    "reject"
+    "reject",
+    "vop_status"
   ],
   "results": [
     "numOperation",
@@ -198,8 +199,29 @@ assert '@{var=ZMDTG2A0_DB}' == '1';"
             },
             {
               "type": "if",
-              "name": "If reject is false (accept)",
-              "condition": "'@{var=reject}' == 'false'",
+              "name": "If VOP Status is Match",
+              "description": "If VOP Status is Match",
+              "condition": "'@{var=vop_status}' == 'MTCH'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_Des_Ordres_EUP_A0V_Reject1"
+                },
+                {
+                  "type": "tsql",
+                  "name": "Verify the VOP Status in DB",
+                  "description": "",
+                  "script": "ZVOPHIS0_DB=SELECT count( *) FROM SABSTD.ZVOPHIS0 WHERE VOPHISIDD LIKE '@{var=code_Operation}/%/@{var=numOperation}%' AND VOPHISRES = 'MTCH' AND VOPHISDEC = 'A' ;
+
+assert '@{var=ZVOPHIS0_DB}' == '1';"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "If VOP Status is Close Match",
+              "description": "If VOP Status is Close Match",
+              "condition": "'@{var=vop_status}' == 'CMTC'",
               "groupingSteps": [
                 {
                   "type": "sab",
@@ -217,8 +239,9 @@ assert '@{var=ZVOPHIS0_DB}' == '1';"
             },
             {
               "type": "if",
-              "name": "If reject is true",
-              "condition": "'@{var=reject}' == 'true'",
+              "name": "If VOP Status is No Match",
+              "description": "If VOP Status is No Match",
+              "condition": "'@{var=vop_status}' == 'NMTC'",
               "groupingSteps": [
                 {
                   "type": "sab",

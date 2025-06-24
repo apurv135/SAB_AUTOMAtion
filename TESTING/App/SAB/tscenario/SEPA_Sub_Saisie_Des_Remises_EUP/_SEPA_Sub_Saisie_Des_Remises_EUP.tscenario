@@ -77,18 +77,24 @@ Nature of Operation is LSP",
           "description": "",
           "groupingSteps": [
             {
+              "type": "tpause",
+              "description": "DB Updates. ",
+              "timeout": 50,
+              "disabled": true
+            },
+            {
               "type": "tsql",
               "name": "Retrieve Results",
               "description": "",
               "script": "EUPG9ANUM_3=select EUPG9ANUM-2 from SABSTD.ZEUPG9A0 where EUPG9ACRI = '@{var=code_Operation}' ;
 
-ZEUPG2A0_DB=select COUNT(*) from SABSTD.ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = '@{var=code_Operation}' and EUPG2ANUM = @{var=numOperation} ;
+ZEUPG2A0_DB1=select COUNT(*) from SABSTD.ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = '@{var=code_Operation}' and EUPG2ANUM = @{var=numOperation} ;
 
-ZEUPH2A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPH2A0 WHERE SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2ACOP = '@{var=code_Operation}' AND EUPH2AEVE = 'CREATI' AND EUPH2ANUM = @{var=numOperation} ;
+ZEUPH2A0_DB2=SELECT COUNT(*) FROM SABSTD.ZEUPH2A0 WHERE SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2ACOP = '@{var=code_Operation}' AND EUPH2AEVE = 'CREATI' AND EUPH2ANUM = @{var=numOperation} ;
 
-ZEUPG3A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPG3A0 WHERE SAB_MBR = 'ZEUPG3A0' AND EUPG3AETB = 1 AND EUPG3AOPE = '@{var=code_Operation}' AND EUPG3ANUM = @{var=numOperation} ;
+ZEUPG3A0_DB1=SELECT COUNT(*) FROM SABSTD.ZEUPG3A0 WHERE SAB_MBR = 'ZEUPG3A0' AND EUPG3AETB = 1 AND EUPG3AOPE = '@{var=code_Operation}' AND EUPG3ANUM = @{var=numOperation} ;
 
-ZEUPH3A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPH3A0 WHERE SAB_MBR = 'ZEUPH3A0' AND EUPH3AETB = 1 AND EUPH3AOPE = '@{var=code_Operation}' AND EUPH3AEVE = 'CREATI' AND EUPH3ANUM = @{var=numOperation} ;
+ZEUPH3A0_DB2=SELECT COUNT(*) FROM SABSTD.ZEUPH3A0 WHERE SAB_MBR = 'ZEUPH3A0' AND EUPH3AETB = 1 AND EUPH3AOPE = '@{var=code_Operation}' AND EUPH3AEVE = 'CREATI' AND EUPH3ANUM = @{var=numOperation} ;
 
 "
             },
@@ -102,10 +108,10 @@ ZEUPH3A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPH3A0 WHERE SAB_MBR = 'ZEUPH3A0' AND 
               "type": "tsql",
               "name": "Assert Results",
               "description": "",
-              "script": "assert '@{var=ZEUPG2A0_DB}' == '1';
-assert '@{var=ZEUPH2A0_DB}' == '1';
-assert '@{var=ZEUPG3A0_DB}' == '2';
-assert '@{var=ZEUPH3A0_DB}' == '2';
+              "script": "assert '@{var=ZEUPG2A0_DB1}' == '1';
+assert '@{var=ZEUPH2A0_DB2}' == '1';
+assert '@{var=ZEUPG3A0_DB1}' == '3';
+assert '@{var=ZEUPH3A0_DB2}' == '3';
 
 
 "
