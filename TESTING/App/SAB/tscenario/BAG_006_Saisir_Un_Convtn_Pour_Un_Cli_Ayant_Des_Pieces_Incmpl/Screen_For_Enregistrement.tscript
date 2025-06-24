@@ -1,0 +1,99 @@
+{
+  "description": "Screen for Enregistrement Error message validation : when client is not authorized for the agreement creation due to incomplete documents.",
+  "screens": [
+    {
+      "screenName": "BAG_Saisie_Conventions-Enregistrement",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMA_COPRO_R12C061' and @class='x3Text']",
+              "value": "@{var=Code_Convention}"
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF0_Soumettre (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "BAG_Saisie_Conventions-Enregistrement_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_SF1_NUCLI_R05C032' and @class='x3Text']",
+              "value": "@{var=NumCli}"
+            }
+          ],
+          "inputPhase": {
+            "sendKeys": [
+              {
+                "locator": "//*[@title='TFLD_SF1_NUCLI_R05C032' and @class='x3Text']",
+                "value": "ENTER",
+                "type": "INPUT"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "BAG_Saisie_Conventions-Enregistrement_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "checkMessages": [
+            {
+              "locator": "__GENERAL__MESSAGE__",
+              "errorMessages": [
+                {
+                  "type": "error",
+                  "message": "@{error=BAG0682}"
+                },
+                {
+                  "type": "error",
+                  "message": "@{error=Création contrat non autorisé pour ce client}"
+                }
+              ]
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "btn2 (link)"
+          }
+        }
+      ],
+      "nextPage": {
+        "type": "sbflinkbutton",
+        "name": "ABTN_ActionF12_Abandonner (link)"
+      }
+    },
+    {
+      "screenName": "BAG_Saisie_Conventions-Enregistrement_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF3_Quitter (link)"
+          }
+        }
+      ]
+    }
+  ]
+}

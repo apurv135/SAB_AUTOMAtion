@@ -1,0 +1,314 @@
+{
+  "screens": [
+    {
+      "screenName": "BAG_Saisie_Conventions-Enregistrement",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMA_COPRO_R12C061' and @class='x3Text']",
+              "value": "@{var=code_Convention}"
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF0_Soumettre (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "BAG_Saisie_Conventions-Enregistrement_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_SF1_NUCLI_R05C032' and @class='x3Text']",
+              "value": "@{var=numCli}++PressEnter"
+            }
+          ],
+          "closure": {
+            "stores": [
+              {
+                "type": "field",
+                "variableName": "numero_Contrat",
+                "expression": "//*[@title='STAT_SF1_NUMER_R03C012' and @class='x3Static']"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "BAG_Saisie_Conventions-Enregistrement_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF19_Ecransuivant (link)"
+          },
+          "closure": {
+            "stores": [
+              {
+                "type": "field",
+                "variableName": "compte_Convention",
+                "expression": "//*[@title='TFLD_SF1_NUCOM_R08C019' and @class='x3Text']"
+              },
+              {
+                "type": "field",
+                "variableName": "compte_Facturation",
+                "expression": "//*[@title='TFLD_SF1_NUFAC_R09C019' and @class='x3Text']"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "BAG_Saisie_Conventions-Enregistrement_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_TABL_SF1_R14C003_3 (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "BAG_Saisie_Conventions-Enregistrement_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_TABL_SF1_R14C003_0 (link)"
+          },
+          "closure": {
+            "tableActions": [
+              {
+                "type": "CheckBoxTableValue",
+                "locator": "//*[@title='TABL_SF1_R14C003' and @class='x3Tabular x3NoGridLine']",
+                "element": "CHECKBOX",
+                "lineValues": [
+                  {
+                    "headerElement": "Service",
+                    "value": "@{var=service}"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "BAG_Saisie_Conventions-Enregistrement_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "checkMessages": [
+            {
+              "locator": "__GENERAL__MESSAGE__",
+              "errorMessages": [
+                {
+                  "type": "error",
+                  "message": "@{error=BAG9026}"
+                },
+                {
+                  "type": "error",
+                  "message": "@{error=La rubrique est obligatoire}"
+                }
+              ]
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "btn2 (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "BAG_Saisie_Conventions-Enregistrement_02",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "inputdate",
+              "locator": "//*[@title='TABL_SF1_R14C003']//span[contains(text(),'GCS')]//following::td[2]//input",
+              "date": {
+                "day": "@{var=day}",
+                "month": "@{var=month}",
+                "year": "@{var=year}"
+              }
+            },
+            {
+              "type": "inputdate",
+              "locator": "//*[@title='TABL_SF1_R14C003']//span[contains(text(),'GCS DEFICIT')]//following::td[2]//input",
+              "date": {
+                "day": "@{var=day}",
+                "month": "@{var=month}",
+                "year": "@{var=year}"
+              }
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF13_Gestion (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "BAG_Saisie_Conventions-Enregistrement_02",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMA_TYPE1_R19C002' and @class='x3Text']",
+              "value": "@{var=type_de_Compte}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMA_EMET1_R19C010' and @class='x3Text']",
+              "value": "@{var=compte_Destinataire}"
+            },
+            {
+              "type": "select",
+              "locator": "//*[@title='COMB_FMA_ADAP1_R19C059' and @class='x3Combo']",
+              "value": "@{var=montant_Adaptable}"
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF11_Enregistrer (link)"
+          },
+          "controls": [
+            {
+              "type": "field",
+              "locator": "//*[@title='STAT_FMA_NUMER_R03C013' and @class='x3Static']",
+              "value": "@{var=numero_Contrat}"
+            },
+            {
+              "type": "field",
+              "locator": "//*[@title='STAT_FMA_COPRO_R04C019' and @class='x3Static']",
+              "value": "@{var=code_Convention}"
+            },
+            {
+              "type": "field",
+              "locator": "//*[@title='STAT_FMA_COSER_R05C016' and @class='x3Static']",
+              "value": "@{var=check_Service}"
+            },
+            {
+              "type": "field",
+              "locator": "//*[@title='STAT_FMA_NUCLI_R06C015' and @class='x3Static']",
+              "value": "@{var=numCli}"
+            },
+            {
+              "type": "field",
+              "locator": "//*[@title='STAT_FMA_COMOD_R07C016' and @class='x3Static']",
+              "value": "@{var=check_Modele}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screenName": "BAG_Saisie_Conventions-Enregistrement_02",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF11_Enregistrer (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "BAG_Saisie_Conventions-Enregistrement_02",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "checkMessages": [
+            {
+              "locator": "__GENERAL__MESSAGE__",
+              "errorMessages": [
+                {
+                  "type": "error",
+                  "message": "@{error=BAG0577}"
+                },
+                {
+                  "type": "error",
+                  "message": "@{error=Données service sont changées, valider les changements}"
+                }
+              ]
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "btn2 (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "BAG_Saisie_Conventions-Enregistrement_02",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF11_Enregistrer (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "BAG_Saisie_Conventions-Enregistrement_02",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF3_Quitter (link)"
+          }
+        }
+      ]
+    }
+  ]
+}
