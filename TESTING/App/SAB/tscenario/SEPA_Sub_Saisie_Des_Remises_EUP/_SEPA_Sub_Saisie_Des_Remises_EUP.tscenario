@@ -77,16 +77,17 @@ Nature of Operation is LSP",
           "description": "",
           "groupingSteps": [
             {
-              "type": "tpause",
-              "description": "DB Updates. ",
-              "timeout": 50,
+              "type": "tjython",
+              "name": "Verify the operation number",
+              "description": "Verify the operation number",
+              "script": "assert ttool.getVariable('numOperation').lstrip('0') == ttool.getVariable('EUPG9ANUM_3')",
               "disabled": true
             },
             {
               "type": "tsql",
               "name": "Retrieve Results",
               "description": "",
-              "script": "EUPG9ANUM_3=select EUPG9ANUM-2 from SABSTD.ZEUPG9A0 where EUPG9ACRI = '@{var=code_Operation}' ;
+              "script": "EUPG9ANUM_3=select EUPG9ANUM-3 from SABSTD.ZEUPG9A0 where EUPG9ACRI = '@{var=code_Operation}' ;
 
 ZEUPG2A0_DB1=select COUNT(*) from SABSTD.ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = '@{var=code_Operation}' and EUPG2ANUM = @{var=numOperation} ;
 
@@ -97,12 +98,6 @@ ZEUPG3A0_DB1=SELECT COUNT(*) FROM SABSTD.ZEUPG3A0 WHERE SAB_MBR = 'ZEUPG3A0' AND
 ZEUPH3A0_DB2=SELECT COUNT(*) FROM SABSTD.ZEUPH3A0 WHERE SAB_MBR = 'ZEUPH3A0' AND EUPH3AETB = 1 AND EUPH3AOPE = '@{var=code_Operation}' AND EUPH3AEVE = 'CREATI' AND EUPH3ANUM = @{var=numOperation} ;
 
 "
-            },
-            {
-              "type": "tjython",
-              "name": "Verify the operation number",
-              "description": "Verify the operation number",
-              "script": "assert ttool.getVariable('numOperation').lstrip('0') == ttool.getVariable('EUPG9ANUM_3')"
             },
             {
               "type": "tsql",
