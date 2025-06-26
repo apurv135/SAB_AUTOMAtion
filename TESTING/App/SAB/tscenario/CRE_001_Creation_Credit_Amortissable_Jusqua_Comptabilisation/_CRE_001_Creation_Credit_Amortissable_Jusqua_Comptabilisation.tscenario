@@ -11,7 +11,7 @@
     },
     {
       "type": "section",
-      "name": "Accounting Date Consultation",
+      "name": "Consultation_Date_Compatable",
       "description": "",
       "groupingSteps": [
         {
@@ -42,7 +42,7 @@ Year=;",
     },
     {
       "type": "section",
-      "name": "Credit Report Entry",
+      "name": "Saisie_De_Dossier_De_Credit",
       "description": "",
       "groupingSteps": [
         {
@@ -67,7 +67,7 @@ Taux=2;",
         {
           "type": "subscenario",
           "name": "CRE_Sub_Saisie_De_Dossier_De_Credit",
-          "stepName": "New",
+          "stepName": "Credit Report Entry",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
@@ -79,8 +79,8 @@ Taux=2;",
     },
     {
       "type": "section",
-      "name": "Entry of Provisions",
-      "description": "",
+      "name": "Saisie_Des_Mises_A_Disposition",
+      "description": "Entry of Provisions",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -115,8 +115,8 @@ Mode_d_integration=Aucun intérêt;
     },
     {
       "type": "section",
-      "name": "Processing of deadlines/files",
-      "description": "",
+      "name": "Traitement_Des_Echeances_Dossier",
+      "description": "Processing of deadlines/files",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -133,6 +133,51 @@ Mode_d_integration=Aucun intérêt;
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Historique_Evenements_D_Un_Pret",
+      "description": "Loan event history",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Numero_de_dossier=;
+
+Date_echeance=;",
+          "campaign": "",
+          "name": ",Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
+          "stepName": "Loan event history",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {
+            "date_Echeance": "Date_echeance"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "accountingDate": "@{var=Date_echeance}"
+          },
           "outputs": {}
         }
       ]
