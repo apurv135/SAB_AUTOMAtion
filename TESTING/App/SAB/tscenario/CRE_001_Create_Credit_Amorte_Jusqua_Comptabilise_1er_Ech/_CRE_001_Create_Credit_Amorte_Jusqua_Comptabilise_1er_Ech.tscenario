@@ -1,0 +1,264 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login into SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation date comptable",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "emptyVar=;
+Day=;
+Month=;
+Year=;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation date comptable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Update env date to system date. ",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Saisie de dossier de crédit",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Nature_du_credit=AMO;
+
+Montant=15000;
+Devise=EUR;
+Objet=DIVERS;
+Emprunteurs=0000045;
+Code_portefeuille=COIAS1;
+Credit_achete=Oui;
+References_du_client=Dossier CREAMO;
+Code_autorisation=AMO;
+Garant=0000045;
+Garanties=GARBAN;
+Taux=2;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Saisie_De_Dossier_De_Credit",
+          "stepName": "Saisie de dossier de crédit",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "nature_du_Credit": "@{var=Nature_du_credit}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Saisie des mises à disposition",
+      "description": "Entry of Provisions",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Nature_du_credit=AMO;
+Nature_du_pret=AUT;
+
+Numero_de_dossier=;
+
+Montant_MAD=15000;
+Beneficiaire=0000045;
+Mode_de_reglement=CHQ;
+Devise_de_reglement=EUR;
+Cours=;
+References_du_reglement=Reglement MAD;
+Avis=Oui;
+Demarrage_du_pret=Oui;
+
+Mode_d_integration=Aucun intérêt;
+
+",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Saisie_Des_Mises_A_Disposition",
+          "stepName": "Saisie des mises à disposition",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Traitement des échéances/dossier",
+      "description": "Processing of deadlines/files",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Dossier_de_credit=;
+",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
+          "stepName": "Traitement des échéances/dossier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "dossier_de_Credit": "@{var=Dossier_de_credit}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Historique événements d'un prêt",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Numero_de_dossier=;
+
+Date_echeance=;",
+          "campaign": "",
+          "name": ",Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
+          "stepName": "Historique événements d'un prêt",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Retrieve loan event history",
+          "inputs": {
+            "numero_de_Dossier": "@{var=Numero_de_dossier}"
+          },
+          "outputs": {
+            "date_Echeance": "Date_echeance"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation date comptable",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "emptyVar=;
+Day=;
+Month=;
+Year=;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation date comptable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Update env date to system date. ",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Traitement des échéances/dossier",
+      "description": "Processing of deadlines/files",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Dossier_de_credit=;
+",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
+          "stepName": "Traitement des échéances/dossier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "dossier_de_Credit": "@{var=Dossier_de_credit}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Historique événements d'un prêt",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Numero_de_dossier=;
+
+Date_echeance=;",
+          "campaign": "",
+          "name": ",Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
+          "stepName": "Historique événements d'un prêt",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Retrieve loan event history",
+          "inputs": {
+            "numero_de_Dossier": "@{var=Numero_de_dossier}"
+          },
+          "outputs": {
+            "date_Echeance": "Date_echeance"
+          }
+        }
+      ]
+    }
+  ]
+}
