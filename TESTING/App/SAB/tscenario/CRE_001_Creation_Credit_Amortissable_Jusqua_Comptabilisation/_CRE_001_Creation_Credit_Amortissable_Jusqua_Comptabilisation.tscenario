@@ -1,0 +1,190 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login into SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "emptyVar=;
+Day=;
+Month=;
+Year=;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Update env date to system date. ",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Saisie_De_Dossier_De_Credit",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Nature_du_credit=AMO;
+
+Montant=15000;
+Devise=EUR;
+Objet=DIVERS;
+Emprunteurs=0000045;
+Code_portefeuille=COIAS1;
+Credit_achete=Oui;
+References_du_client=Dossier CREAMO;
+Code_autorisation=AMO;
+Garant=0000045;
+Garanties=GARBAN;
+Taux=2;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Saisie_De_Dossier_De_Credit",
+          "stepName": "Credit Report Entry",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "nature_du_Credit": "@{var=Nature_du_credit}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Saisie_Des_Mises_A_Disposition",
+      "description": "Entry of Provisions",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Nature_du_credit=AMO;
+Nature_du_pret=AUT;
+
+Numero_de_dossier=;
+
+Montant_MAD=15000;
+Beneficiaire=0000045;
+Mode_de_reglement=CHQ;
+Devise_de_reglement=EUR;
+Cours=;
+References_du_reglement=Reglement MAD;
+Avis=Oui;
+Demarrage_du_pret=Oui;
+
+Mode_d_integration=Aucun intérêt;
+
+",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Saisie_Des_Mises_A_Disposition",
+          "stepName": "Entry of Provisions",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Traitement_Des_Echeances_Dossier",
+      "description": "Processing of deadlines/files",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Dossier_de_credit=;
+",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
+          "stepName": "Processing of deadlines/files",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Historique_Evenements_D_Un_Pret",
+      "description": "Loan event history",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Numero_de_dossier=;
+
+Date_echeance=;",
+          "campaign": "",
+          "name": ",Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
+          "stepName": "Loan event history",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {
+            "date_Echeance": "Date_echeance"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "accountingDate": "@{var=Date_echeance}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}
