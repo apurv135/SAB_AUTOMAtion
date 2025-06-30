@@ -34,7 +34,7 @@
     "nature_du_Credit",
     "nature_du_Pret",
     "nombre_de_Billets",
-    "nombre_de_Jours",
+    "numeroDossier_Retrieved",
     "yearplus120",
     "yearplus100",
     "year",
@@ -57,7 +57,19 @@
     "pourcentage_d_Echeance",
     "remboursement_Anticipe",
     "report",
-    "taux2"
+    "taux2",
+    "assurances",
+    "assure",
+    "base",
+    "code_Assurance",
+    "code_Formule",
+    "dayplus63",
+    "interets_de_Retard1",
+    "interets_de_Retard2",
+    "monthplus63",
+    "numCpt",
+    "pourcentage_Assure",
+    "yearplus63"
   ],
   "results": [
     "numeroDossier_Retrieved"
@@ -82,15 +94,14 @@
         },
         {
           "type": "if",
-          "name": "Nature du prêt is AMO",
-          "condition": "true",
-          "groupingSteps": []
-        },
-        {
-          "type": "if",
           "name": "Nature du prêt is CSM",
           "condition": "'@{var=nature_du_Pret}' == 'CSM'",
-          "groupingSteps": []
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_De_Dossier_De_Credit_CSM"
+            }
+          ]
         }
       ]
     },
@@ -120,13 +131,54 @@
       "type": "if",
       "name": "Nature du crédit is REV",
       "condition": "'@{var=nature_du_Credit}' == 'REV'",
-      "groupingSteps": []
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Assurances is False",
+          "condition": "'@{var=assurances}'==false",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_De_Dossier_De_Credit_REV"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 15
+            },
+            {
+              "type": "sab",
+              "name": "Saisie_De_Dossier_De_Credit_REV1"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Assurances is True",
+          "condition": "'@{var=assurances}'==true",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_De_Dossier_De_Credit_REV2"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 15
+            },
+            {
+              "type": "sab",
+              "name": "Saisie_De_Dossier_De_Credit_REV11"
+            }
+          ]
+        }
+      ]
     },
     {
       "type": "tmenubar",
       "menu": "sab",
-      "item": "CREDITS CONFIRMES -> MENU AUTORISATIONS CLIENTS -> MENU BASE",
-      "name": ""
+      "item": "MENU GESTION DES CREDITS -> MENU CREDIT",
+      "name": "Close menu"
     }
   ]
 }
