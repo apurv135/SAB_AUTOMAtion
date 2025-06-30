@@ -584,7 +584,9 @@ assert @{var=ZEUPH2A0_DB} == 3;"
             {
               "type": "tsetup",
               "scenario": "File1=EUPED010P1;
-File2=PGFANOP1;",
+File2=PGFANOP1;
+
+DB_NumOperation_Plus1=@{number=calculate($DB_NumOperation+1)};",
               "campaign": "",
               "name": "Define File Variables",
               "file": ""
@@ -600,7 +602,7 @@ File2=PGFANOP1;",
                 "fichierPath": "OUT",
                 "file": "@{var=File1}",
                 "fileIdentifier_Name": "Y",
-                "numOperation": "@{var=DB_NumOperation}"
+                "numOperation": "@{var=DB_NumOperation_Plus1}"
               },
               "outputs": {}
             },
@@ -649,9 +651,9 @@ File2=PGFANOP1;",
               "technicalGroup": "SAB",
               "parentDescription": "This subscenario aims to download XML file for verification with PaymentReturnV09SCT XSD",
               "inputs": {
-                "fichierFolderName": "ISOALLE6",
+                "fichierFolderName": "ISOALOPT",
                 "fichierPath": "IN",
-                "numOperation": "@{var=DB_NumOperation}",
+                "numOperation": "@{var=DB_NumOperation_Plus1}",
                 "outputFileName": "@{var=XMLFileName}"
               },
               "outputs": {
@@ -866,7 +868,7 @@ File2=EUPED014P1;",
                 "fichierPath": "OUT",
                 "file": "@{var=File1}",
                 "fileIdentifier_Name": "Y",
-                "numOperation": "@{var=DB_NumOperation}"
+                "numOperation": "@{var=XMLFileName}"
               },
               "outputs": {}
             },
@@ -967,7 +969,9 @@ Periodicite_Controler=Non;",
               "type": "tsql",
               "name": "Query execution after batch executed",
               "description": "Query execution after batch executed",
-              "script": "ZEUPG1C0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPG1C0, SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0 , SABSTD.ZEUPG1A0 WHERE ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG1A0.SAB_MBR = 'ZEUPG1A0' AND EUPG1AETB = 1 AND EUPG1CETB = 1 AND EUPG3AETB = 1 AND EUPG2AETB = 1 AND EUPG3AOPE = 'A0V' AND EUPG3AOPE = EUPG1COOR AND EUPG3ADET = EUPG1CNOR AND EUPG3ANUM = EUPG2ANUM AND EUPG1CETA = 2 AND EUPG1AOPE = EUPG1COPE AND EUPG1ASEA = EUPG1CDTS AND EUPG1AREM = EUPG1CLOT AND EUPG1AETA = 2 AND EUPG2ANUM = '@{var=DB_NumOperation}' ;
+              "script": "--ZEUPG1C0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPG1C0, SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0 , SABSTD.ZEUPG1A0 WHERE ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG1A0.SAB_MBR = 'ZEUPG1A0' AND EUPG1AETB = 1 AND EUPG1CETB = 1 AND EUPG3AETB = 1 AND EUPG2AETB = 1 AND EUPG3AOPE = 'A0V' AND EUPG3AOPE = EUPG1COOR AND EUPG3ADET = EUPG1CNOR AND EUPG3ANUM = EUPG2ANUM AND EUPG1CETA = 2 AND EUPG1AOPE = EUPG1COPE AND EUPG1ASEA = EUPG1CDTS AND EUPG1AREM = EUPG1CLOT AND EUPG1AETA = 2 AND EUPG2ANUM = '@{var=DB_NumOperation}' ;
+
+ZEUPG1C0_DB = SELECT count(*) FROM SABSTD.ZEUPG1C0, SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0 , SABSTD.ZEUPG1A0 WHERE ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG1A0.SAB_MBR = 'ZEUPG1A0' AND EUPG1AETB = 1 AND EUPG1CETB = 1 AND EUPG3AETB = 1 AND EUPG2AETB = 1 AND EUPG3AOPE = 'A0V' AND EUPG3AOPE = EUPG1COOR AND EUPG3ADET = EUPG1CNOR AND EUPG3ANUM = EUPG2ANUM AND EUPG1CETA = 2 AND EUPG1AOPE = EUPG1COPE AND EUPG1ASEA = EUPG1CDTS AND EUPG1AREM = EUPG1CLOT AND EUPG1AETA = 4 AND EUPG2ANUM = '@{var=DB_NumOperation}' ;
 
 
 assert @{var=ZEUPG1C0_DB} == 1;"
@@ -1013,8 +1017,7 @@ Periodicite_Controler=Non;",
               "type": "tsql",
               "name": "Query execution after batch executed",
               "description": "Query execution after batch executed",
-              "script": "ZEUPG1C0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPG1C0, SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0 , SABSTD.ZEUPG1A0 WHERE ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG1A0.SAB_MBR = 'ZEUPG1A0' AND EUPG1AETB = 1 AND EUPG1CETB = 1 AND EUPG3AETB = 1 AND EUPG2AETB = 1 AND EUPG3AOPE = 'A0V' AND EUPG3AOPE = EUPG1COOR AND EUPG3ADET = EUPG1CNOR AND EUPG3ANUM = EUPG2ANUM AND EUPG1CETA = 4 AND EUPG1AOPE = EUPG1COPE AND EUPG1ASEA = EUPG1CDTS AND EUPG1AREM = EUPG1CLOT AND EUPG1AETA = 4 AND EUPG2ANUM =  '@{var=DB_NumOperation}';
-
+              "script": "ZEUPG1C0_DB=SELECT count(*) FROM SABSTD.ZEUPG1C0, SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0 , SABSTD.ZEUPG1A0 WHERE ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG1A0.SAB_MBR = 'ZEUPG1A0' AND EUPG1AETB = 1 AND EUPG1CETB = 1 AND EUPG3AETB = 1 AND EUPG2AETB = 1 AND EUPG3AOPE = 'A0V' AND EUPG3AOPE = EUPG1COOR AND EUPG3ADET = EUPG1CNOR AND EUPG3ANUM = EUPG2ANUM AND EUPG1CETA = 2 AND EUPG1AOPE = EUPG1COPE AND EUPG1ASEA = EUPG1CDTS AND EUPG1AREM = EUPG1CLOT AND EUPG1AETA = 4 AND EUPG2ANUM = '@{var=DB_NumOperation}';
 
 assert @{var=ZEUPG1C0_DB} == 1;"
             }
