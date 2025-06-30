@@ -43,6 +43,70 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     },
     {
       "type": "section",
+      "name": "Simulation de dossier de crédit",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+Montant_Du_Pret=7.500;
+Devise=EUR;
+Nature_De_Pret=AUT;
+Bareme=BARAUT;
+Nombre_D_Echeances=24;
+Jour_D_Echeance=06;
+Numero_De_Client=0000390 ;
+Code_Assurance=AXA02;
+Tax=12;
+Pourcentage_Assure=100;
+Base=Capital Initial;
+Montant_D_Assurance=0;
+Code_Date=05;
+NumSimu=;
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date12after = @{date=after($NewDate, 12)};
+Day12Plus=@{date=day($Date12after)};
+Month12Plus=@{date=month($Date12after)};
+Year12Plus=@{date=year($Date12after)};",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Simulation_De_Dossier_De_Credit",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "assure": "@{var=Numero_De_Client}",
+            "bareme": "@{var=Bareme}",
+            "base": "@{var=Base}",
+            "code_assurance": "@{var=Code_Assurance}",
+            "code_date": "@{var=Code_Date}",
+            "code_devise": "@{var=Devise}",
+            "day": "@{var=Day12Plus}",
+            "devise": "@{var=Devise}",
+            "jour_d_echeance": "@{var=Day12Plus}",
+            "montant_d_assurance": "@{var=Montant_D_Assurance}",
+            "montant_du_pret": "@{var=Montant_Du_Pret}",
+            "month": "@{var=Month12Plus}",
+            "nature_de_pret": "@{var=Nature_De_Pret}",
+            "nombre_d_echeances": "@{var=Nombre_D_Echeances}",
+            "numero_de_client": "@{var=Numero_De_Client}",
+            "pourcentage_assure": "@{var=Pourcentage_Assure}",
+            "tax": "@{var=Tax}",
+            "year": "@{var=Year12Plus}"
+          },
+          "outputs": {
+            "numsimu": "NumSimu"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Remboursement anticipé",
       "description": "",
       "groupingSteps": [
@@ -92,7 +156,8 @@ Year15Plus=@{date=year($Date15after)};",
           },
           "outputs": {}
         }
-      ]
+      ],
+      "disabled": true
     },
     {
       "type": "section",
