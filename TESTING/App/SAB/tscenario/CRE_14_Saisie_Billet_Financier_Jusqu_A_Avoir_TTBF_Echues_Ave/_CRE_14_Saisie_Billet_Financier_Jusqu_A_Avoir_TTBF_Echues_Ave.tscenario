@@ -1,0 +1,320 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Modification de Plan",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Modification_De_Plan",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Simulation de dossier de crédit",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+Montant_Du_Pret=7.500;
+Devise=EUR;
+Nature_De_Pret=AUT;
+Bareme=BARAUT;
+Nombre_D_Echeances=24;
+Jour_D_Echeance=06;
+Numero_De_Client=0000390 ;
+Code_Assurance=AXA02;
+Tax=12;
+Pourcentage_Assure=100;
+Base=Capital Initial;
+Montant_D_Assurance=0;
+Code_Date=05;
+NumSimu=;
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date12after = @{date=after($NewDate, 12)};
+Day12Plus=@{date=day($Date12after)};
+Month12Plus=@{date=month($Date12after)};
+Year12Plus=@{date=year($Date12after)};",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Simulation_De_Dossier_De_Credit",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "assure": "@{var=Numero_De_Client}",
+            "bareme": "@{var=Bareme}",
+            "base": "@{var=Base}",
+            "code_assurance": "@{var=Code_Assurance}",
+            "code_date": "@{var=Code_Date}",
+            "code_devise": "@{var=Devise}",
+            "day": "@{var=Day12Plus}",
+            "devise": "@{var=Devise}",
+            "jour_d_echeance": "@{var=Day12Plus}",
+            "montant_d_assurance": "@{var=Montant_D_Assurance}",
+            "montant_du_pret": "@{var=Montant_Du_Pret}",
+            "month": "@{var=Month12Plus}",
+            "nature_de_pret": "@{var=Nature_De_Pret}",
+            "nombre_d_echeances": "@{var=Nombre_D_Echeances}",
+            "numero_de_client": "@{var=Numero_De_Client}",
+            "pourcentage_assure": "@{var=Pourcentage_Assure}",
+            "tax": "@{var=Tax}",
+            "year": "@{var=Year12Plus}"
+          },
+          "outputs": {
+            "numsimu": "NumSimu"
+          }
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "type": "section",
+      "name": "Remboursement anticipé",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Varibales
+Dossier=0004241;
+Base_De_Calcul=Capital restant dû;
+Calcul_D_Interests=Non;
+Remboursement_Total=Non;
+Code_Motif_Du_Remb_Anti=CLIEN;
+Montant=1200;
+Mode_De_Reglement=CHQ;
+Pourcentage_Echeance=100;
+Devise_De_Reglement=EUR;
+Payeur=0000331;
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date15after = @{date=after($NewDate, 15)};
+Day15Plus=@{date=day($Date15after)};
+Month15Plus=@{date=month($Date15after)};
+Year15Plus=@{date=year($Date15after)};",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Remboursement_Anticipe",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "base_de_calcul": "@{var=Base_De_Calcul}",
+            "calcul_d_interests": "@{var=Calcul_D_Interests}",
+            "code_motif_du_remb_anti": "@{var=Code_Motif_Du_Remb_Anti}",
+            "day": "@{var=Day15Plus}",
+            "devise_de_reglement": "@{var=Devise_De_Reglement}",
+            "dossier": "@{var=Dossier}",
+            "mode_de_reglement": "@{var=Mode_De_Reglement}",
+            "montant": "@{var=Montant}",
+            "month": "@{var=Month15Plus}",
+            "payeur": "@{var=Payeur}",
+            "pourcentage_echeance": "@{var=Pourcentage_Echeance}",
+            "remboursement_total": "@{var=Remboursement_Total}",
+            "year": "@{var=Year15Plus}"
+          },
+          "outputs": {}
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "type": "section",
+      "name": "Saisie Utilisation Revolving",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "-- Input Variable
+Numero_De_Dossier=0004287; 
+
+Mode_De_Reglement=CHQ;
+Destinataire=0001710;
+Montant_De_Utilisation=20000;
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date15after = @{date=after($NewDate, 15)};
+Day15Plus=@{date=day($Date15after)};
+Month15Plus=@{date=month($Date15after)};
+Year15Plus=@{date=year($Date15after)};",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Saisie_Utilisation_Revolving",
+          "stepName": "Saisie_Utilisation_Revolving",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "day15": "@{var=Day15Plus}",
+            "destinataire": "@{var=Destinataire}",
+            "mode_de_reglement": "@{var=Mode_De_Reglement}",
+            "montant_de_utilisation": "@{var=Montant_De_Utilisation}",
+            "month15": "@{var=Month15Plus}",
+            "numero_de_dossier": "@{var=Numero_De_Dossier}",
+            "year15": "@{var=Year15Plus}"
+          },
+          "outputs": {}
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "type": "section",
+      "name": "Clôture dossier Revolving/Ouverture",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "-- Input Variable
+Numero_De_Dossier=0004274;
+Cloture_Du_Compte_Technique=Oui;
+Calcul_Derniere_Echelle=Non;
+Motif_Cloture=CLIENT;
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date40after = @{date=after($NewDate, 40)};
+Day40Plus=@{date=day($Date40after)};
+Month40Plus=@{date=month($Date40after)};
+Year40Plus=@{date=year($Date40after)};
+",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Cloture_Dossier_Revolving_Ouverture",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "calcul_derniere_echelle": "@{var=Calcul_Derniere_Echelle}",
+            "cloture_du_compte_technique": "@{var=Cloture_Du_Compte_Technique}",
+            "day40": "@{var=Day40Plus}",
+            "month40": "@{var=Month40Plus}",
+            "motif_cloture": "@{var=Motif_Cloture}",
+            "numero_de_dossier": "@{var=Numero_De_Dossier}",
+            "year40": "@{var=Year40Plus}"
+          },
+          "outputs": {}
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "type": "section",
+      "name": "Renouvellement_De_Billet",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "-- Input Variable
+Numero_De_Dossier=0004240;
+Montant_new=5000;
+
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+DateNewEmission = @{date=after($NewDate, 116)};
+DayNewEmission=@{date=day($DateNewEmission)};
+MonthNewEmission=@{date=month($DateNewEmission)};
+YearNewEmission=@{date=year($DateNewEmission)};
+
+DateNewEcheance = @{date=after($DateNewEmission, 30)};
+DayNewEcheance=@{date=day($DateNewEcheance)};
+MonthNewEcheance=@{date=month($DateNewEcheance)};
+YearNewEcheance=@{date=year($DateNewEcheance)};",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Renouvellement_De_Billet",
+          "stepName": "CRE_Sub_Renouvellement_De_Billet",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "Numero_de_dossier": "@{var=Numero_De_Dossier}",
+            "day_ec": "@{var=DayNewEcheance}",
+            "day_em": "@{var=DayNewEmission}",
+            "montant_new": "@{var=Montant_new}",
+            "month_ec": "@{var=MonthNewEcheance}",
+            "month_em": "@{var=MonthNewEmission}",
+            "year_ec": "@{var=YearNewEcheance}",
+            "year_em": "@{var=YearNewEmission}"
+          },
+          "outputs": {}
+        }
+      ],
+      "disabled": true
+    }
+  ]
+}
