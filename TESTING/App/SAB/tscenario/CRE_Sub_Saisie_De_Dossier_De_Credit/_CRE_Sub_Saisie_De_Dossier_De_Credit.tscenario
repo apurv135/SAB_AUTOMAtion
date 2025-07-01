@@ -90,7 +90,48 @@
           "type": "if",
           "name": "Nature du prêt is AUT",
           "condition": "true",
-          "groupingSteps": []
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "Commission is present",
+              "condition": "'@{var=commission}' == true",
+              "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "Apporteurs is present",
+                  "description": "1 an 9 
+9 dont have assurances",
+                  "condition": "true",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Saisie_De_Dossier_De_Credit_AMO"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Commission is not present",
+              "description": "Sceanerio 2 to 7",
+              "condition": "'@{var=commission}' == false",
+              "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "Assurances is present",
+                  "condition": "true",
+                  "groupingSteps": []
+                },
+                {
+                  "type": "if",
+                  "name": "Assurances is not present",
+                  "condition": "true",
+                  "groupingSteps": []
+                }
+              ]
+            }
+          ]
         },
         {
           "type": "if",
@@ -98,8 +139,34 @@
           "condition": "'@{var=nature_du_Pret}' == 'CSM'",
           "groupingSteps": [
             {
-              "type": "sab",
-              "name": "Saisie_De_Dossier_De_Credit_CSM"
+              "type": "if",
+              "name": "Autreplan is True",
+              "condition": "'@{var=autrePlan}'==true;",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_De_Dossier_De_Credit_CSM"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Autreplan is False",
+              "condition": "'@{var=autrePlan}'==true;",
+              "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "Vue droite is present",
+                  "condition": "'@{var=vue_Droite}' == true",
+                  "groupingSteps": []
+                },
+                {
+                  "type": "if",
+                  "name": "Vue droite is not present",
+                  "condition": "'@{var=vue_Droite}' == false",
+                  "groupingSteps": []
+                }
+              ]
             }
           ]
         }
