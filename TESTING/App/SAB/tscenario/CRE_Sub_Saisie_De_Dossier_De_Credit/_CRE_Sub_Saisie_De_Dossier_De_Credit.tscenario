@@ -69,7 +69,56 @@
     "monthplus63",
     "numCpt",
     "pourcentage_Assure",
-    "yearplus63"
+    "yearplus63",
+    "apporteur",
+    "apporteur_Principal",
+    "apporteurs",
+    "autrePlan",
+    "avis",
+    "base2",
+    "base_Reversement",
+    "base_de_Calcul2",
+    "canal",
+    "code_Commssion",
+    "code_Date",
+    "code_TVA",
+    "code_TVA2",
+    "code_Portefeuille",
+    "commission",
+    "correspondant",
+    "dayplus35",
+    "jours_Reel",
+    "credit_Achete",
+    "dayplus372",
+    "dayplus547",
+    "dayplus6",
+    "delai_Recouvrement",
+    "delai_recouvrement_Type",
+    "differe_Amortissement",
+    "differe_Total",
+    "interets_Capitaliser",
+    "interets_separes_du_Capital",
+    "interets_separes_du_Capital2",
+    "jour_Supplementaires",
+    "jours_Reels2",
+    "jours_Reels",
+    "libelle",
+    "mode_de_Remboursement2",
+    "monthplus35",
+    "monthplus372",
+    "monthplus547",
+    "monthplus6",
+    "nombre_de_Periodes",
+    "nombre_de_Periodes2",
+    "prix_d_Achat",
+    "provisionnee",
+    "reference_de_Commande",
+    "taux3",
+    "taux4",
+    "type_de_Report",
+    "vue_Droite",
+    "yearplus372",
+    "yearplus547"
   ],
   "results": [
     "numeroDossier_Retrieved"
@@ -94,18 +143,34 @@
             {
               "type": "if",
               "name": "Commission is present",
+              "description": "This condition is used in Sc. 01 and 09",
               "condition": "'@{var=commission}' == true",
               "groupingSteps": [
                 {
                   "type": "if",
                   "name": "Apporteurs is present",
-                  "description": "1 an 9 
-9 dont have assurances",
-                  "condition": "true",
+                  "description": "This condition is uded in Sc. 01 and 09
+9 dont have Assurances",
+                  "condition": "'@{var=apporteurs}'==true",
                   "groupingSteps": [
                     {
                       "type": "sab",
                       "name": "Saisie_De_Dossier_De_Credit_AMO"
+                    },
+                    {
+                      "type": "if",
+                      "name": "Assurances is present",
+                      "condition": "'@{var=assurances}'==true",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Saisie_De_Dossier_De_Credit_AMO2"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "sab",
+                      "name": "Saisie_De_Dossier_De_Credit_AMO1"
                     }
                   ]
                 }
@@ -114,20 +179,54 @@
             {
               "type": "if",
               "name": "Commission is not present",
-              "description": "Sceanerio 2 to 7",
+              "description": "This condition is used in Sc. 02, 03, 05, 06 and 07",
               "condition": "'@{var=commission}' == false",
               "groupingSteps": [
                 {
-                  "type": "if",
-                  "name": "Assurances is present",
-                  "condition": "true",
-                  "groupingSteps": []
+                  "type": "sab",
+                  "name": "Saisie_De_Dossier_De_Credit_AMO3"
                 },
                 {
                   "type": "if",
-                  "name": "Assurances is not present",
-                  "condition": "true",
-                  "groupingSteps": []
+                  "name": "Assurances is present",
+                  "condition": "'@{var=assurances}'==true",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Saisie_De_Dossier_De_Credit_AMO21"
+                    }
+                  ]
+                },
+                {
+                  "type": "sab",
+                  "name": "Saisie_De_Dossier_De_Credit_AMO11"
+                },
+                {
+                  "type": "if",
+                  "name": "Echeancier is present",
+                  "condition": "'@{var=echeancier}'==true",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Saisie_De_Dossier_De_Credit_AMO211"
+                    }
+                  ]
+                },
+                {
+                  "type": "sab",
+                  "name": "Saisie_De_Dossier_De_Credit_AMO111"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Simulation is present",
+              "description": "This condition is used for Sc. 08",
+              "condition": "'@{var=simulation}'==true && '@{var=commission}'==''",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_De_Dossier_De_Credit_AMO_Simulation"
                 }
               ]
             }
@@ -158,13 +257,23 @@
                   "type": "if",
                   "name": "Vue droite is present",
                   "condition": "'@{var=vue_Droite}' == true",
-                  "groupingSteps": []
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Saisie_De_Dossier_De_Credit_CSM1"
+                    }
+                  ]
                 },
                 {
                   "type": "if",
                   "name": "Vue droite is not present",
                   "condition": "'@{var=vue_Droite}' == false",
-                  "groupingSteps": []
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Saisie_De_Dossier_De_Credit_CSM2"
+                    }
+                  ]
                 }
               ]
             }
