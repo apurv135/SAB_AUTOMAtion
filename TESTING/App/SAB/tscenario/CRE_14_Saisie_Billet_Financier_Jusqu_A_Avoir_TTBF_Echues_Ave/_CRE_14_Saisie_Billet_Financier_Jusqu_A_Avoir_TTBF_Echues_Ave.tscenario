@@ -12,6 +12,33 @@
     },
     {
       "type": "section",
+      "name": "Consultation_Position_Minute",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--input varibale 
+Numcpt=0004296REV1;
+Tirage_Auto=70.000;
+Devise=EUR;
+Identifiant =;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AGE_Sub_Consultation_Position_Minute",
+          "stepName": "Consultation_Position_Minute",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Consultation_Date_Compatable",
       "description": "Consultation_Date_Compatable",
       "groupingSteps": [
@@ -48,7 +75,27 @@ It will pull the latest date from unix server  and update the same on SAB env.",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "--Input Varibale 
+Numero_De_Dossier=0000488;
+Motif_De_Modification=SUREND;
+Mode_De_Rembour=Constant;
+Nombre_De_Periode=6;
+Periodicite=Mensuelle;
+Type_De_Report=N;
+Interest_Separes_Du_Capital=Non;
+Jours_Reels=;
+Taux=5;
+Marge=3;
+Marge_Commercial=1;
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date15after = @{date=after($NewDate, 15)};
+DayPlus15=@{date=day($Date15after)};
+MonthPlus15=@{date=month($Date15after)};
+YearPlus15=@{date=year($Date15after)};
+
+Montantresiduel=;
+CodeTaux=;",
           "campaign": "",
           "name": "",
           "file": ""
@@ -59,8 +106,27 @@ It will pull the latest date from unix server  and update the same on SAB env.",
           "stepName": "New",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
+          "inputs": {
+            "day": "@{var=DayPlus15}",
+            "interest_separes_du_capital": "@{var=Interest_Separes_Du_Capital}",
+            "jour_de_echeance": "@{var=DayPlus15}",
+            "jours_reels": "@{var=Jours_Reels}",
+            "marge": "@{var=Marge}",
+            "marge_commercial": "@{var=Marge_Commercial}",
+            "mode_de_rembour": "@{var=Mode_De_Rembour}",
+            "month": "@{var=MonthPlus15}",
+            "motif_de_modification": "@{var=Motif_De_Modification}",
+            "nombre_de_periode": "@{var=Nombre_De_Periode}",
+            "numero_de_dossier": "@{var=Numero_De_Dossier}",
+            "periodicite": "@{var=Periodicite}",
+            "taux": "@{var=Taux}",
+            "type_de_report": "@{var=Type_De_Report}",
+            "year": "@{var=YearPlus15}"
+          },
+          "outputs": {
+            "codetaux": "CodeTaux",
+            "montantresiduel": "Montantresiduel"
+          }
         }
       ]
     },
@@ -126,8 +192,7 @@ Year12Plus=@{date=year($Date12after)};",
             "numsimu": "NumSimu"
           }
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
@@ -180,8 +245,7 @@ Year15Plus=@{date=year($Date15after)};",
           },
           "outputs": {}
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
@@ -223,8 +287,7 @@ Year15Plus=@{date=year($Date15after)};",
           },
           "outputs": {}
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
@@ -266,8 +329,7 @@ Year40Plus=@{date=year($Date40after)};
           },
           "outputs": {}
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
@@ -313,8 +375,7 @@ YearNewEcheance=@{date=year($DateNewEcheance)};",
           },
           "outputs": {}
         }
-      ],
-      "disabled": true
+      ]
     }
   ]
 }
