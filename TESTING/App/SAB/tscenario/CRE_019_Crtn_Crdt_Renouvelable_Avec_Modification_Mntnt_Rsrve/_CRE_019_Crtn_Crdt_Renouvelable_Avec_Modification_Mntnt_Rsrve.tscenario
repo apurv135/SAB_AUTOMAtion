@@ -328,36 +328,34 @@ Comptes=Comptes;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": " Avis_d_echeance=Non;
- Code_formule=REVOLV;
- Code_taux=EURB1M;
- Code_autorisation=OUV;
- Code_selection_echelle=MEN;
- Emprunteurs=0009461;
- Garanties=GARBAN;
- Gestion_impayes=IMPCRE;
- Garant=0009461;
- Interets_de_retard1=INTSPL;
- Interets_de_retard2=TILMAJ;
- Marge=1;
- Marge_commerciale=1.5;
- Maximum=15;
- Minimum=1;
- Mode_de_reglement=CHQ;
- Mode_de_remboursement=Constant;
- Montant=50000;
- Nature_du_credit=REV;
- Nature_du_pret=REV;
- NumeroDossier_Retrieved=0004271;
- Objet=DIVERS;
- Payeur=0009461;
- Periodicite=Annuelle;
- Pourcentage_d_echeance=100;
- Reference_du_client=CREDIT RENOUVELABLE;
- Remboursement_anticipe=RA;
- Report=Jour ouvré suivant;
- Taux=3;
- Taux2=3;",
+          "scenario": "Nature_du_credit=REV;
+Montant=50000;
+Objet=DIVERS;
+Emprunteurs=0009461;
+Reference_du_client=CREDITRENOUVELABLE;
+Nature_du_pret=REV;
+Remboursement_anticipe=RA;
+Gestion_impayes=IMPCRE;
+Avis_d_echeance=Non;
+Code_formule=REVOLV;
+Code_selection_echelle=MEN;
+Taux=3;
+Marge_commerciale=1.5;
+Marge=1;
+Minimum=1;
+Maximum=15;
+Mode_de_reglement=CHQ;
+Pourcentage_d_echeance=100;
+Interets_de_retard1=TILMAJ;
+Interets_de_retard2=INTSPL;
+Assurances=N;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date21after = @{date=after($NewDate, 21)};
+DayPlus21=@{date=day($Date21after)};
+MonthPlus21=@{date=month($Date21after)};
+YearPlus21=@{date=year($Date21after)};
+
+NumeroDossier_Retrieved=;",
           "campaign": "",
           "name": "",
           "file": ""
@@ -365,25 +363,44 @@ Comptes=Comptes;",
         {
           "type": "subscenario",
           "name": "CRE_Sub_Saisie_De_Dossier_De_Credit",
-          "stepName": "New",
+          "stepName": "Saisie_De_Dossier_De_Credit",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to create the entry for the Credit file of REV type.",
           "inputs": {
-            "code_Taux": "@{var=Code_Taux}",
-            "code_autorisation": "@{var=Code_autorisation}",
+            "assurances": "@{var=Assurances}",
+            "avis_d_Echeance": "@{var=Avis_d_echeance}",
+            "code_Formule": "@{var=Code_formule}",
+            "code_selection_Echelle": "@{var=Code_selection_echelle}",
+            "day": "@{var=Day}",
+            "dayplus21": "@{var=DayPlus21}",
             "devise": "@{var=Devise}",
             "emprunteurs": "@{var=Emprunteurs}",
-            "garant": "@{var=Garant}",
-            "garanties": "@{var=Granties}",
+            "gestion_Impayes": "@{var=Gestion_impayes}",
+            "interets_de_Retard1": "@{var=Interets_de_retard1}",
+            "interets_de_Retard2": "@{var=Interets_de_retard2}",
             "marge": "@{var=Marge}",
-            "marge_Commerciale": "@{var=Marge_Commerciale}",
+            "marge_Commerciale": "@{var=Marge_commerciale}",
             "maximum": "@{var=Maximum}",
             "minimum": "@{var=Minimum}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "mode_de_Remboursement": "@{var=Mode_de_remboursement}",
             "montant": "@{var=Montant}",
+            "month": "@{var=Month}",
+            "monthplus21": "@{var=MonthPlus21}",
             "nature_du_Credit": "@{var=Nature_du_credit}",
-            "nature_du_Pret": "@{var=Nature_du_Pret}"
+            "nature_du_Pret": "@{var=Nature_du_pret}",
+            "objet": "@{var=Objet}",
+            "payeur": "@{var=Identifiant}",
+            "pourcentage_d_Echeance": "@{var=Pourcentage_d_echeance}",
+            "reference_du_Client": "@{var=Reference_du_client}",
+            "remboursement_Anticipe": "@{var=Remboursement_anticipe}",
+            "taux": "@{var=Taux}",
+            "year": "@{var=Year}"
           },
-          "outputs": {}
+          "outputs": {
+            "numeroDossier_Retrieved": "NumeroDossier_Retrieved"
+          }
         }
       ]
     },
@@ -415,7 +432,8 @@ YearPlus10=@{date=year($Date10after)};",
           "type": "sab",
           "name": "Consultation_Date_Compatable1"
         }
-      ]
+      ],
+      "disabled": true
     },
     {
       "type": "section",
@@ -431,7 +449,8 @@ YearPlus10=@{date=year($Date10after)};",
           "inputs": {},
           "outputs": {}
         }
-      ]
+      ],
+      "disabled": true
     },
     {
       "type": "section",
@@ -461,7 +480,8 @@ YearPlus10=@{date=year($Date10after)};",
           "type": "sab",
           "name": "Consultation_Date_Compatable11"
         }
-      ]
+      ],
+      "disabled": true
     },
     {
       "type": "section",
@@ -477,7 +497,8 @@ YearPlus10=@{date=year($Date10after)};",
           "inputs": {},
           "outputs": {}
         }
-      ]
+      ],
+      "disabled": true
     },
     {
       "type": "section",
@@ -493,7 +514,8 @@ YearPlus10=@{date=year($Date10after)};",
           "inputs": {},
           "outputs": {}
         }
-      ]
+      ],
+      "disabled": true
     },
     {
       "type": "section",
@@ -509,7 +531,8 @@ YearPlus10=@{date=year($Date10after)};",
           "inputs": {},
           "outputs": {}
         }
-      ]
+      ],
+      "disabled": true
     },
     {
       "type": "section",
@@ -525,7 +548,8 @@ YearPlus10=@{date=year($Date10after)};",
           "inputs": {},
           "outputs": {}
         }
-      ]
+      ],
+      "disabled": true
     }
   ]
 }
