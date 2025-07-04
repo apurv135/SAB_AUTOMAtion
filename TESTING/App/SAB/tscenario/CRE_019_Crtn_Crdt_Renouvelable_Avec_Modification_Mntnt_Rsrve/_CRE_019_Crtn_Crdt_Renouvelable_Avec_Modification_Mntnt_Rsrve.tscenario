@@ -331,7 +331,6 @@ Comptes=Comptes;",
           "scenario": "Nature_du_credit=REV;
 Montant=50000;
 Objet=DIVERS;
-Emprunteurs=0009461;
 Reference_du_client=CREDITRENOUVELABLE;
 Nature_du_pret=REV;
 Remboursement_anticipe=RA;
@@ -375,7 +374,7 @@ NumeroDossier_Retrieved=;",
             "day": "@{var=Day}",
             "dayplus21": "@{var=DayPlus21}",
             "devise": "@{var=Devise}",
-            "emprunteurs": "@{var=Emprunteurs}",
+            "emprunteurs": "@{var=Identifiant}",
             "gestion_Impayes": "@{var=Gestion_impayes}",
             "interets_de_Retard1": "@{var=Interets_de_retard1}",
             "interets_de_Retard2": "@{var=Interets_de_retard2}",
@@ -384,7 +383,6 @@ NumeroDossier_Retrieved=;",
             "maximum": "@{var=Maximum}",
             "minimum": "@{var=Minimum}",
             "mode_de_Reglement": "@{var=Mode_de_reglement}",
-            "mode_de_Remboursement": "@{var=Mode_de_remboursement}",
             "montant": "@{var=Montant}",
             "month": "@{var=Month}",
             "monthplus21": "@{var=MonthPlus21}",
@@ -406,18 +404,18 @@ NumeroDossier_Retrieved=;",
     },
     {
       "type": "section",
-      "name": "Update system to 10 days after current date",
-      "description": "This sub scenario will update the date of the env to the system date+10 days ",
+      "name": "Update system to 25 days after current date",
+      "description": "This sub scenario will update the date of the env to the system date+25 days ",
       "groupingSteps": [
         {
           "type": "tsetup",
           "scenario": "--Input Variables
 EmptyVar=;
 NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date10after = @{date=after($NewDate, 25)};
-DayPlus10=@{date=day($Date10after)};
-MonthPlus10=@{date=month($Date10after)};
-YearPlus10=@{date=year($Date10after)};",
+Date25after = @{date=after($NewDate, 25)};
+DayPlus25=@{date=day($Date25after)};
+MonthPlus25=@{date=month($Date25after)};
+YearPlus25=@{date=year($Date25after)};",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -432,8 +430,7 @@ YearPlus10=@{date=year($Date10after)};",
           "type": "sab",
           "name": "Consultation_Date_Compatable1"
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
@@ -446,26 +443,27 @@ YearPlus10=@{date=year($Date10after)};",
           "stepName": "New",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "dossier_de_Credit": "@{var=NumeroDossier_Retrieved}"
+          },
           "outputs": {}
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
-      "name": "Update system to 10 days after current date",
-      "description": "This sub scenario will update the date of the env to the system date+10 days ",
+      "name": "Update system to 40 days after current date",
+      "description": "This sub scenario will update the date of the env to the system date+40 days ",
       "groupingSteps": [
         {
           "type": "tsetup",
           "scenario": "--Input Variables
 EmptyVar=;
 NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date10after = @{date=after($NewDate, 25)};
-DayPlus10=@{date=day($Date10after)};
-MonthPlus10=@{date=month($Date10after)};
-YearPlus10=@{date=year($Date10after)};",
+Date40after = @{date=after($NewDate, 40)};
+DayPlus40=@{date=day($Date40after)};
+MonthPlus40=@{date=month($Date40after)};
+YearPlus40=@{date=year($Date40after)};",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -480,8 +478,7 @@ YearPlus10=@{date=year($Date10after)};",
           "type": "sab",
           "name": "Consultation_Date_Compatable11"
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
@@ -489,16 +486,31 @@ YearPlus10=@{date=year($Date10after)};",
       "description": "",
       "groupingSteps": [
         {
+          "type": "tsetup",
+          "scenario": "Nouvelle_reserve=70000;
+Day=31;
+Month=05;
+Year=2026;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
           "type": "subscenario",
           "name": "CRE_Sub_Enreg_Du_Montant_De_Reserve",
           "stepName": "New",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "day": "@{var=Day}",
+            "month": "@{var=Month}",
+            "nouvelle_Reserve": "@{var=Nouvelle_reserve}",
+            "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}",
+            "year": "@{var=Year}"
+          },
           "outputs": {}
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
@@ -511,11 +523,12 @@ YearPlus10=@{date=year($Date10after)};",
           "stepName": "New",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}"
+          },
           "outputs": {}
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
@@ -523,16 +536,27 @@ YearPlus10=@{date=year($Date10after)};",
       "description": "",
       "groupingSteps": [
         {
+          "type": "tsetup",
+          "scenario": "Etat=007;
+",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
           "type": "subscenario",
           "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
           "stepName": "New",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "capital_Initial": "@{var=Nouvelle_reserve}",
+            "etat": "@{var=}",
+            "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}"
+          },
           "outputs": {}
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
@@ -548,8 +572,7 @@ YearPlus10=@{date=year($Date10after)};",
           "inputs": {},
           "outputs": {}
         }
-      ],
-      "disabled": true
+      ]
     }
   ]
 }
