@@ -273,40 +273,259 @@ Check_Num_Titulaires=@{var=Identifiant};
               }
             }
           ]
+        },
+        {
+          "type": "section",
+          "name": "Consultation Clients Comptes CAV",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+Comptes=Comptes;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": "Define the input values for Consultation Clients"
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Clients_Comptes",
+              "stepName": "Consultation of CAV type Client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "User consult data for CAV Client",
+              "inputs": {
+                "check_agence": "@{var=Agence}",
+                "check_classec": "@{var=Classec}",
+                "check_codecpt": "@{var=Codecpt}",
+                "check_codfonct": "@{var=Codfonct}",
+                "check_cptmultiple": "@{var=CptMultiple}",
+                "check_cptprincp": "@{var=Compte_Principal}",
+                "check_devise": "@{var=Devise}",
+                "check_interditbanc": "@{var=InterditBanc}",
+                "check_lorinos": "@{var=Lorinos}",
+                "check_num_cli": "@{var=Num_Cli}",
+                "check_numcpt": "@{var=Numcpt}",
+                "check_plan": "@{var=Plan}",
+                "check_respcpt": "@{var=Respcpt}",
+                "check_rubrique": "@{var=Rubrique}",
+                "check_succession": "@{var=Succession}",
+                "compte": "@{var=Numcpt}",
+                "comptes": "@{var=Comptes}",
+                "emptyVar": "@{var=EmptyVar}",
+                "plan": "@{var=Plan}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
     {
-      "type": "tsetup",
-      "scenario": "NumeroDossier_Retrieved=;",
-      "campaign": "",
-      "name": "Define the input variables",
-      "file": ""
+      "type": "section",
+      "name": "Create the entry for Credit ",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": " Avis_d_echeance=Non;
+ Code_formule=REVOLV;
+ Code_taux=EURB1M;
+ Code_autorisation=OUV;
+ Code_selection_echelle=MEN;
+ Emprunteurs=0009461;
+ Garanties=GARBAN;
+ Gestion_impayes=IMPCRE;
+ Garant=0009461;
+ Interets_de_retard1=INTSPL;
+ Interets_de_retard2=TILMAJ;
+ Marge=1;
+ Marge_commerciale=1.5;
+ Maximum=15;
+ Minimum=1;
+ Mode_de_reglement=CHQ;
+ Mode_de_remboursement=Constant;
+ Montant=50000;
+ Nature_du_credit=REV;
+ Nature_du_pret=REV;
+ NumeroDossier_Retrieved=0004271;
+ Objet=DIVERS;
+ Payeur=0009461;
+ Periodicite=Annuelle;
+ Pourcentage_d_echeance=100;
+ Reference_du_client=CREDIT RENOUVELABLE;
+ Remboursement_anticipe=RA;
+ Report=Jour ouvré suivant;
+ Taux=3;
+ Taux2=3;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Saisie_De_Dossier_De_Credit",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "code_Taux": "@{var=Code_Taux}",
+            "code_autorisation": "@{var=Code_autorisation}",
+            "devise": "@{var=Devise}",
+            "emprunteurs": "@{var=Emprunteurs}",
+            "garant": "@{var=Garant}",
+            "garanties": "@{var=Granties}",
+            "marge": "@{var=Marge}",
+            "marge_Commerciale": "@{var=Marge_Commerciale}",
+            "maximum": "@{var=Maximum}",
+            "minimum": "@{var=Minimum}",
+            "montant": "@{var=Montant}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "nature_du_Pret": "@{var=Nature_du_Pret}"
+          },
+          "outputs": {}
+        }
+      ]
     },
     {
-      "type": "subscenario",
-      "name": "CRE_Sub_Saisie_De_Dossier_De_Credit",
-      "stepName": "New",
-      "application": "SAB",
-      "technicalGroup": "SAB",
-      "inputs": {
-        "day": "@{var=Day}"
-      },
-      "outputs": {
-        "numeroDossier_Retrieved": "NumeroDossier_Retrieved"
-      }
+      "type": "section",
+      "name": "Update system to 10 days after current date",
+      "description": "This sub scenario will update the date of the env to the system date+10 days ",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+EmptyVar=;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date10after = @{date=after($NewDate, 25)};
+DayPlus10=@{date=day($Date10after)};
+MonthPlus10=@{date=month($Date10after)};
+YearPlus10=@{date=year($Date10after)};",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Consultation date comptable",
+          "name": "ConsultationDateCompatable"
+        },
+        {
+          "type": "sab",
+          "name": "Consultation_Date_Compatable1"
+        }
+      ]
     },
     {
-      "type": "subscenario",
-      "name": "CRE_Sub_Enreg_Du_Montant_De_Reserve",
-      "stepName": "New",
-      "application": "SAB",
-      "technicalGroup": "SAB",
-      "inputs": {
-        "": "@{var=}",
-        "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}"
-      },
-      "outputs": {}
+      "type": "section",
+      "name": "Traitement des échéances/dossier",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Update system to 10 days after current date",
+      "description": "This sub scenario will update the date of the env to the system date+10 days ",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+EmptyVar=;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date10after = @{date=after($NewDate, 25)};
+DayPlus10=@{date=day($Date10after)};
+MonthPlus10=@{date=month($Date10after)};
+YearPlus10=@{date=year($Date10after)};",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Consultation date comptable",
+          "name": "ConsultationDateCompatable"
+        },
+        {
+          "type": "sab",
+          "name": "Consultation_Date_Compatable11"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Enreg. du montant de réserve",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Enreg_Du_Montant_De_Reserve",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Validation modif. montant réserve",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Validation_Modif_Montant_Reserve",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Historique événements d'un prêt",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation position minute",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "AGE_Sub_Consultation_Position_Minute",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
     }
   ]
 }
