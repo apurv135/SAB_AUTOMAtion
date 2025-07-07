@@ -484,6 +484,11 @@ NumeroDossier_Retrieved=;",
           "scenario": "--Input Variables
 NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
 Date25after = @{date=after($NewDate, 25)};
+DayPlus25=@{date=day($Date25after)};
+MonthPlus25=@{date=month($Date25after)};
+YearPlus25=@{date=year($Date25after)};
+AccoutingDate=@{var=DayPlus25}/@{var=MonthPlus25}/@{var=YearPlus25};
+
 ",
           "campaign": "",
           "name": "Define the input values",
@@ -497,7 +502,7 @@ Date25after = @{date=after($NewDate, 25)};
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario is used to update current sate to +25 days",
           "inputs": {
-            "accountingDate": "@{var=Date25after}"
+            "accountingDate": "@{var=AccoutingDate}"
           },
           "outputs": {}
         }
@@ -531,7 +536,11 @@ Date25after = @{date=after($NewDate, 25)};
           "scenario": "--Input Variables
 
 NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date40after = @{date=after($NewDate, 40)};",
+Date40after = @{date=after($NewDate, 40)};
+DayPlus40=@{date=day($Date40after)};
+MonthPlus40=@{date=month($Date40after)};
+YearPlus40=@{date=year($Date40after)};
+AccoutingDate=@{var=DayPlus40}/@{var=MonthPlus40}/@{var=YearPlus40};",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -544,7 +553,7 @@ Date40after = @{date=after($NewDate, 40)};",
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario is used to update current sate to +40 days",
           "inputs": {
-            "accountingDate": "@{var=Date40after}"
+            "accountingDate": "@{var=AccoutingDate}"
           },
           "outputs": {}
         }
@@ -610,6 +619,11 @@ Year=2026;",
         {
           "type": "tsetup",
           "scenario": "Etat=007;
+Montant_reserve=70.000,00;
+Montant_disponible=70.000,00;
+Capital_restant=0,00;
+CompteTechnique_Retrieved=;
+
 ",
           "campaign": "",
           "name": "Define the input variables",
@@ -624,11 +638,18 @@ Year=2026;",
           "parentDescription": "This subscenario is used to retrieve loan event history.",
           "inputs": {
             "capital_Initial": "@{var=Nouvelle_reserve}",
-            "etat": "@{var=}",
+            "capital_Restant": "@{var=Capital_restant}",
+            "etat": "@{var=Etat}",
+            "montant_Disponible": "@{var=Montant_disponible}",
+            "montant_Reserve": "@{var=Montant_reserve}",
             "nature_du_Credit": "@{var=Nature_du_credit}",
-            "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}"
+            "nature_du_Pret": "@{var=Nature_du_pret}",
+            "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}",
+            "objet_du_Pret": "@{var=Objet}"
           },
-          "outputs": {}
+          "outputs": {
+            "compteTechnique_Retrieved": "CompteTechnique_Retrieved"
+          }
         }
       ]
     },
@@ -638,13 +659,23 @@ Year=2026;",
       "description": "",
       "groupingSteps": [
         {
+          "type": "tsetup",
+          "scenario": "Tirage_autorise=70.000,000;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
           "type": "subscenario",
           "name": "AGE_Sub_Consultation_Position_Minute",
           "stepName": "Consultation_Position_Minute",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
-            "numCpt": "@{var=Numcpt}"
+            "devise": "@{var=Devise}",
+            "identifiant": "@{var=Identifiant}",
+            "numCpt": "@{var=CompteTechnique_Retrieved}",
+            "tirage_auto": "@{var=Tirage_autorise}"
           },
           "outputs": {}
         }
