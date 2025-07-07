@@ -1,0 +1,563 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Scenario 020: Creation_Credit_Renouvelable_Jusqua_Cloture_Dossier (Creation of Revolving Credit Until File Closure)",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation
+4. Consultation Client",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Client Creation",
+          "description": "Client Creation of MR type",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+Civilte=MR;
+Nature_Des_Relation=TIERS CLIENT;
+
+Agence=0001;
+Responsable_Commercial=D01;
+Date_dentree_en_relation=@{var=CurrentDate};
+Motif_dentree_en_relation=SPONTANEE;
+
+Nom_de_famille=MICHEL;
+Prenom=DUPON;
+
+Raison_social=@{var=EmptyVar};
+Suite_De_La_Raison_Social=@{var=EmptyVar};
+SIREN=@{var=EmptyVar};
+Sigle_Usuel=@{var=EmptyVar};
+Code_APE=@{var=EmptyVar};
+Code_juridique=@{var=EmptyVar};
+Numero_et_nom_de_la_voie=1233 lavoizine;
+Code_postal=01001;
+Localite= L'ABERGEMENT-CLEMENCIAT;
+Numero_de_registre=@{var=EmptyVar};
+Nom_de_registre=@{var=EmptyVar};
+Langue_de_communication=@{var=EmptyVar};
+
+
+Pays_de_Residence=FR;
+Qualite_de_tiers=PAR;
+Pay_de_naissance=FR;
+Commune_de_naissance=LANFAINS;
+Portable=@{var=EmptyVar};
+Cotation_interne=@{var=EmptyVar};
+
+
+Categorie_De_Tiers=@{var=EmptyVar};
+Capital_Social_Entite=@{var=EmptyVar};
+Devise_Entite=@{var=EmptyVar};
+Identifiant_Dirigeant=@{var=EmptyVar};
+
+Commune_de_naissance=LANFAINS;
+
+
+
+--Telephone
+Indicatif_pays=@{var=EmptyVar};
+Coordonnee=@{var=EmptyVar};
+OptIn=@{var=EmptyVar};
+
+Pays_de_residence=@{var=EmptyVar};
+Cotation_interne=@{var=EmptyVar};
+
+Centre_interet=1;
+Profession=004;
+
+Categorie_de_tiers=@{var=EmptyVar};
+Capital_Social_Entite=@{var=EmptyVar};
+Devise_Entite=@{var=EmptyVar};
+Identifiant_Dirigeant=@{var=EmptyVar};
+
+--Output Variable
+Numero_EtNom_De_La_Voie=;
+Identifiant=;
+NumVoie=;
+CodePostal=;
+CodeProfession=;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Entree_A_Relation_Complete",
+              "stepName": "Creation of MR type of client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create MR type of client.",
+              "inputs": {
+                "agence": "@{var=Agence}",
+                "capitalsocialEntite": "@{var=Capital_Social_Entite}",
+                "centre_interet": "@{var=Centre_interet}",
+                "civilte": "@{var=Civilte}",
+                "codeAPE": "@{var=Code_APE}",
+                "codeJuridique": "@{var=Code_juridique}",
+                "codePostal": "@{var=Code_postal}",
+                "commune_de_naissance": "@{var=Commune_de_naissance}",
+                "cotationInterne": "@{var=Cotation_interne}",
+                "date_dentree_en_relation": "@{var=Date_dentree_en_relation}",
+                "deviseEntite": "@{var=Devise_Entite}",
+                "identifiantDirigeant": "@{var=Identifiant_Dirigeant}",
+                "languedeCommunication": "@{var=Langue_de_communication}",
+                "localite": "@{var=Localite}",
+                "motifdentreeenRelation": "@{var=Motif_dentree_en_relation}",
+                "naturedesRelation": "@{var=Nature_Des_Relation}",
+                "nomDeFamille": "@{var=Nom_de_famille}",
+                "nomDeRegistre": "@{var=Nom_de_registre}",
+                "nsecurite_Social": "@{var=Centre_interet}",
+                "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
+                "numerodeRegistre": "@{var=Nom_de_registre}",
+                "paydeNaissance": "@{var=Pay_de_naissance}",
+                "paysResidence": "@{var=Pays_de_Residence}",
+                "prenom": "@{var=Prenom}",
+                "profession": "@{var=Profession}",
+                "qualiteTiers": "@{var=Qualite_de_tiers}",
+                "raisonSocial": "@{var=Raison_social}",
+                "responsableCommercial": "@{var=Responsable_Commercial}",
+                "sigleUsuel": "@{var=Sigle_Usuel}",
+                "siren": "@{var=SIREN}",
+                "suiteRaisonSocial": "@{var=Suite_De_La_Raison_Social}",
+                "typeIdentifiant": "@{var=EmptyVar}"
+              },
+              "outputs": {
+                "identifiant": "Identifiant"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Account Creation",
+          "description": "Account Creation",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+Code_Compte=CAV;
+Compte_Principal=Oui;
+
+--Output Variables
+Plan=;
+Numcpt=;
+Titulaire=;
+Codecpt=;
+Rubrique=;
+Agence=;
+Abragence=;
+Devise=;
+Lorinos=;
+Classec=;
+Abrclasse=;
+Succession=;
+Codfonct=;
+CptMultiple=;
+Respcpt=;
+CptPrincp=;
+InterditBanc=;
+Num_Cli=;
+
+--Check Variables
+Check_Compte_Plan=001;
+Check_Rubrique=251190;
+Check_Num_Titulaires=@{var=Identifiant};
+",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Creation_Clients_Comptes",
+              "stepName": "Creation of CAV type Client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario aims to update values on screen for Creation_Clients_Comptes screen flow to create a new account.",
+              "inputs": {
+                "check_compte_plan": "@{var=Check_Compte_Plan}",
+                "check_num_titulaires": "@{var=Check_Num_Titulaires}",
+                "check_rubrique": "@{var=Check_Rubrique}",
+                "client": "@{var=Identifiant}",
+                "code_compte": "@{var=Code_Compte}",
+                "compte_principal": "@{var=Compte_Principal}",
+                "day": "@{var=Day}",
+                "empty_var": "@{var=EmptyVar}",
+                "month": "@{var=Month}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {
+                "rubrique": "Rubrique",
+                "agence": "Agence",
+                "classec": "Classec",
+                "codfonct": "Codfonct",
+                "interditbanc": "InterditBanc",
+                "titulaire": "Titulaire",
+                "codecpt": "Codecpt",
+                "abragence": "Abragence",
+                "devise": "Devise",
+                "abrclasse": "Abrclasse",
+                "num_cli": "Num_Cli",
+                "cptmultiple": "CptMultiple",
+                "plan": "Plan",
+                "cptprincp": "CptPrincp",
+                "lorinos": "Lorinos",
+                "respcpt": "Respcpt",
+                "numcpt": "Numcpt",
+                "succession": "Succession"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Consultation Clients Comptes CAV",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+Comptes=Comptes;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": "Define the input values for Consultation Clients"
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Clients_Comptes",
+              "stepName": "Consultation of CAV type Client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "User consult data for CAV Client",
+              "inputs": {
+                "check_agence": "@{var=Agence}",
+                "check_classec": "@{var=Classec}",
+                "check_codecpt": "@{var=Codecpt}",
+                "check_codfonct": "@{var=Codfonct}",
+                "check_cptmultiple": "@{var=CptMultiple}",
+                "check_cptprincp": "@{var=Compte_Principal}",
+                "check_devise": "@{var=Devise}",
+                "check_interditbanc": "@{var=InterditBanc}",
+                "check_lorinos": "@{var=Lorinos}",
+                "check_num_cli": "@{var=Num_Cli}",
+                "check_numcpt": "@{var=Numcpt}",
+                "check_plan": "@{var=Plan}",
+                "check_respcpt": "@{var=Respcpt}",
+                "check_rubrique": "@{var=Rubrique}",
+                "check_succession": "@{var=Succession}",
+                "compte": "@{var=Numcpt}",
+                "comptes": "@{var=Comptes}",
+                "emptyVar": "@{var=EmptyVar}",
+                "plan": "@{var=Plan}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Create the entry for Credit ",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Nature_du_credit=REV;
+Montant=50000;
+Objet=DIVERS;
+Reference_du_client=CREDITRENOUVELABLE;
+Nature_du_pret=REV;
+Remboursement_anticipe=RA;
+Gestion_impayes=IMPCRE;
+Avis_d_echeance=Non;
+Code_formule=REVOLV;
+Code_selection_echelle=MEN;
+Taux=3;
+Marge_commerciale=1.5;
+Marge=1;
+Minimum=1;
+Maximum=15;
+Mode_de_reglement=CHQ;
+Pourcentage_d_echeance=100;
+Interets_de_retard1=TILMAJ;
+Interets_de_retard2=INTSPL;
+Assurances=N;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date21after = @{date=after($NewDate, 21)};
+DayPlus21=@{date=day($Date21after)};
+MonthPlus21=@{date=month($Date21after)};
+YearPlus21=@{date=year($Date21after)};
+
+NumeroDossier_Retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Saisie_De_Dossier_De_Credit",
+          "stepName": "Saisie_De_Dossier_De_Credit",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to create the entry for the Credit file of REV type.",
+          "inputs": {
+            "assurances": "@{var=Assurances}",
+            "avis_d_Echeance": "@{var=Avis_d_echeance}",
+            "code_Formule": "@{var=Code_formule}",
+            "code_selection_Echelle": "@{var=Code_selection_echelle}",
+            "day": "@{var=Day}",
+            "dayplus21": "@{var=DayPlus21}",
+            "devise": "@{var=Devise}",
+            "emprunteurs": "@{var=Identifiant}",
+            "gestion_Impayes": "@{var=Gestion_impayes}",
+            "interets_de_Retard1": "@{var=Interets_de_retard1}",
+            "interets_de_Retard2": "@{var=Interets_de_retard2}",
+            "marge": "@{var=Marge}",
+            "marge_Commerciale": "@{var=Marge_commerciale}",
+            "maximum": "@{var=Maximum}",
+            "minimum": "@{var=Minimum}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "montant": "@{var=Montant}",
+            "month": "@{var=Month}",
+            "monthplus21": "@{var=MonthPlus21}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "nature_du_Pret": "@{var=Nature_du_pret}",
+            "objet": "@{var=Objet}",
+            "payeur": "@{var=Identifiant}",
+            "pourcentage_d_Echeance": "@{var=Pourcentage_d_echeance}",
+            "reference_du_Client": "@{var=Reference_du_client}",
+            "remboursement_Anticipe": "@{var=Remboursement_anticipe}",
+            "taux": "@{var=Taux}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {
+            "numeroDossier_Retrieved": "NumeroDossier_Retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Update system to 25 days after current date",
+      "description": "This section will update the date of the env to the system date+25 days ",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date25after = @{date=after($NewDate, 25)};
+DayPlus25=@{date=day($Date25after)};
+MonthPlus25=@{date=month($Date25after)};
+YearPlus25=@{date=year($Date25after)};
+AccoutingDate=@{var=DayPlus25}/@{var=MonthPlus25}/@{var=YearPlus25};
+
+",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Date_Comptable_Modification",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to update current sate to +25 days",
+          "inputs": {
+            "accountingDate": "@{var=AccoutingDate}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Traitement des échéances/dossier",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
+          "stepName": "Traitement_Des_Echeances_Dossier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "dossier_de_Credit": "@{var=NumeroDossier_Retrieved}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Update system to 40 days after current date",
+      "description": "This section will update the date of the env to the system date+40 days ",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date40after = @{date=after($NewDate, 40)};
+DayPlus40=@{date=day($Date40after)};
+MonthPlus40=@{date=month($Date40after)};
+YearPlus40=@{date=year($Date40after)};
+AccoutingDate=@{var=DayPlus40}/@{var=MonthPlus40}/@{var=YearPlus40};",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Date_Comptable_Modification",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to update current sate to +40 days",
+          "inputs": {
+            "accountingDate": "@{var=AccoutingDate}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Close the file",
+      "description": "Close the file",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Calcul_derniere_echelle=Non;
+Cloture_du_compte_technique=Oui;
+Motif_cloture=CLIENT;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Cloture_Dossier_Revolving_Ouverture",
+          "stepName": "Cloture_Dossier_Revolving_Ouverture",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to close the file of Revolving type credit with closure reason",
+          "inputs": {
+            "calcul_derniere_Echelle": "@{var=Calcul_derniere_echelle}",
+            "cloture_du_compte_Technique": "@{var=Cloture_du_compte_technique}",
+            "day40": "@{var=DayPlus40}",
+            "month40": "@{var=MonthPlus40}",
+            "motif_Cloture": "@{var=Motif_cloture}",
+            "numero_de_dossier": "@{var=NumeroDossier_Retrieved}",
+            "year40": "@{var=YearPlus40}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Historique événements d'un prêt",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Etat=008;
+Capital_restant=0,00;
+
+
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
+          "stepName": "Historique_Evenements_D_Un_Pret",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to retrieve loan event history.",
+          "inputs": {
+            "capital_Restant": "@{var=Capital_restant}",
+            "etat": "@{var=Etat}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "nature_du_Pret": "@{var=Nature_du_pret}",
+            "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}"
+          },
+          "outputs": {
+            "compteTechnique_Retrieved": "CompteTechnique_Retrieved"
+          }
+        }
+      ]
+    }
+  ]
+}
