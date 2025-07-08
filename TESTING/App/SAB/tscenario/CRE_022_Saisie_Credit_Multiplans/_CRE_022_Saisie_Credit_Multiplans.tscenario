@@ -1,0 +1,138 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Scenario CRE_022: Saisie_Credit_Multiplans (Multiplan Credit Seizure)",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation
+4. Consultation Client",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Create the entry for Credit ",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Nature_du_credit=REV;
+Montant=50000;
+Objet=DIVERS;
+Reference_du_client=CREDITRENOUVELABLE;
+Nature_du_pret=REV;
+Remboursement_anticipe=RA;
+Gestion_impayes=IMPCRE;
+Avis_d_echeance=Non;
+Code_formule=REVOLV;
+Code_selection_echelle=MEN;
+Taux=3;
+Marge_commerciale=1.5;
+Marge=1;
+Minimum=1;
+Maximum=15;
+Mode_de_reglement=CHQ;
+Pourcentage_d_echeance=100;
+Interets_de_retard1=TILMAJ;
+Interets_de_retard2=INTSPL;
+Assurances=N;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date21after = @{date=after($NewDate, 21)};
+DayPlus21=@{date=day($Date21after)};
+MonthPlus21=@{date=month($Date21after)};
+YearPlus21=@{date=year($Date21after)};
+
+NumeroDossier_Retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Saisie_De_Dossier_De_Credit",
+          "stepName": "Saisie_De_Dossier_De_Credit",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to create the entry for the Credit file of REV type.",
+          "inputs": {
+            "assurances": "@{var=Assurances}",
+            "avis_d_Echeance": "@{var=Avis_d_echeance}",
+            "code_Formule": "@{var=Code_formule}",
+            "code_selection_Echelle": "@{var=Code_selection_echelle}",
+            "day": "@{var=Day}",
+            "dayplus21": "@{var=DayPlus21}",
+            "devise": "@{var=Devise}",
+            "emprunteurs": "@{var=Identifiant}",
+            "gestion_Impayes": "@{var=Gestion_impayes}",
+            "interets_de_Retard1": "@{var=Interets_de_retard1}",
+            "interets_de_Retard2": "@{var=Interets_de_retard2}",
+            "marge": "@{var=Marge}",
+            "marge_Commerciale": "@{var=Marge_commerciale}",
+            "maximum": "@{var=Maximum}",
+            "minimum": "@{var=Minimum}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "montant": "@{var=Montant}",
+            "month": "@{var=Month}",
+            "monthplus21": "@{var=MonthPlus21}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "nature_du_Pret": "@{var=Nature_du_pret}",
+            "objet": "@{var=Objet}",
+            "payeur": "@{var=Identifiant}",
+            "pourcentage_d_Echeance": "@{var=Pourcentage_d_echeance}",
+            "reference_du_Client": "@{var=Reference_du_client}",
+            "remboursement_Anticipe": "@{var=Remboursement_anticipe}",
+            "taux": "@{var=Taux}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {
+            "numeroDossier_Retrieved": "NumeroDossier_Retrieved"
+          }
+        }
+      ]
+    }
+  ]
+}
