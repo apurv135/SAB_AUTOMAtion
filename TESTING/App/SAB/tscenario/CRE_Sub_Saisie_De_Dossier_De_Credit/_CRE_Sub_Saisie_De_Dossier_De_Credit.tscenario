@@ -12,16 +12,10 @@ We have four types of Credit:
 4. REV  CREDIT RENOUVELABLE",
   "versionNumber": 2,
   "parameters": [
-    "base_de_Calcul",
     "code_autorisation",
     "code_Taux",
     "compte",
     "day",
-    "dayplus100",
-    "dayplus120",
-    "dayplus40",
-    "dayplus7",
-    "dayplus70",
     "devise",
     "emprunteurs",
     "fixing",
@@ -29,29 +23,38 @@ We have four types of Credit:
     "interets_pre_Comptes",
     "marge",
     "marge_Commerciale",
-    "monthplus100",
-    "monthplus120",
-    "monthplus40",
-    "monthplus7",
-    "monthplus70",
     "maximum",
     "minimum",
     "montant",
-    "montant_des_Billets",
     "montant_du_Billet",
     "month",
     "nature_du_Credit",
-    "nature_du_Pret",
     "nombre_de_Billets",
-    "numeroDossier_Retrieved",
-    "yearplus120",
-    "yearplus100",
     "year",
-    "yearplus70",
     "objet",
     "periodicite",
     "reference_du_Client",
     "taux",
+    "base_de_Calcul",
+    "dayplus120",
+    "dayplus7",
+    "monthplus120",
+    "monthplus7",
+    "yearplus120",
+    "nature_du_Pret",
+    "montant1",
+    "montant2",
+    "montant3",
+    "day40",
+    "day70",
+    "day100",
+    "month40",
+    "month70",
+    "month100",
+    "year40",
+    "nombre_de_Supplement",
+    "year70",
+    "year100",
     "yearplus40",
     "avis_d_Echeance",
     "code_selection_Echelle",
@@ -137,6 +140,9 @@ We have four types of Credit:
     "simulation",
     "taux1",
     "objet_pret",
+    "yearplus35",
+    "next_year",
+    "yearplusX",
     "yearplus35"
   ],
   "results": [
@@ -163,14 +169,14 @@ We have four types of Credit:
               "type": "if",
               "name": "Commission is present",
               "description": "This condition is used in Sc. 01 and 09",
-              "condition": "'@{var=commission}' == true",
+              "condition": "'@{var=commission}' == 'Y'",
               "groupingSteps": [
                 {
                   "type": "if",
                   "name": "Apporteurs is present",
                   "description": "This condition is uded in Sc. 01 and 09
 9 dont have Assurances",
-                  "condition": "'@{var=apporteurs}'==true",
+                  "condition": "'@{var=apporteurs}'=='Y'",
                   "groupingSteps": [
                     {
                       "type": "sab",
@@ -199,7 +205,7 @@ We have four types of Credit:
               "type": "if",
               "name": "Commission is not present",
               "description": "This condition is used in Sc. 02, 03, 05, 06 and 07",
-              "condition": "'@{var=commission}' == false",
+              "condition": "'@{var=commission}' == 'N'",
               "groupingSteps": [
                 {
                   "type": "sab",
@@ -208,7 +214,7 @@ We have four types of Credit:
                 {
                   "type": "if",
                   "name": "Assurances is present",
-                  "condition": "'@{var=assurances}'==true",
+                  "condition": "'@{var=assurances}'=='Y'",
                   "groupingSteps": [
                     {
                       "type": "sab",
@@ -223,7 +229,7 @@ We have four types of Credit:
                 {
                   "type": "if",
                   "name": "Echeancier is present",
-                  "condition": "'@{var=echeancier}'==true",
+                  "condition": "'@{var=echeancier}'=='Y'",
                   "groupingSteps": [
                     {
                       "type": "sab",
@@ -241,7 +247,7 @@ We have four types of Credit:
               "type": "if",
               "name": "Simulation is present",
               "description": "This condition is used for Sc. 08",
-              "condition": "'@{var=simulation}'==true && '@{var=commission}'==''",
+              "condition": "'@{var=simulation}'=='Y' && '@{var=commission}'==''",
               "groupingSteps": [
                 {
                   "type": "sab",
