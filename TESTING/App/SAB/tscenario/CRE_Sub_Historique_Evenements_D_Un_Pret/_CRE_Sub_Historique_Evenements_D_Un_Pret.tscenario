@@ -14,7 +14,12 @@
     "capital_Restant",
     "montant_Disponible",
     "montant_Reserve",
-    "nature_du_Pret"
+    "nature_du_Pret",
+    "synthese_du_Pret",
+    "date_d_Evenent",
+    "montant_d_Amortissement",
+    "montant_d_Eheance",
+    "type_d_Evenent"
   ],
   "results": [
     "date_Echeance",
@@ -33,8 +38,26 @@
       "condition": "'@{var=nature_du_Credit}' == 'AMO'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Historique_Evenements_D_Un_Pret"
+          "type": "if",
+          "name": "Synthese du Pret is true",
+          "condition": "'@{var=synthese_du_Pret}' == 'Y'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Historique_Evenements_D_Un_Pret2"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Synthese du Pret is false",
+          "condition": "'@{var=synthese_du_Pret}' == 'N'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Historique_Evenements_D_Un_Pret21"
+            }
+          ]
         }
       ]
     },
