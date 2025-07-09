@@ -253,7 +253,7 @@ Mode_d_integration=Aucun intérêt;
           "type": "tsetup",
           "scenario": "Etat=007;
 CompteTechnique_Retrieved=;
-Nombre_d_echeances_echues=001;
+Nombre_d_echeances_echues=000;
 Capital_initial=30.000,00;
 
 ",
@@ -322,7 +322,7 @@ Capital_initial=30.000,00;
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
-            "dossier_de_Credit": "@{var=Numero_de_dossier}"
+            "dossier_de_Credit": "@{var=NumeroDossier_Retrieved}"
           },
           "outputs": {}
         }
@@ -375,7 +375,16 @@ Capital_initial=30.000,00;
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "Motif_de_modification=SUREND;
+Mode_de_remboursement=Constant;
+Nombre_de_periodes=6;
+Taux=5;
+Marge=3;
+Marge_commercial=1;
+Date15after = @{date=after($NewDate, 15)};
+DayPlus15=@{date=day($Date15after)};
+MonthPlus15=@{date=month($Date15after)};
+YearPlus15=@{date=year($Date15after)};",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
@@ -383,10 +392,28 @@ Capital_initial=30.000,00;
         {
           "type": "subscenario",
           "name": "CRE_Sub_Modification_De_Plan",
-          "stepName": "New",
+          "stepName": "Modification_De_Plan",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "day": "@{var=Day}",
+            "dayplusX": "@{var=DayPlus15}",
+            "interest_separes_du_capital": "@{var=Interets_separes_du_capital}",
+            "jours_reels": "@{var=EmptyVar}",
+            "marge": "@{var=Marge}",
+            "marge_commercial": "@{var=Marge_commercial}",
+            "mode_de_rembour": "@{var=Mode_de_remboursement}",
+            "month": "@{var=Month}",
+            "monthplusX": "@{var=MonthPlus15}",
+            "motif_de_modification": "@{var=Motif_de_modification}",
+            "nombre_de_periode": "@{var=Nombre_de_periodes}",
+            "numero_de_dossier": "@{var=NumeroDossier_Retrieved}",
+            "periodicite": "@{var=Periodicite}",
+            "taux": "@{var=Taux}",
+            "type_de_report": "@{var=Type_de_report}",
+            "year": "@{var=Year}",
+            "yearplusX": "@{var=YearPlus15}"
+          },
           "outputs": {}
         }
       ]
@@ -433,7 +460,7 @@ AccoutingDate=@{var=DayPlus15}/@{var=MonthPlus15}/@{var=YearPlus15};",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
-            "dossier_de_Credit": "@{var=Numero_de_dossier}"
+            "dossier_de_Credit": "@{var=NumeroDossier_Retrieved}"
           },
           "outputs": {}
         }
@@ -442,22 +469,50 @@ AccoutingDate=@{var=DayPlus15}/@{var=MonthPlus15}/@{var=YearPlus15};",
     {
       "type": "section",
       "name": "Consultation de Dossier",
-      "description": "File Consultation",
+      "description": "",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "CheckPlan=Y;
+Plan=002;",
           "campaign": "",
-          "name": "Define Input Variables",
+          "name": "Define the input variables",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "CRE_Sub_Consultation_De_Dossier",
-          "stepName": "Consultation de Dossier",
+          "stepName": "Consultation_De_Dossier",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "base_de_Calcul": "@{var=Base_de_calcul}",
+            "checkAssurances": "@{var=EmptyVar}",
+            "checkCommissions": "@{var=EmptyVar}",
+            "checkCoutsEtTEGInitiaux": "@{var=EmptyVar}",
+            "checkPlan": "@{var=CheckPlan}",
+            "checkPrets": "@{var=EmptyVar}",
+            "code_Autorisation": "@{var=Code_autorisation}",
+            "devise": "@{var=Devise}",
+            "differe_Total": "@{var=Differe_total}",
+            "differe_d_Amortissement": "@{var=Differe_amortissement}",
+            "dossier": "@{var=NumeroDossier_Retrieved}",
+            "emprunteurs": "@{var=Emprunteurs}",
+            "interets_separes_du_Capital": "@{var=Interets_separes_du_capital}",
+            "jours_Reels": "@{var=Jours_reels}",
+            "marge": "@{var=Marge}",
+            "marge_Commerciale": "@{var=Marge_commercial}",
+            "mode_de_Remboursement": "@{var=Mode_de_remboursement}",
+            "montant": "@{var=Montant}",
+            "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
+            "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}",
+            "objet": "@{var=Objet}",
+            "ou_code_Date": "@{var=EmptyVar}",
+            "periodicite": "@{var=Periodicite}",
+            "plan": "@{var=Plan}",
+            "taux": "@{var=Taux}",
+            "type_de_Report": "@{var=Type_de_report}"
+          },
           "outputs": {}
         }
       ]
