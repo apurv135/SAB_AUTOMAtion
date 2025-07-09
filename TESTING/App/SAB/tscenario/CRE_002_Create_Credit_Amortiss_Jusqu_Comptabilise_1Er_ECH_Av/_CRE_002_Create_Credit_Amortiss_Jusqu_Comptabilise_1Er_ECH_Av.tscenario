@@ -17,7 +17,11 @@
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "EmptyVar=;
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
@@ -28,8 +32,14 @@
           "stepName": "Consultation date comptable",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "Update env date to system date. ",
           "inputs": {},
-          "outputs": {}
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "formatted_date": "CurrentDate"
+          }
         }
       ]
     },
@@ -40,7 +50,102 @@
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "Nature_du_credit=AMO;
+Nature_du_pret=AUT;
+Commission=N;
+Apporteurs=N;
+Assurances=Y;
+Simulation=N;
+Echeancier=Y;
+
+Montant=15000;
+Devise=EUR;
+Objet=DIVERS;
+Emprunteurs=0000331;
+Code_portefeuille=COIAS1;
+Credit_achete=Oui;
+References_du_client=Dossier CREAMO;
+Code_autorisation=AMO;
+Garant=0000331;
+Garanties=GARBAN;
+Taux1=2;
+Dayplus547=31;
+Monthplus547=12;
+Yearplus547=@{var=Year};
+NextYear=select to_char(trunc(SYSDATE + interval '1' year,'YEAR'),'YYYY') from dual;
+Code_commission=COMREV;
+
+Jours_reel=Oui;
+Base_de_calcul=2;
+Provisionnee=Oui;
+Avis=Oui;
+Base_reversement=En trésorerie;
+Taux2=5;
+Base=11;
+Code_TVA=MAXZER;
+Payeur=0000045;
+Code_date=04;
+Delai_recouvrement=30;
+Delai_recouvrement_type=Jour(s) bancaire(s);
+Mode_de_reglement=CHQ;
+
+Objet_pret=AUTO;
+Remboursement_anticipe=RA;
+Gestio_impayes=IMPCRE;
+Avis_d_echeance=Oui;
+Code_multi_calendrier=CAL001;
+Jours_supplementaires=;
+
+Prix_d_achat=15000;
+
+Numero_de_dossier=;
+Mode_de_remboursement=Constant;
+Nombre_de_periodes=36;
+Periodicite=Mensuelle;
+Type_de_report=N;
+Interets_separes_du_capital=Non;
+Jours_reels=Oui;
+Differe_amortissement=Non;
+Differe_total=Non;
+Nombre_de_periodes_du_differe=;
+Taux3=3;
+Base_de_calcul=2;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date15after = @{date=after($NewDate, 15)};
+DayPlus15=@{date=day($Date15after)};
+MonthPlus15=@{date=month($Date15after)};
+YearPlus15=@{date=year($Date15after)};
+
+Payeur=0000331;
+Mode_de_reglement=CHQ;
+Pourcentage_d_echeance=100;
+Pourcentage_d_amortissement=;
+Pourcentage_d_interets=;
+
+NumCpt=010000331CA;
+
+Code_assurance=GEN02;
+
+Assure=0000045;
+Code_TVA2=TVA001;
+Montant_assure=;
+Pourcentage_assure=100;
+Montant_d_assurance=;
+Taux4=12;
+Base2=Capital Initial;
+
+Apporteur_principal=1;
+Apporteur=2;
+Correspondant=1;
+Canal=B2B;
+
+--Input Variables
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date35after = @{date=after($NewDate, 35)};
+DayPlus35=@{date=day($Date35after)};
+MonthPlus35=@{date=month($Date35after)};
+YearPlus35=@{date=year($Date35after)};
+",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
@@ -51,8 +156,84 @@
           "stepName": "Saisie de dossier de crédit",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
+          "inputs": {
+            "apporteur": "@{var=Apporteur}",
+            "apporteur_Principal": "@{var=Apporteur_principal}",
+            "apporteurs": "@{var=Apporteurs}",
+            "assurances": "@{var=Assurances}",
+            "assure": "@{var=Assure}",
+            "avis": "@{var=Avis}",
+            "avis_d_Echeance": "@{var=Avis_d_echeance}",
+            "base": "@{var=Base}",
+            "base2": "@{var=Base2}",
+            "base_Reversement": "@{var=Base_reversement}",
+            "base_de_Calcul": "@{var=Base_de_calcul}",
+            "canal": "@{var=Canal}",
+            "code_Assurance": "@{var=Code_assurance}",
+            "code_Commssion": "@{var=Code_commission}",
+            "code_Date": "@{var=Code_date}",
+            "code_Portefeuille": "@{var=Code_portefeuille}",
+            "code_TVA": "@{var=Code_TVA}",
+            "code_TVA2": "@{var=Code_TVA2}",
+            "code_autorisation": "@{var=Code_autorisation}",
+            "code_multi_Calendrier": "@{var=Code_multi_calendrier}",
+            "commission": "@{var=Commission}",
+            "correspondant": "@{var=Correspondant}",
+            "credit_Achete": "@{var=Credit_achete}",
+            "day": "@{var=Day}",
+            "dayplus35": "@{var=DayPlus35}",
+            "dayplus547": "@{var=Dayplus547}",
+            "dayplusX": "@{var=Date15after}",
+            "delai_Recouvrement": "@{var=Delai_recouvrement}",
+            "delai_recouvrement_Type": "@{var=Delai_recouvrement_type}",
+            "devise": "@{var=Devise}",
+            "differe_Amortissement": "@{var=Differe_amortissement}",
+            "differe_Total": "@{var=Differe_total}",
+            "echeancier": "@{var=Echeancier}",
+            "emprunteurs": "@{var=Emprunteurs}",
+            "garant": "@{var=Garant}",
+            "garanties": "@{var=Garanties}",
+            "gestion_Impayes": "@{var=Gestio_impayes}",
+            "interets_separes_du_Capital": "@{var=Interets_separes_du_capital}",
+            "jour_Supplementaires": "@{var=Jours_supplementaires}",
+            "jours_Reel": "@{var=Jours_reel}",
+            "jours_Reels": "@{var=Jours_reels}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "mode_de_Remboursement": "@{var=Mode_de_remboursement}",
+            "montant": "@{var=Montant}",
+            "month": "@{var=Month}",
+            "monthplus35": "@{var=MonthPlus35}",
+            "monthplus547": "@{var=Monthplus547}",
+            "monthplusX": "@{var=MonthPlus15}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "nature_du_Pret": "@{var=Nature_du_pret}",
+            "next_year": "@{var=NextYear}",
+            "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
+            "numCpt": "@{var=NumCpt}",
+            "objet": "@{var=Objet}",
+            "objet_pret": "@{var=Objet_pret}",
+            "payeur": "@{var=Payeur}",
+            "periodicite": "@{var=Periodicite}",
+            "pourcentage_Assure": "@{var=Pourcentage_assure}",
+            "pourcentage_d_Echeance": "@{var=Pourcentage_d_echeance}",
+            "prix_d_Achat": "@{var=Prix_d_achat}",
+            "provisionnee": "@{var=Provisionnee}",
+            "reference_du_Client": "@{var=References_du_client}",
+            "remboursement_Anticipe": "@{var=Remboursement_anticipe}",
+            "simulation": "@{var=Simulation}",
+            "taux1": "@{var=Taux1}",
+            "taux2": "@{var=Taux2}",
+            "taux3": "@{var=Taux3}",
+            "taux4": "@{var=Taux4}",
+            "type_de_Report": "@{var=Type_de_report}",
+            "year": "@{var=Year}",
+            "yearplus35": "@{var=YearPlus35}",
+            "yearplus547": "@{var=Yearplus547}",
+            "yearplusX": "@{var=YearPlus15}"
+          },
+          "outputs": {
+            "numeroDossier_Retrieved": "Numero_de_dossier"
+          }
         }
       ]
     },
@@ -63,7 +244,21 @@
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "Nature_du_credit=AMO;
+Nature_du_pret=AUT;
+
+Montant_MAD=15000;
+Beneficiaire=0000331;
+Mode_de_reglement=CHQ;
+Devise_de_reglement=EUR;
+Cours=;
+References_du_reglement=Reglement MAD;
+Avis=Oui;
+Demarrage_du_pret=Oui;
+
+Mode_d_integration=Aucun intérêt;
+
+",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
@@ -74,7 +269,23 @@
           "stepName": "Saisie des mises à disposition",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "avis": "@{var=Avis}",
+            "beneficiaire": "@{var=Beneficiaire}",
+            "cours": "@{var=Cours}",
+            "day": "@{var=Day}",
+            "demarrage_du_Pret": "@{var=Demarrage_du_pret}",
+            "devise_de_Reglement": "@{var=Devise_de_reglement}",
+            "mode_d_Integration": "@{var=Mode_d_integration}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "montant_MAD": "@{var=Montant_MAD}",
+            "month": "@{var=Month}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "nature_du_Pret": "@{var=Nature_du_pret}",
+            "numero_de_Dossier": "@{var=Numero_de_dossier}",
+            "references_du_Reglement": "@{var=References_du_reglement}",
+            "year": "@{var=Year}"
+          },
           "outputs": {}
         }
       ]
@@ -85,19 +296,15 @@
       "description": "",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "",
-          "campaign": "",
-          "name": "Define Input Variables",
-          "file": ""
-        },
-        {
           "type": "subscenario",
           "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
           "stepName": "Traitement des échéances/dossier",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "parentDescription": "",
+          "inputs": {
+            "dossier_de_Credit": "@{var=Numero_de_dossier}"
+          },
           "outputs": {}
         }
       ]
@@ -109,7 +316,13 @@
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "Nature_du_credit=AMO;
+
+Capital_initial=15.000,00;
+Nombre_d_echeances_echues=000;
+Etat=007;
+
+Date_echeance=;",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
@@ -120,8 +333,18 @@
           "stepName": "Historique événements d'un prêt",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
+          "inputs": {
+            "capital_Initial": "@{var=Capital_initial}",
+            "emprunteur": "@{var=Emprunteurs}",
+            "etat": "@{var=Etat}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
+            "numero_de_Dossier": "@{var=Numero_de_dossier}",
+            "objet_du_Pret": "@{var=Objet_pret}"
+          },
+          "outputs": {
+            "date_Echeance": "Date_echeance"
+          }
         }
       ]
     },
@@ -131,19 +354,14 @@
       "description": "",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "",
-          "campaign": "",
-          "name": "Define Input Variables",
-          "file": ""
-        },
-        {
           "type": "subscenario",
-          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
           "stepName": "Consultation date comptable",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "accountingDate": "@{var=Date_echeance}"
+          },
           "outputs": {}
         }
       ]
@@ -154,19 +372,14 @@
       "description": "",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "",
-          "campaign": "",
-          "name": "Define Input Variables",
-          "file": ""
-        },
-        {
           "type": "subscenario",
           "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
           "stepName": "Traitement des échéances/dossier",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "dossier_de_Credit": "@{var=Numero_de_dossier}"
+          },
           "outputs": {}
         }
       ]
@@ -178,7 +391,11 @@
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "Nature_du_credit=AMO;
+
+Capital_initial=15.000,00;
+Nombre_d_echeances_echues=001;
+Etat=007;",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
@@ -189,7 +406,15 @@
           "stepName": "Historique événements d'un prêt",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "capital_Initial": "@{var=Capital_initial}",
+            "emprunteur": "@{var=Emprunteurs}",
+            "etat": "@{var=Etat}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
+            "numero_de_Dossier": "@{var=Numero_de_dossier}",
+            "objet_du_Pret": "@{var=Objet_pret}"
+          },
           "outputs": {}
         }
       ]
@@ -201,7 +426,13 @@
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "Remboursement Total=
+Calcul d'intérêts
+Base de calcul
+Code gestion du remboursement anticipé
+Montant du remboursement anticipé
+Code motif du remboursement anticipé
+Date du remboursement",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
@@ -213,7 +444,9 @@
           "application": "SAB",
           "technicalGroup": "SAB",
           "parentDescription": "Early repayment",
-          "inputs": {},
+          "inputs": {
+            "dossier": "@{var=Numero_de_dossier}"
+          },
           "outputs": {}
         }
       ]
