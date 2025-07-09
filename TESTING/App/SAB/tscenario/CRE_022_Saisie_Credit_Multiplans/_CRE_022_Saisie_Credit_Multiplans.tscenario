@@ -181,6 +181,53 @@ NumeroDossier_Retrieved=;",
     },
     {
       "type": "section",
+      "name": "Saisie des mises à disposition",
+      "description": "Entry of Provisions",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Montant_MAD=30000;
+Beneficiaire=0000529;
+References_du_reglement=Reglement MAD;
+Avis=Oui;
+Demarrage_du_pret=Oui;
+
+Mode_d_integration=Aucun intérêt;
+
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Saisie_Des_Mises_A_Disposition",
+          "stepName": "Saisie des mises à disposition",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "avis": "@{var=Avis}",
+            "beneficiaire": "@{var=Beneficiaire}",
+            "cours": "@{var=EmptyVar}",
+            "day": "@{var=Day}",
+            "demarrage_du_Pret": "@{var=Demarrage_du_pret}",
+            "devise_de_Reglement": "@{var=Devise}",
+            "mode_d_Integration": "@{var=Mode_d_integration}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "montant_MAD": "@{var=Montant_MAD}",
+            "month": "@{var=Month}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "nature_du_Pret": "@{var=Nature_du_pret}",
+            "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}",
+            "references_du_Reglement": "@{var=References_du_reglement}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Traitement des échéances/dossier",
       "description": "",
       "groupingSteps": [
@@ -199,19 +246,52 @@ NumeroDossier_Retrieved=;",
     },
     {
       "type": "section",
-      "name": "Update system to 40 days after current date",
-      "description": "This sub scenario will update the date of the env to the system date+40 days ",
+      "name": "Historique événements d'un prêt",
+      "description": "",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "--Input Variables
+          "scenario": "Etat=007;
+CompteTechnique_Retrieved=;
+Nombre_d_echeances_echues=001;
+Capital_initial=30.000,00;
 
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date40after = @{date=after($NewDate, 40)};
-DayPlus40=@{date=day($Date40after)};
-MonthPlus40=@{date=month($Date40after)};
-YearPlus40=@{date=year($Date40after)};
-AccoutingDate=@{var=DayPlus40}/@{var=MonthPlus40}/@{var=YearPlus40};",
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
+          "stepName": "Historique_Evenements_D_Un_Pret",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to retrieve loan event history.",
+          "inputs": {
+            "capital_Initial": "@{var=Capital_initial}",
+            "emprunteur": "@{var=Emprunteurs}",
+            "etat": "@{var=Etat}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "nature_du_Pret": "@{var=Nature_du_pret}",
+            "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
+            "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}",
+            "objet_du_Pret": "@{var=Objet}"
+          },
+          "outputs": {
+            "compteTechnique_Retrieved": "CompteTechnique_Retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Update system to 6 days after current date",
+      "description": "This sub scenario will update the date of the env to the system date+6 days ",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "AccoutingDate=@{var=DayPlus6}/@{var=MonthPlus6}/@{var=Year};",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -232,16 +312,33 @@ AccoutingDate=@{var=DayPlus40}/@{var=MonthPlus40}/@{var=YearPlus40};",
     },
     {
       "type": "section",
+      "name": "Traitement des échéances/dossier",
+      "description": "Processing of deadlines/files",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
+          "stepName": "Traitement des échéances/dossier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "dossier_de_Credit": "@{var=Numero_de_dossier}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Historique événements d'un prêt",
       "description": "",
       "groupingSteps": [
         {
           "type": "tsetup",
           "scenario": "Etat=007;
-Montant_reserve=70.000,00;
-Montant_disponible=70.000,00;
-Capital_restant=0,00;
 CompteTechnique_Retrieved=;
+Nombre_d_echeances_echues=001;
+Capital_initial=30.000,00;
 
 ",
           "campaign": "",
@@ -256,19 +353,112 @@ CompteTechnique_Retrieved=;
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario is used to retrieve loan event history.",
           "inputs": {
-            "capital_Initial": "@{var=Nouvelle_reserve}",
-            "capital_Restant": "@{var=Capital_restant}",
+            "capital_Initial": "@{var=Capital_initial}",
+            "emprunteur": "@{var=Emprunteurs}",
             "etat": "@{var=Etat}",
-            "montant_Disponible": "@{var=Montant_disponible}",
-            "montant_Reserve": "@{var=Montant_reserve}",
             "nature_du_Credit": "@{var=Nature_du_credit}",
             "nature_du_Pret": "@{var=Nature_du_pret}",
+            "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
             "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}",
             "objet_du_Pret": "@{var=Objet}"
           },
           "outputs": {
             "compteTechnique_Retrieved": "CompteTechnique_Retrieved"
           }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Modification de Plan",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Modification_De_Plan",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Update system to 15 days after current date",
+      "description": "This sub scenario will update the date of the env to the system date+15 days ",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Date15after = @{date=after($NewDate, 15)};
+DayPlus15=@{date=day($Date15after)};
+MonthPlus15=@{date=month($Date15after)};
+YearPlus15=@{date=year($Date15after)};
+AccoutingDate=@{var=DayPlus15}/@{var=MonthPlus15}/@{var=YearPlus15};",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Date_Comptable_Modification",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to update current sate to +40 days",
+          "inputs": {
+            "accountingDate": "@{var=AccoutingDate}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Traitement des échéances/dossier",
+      "description": "Processing of deadlines/files",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
+          "stepName": "Traitement des échéances/dossier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "dossier_de_Credit": "@{var=Numero_de_dossier}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation de Dossier",
+      "description": "File Consultation",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Consultation_De_Dossier",
+          "stepName": "Consultation de Dossier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
         }
       ]
     }
