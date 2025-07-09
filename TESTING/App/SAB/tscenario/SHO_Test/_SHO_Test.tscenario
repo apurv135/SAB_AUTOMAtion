@@ -1,0 +1,145 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "tsoap",
+      "name": "Accounting_Date",
+      "connexionData": {
+        "channelSwitch": {
+          "channel": "SAB",
+          "profile": "officer",
+          "name": "",
+          "isActivated": true
+        },
+        "isChannelSwitch": true
+      },
+      "wsdl": {
+        "application": "sab",
+        "name": "DateComptableService"
+      },
+      "binding": {
+        "binding": "DateComptablePortTypeSoapBinding"
+      },
+      "action": {
+        "operation": "getAccountingDate"
+      }
+    },
+    {
+      "type": "tsetup",
+      "scenario": "Code lien = COL;",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU AGENCE -> MENU CLIENT -> MENU PARAMETRAGE CLIENTS -> Gestion des liens famil. & groupes",
+      "name": ""
+    },
+    {
+      "type": "tsql",
+      "name": "Current date ",
+      "description": "",
+      "script": "Current_Date=SELECT CONCAT('1', TO_CHAR(SYSDATE, 'YYMMDD')) AS TODAYDATE FROM DUAL;"
+    },
+    {
+      "type": "tsetup",
+      "scenario": "codeCompte=CAV;",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU AGENCE -> Création Clients - Comptes",
+      "name": ""
+    },
+    {
+      "type": "if",
+      "name": "CAV",
+      "condition": "'@{var=codeCompte}' == 'CAV'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "New"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "CAV",
+      "condition": "'@{var=codeCompte}' == 'DAV'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "New1"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Addition",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "A=5;
+B=7;
+
+
+F=@{number=random(00,99)};
+y=
+
+Result=;
+",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "ADDITION",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "T": "@{var=A}",
+            "Y": "@{var=B}"
+          },
+          "outputs": {
+            "C": "Result"
+          }
+        }
+      ]
+    },
+    {
+      "type": "tsql",
+      "name": "New",
+      "description": "",
+      "script": "total = select abc from def;
+"
+    },
+    {
+      "type": "tsql",
+      "name": "New",
+      "description": "",
+      "script": "assert '@{var=Result}' == '@{var=total}';"
+    },
+    {
+      "type": "tsql",
+      "name": "New",
+      "description": "",
+      "script": "assert '12' =='12'"
+    }
+  ]
+}
