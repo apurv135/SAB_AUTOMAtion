@@ -1,0 +1,454 @@
+<?xml version='1.0' encoding='UTF-8'?><wsdl:definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl" xmlns:tns="http://datecomptable.default.arrows.ws.ilf.sab2i.com/09.002.0005/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" targetNamespace="http://datecomptable.default.arrows.ws.ilf.sab2i.com/09.002.0005/">
+<wsdl:documentation>
+		Service : DateComptableService
+		Version : 12.2.0-std
+		Author : SAB2i
+		Description : DATE COMPTABLE
+	</wsdl:documentation>
+  <wsdl:types>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl" xmlns:tns="http://datecomptable.default.arrows.ws.ilf.sab2i.com/09.002.0005/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://datecomptable.default.arrows.ws.ilf.sab2i.com/09.002.0005/">
+		
+			<!-- SOAP Header : credentials -->
+			
+  <xsd:element name="credentials">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="user">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										SAB User
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:length value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="etab">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										SAB Etablissement
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:length value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- SOAP Header : session -->
+			
+  <xsd:element name="session">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="token">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Session token that may be passed in input to reference current user. Not equivalent as session ID. 
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="32"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- SOAP Header : range -->
+			
+  <xsd:element name="range">
+				
+    <xsd:simpleType>
+					
+      <xsd:annotation>
+						
+        <xsd:documentation xml:lang="en">
+							Number of records to return. Value 'all' means full list return (within accept range specified by service).
+						</xsd:documentation>
+					
+      </xsd:annotation>
+					
+      <xsd:restriction base="xsd:string">
+						
+        <xsd:pattern value="(\d*|all)"/>
+					
+      </xsd:restriction>
+				
+    </xsd:simpleType>
+			
+  </xsd:element>
+			
+			<!-- SOAP Header : accept -->
+			
+  <xsd:element name="accept">
+				
+    <xsd:complexType>
+					
+      <xsd:annotation>
+						
+        <xsd:documentation xml:lang="en">
+							Number max of occurrences for an entity in a collection (per call).
+						</xsd:documentation>
+					
+      </xsd:annotation>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="range">
+							
+          <xsd:complexType>
+								
+            <xsd:sequence>
+									
+              <xsd:element maxOccurs="1" minOccurs="1" name="entity">
+										
+                <xsd:simpleType>
+											
+                  <xsd:restriction base="xsd:string"/>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="1" name="max">
+										
+                <xsd:simpleType>
+											
+                  <xsd:restriction base="xsd:string"/>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+								
+            </xsd:sequence>	
+							
+          </xsd:complexType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			
+			<!-- SOAP Header : content -->
+			
+  <xsd:element name="content">
+				
+    <xsd:complexType>
+					
+      <xsd:annotation>
+						
+        <xsd:documentation xml:lang="en">
+							Actual number of records and maximum records returned by the operation. Maximum records may be 'unknown' for some performance and technical reasons.
+						</xsd:documentation>
+					
+      </xsd:annotation>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="range">
+							
+          <xsd:complexType>
+								
+            <xsd:sequence>
+									
+              <xsd:element maxOccurs="1" minOccurs="1" name="count">
+										
+                <xsd:simpleType>
+											
+                  <xsd:restriction base="xsd:int"/>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="1" name="total">
+										
+                <xsd:simpleType>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:pattern value="(unknown)(\|)(\d*)"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+								
+            </xsd:sequence>	
+							
+          </xsd:complexType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- SOAP Header : lang -->
+			
+  <xsd:element name="lang">
+				
+    <xsd:simpleType>
+					
+      <xsd:annotation>
+						
+        <xsd:documentation xml:lang="en">
+							Target language code specified as [lang ISO 639-1 (alpha2)]-[country ISO 3166-1 (alpha2)].
+						</xsd:documentation>
+					
+      </xsd:annotation>
+					
+      <xsd:restriction base="xsd:string">
+						
+        <xsd:pattern value="([a-z]{2}-[A-Z]{2})"/>
+					
+      </xsd:restriction>
+				
+    </xsd:simpleType>
+			
+  </xsd:element>
+			
+			<!-- SOAP Header : cursor -->
+			
+  <xsd:element name="cursor">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="next">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Next page token that may be passed in input to get next page data within range.
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string"/>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>						
+
+			<!-- MESSAGE PART : getAccountingDateRequest -->
+			
+  <xsd:element name="getAccountingDateRequest">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+					</xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- MESSAGE PART : getAccountingDateResponse -->
+			
+  <xsd:element name="getAccountingDateResponse">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="accountingDate">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Accounting Date
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:date">
+									
+              <xsd:pattern value="\d{4}-\d{2}-\d{2}"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="errors" nillable="false" type="tns:error"/>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+  <xsd:complexType name="error">
+		    	
+    <xsd:sequence>
+			      
+      <xsd:element maxOccurs="unbounded" minOccurs="0" name="error" type="tns:message"/>
+			    
+    </xsd:sequence>
+		    
+  </xsd:complexType>
+			
+  <xsd:complexType name="message">
+			    
+    <xsd:attribute name="code" type="xsd:string"/>
+			    
+    <xsd:attribute name="text" type="xsd:string"/>
+			    
+    <xsd:attribute name="relativeTo" type="xsd:string"/>
+			    
+    <xsd:attribute name="severity" type="xsd:string"/>
+			
+  </xsd:complexType>
+		
+</xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="getAccountingDateRequest">
+    <wsdl:part element="tns:getAccountingDateRequest" name="request">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="defaultSoapHeader">
+    <wsdl:part element="tns:credentials" name="credentials">
+    </wsdl:part>
+    <wsdl:part element="tns:session" name="session">
+    </wsdl:part>
+    <wsdl:part element="tns:lang" name="lang">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="listResponseSoapHeader">
+    <wsdl:part element="tns:credentials" name="credentials">
+    </wsdl:part>
+    <wsdl:part element="tns:session" name="session">
+    </wsdl:part>
+    <wsdl:part element="tns:lang" name="lang">
+    </wsdl:part>
+    <wsdl:part element="tns:accept" name="accept">
+    </wsdl:part>
+    <wsdl:part element="tns:content" name="content">
+    </wsdl:part>
+    <wsdl:part element="tns:cursor" name="cursor">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="listRequestSoapHeader">
+    <wsdl:part element="tns:credentials" name="credentials">
+    </wsdl:part>
+    <wsdl:part element="tns:session" name="session">
+    </wsdl:part>
+    <wsdl:part element="tns:lang" name="lang">
+    </wsdl:part>
+    <wsdl:part element="tns:range" name="range">
+    </wsdl:part>
+    <wsdl:part element="tns:cursor" name="cursor">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getAccountingDateResponse">
+    <wsdl:part element="tns:getAccountingDateResponse" name="response">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="DateComptablePortType">
+<wsdl:documentation>DATE COMPTABLE</wsdl:documentation>
+    <wsdl:operation name="getAccountingDate">
+<wsdl:documentation>Get commission</wsdl:documentation>
+      <wsdl:input message="tns:getAccountingDateRequest" wsaw:Action="urn:getAccountingDate">
+    </wsdl:input>
+      <wsdl:output message="tns:getAccountingDateResponse">
+    </wsdl:output>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="DateComptablePortTypeSoapBinding" type="tns:DateComptablePortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="getAccountingDate">
+<wsdl:documentation>Get commission</wsdl:documentation>
+      <soap:operation soapAction="urn:getAccountingDate" style="document"/>
+      <wsdl:input>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="lang" use="literal">
+        </soap:header>
+        <soap:body parts="request" use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:body parts="response" use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="DateComptablePortTypeService">
+<wsdl:documentation>DATE COMPTABLE</wsdl:documentation>
+    <wsdl:port binding="tns:DateComptablePortTypeSoapBinding" name="DateComptablePortTypePort">
+      <soap:address location="http://dlnxsabu20xat624.marc.fr.ssg:9086/arrows/services/DateComptable"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>
