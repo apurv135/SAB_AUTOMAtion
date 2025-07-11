@@ -356,6 +356,12 @@ Interets_de_retard1=TILMAJ;
 Interets_de_retard2=INTSPL;
 NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
 Date63after = @{date=after($NewDate, 63)};
+DayPlus63=@{date=day($Date63after)};
+MonthPlus63=@{date=month($Date63after)};
+YearPlus63=@{date=year($Date63after)};
+Assurances=Y;
+Taux2=12;
+Base=Capital Initial;
 
 NumeroDossier_Retrieved=;",
           "campaign": "",
@@ -371,11 +377,15 @@ NumeroDossier_Retrieved=;",
           "parentDescription": "This subsceanrio is used to create the entry for the Credit file of REV type.",
           "inputs": {
             "assurances": "@{var=Assurances}",
+            "assure": "@{var=Assure}",
             "avis_d_Echeance": "@{var=Avis_d_echeance}",
+            "base": "@{var=Base}",
+            "code_Assurance": "@{var=Code_assurance}",
             "code_Formule": "@{var=Code_formule}",
             "code_selection_Echelle": "@{var=Code_selection_echelle}",
             "day": "@{var=Day}",
             "dayplus21": "@{var=DayPlus21}",
+            "dayplus63": "@{var=DayPlus63}",
             "devise": "@{var=Devise}",
             "emprunteurs": "@{var=Identifiant}",
             "gestion_Impayes": "@{var=Gestion_impayes}",
@@ -389,15 +399,20 @@ NumeroDossier_Retrieved=;",
             "montant": "@{var=Montant}",
             "month": "@{var=Month}",
             "monthplus21": "@{var=MonthPlus21}",
+            "monthplus63": "@{var=MonthPlus63}",
             "nature_du_Credit": "@{var=Nature_du_credit}",
             "nature_du_Pret": "@{var=Nature_du_pret}",
+            "numCpt": "@{var=Numcpt}",
             "objet": "@{var=Objet}",
             "payeur": "@{var=Identifiant}",
+            "pourcentage_Assure": "@{var=Pourcentage_assure}",
             "pourcentage_d_Echeance": "@{var=Pourcentage_d_echeance}",
             "reference_du_Client": "@{var=Reference_du_client}",
             "remboursement_Anticipe": "@{var=Remboursement_anticipe}",
             "taux": "@{var=Taux}",
-            "year": "@{var=Year}"
+            "taux2": "@{var=Taux2}",
+            "year": "@{var=Year}",
+            "yearplus63": "@{var=YearPlus63}"
           },
           "outputs": {
             "numeroDossier_Retrieved": "NumeroDossier_Retrieved"
@@ -416,7 +431,10 @@ NumeroDossier_Retrieved=;",
 Destinataire=0001710;
 Mode_de_reglement=CHQ;
 NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Dateplus15=@{date=after($NewDate,15)};",
+Dateplus15=@{date=after($NewDate,15)};
+DayPlus15=@{date=day($Dateplus15)};
+MonthPlus15=@{date=month($Dateplus15)};
+YearPlus15=@{date=year($Dateplus15)};",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -428,11 +446,40 @@ Dateplus15=@{date=after($NewDate,15)};",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
-            "day15": "@{var=Dateplus15}",
+            "day15": "@{var=DayPlus15}",
             "destinataire": "@{var=Destinataire}",
             "mode_de_reglement": "@{var=Mode_de_reglement}",
             "montant_de_utilisation": "@{var=Montant_de_utilisation}",
-            "numero_de_dossier": "@{var=NumeroDossier_Retrieved}"
+            "month15": "@{var=MonthPlus15}",
+            "numero_de_dossier": "@{var=NumeroDossier_Retrieved}",
+            "year15": "@{var=YearPlus15}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Update system to 25 days after current date",
+      "description": "This section will update the date of the env to the system date+25 days ",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "AccoutingDate=@{var=DayPlus15}/@{var=MonthPlus15}/@{var=YearPlus15};
+",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Date_Comptable_Modification",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to update current sate to +25 days",
+          "inputs": {
+            "accountingDate": "@{var=AccoutingDate}"
           },
           "outputs": {}
         }
@@ -462,13 +509,31 @@ Dateplus15=@{date=after($NewDate,15)};",
       "description": "",
       "groupingSteps": [
         {
+          "type": "tsetup",
+          "scenario": "Remboursements=Y;
+Type_d_evenent=UTI;
+Montant_d_amortissement=20.000,00;
+Montant_d_eheance=20.000,00;
+Date_d_evenent=@{var=AccoutingDate};",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
           "type": "subscenario",
           "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
           "stepName": "Historique_Evenements_D_Un_Pret",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
-            "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}"
+            "date_d_Evenent": "@{var=Date_d_evenent}",
+            "montant_d_Amortissement": "@{var=Montant_d_amortissement}",
+            "montant_d_Eheance": "@{var=Montant_d_eheance}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}",
+            "remboursements": "@{var=Remboursements}",
+            "synthese_du_Pret": "@{var=EmptyVar}",
+            "type_d_Evenent": "@{var=Type_d_evenent}"
           },
           "outputs": {}
         }
