@@ -54,7 +54,7 @@ CurrentDate=;",
 Nature_du_pret=AUT;
 Commission=N;
 Apporteurs=N;
-Assurances=Y;
+Assurances=N;
 Simulation=N;
 Echeancier=N;
 Updation=N;
@@ -275,7 +275,7 @@ Date_echeance=;",
             "capital_Initial": "@{var=Capital_initial}",
             "emprunteur": "@{var=Emprunteurs}",
             "etat": "@{var=Etat}",
-            "nature_du_Credit": ",@{var=Nature_du_credit}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
             "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
             "numero_de_Dossier": "@{var=Numero_de_dossier}",
             "objet_du_Pret": "@{var=Objet_pret}",
@@ -352,7 +352,7 @@ Date_echeance=;",
             "capital_Initial": "@{var=Capital_initial}",
             "emprunteur": "@{var=Emprunteurs}",
             "etat": "@{var=Etat}",
-            "nature_du_Credit": ",@{var=Nature_du_credit}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
             "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
             "numero_de_Dossier": "@{var=Numero_de_dossier}",
             "objet_du_Pret": "@{var=Objet_pret}",
@@ -371,11 +371,11 @@ Date_echeance=;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "NewDate=@{date=convertfromto(@{var=Date_echeance},dd/MM/yyyy,output)};
-Date10after = @{date=after($NewDate, 10)};
-DayPlus10=@{date=day($Date10after)};
-MonthPlus10=@{date=month($Date10after)};
-YearPlus10=@{date=year($Date10after)};",
+          "scenario": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date24after = @{date=after($NewDate, 24)};
+DayPlus24=@{date=day($Date24after)};
+MonthPlus24=@{date=month($Date24after)};
+YearPlus24=@{date=year($Date24after)};",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
@@ -387,7 +387,7 @@ YearPlus10=@{date=year($Date10after)};",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
-            "accountingDate": "@{var=DayPlus10}/@{var=MonthPlus10}/@{var=YearPlus10}"
+            "accountingDate": "@{var=DayPlus24}/@{var=MonthPlus24}/@{var=YearPlus24}"
           },
           "outputs": {}
         }
@@ -400,22 +400,21 @@ YearPlus10=@{date=year($Date10after)};",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Modification du plan en cours=;
-
-Motif_de_modification_de_plan=SUREND;
+          "scenario": "Motif_de_modification_de_plan=SUREND;
 Mode_de_remboursement=Constant;
 Nombre_de_periodes=24;
 Periodicite=Mensuelle;
+Ou_code_date=;
 Type_de_report=F;
 Interets_separes_du_capital=Non;
 Jours_reels=;
-Montant_residuel=Non;
+Montant_residuel=;
 Differe_d_amortissement=Non;
-Differe_total=;
-Nombre_de_periodes_du_differe=5;
-Taux=;
-Code_taux=1;
-Base_de_calcul=;
+Differe_total=Non;
+Nombre_de_periodes_du_differe=;
+Taux=5;
+Code_taux=;
+Base_de_calcul=1;
 Fixing=;
 Code_revision_taux=;
 Prochaine_revision=;
@@ -424,11 +423,11 @@ Marge=3;
 Marge_commerciale=1;
 Floor=;
 Cap=;
-NewDate=@{date=convertfromto(@{var=Date_echeance},dd/MM/yyyy,output)};
-Date42after = @{date=after($NewDate, 42)};
-DayPlus42=@{date=day($Date42after)};
-MonthPlus42=@{date=month($Date42after)};
-YearPlus42=@{date=year($Date42after)};",
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date56after = @{date=after($NewDate, 56)};
+DayPlus56=@{date=day($Date56after)};
+MonthPlus56=@{date=month($Date56after)};
+YearPlus56=@{date=year($Date56after)};",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
@@ -440,7 +439,27 @@ YearPlus42=@{date=year($Date42after)};",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
-            "numero_de_dossier": "@{var=Numero_de_dossier}"
+            "base_de_Calcul": "@{var=Base_de_calcul}",
+            "code_revision_Taux": "@{var=Code_revision_taux}",
+            "dayplusX": "@{var=DayPlus56}",
+            "differe_d_Amortissment": "@{var=Differe_d_amortissement}",
+            "differe_total": "@{var=Differe_total}",
+            "fixing": "@{var=Fixing}",
+            "interest_separes_du_capital": "@{var=Interets_separes_du_capital}",
+            "jours_reels": "@{var=Jours_reels}",
+            "marge": "@{var=Marge}",
+            "marge_commercial": "@{var=Marge_commerciale}",
+            "mode_de_rembour": "@{var=Mode_de_remboursement}",
+            "monthplusX": "@{var=MonthPlus56}",
+            "motif_de_modification": "@{var=Motif_de_modification_de_plan}",
+            "nombre_de_periode": "@{var=Nombre_de_periodes}",
+            "nombre_de_periodes_du_differe": "@{var=Nombre_de_periodes_du_differe}",
+            "numero_de_dossier": "@{var=Numero_de_dossier}",
+            "ou_code_Date": "@{var=Ou_code_date}",
+            "periodicite": "@{var=Periodicite}",
+            "taux": "@{var=Taux}",
+            "type_de_report": "@{var=Type_de_report}",
+            "yearplusX": "@{var=YearPlus56}"
           },
           "outputs": {}
         }
@@ -498,11 +517,8 @@ Marge=3,000000000;
 Marge_commerciale=1,000000000;
 Floor=;
 Cap=;
-NewDate=@{date=convertfromto(@{var=Date_echeance},dd/MM/yyyy,output)};
-Date42after = @{date=after($NewDate, 42)};
-DayPlus42=@{date=day($Date42after)};
-MonthPlus42=@{date=month($Date42after)};
-YearPlus42=@{date=year($Date42after)};
+
+N_plan=002;
 ",
           "campaign": "",
           "name": "Define Input Variables",
@@ -533,9 +549,11 @@ YearPlus42=@{date=year($Date42after)};
             "marge": "@{var=Marge}",
             "marge_Commerciale": "@{var=Marge_commerciale}",
             "mode_de_Remboursement": "@{var=Mode_de_remboursement}",
+            "n_Plan": "@{var=N_plan}",
             "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
             "nombre_de_periodes_du_Differe": "@{var=Nombre_de_periodes_du_differe}",
             "numero_de_Dossier": "@{var=Numero_de_dossier}",
+            "ou_code_Date": "@{var=DayPlus56}",
             "periodicite": "@{var=Periodicite}",
             "taux": "@{var=Taux}",
             "type_de_Report": "@{var=Type_de_report}",
