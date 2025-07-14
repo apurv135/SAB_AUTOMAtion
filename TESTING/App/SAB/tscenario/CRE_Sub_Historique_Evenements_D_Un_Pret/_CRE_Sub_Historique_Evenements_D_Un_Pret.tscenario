@@ -27,6 +27,8 @@
     "type_de_Evenement2",
     "type_de_Evenement3",
     "n_Pret"
+    "type_d_Evenent",
+    "remboursements"
   ],
   "results": [
     "date_Echeance",
@@ -85,8 +87,40 @@
       "condition": "'@{var=nature_du_Credit}' == 'REV'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Historique_Evenements_D_Un_Pret1"
+          "type": "if",
+          "name": "Synthèse du prêt button is present",
+          "condition": "'@{var=synthese_du_Pret}'=='Y'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Historique_Evenements_D_Un_Pret1"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Utilisations/Remboursements Crédits button is present",
+          "condition": "'@{var=remboursements}'=='Y'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Historique_Evenements_D_Un_Pret11"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Historique_Evenements_D_Un_Pret111"
+            },
+            {
+              "type": "sab",
+              "name": "Historique_Evenements_D_Un_Pret1111",
+              "disabled": true
+            }
+          ]
         }
       ]
     },
