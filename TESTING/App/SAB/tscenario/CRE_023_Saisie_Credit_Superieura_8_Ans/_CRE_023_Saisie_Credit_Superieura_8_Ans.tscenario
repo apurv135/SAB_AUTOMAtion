@@ -1,0 +1,391 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation
+4. Consultation Client",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Create the entry for Credit ",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Nature_du_credit=AMO;
+Montant=30000;
+Devise=EUR;
+Objet=DIVERS;
+Emprunteurs=0000529;
+Code_Portefeuille=COIAS1;
+Credit_achete=Oui;
+Reference_du_client=Dossier CREAMO;
+Code_autorisation=AMO;
+Nature_du_pret=CSM;
+Remboursement_anticipe=RA;
+Gestion_impayes=IMPCRE;
+Avis_d_echeance=Oui;
+Interets_pre_comptes=Non;
+Reference_de_commande=Commande01;
+Libelle=LIB01;
+Prix_d_achat=30000;
+Mode_de_remboursement=Constant;
+Nombre_de_periodes=132;
+Periodicite=Mensuelle;
+Type_de_report=N;
+Interets_separes_du_capital=Non;
+Jours_reels=Oui;
+Differe_amortissement=Non;
+Differe_total=Non;
+Taux=3;
+Base_de_calcul=1;
+Mode_de_reglement=INT;
+Pourcentage_d_echeance=100;
+Autreplan=N;
+Vue_droite=Y;
+Code_assurance=ASSUR2;
+Pourcentage_assure=100;
+Taux2=1;
+Base=Capital Initial;
+Numcpt=110000529CA;
+Check_montant=28.800,00;
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date6after = @{date=after($NewDate, 6)};
+DayPlus6=@{date=day($Date6after)};
+MonthPlus6=@{date=month($Date6after)};
+Date3652after = @{date=after($NewDate, 3652)};
+DayPlus3652=@{date=day($Date3652after)};
+MonthPlus3652=@{date=month($Date3652after)};
+YearPlus3652=@{date=year($Date3652after)};
+
+NumeroDossier_Retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Saisie_De_Dossier_De_Credit",
+          "stepName": "Saisie_De_Dossier_De_Credit",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to create the entry for the Credit file of REV type.",
+          "inputs": {
+            "assure": "@{var=Emprunteurs}",
+            "autrePlan": "@{var=Autreplan}",
+            "avis_d_Echeance": "@{var=Avis_d_echeance}",
+            "base": "@{var=Base}",
+            "base_de_Calcul": "@{var=Base_de_calcul}",
+            "check_Montant": "@{var=Check_montant}",
+            "code_Assurance": "@{var=Code_assurance}",
+            "code_Portefeuille": "@{var=Code_Portefeuille}",
+            "code_autorisation": "@{var=Code_autorisation}",
+            "credit_Achete": "@{var=Credit_achete}",
+            "day": "@{var=Day}",
+            "dayplus3652": "@{var=DayPlus3652}",
+            "dayplus6": "@{var=DayPlus6}",
+            "devise": "@{var=Devise}",
+            "differe_Amortissement": "@{var=Differe_amortissement}",
+            "differe_Total": "@{var=Differe_total}",
+            "emprunteurs": "@{var=Emprunteurs}",
+            "gestion_Impayes": "@{var=Gestion_impayes}",
+            "interets_pre_Comptes": "@{var=Interets_pre_comptes}",
+            "interets_separes_du_Capital": "@{var=Interets_separes_du_capital}",
+            "jours_Reels": "@{var=Jours_reels}",
+            "libelle": "@{var=Libelle}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "mode_de_Remboursement": "@{var=Mode_de_remboursement}",
+            "montant": "@{var=Montant}",
+            "month": "@{var=Month}",
+            "monthplus3652": "@{var=MonthPlus3652}",
+            "monthplus6": "@{var=MonthPlus6}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "nature_du_Pret": "@{var=Nature_du_pret}",
+            "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
+            "numCpt": "@{var=Numcpt}",
+            "objet": "@{var=Objet}",
+            "payeur": "@{var=Emprunteurs}",
+            "periodicite": "@{var=Periodicite}",
+            "pourcentage_Assure": "@{var=Pourcentage_assure}",
+            "pourcentage_d_Echeance": "@{var=Pourcentage_d_echeance}",
+            "prix_d_Achat": "@{var=Prix_d_achat}",
+            "reference_de_Commande": "@{var=Reference_de_commande}",
+            "reference_du_Client": "@{var=Reference_du_client}",
+            "remboursement_Anticipe": "@{var=Remboursement_anticipe}",
+            "taux": "@{var=Taux}",
+            "taux2": "@{var=Taux2}",
+            "type_de_Report": "@{var=Type_de_report}",
+            "vue_Droite": "@{var=Vue_droite}",
+            "year": "@{var=Year}",
+            "yearplus3652": "@{var=YearPlus3652}"
+          },
+          "outputs": {
+            "numeroDossier_Retrieved": "NumeroDossier_Retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation de Dossier",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "CheckCoutsEtTEGInitiaux=Y;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Consultation_De_Dossier",
+          "stepName": "Consultation_De_Dossier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "checkAssurances": "@{var=EmptyVar}",
+            "checkCommissions": "@{var=EmptyVar}",
+            "checkCoutsEtTEGInitiaux": "@{var=CheckCoutsEtTEGInitiaux}",
+            "checkPlan": "@{var=EmptyVar}",
+            "checkPrets": "@{var=EmptyVar}",
+            "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}",
+            "plan": "@{var=EmptyVar}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Saisie des mises à disposition",
+      "description": "Entry of Provisions",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Montant_MAD=30000;
+Beneficiaire=0000529;
+References_du_reglement=Reglement MAD;
+Avis=Oui;
+Demarrage_du_pret=Oui;
+Mode_de_reglement=CHQ;
+Mode_d_integration=Aucun intérêt;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Saisie_Des_Mises_A_Disposition",
+          "stepName": "Saisie des mises à disposition",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "avis": "@{var=Avis}",
+            "beneficiaire": "@{var=Beneficiaire}",
+            "cours": "@{var=EmptyVar}",
+            "day": "@{var=Day}",
+            "demarrage_du_Pret": "@{var=Demarrage_du_pret}",
+            "devise_de_Reglement": "@{var=Devise}",
+            "mode_d_Integration": "@{var=Mode_d_integration}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "montant_MAD": "@{var=Montant_MAD}",
+            "month": "@{var=Month}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "nature_du_Pret": "@{var=Nature_du_pret}",
+            "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}",
+            "references_du_Reglement": "@{var=References_du_reglement}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Traitement des échéances/dossier",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
+          "stepName": "Traitement_Des_Echeances_Dossier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "dossier_de_Credit": "@{var=NumeroDossier_Retrieved}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Historique événements d'un prêt",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Etat=007;
+CompteTechnique_Retrieved=;
+Nombre_d_echeances_echues=003;
+Capital_initial=30.000,00;
+Synthese_du_pret=Y;
+Date_echeance_Retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
+          "stepName": "Historique_Evenements_D_Un_Pret",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to retrieve loan event history.",
+          "inputs": {
+            "capital_Initial": "@{var=Capital_initial}",
+            "emprunteur": "@{var=Emprunteurs}",
+            "etat": "@{var=Etat}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "nature_du_Pret": "@{var=Nature_du_pret}",
+            "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
+            "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}",
+            "objet_du_Pret": "@{var=Objet}",
+            "synthese_du_Pret": "@{var=Synthese_du_pret}"
+          },
+          "outputs": {
+            "compteTechnique_Retrieved": "CompteTechnique_Retrieved",
+            "date_Echeance": "Date_echeance_Retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Update system to Due date from retrieved from previous step",
+      "description": "This sub scenario will update the accounting date to due date (Date de la prochaine écheance) from retrieved from previous step",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Date_Comptable_Modification",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to update current sate to +40 days",
+          "inputs": {
+            "accountingDate": "@{var=Date_echeance_Retrieved}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Traitement des échéances/dossier",
+      "description": "Processing of deadlines/files",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
+          "stepName": "Traitement des échéances/dossier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "dossier_de_Credit": "@{var=NumeroDossier_Retrieved}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Historique événements d'un prêt",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Etat=007;
+CompteTechnique_Retrieved=;
+Nombre_d_echeances_echues=001;
+Capital_initial=30.000,00;
+
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
+          "stepName": "Historique_Evenements_D_Un_Pret",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to retrieve loan event history.",
+          "inputs": {
+            "capital_Initial": "@{var=Capital_initial}",
+            "emprunteur": "@{var=Emprunteurs}",
+            "etat": "@{var=Etat}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "nature_du_Pret": "@{var=Nature_du_pret}",
+            "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
+            "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}",
+            "objet_du_Pret": "@{var=Objet}",
+            "synthese_du_Pret": "@{var=Synthese_du_pret}"
+          },
+          "outputs": {
+            "compteTechnique_Retrieved": "CompteTechnique_Retrieved"
+          }
+        }
+      ]
+    }
+  ]
+}
