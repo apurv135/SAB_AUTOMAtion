@@ -338,8 +338,8 @@ We have four types of Credit:
               "groupingSteps": [
                 {
                   "type": "if",
-                  "name": "Vue droite is present",
-                  "condition": "'@{var=vue_Droite}' == true",
+                  "name": "Code TVA is not present",
+                  "condition": "'@{var=code_TVA}' == ''",
                   "groupingSteps": [
                     {
                       "type": "sab",
@@ -358,6 +358,26 @@ We have four types of Credit:
                 },
                 {
                   "type": "if",
+                  "name": "Code TVA is present",
+                  "condition": "'@{var=code_TVA}' == 'TVANOR'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Saisie_De_Dossier_De_Credit_CSM12"
+                    },
+                    {
+                      "type": "tpause",
+                      "description": "",
+                      "timeout": 10
+                    },
+                    {
+                      "type": "sab",
+                      "name": "Saisie_De_Dossier_De_Credit_CSM111"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
                   "name": "Vue droite is not present",
                   "condition": "'@{var=vue_Droite}' == false",
                   "groupingSteps": [
@@ -365,7 +385,8 @@ We have four types of Credit:
                       "type": "sab",
                       "name": "Saisie_De_Dossier_De_Credit_CSM2"
                     }
-                  ]
+                  ],
+                  "disabled": true
                 }
               ]
             }
