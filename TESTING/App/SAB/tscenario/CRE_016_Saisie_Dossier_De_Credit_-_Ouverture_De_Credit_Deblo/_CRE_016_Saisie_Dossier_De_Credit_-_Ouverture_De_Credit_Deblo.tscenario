@@ -1,0 +1,144 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Saisie de dossier de crédit",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Varibales
+EmptyVar=;
+Code_taux=;
+Nature_Du_credit=OUV;
+Montant=10000;
+Devise=EUR;
+Objet=DIVERS;
+Emprunteurs=0000453;
+Reference_Du_Client=Dossier OUV;
+Garant=0000453;
+Garanties=GARBAN;
+Taux=2;
+Mode_De_remboursement=Constant;
+Nombre_De_periodes= 4;
+Periodicite=Annuelle;
+Report= Jour ouvré suivant;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date30after = @{date=after($NewDate, 30)};
+Code_autorisation=BIL;
+Nombre_De_billets=3;
+Montant_Du_billet=2,5;
+Taux1=3;
+Nature_Du_pret=CA2;
+Code_authorisation=OUV;
+Objet_Du_pret=DIVERS;
+Remboursement_anticipe=RA;
+Gestion_impayes= IMPCRE;
+Avis_decheance=Oui;
+Date21after = @{date=after($NewDate, 21)};
+Code_Selection_echelle=MEN;
+Dayplus7=@{date=day($Date7after)};
+Code_taux=EURB1M;
+Marge_commerciale=1,5;
+Marge=1;
+Minimum=0,5;
+Maximum=10;
+Payeur=0000453;
+Mode_De_reglement=CHQ;
+Pourcentage_decheance=100;
+
+
+
+
+",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Saisie_De_Dossier_De_Credit",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "avis_d_Echeance": "@{var=Avis_decheance}",
+            "code_Taux": "@{var=Code_taux}",
+            "code_autorisation": "@{var=Code_authorisation}",
+            "code_selection_Echelle": "@{var=Code_Selection_echelle}",
+            "dayplus21": "@{var=Date21after}",
+            "dayplus30": "@{var=Date30after}",
+            "dayplus7": "@{var=Dayplus7}",
+            "devise": "@{var=Devise}",
+            "emprunteurs": "@{var=Emprunteurs}",
+            "garant": "@{var=Garant}",
+            "garanties": "@{var=Garanties}",
+            "gestion_Impayes": "@{var=Gestion_impayes}",
+            "grant": "@{var=Grant}",
+            "marge": "@{var=Marge}",
+            "marge_Commerciale": "@{var=Marge_commerciale}",
+            "maximum": "@{var=Maximum}",
+            "minimum": "@{var=Minimum}",
+            "mode_de_Reglement": "@{var=Mode_De_reglement}",
+            "mode_de_Remboursement": "@{var=Mode_De_remboursement}",
+            "montant": "@{var=Montant}",
+            "nature_du_Credit": "@{var=Nature_Du_credit}",
+            "nature_du_Pret": "@{var=Nature_Du_pret}",
+            "nombre_de_Periodes": "@{var=Nombre_De_periodes}",
+            "objet": "@{var=Objet}",
+            "objet_pret": "@{var=Objet_Du_pret}",
+            "payeur": "@{var=Payeur}",
+            "periodicite": "@{var=Periodicite}",
+            "remboursement_Anticipe": "@{var=Remboursement_anticipe}",
+            "report": "@{var=Report}",
+            "taux": "@{var=Taux}",
+            "taux1": "@{var=Taux1}"
+          },
+          "outputs": {
+            "numeroDossier_Retrieved": "NumeroDossier_Retrieved"
+          }
+        }
+      ]
+    }
+  ]
+}
