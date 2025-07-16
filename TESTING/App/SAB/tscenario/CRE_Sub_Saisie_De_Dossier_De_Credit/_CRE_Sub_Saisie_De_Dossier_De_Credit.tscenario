@@ -13,7 +13,6 @@ We have four types of Credit:
   "versionNumber": 2,
   "parameters": [
     "code_autorisation",
-    "compte",
     "day",
     "devise",
     "emprunteurs",
@@ -139,19 +138,6 @@ We have four types of Credit:
     "yearplus35",
     "numero_de_Dossier",
     "updation",
-    "dayplus3652",
-    "monthplus3652",
-    "yearplus3652",
-    "check_Montant",
-    "montant_des_Billets",
-    "dayplus100",
-    "monthplus100",
-    "yearplus100",
-    "dayplus40",
-    "dayplus70",
-    "monthplus40",
-    "monthplus70",
-    "yearplus70",
     "taux_fixe",
     "code_Taux",
     "maximum",
@@ -159,7 +145,10 @@ We have four types of Credit:
     "fixing",
     "avis",
     "dayplusX",
-    "monthplusX"
+    "monthplusX",
+    "numbre_de_Periode",
+    "code_multi_calendrier",
+    "num_simu"
   ],
   "results": [
     "numeroDossier_Retrieved"
@@ -338,23 +327,41 @@ We have four types of Credit:
               "groupingSteps": [
                 {
                   "type": "if",
-                  "name": "Vue droite is present",
-                  "condition": "'@{var=vue_Droite}' == true",
+                  "name": "Code TVA is not present",
+                  "condition": "'@{var=code_TVA}' == ''",
                   "groupingSteps": [
                     {
                       "type": "sab",
                       "name": "Saisie_De_Dossier_De_Credit_CSM1"
+                    },
+                    {
+                      "type": "tpause",
+                      "description": "",
+                      "timeout": 10
+                    },
+                    {
+                      "type": "sab",
+                      "name": "Saisie_De_Dossier_De_Credit_CSM11"
                     }
                   ]
                 },
                 {
                   "type": "if",
-                  "name": "Vue droite is not present",
-                  "condition": "'@{var=vue_Droite}' == false",
+                  "name": "Code TVA is present",
+                  "condition": "'@{var=code_TVA}' == 'TVANOR'",
                   "groupingSteps": [
                     {
                       "type": "sab",
-                      "name": "Saisie_De_Dossier_De_Credit_CSM2"
+                      "name": "Saisie_De_Dossier_De_Credit_CSM12"
+                    },
+                    {
+                      "type": "tpause",
+                      "description": "",
+                      "timeout": 10
+                    },
+                    {
+                      "type": "sab",
+                      "name": "Saisie_De_Dossier_De_Credit_CSM111"
                     }
                   ]
                 }
