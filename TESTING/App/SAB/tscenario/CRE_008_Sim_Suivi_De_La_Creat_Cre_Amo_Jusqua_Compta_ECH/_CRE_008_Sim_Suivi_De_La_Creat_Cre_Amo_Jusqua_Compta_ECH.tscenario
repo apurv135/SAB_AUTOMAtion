@@ -40,6 +40,26 @@ CurrentDate=;",
             "year": "Year",
             "formatted_date": "CurrentDate"
           }
+        },
+        {
+          "type": "tsetup",
+          "scenario": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date1Minus = @{date=after($NewDate, -1)};
+Day1Minus=@{date=day($Date1Minus)};
+Month1Minus=@{date=month($Date1Minus)};",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Consultation date comptable",
+          "name": "ConsultationDateCompatable"
+        },
+        {
+          "type": "sab",
+          "name": "Consultation_Date_Compatable-1"
         }
       ]
     },
@@ -122,7 +142,6 @@ Assurances=N;
 Simulation=Y;
 Updation=N;
 
-Nature_du_credit=AMO;
 Montant=25000;
 Devise=EUR;
 Objet=AUTO;
@@ -218,21 +237,17 @@ Yearplus547=@{date=year($Date547after)};",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Nature_du_credit=AMO;
-Nature_du_pret=AUT;
-
-Montant_MAD=15000;
-Beneficiaire=0000045;
-Mode_de_reglement=CHQ;
-Devise_de_reglement=EUR;
+          "scenario": "Montant_mad=7.500,00;
+Beneficiaire=0000390;
+Devise_De_reglement=EUR;
+Nature_du_credit=AMO;
 Cours=;
-References_du_reglement=Reglement MAD;
+References_Du_reglement=Reglement MAD;
 Avis=Oui;
-Demarrage_du_pret=Oui;
-
-Mode_d_integration=Aucun intérêt;
-
-",
+Demarrage_Du_pret=Oui;
+Mode_de_reglement=CHQ;
+Mode_deintegration=;
+Mode_d_integration=;",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
@@ -248,16 +263,16 @@ Mode_d_integration=Aucun intérêt;
             "beneficiaire": "@{var=Beneficiaire}",
             "cours": "@{var=Cours}",
             "day": "@{var=Day}",
-            "demarrage_du_Pret": "@{var=Demarrage_du_pret}",
-            "devise_de_Reglement": "@{var=Devise_de_reglement}",
+            "demarrage_du_Pret": "@{var=Demarrage_Du_pret}",
+            "devise_de_Reglement": "@{var=Devise_De_reglement}",
             "mode_d_Integration": "@{var=Mode_d_integration}",
             "mode_de_Reglement": "@{var=Mode_de_reglement}",
-            "montant_MAD": "@{var=Montant_MAD}",
+            "montant_MAD": "@{var=Montant_mad}",
             "month": "@{var=Month}",
             "nature_du_Credit": "@{var=Nature_du_credit}",
             "nature_du_Pret": "@{var=Nature_du_pret}",
             "numero_de_Dossier": "@{var=Numero_de_dossier}",
-            "references_du_Reglement": "@{var=References_du_reglement}",
+            "references_du_Reglement": "@{var=References_Du_reglement}",
             "year": "@{var=Year}"
           },
           "outputs": {}
@@ -291,11 +306,9 @@ Mode_d_integration=Aucun intérêt;
           "type": "tsetup",
           "scenario": "Nature_du_credit=AMO;
 Synthese_du_pret=Y;
-
-Capital_initial=15.000,00;
+Capital_initial=7.500,00;
 Nombre_d_echeances_echues=000;
-Etat=007;
-
+Etat=005;
 Date_echeance=;",
           "campaign": "",
           "name": "Define Input Variables",
@@ -315,7 +328,7 @@ Date_echeance=;",
             "nature_du_Credit": "@{var=Nature_du_credit}",
             "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
             "numero_de_Dossier": "@{var=Numero_de_dossier}",
-            "objet_du_Pret": "@{var=Objet_pret}",
+            "objet_du_Pret": "@{var=Objet}",
             "synthese_du_Pret": "@{var=Synthese_du_pret}"
           },
           "outputs": {
@@ -326,7 +339,7 @@ Date_echeance=;",
     },
     {
       "type": "section",
-      "name": "Consultation date comptable",
+      "name": "Consultation date comptable accounting",
       "description": "",
       "groupingSteps": [
         {
@@ -367,7 +380,12 @@ Date_echeance=;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Nombre_d_echeances_echues=003;",
+          "scenario": "Nombre_d_echeances_echues=001;
+Nature_du_credit=AMO;
+Synthese_du_pret=Y;
+Capital_initial=7.500,00;
+Etat=007;
+Date_echeance=;",
           "campaign": "",
           "name": "",
           "file": ""
@@ -386,7 +404,7 @@ Date_echeance=;",
             "nature_du_Credit": "@{var=Nature_du_credit}",
             "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
             "numero_de_Dossier": "@{var=Numero_de_dossier}",
-            "objet_du_Pret": "@{var=Objet_pret}",
+            "objet_du_Pret": "@{var=Objet}",
             "synthese_du_Pret": "@{var=Synthese_du_pret}"
           },
           "outputs": {}
