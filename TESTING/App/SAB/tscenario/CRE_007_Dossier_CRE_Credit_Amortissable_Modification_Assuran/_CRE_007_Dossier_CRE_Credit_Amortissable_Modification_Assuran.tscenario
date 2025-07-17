@@ -2,6 +2,121 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "CRE_07_DossierCRE_CreditAmortissable_Modification Assurance : Ajout d'une assurance non cumulable (CRE File_Amortizable Credit_Insurance Modification: Addition of a non-cumulative insurance policy)
+
+
+Steps:
+
+-----------------------------------------------------------------------------------------------------------------------------------------
+Login into SAB Application\t\t
+
+-----------------------------------------------------------------------------------------------------------------------------------------\t
+Consultation date comptable
+The user enters the data :\t| Date Comptable |
+\t\t| $DATEDUJOUR-1 |
+The user stores the data in variables:\t| Date Comptable |
+\t\t\t| #dateComptable |
+The user clicks on the button :\t| Valider |
+
+-----------------------------------------------------------------------------------------------------------------------------------------
+MENU CREDIT -> MENU GESTION DES CREDITS -> Saisie de dossier de crédit
+The user enters the data :\t| Nature du crédit  |
+\t\t| AMO |
+The user clicks on the button :\t| Soumettre |
+The user enters the data :\t| Montant | Devise | Validité du | au | Objet | Emprunteur 1 | Code portefeuille | Crédit acheté  | Références du client | Code autorisation | Garant | Garanties | Taux | jusqu'au |
+\t\t| 15000 | EUR | #dateComptable |  31/12/2025 | DIVERS | 0000331 | COIAS1 | Oui | Dossier CREAMO | AMO | 0000331 | GARBAN | 2 | 31/12/2025 |
+The user clicks on the button :\t| Enregistrer |
+The user clicks on the button :\t| Valider |
+The user clicks on the button :\t| Prets |
+The user enters the data :\t| Nature du prêt |
+\t\t| AUT |
+The user clicks on the button :\t| Soumettre |
+The user enters the data :\t| Montant  | Devise | Cours  | Objet du Prêt | Remboursement Anticipé  | Gestion des Impayés  | Code autorisation  | Avis d'échéance  | Code multi-calendrier  | Jours supplémentaires  |
+\t\t| 15.000,00 | EUR |  | AUTO |RA | IMPCRE | AMO | Oui | CAL001 |  |
+The user clicks on the button :\t| Objet |
+The user enters the data :\t| Prix d'achat |
+\t\t| 15000 |
+The user clicks on the button :\t| Valider |
+The user clicks on the button :\t| Abandonner |
+The user clicks on the button :\t| Valider |
+The user enters the data :\t| Mode de remboursement  | Nombre de périodes  | Périodicité  | Date de 1ère échéance | Jour de l'échéance  | ou code date |Type de report |Intérêts séparés du capital | Jours réels|Différé d'amortissement | Différé total | Nombre de périodes du différé |Taux | Base de calcul |
+\t\t| Constant | 36 | Mensuelle | $DATEDUJOUR+12 |$DATEDUJOUR+12 |  |  N |  Non |  Oui | Non |Non | |3 |2 |
+The user clicks on the button :\t| Payeurs |
+The user enters the data :\t| Payeur  | Mode de règlement  | Pourcentage d'échéance  | Pourcentage d'amortissement  | Pourcentage d'intérêts  |
+\t\t| 0000331 | CHQ | 100 |  | |
+The user clicks on the button :\t| Valider |
+The user clicks on the button :\t| Abandonner |
+The user clicks on the button :\t| Valider |
+The user clicks on the button :\t| Abandonner |
+The user clicks on the button :\t| Echeancier |
+The user clicks on the button :\t| Abandonner |
+The user clicks on the button :\t| Valider |
+The user stores the data in variables:\t| Numéro de l'opération |
+\t\t\t| #numéroDossier |
+The user clicks on the button :\t| Abandonner |
+
+-----------------------------------------------------------------------------------------------------------------------------------------
+MENU CREDIT -> MENU GESTION DES CREDITS -> Saisie des mises à disposition
+The user enters the data :\t| Numéro de dossier |
+\t\t| #numéroDossier |
+The user clicks on the button :\t| Soumettre |
+The user enters the data :\t| Date de l'utilisation | Montant MAD | Bénéficiaire | Mode de réglement | Devise de réglement | Cours |Références du règlement| Avis | Démarrage du prêt |
+\t\t| #dateComptable | 15.000,00 | 0000331 | CHQ | EUR |  | Reglement MAD | Oui | Oui |
+The user clicks on the button :\t| Valider |
+The user clicks on the button :\t| Valider la saisie |
+The user enters the data :\t| Mode d'intégration |
+\t\t| Aucun intérêt |
+The user clicks on the button :\t| Valider |
+The user clicks on the button :\t| Quitter |
+
+-----------------------------------------------------------------------------------------------------------------------------------------
+MENU CREDIT -> MENU GESTION DES CREDITS -> Traitement des échéances/dossier
+The user enters the data :\t| Numéro dossier |
+\t\t| #numéroDossier |
+The user clicks on the button :\t| Valider |
+The user clicks on the button :\t| Fermer |
+
+-----------------------------------------------------------------------------------------------------------------------------------------
+MENU CREDIT -> MENU GESTION DES CREDITS -> Historique événements d'un prêt\t\t
+The user enters the data :\t| Numéro de dossier  |
+\t\t| #numéroDossier |
+The user clicks on the button :\t| Soumettre |
+The user clicks on the button :\t| Synthèse du prêt |
+The user stores the data in variables:\t| Date de la prochaine écheance |
+\t\t\t| #dateEcheance |
+l'utilisateur vérifie les données de l'écran :\t| Emprunteur  | Numéro de dossier  | Objet du prêt  | Capital initial  | Nombre d'échéances échues  |   Etat |\t
+\t\t\t| 0000331 | #numéroDossier | AUTO | 15.000,00 |  000 | 007 |
+The user clicks on the button :\t| Quitter |
+The user clicks on the button :\t| Quitter |
+
+-----------------------------------------------------------------------------------------------------------------------------------------
+MENU CREDIT -> MENU GESTION DES CREDITS -> Maj des assurances\t
+The user enters the data :\t| Numéro de crédit  |
+\t\t| #numéroDossier |
+The user clicks on the button :\t| Soumettre |
+@MAJ_DOSSIER_RA l'utilisateur séléctionne le dossier de crédit (001)\t\t
+The user clicks on the button :\t| Choisir |
+The user enters the data :\t| Code Assurances  | Code devise |
+\t\t| ASSUR1 | EUR |
+The user clicks on the button :\t| Soumettre |
+The user enters the data :\t| Assuré | Code TVA | Montant assuré | Pourcentage assuré | Montant d'assurance | Taux  | Base | Date prochain réglement | Jour du réglement | Payeur | Mode de réglement |
+\t\t| 0000076 | CAPS |  | 100 |  | 5 | Capital initial | #dateEcheance | #dateEcheance | 0000076 | CHQ |
+The user clicks on the button :\t| Valider |
+The user clicks on the button :\t| Quitter |
+
+-----------------------------------------------------------------------------------------------------------------------------------------
+MENU CREDIT -> MENU GESTION DES CREDITS -> Consultation de Dossier
+The user enters the data :\t| Numéro dossier |
+\t\t| #numéroDossier |
+The user clicks on the button :\t| Soumettre |
+The user clicks on the button :\t| Prets |
+The user clicks on the button :\t| Assurances |
+@CONSULTATIONCREDIT l'utilisateur visulise l'assurance sur dossier :\t| Assurances | Devise | Assuré |
+\t\t\t\t\t| ASSUR1 | EUR | HELOU |
+The user clicks on the button :\t| Quitter |
+
+-----------------------------------------------------------------------------------------------------------------------------------------
+The user disconnects from the application\t\t",
   "versionNumber": 2,
   "steps": [
     {
@@ -17,18 +132,28 @@
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "CurrentDate=SELECT TO_CHAR(sysdate,'dd/mm/yyyy') FROM dual;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Day=@{date=day($NewDate)};
+Month=@{date=month($NewDate)};
+Year=@{date=year($NewDate)};
+Date1before = @{date=before($NewDate, 1)};
+DayMinus1=@{date=day($Date1before)};
+MonthMinus1=@{date=month($Date1before)};
+YearMinus1=@{date=year($Date1before)};",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
         },
         {
           "type": "subscenario",
-          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
           "stepName": "Consultation date comptable",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "accountingDate": "@{var=DayMinus1}/@{var=MonthMinus1}/@{var=YearMinus1}"
+          },
           "outputs": {}
         }
       ]
@@ -40,7 +165,63 @@
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "Nature_du_credit=AMO;
+Nature_du_pret=AUT;
+Commission=N;
+Apporteurs=N;
+Assurances=N;
+Simulation=N;
+Echeancier=N;
+Updation=N;
+
+Montant=15000;
+Devise=EUR;
+Objet=DIVERS;
+Emprunteurs=0000331;
+Code_portefeuille=COIAS1;
+Credit_achete=Oui;
+References_du_client=Dossier CREAMO;
+Code_autorisation=AMO;
+Garant=0000331;
+Garanties=GARBAN;
+Taux1=2;
+Dayplus547=31;
+Monthplus547=12;
+Yearplus547=@{var=Year};
+
+Objet_pret=AUTO;
+Remboursement_anticipe=RA;
+Gestio_impayes=IMPCRE;
+Avis_d_echeance=Oui;
+Code_multi_calendrier=CAL001;
+Jours_supplementaires=;
+
+Prix_d_achat=15000;
+
+Numero_de_dossier=;
+Mode_de_remboursement=Constant;
+Nombre_de_periodes=36;
+Periodicite=Mensuelle;
+Type_de_report=N;
+Interets_separes_du_capital=Non;
+Jours_reels=Oui;
+Differe_amortissement=Non;
+Differe_total=Non;
+Nombre_de_periodes_du_differe=;
+Taux3=3;
+Base_de_calcul=2;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date12after = @{date=after($NewDate, 12)};
+DayPlus12=@{date=day($Date12after)};
+MonthPlus12=@{date=month($Date12after)};
+YearPlus12=@{date=year($Date12after)};
+
+Payeur=0000331;
+Mode_de_reglement=CHQ;
+Pourcentage_d_echeance=100;
+Pourcentage_d_amortissement=;
+Pourcentage_d_interets=;
+",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
@@ -51,8 +232,61 @@
           "stepName": "Saisie de dossier de crédit",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
+          "inputs": {
+            "apporteurs": "@{var=Apporteurs}",
+            "assurances": "@{var=Assurances}",
+            "avis_d_Echeance": "@{var=Avis_d_echeance}",
+            "base_de_Calcul": "@{var=Base_de_calcul}",
+            "code_Portefeuille": "@{var=Code_portefeuille}",
+            "code_autorisation": "@{var=Code_autorisation}",
+            "code_multi_Calendrier": "@{var=Code_multi_calendrier}",
+            "commission": "@{var=Commission}",
+            "credit_Achete": "@{var=Credit_achete}",
+            "day": "@{var=DayMinus1}",
+            "dayplus547": "@{var=Dayplus547}",
+            "dayplusX": "@{var=DayPlus12}",
+            "devise": "@{var=Devise}",
+            "differe_Amortissement": "@{var=Differe_amortissement}",
+            "differe_Total": "@{var=Differe_total}",
+            "echeancier": "@{var=Echeancier}",
+            "emprunteurs": "@{var=Emprunteurs}",
+            "garant": "@{var=Garant}",
+            "garanties": "@{var=Garanties}",
+            "gestion_Impayes": "@{var=Gestio_impayes}",
+            "interets_separes_du_Capital": "@{var=Interets_separes_du_capital}",
+            "jour_Supplementaires": "@{var=Jours_supplementaires}",
+            "jours_Reel": "@{var=Jours_reels}",
+            "jours_Reels": "@{var=Jours_reels}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "mode_de_Remboursement": "@{var=Mode_de_remboursement}",
+            "montant": "@{var=Montant}",
+            "month": "@{var=MonthMinus1}",
+            "monthplus547": "@{var=Monthplus547}",
+            "monthplusX": "@{var=MonthPlus12}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "nature_du_Pret": "@{var=Nature_du_pret}",
+            "next_year": "@{var=Year}",
+            "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
+            "objet": "@{var=Objet}",
+            "objet_pret": "@{var=Objet_pret}",
+            "payeur": "@{var=Payeur}",
+            "periodicite": "@{var=Periodicite}",
+            "pourcentage_d_Echeance": "@{var=Pourcentage_d_echeance}",
+            "prix_d_Achat": "@{var=Prix_d_achat}",
+            "reference_du_Client": "@{var=References_du_client}",
+            "remboursement_Anticipe": "@{var=Remboursement_anticipe}",
+            "simulation": "@{var=Simulation}",
+            "taux1": "@{var=Taux1}",
+            "taux3": "@{var=Taux3}",
+            "type_de_Report": "@{var=Type_de_report}",
+            "updation": "@{var=Updation}",
+            "year": "@{var=YearMinus1}",
+            "yearplus547": "@{var=Yearplus547}",
+            "yearplusX": "@{var=YearPlus12}"
+          },
+          "outputs": {
+            "numeroDossier_Retrieved": "Numero_de_dossier"
+          }
         }
       ]
     },
@@ -63,7 +297,21 @@
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "Nature_du_credit=AMO;
+Nature_du_pret=AUT;
+
+Montant_MAD=15000;
+Beneficiaire=0000331;
+Mode_de_reglement=CHQ;
+Devise_de_reglement=EUR;
+Cours=;
+References_du_reglement=Reglement MAD;
+Avis=Oui;
+Demarrage_du_pret=Oui;
+
+Mode_d_integration=Aucun intérêt;
+
+",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
@@ -74,7 +322,23 @@
           "stepName": "Saisie des mises à disposition",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "avis": "@{var=Avis}",
+            "beneficiaire": "@{var=Beneficiaire}",
+            "cours": "@{var=Cours}",
+            "day": "@{var=Day}",
+            "demarrage_du_Pret": "@{var=Demarrage_du_pret}",
+            "devise_de_Reglement": "@{var=Devise_de_reglement}",
+            "mode_d_Integration": "@{var=Mode_d_integration}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "montant_MAD": "@{var=Montant_MAD}",
+            "month": "@{var=Month}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "nature_du_Pret": "@{var=Nature_du_pret}",
+            "numero_de_Dossier": "@{var=Numero_de_dossier}",
+            "references_du_Reglement": "@{var=References_du_reglement}",
+            "year": "@{var=Year}"
+          },
           "outputs": {}
         }
       ]
@@ -85,19 +349,14 @@
       "description": "",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "",
-          "campaign": "",
-          "name": "Define Input Variables",
-          "file": ""
-        },
-        {
           "type": "subscenario",
           "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
           "stepName": "Traitement des échéances/dossier",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "dossier_de_Credit": "@{var=Numero_de_dossier}"
+          },
           "outputs": {}
         }
       ]
@@ -109,7 +368,14 @@
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "Nature_du_credit=AMO;
+Synthese_du_pret=Y;
+
+Capital_initial=15.000,00;
+Nombre_d_echeances_echues=000;
+Etat=007;
+
+Date_echeance=;",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
@@ -120,8 +386,19 @@
           "stepName": "Historique événements d'un prêt",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
+          "inputs": {
+            "capital_Initial": "@{var=Capital_initial}",
+            "emprunteur": "@{var=Emprunteurs}",
+            "etat": "@{var=Etat}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
+            "numero_de_Dossier": "@{var=Numero_de_dossier}",
+            "objet_du_Pret": "@{var=Objet_pret}",
+            "synthese_du_Pret": "@{var=Synthese_du_pret}"
+          },
+          "outputs": {
+            "date_Echeance": "Date_echeance"
+          }
         }
       ]
     },
@@ -132,7 +409,20 @@
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "Numero=001;
+
+Code_assurances=ASSUR1;
+Code_devise=@{var=Devise};
+
+Assure=0000076;
+Code_TVA=CAPS;
+Montant_assure=;
+Pourcentage_assure=100;
+Montant_d_assurance=;
+Taux=5;
+Base=Capital initial;
+Payeur=0000076;
+Mode_de_reglement=CHQ;",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
@@ -144,7 +434,25 @@
           "application": "SAB",
           "technicalGroup": "SAB",
           "parentDescription": "Insurance updates",
-          "inputs": {},
+          "inputs": {
+            "base": "@{var=Base}",
+            "code_Assurances": "@{var=Code_assurances}",
+            "code_Devise": "@{var=Code_devise}",
+            "code_TVA": "@{var=Code_TVA}",
+            "day": "@{var=DayPlus12}",
+            "jour_du_Reglement": "@{var=DayPlus12}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "montant_Assurances": "@{var=Montant_d_assurance}",
+            "montant_Assure": "@{var=Montant_assure}",
+            "month": "@{var=MonthPlus12}",
+            "numero": "@{var=Numero}",
+            "numero_d_Assure": "@{var=Assure}",
+            "numero_du_Dossier": "@{var=Numero_de_dossier}",
+            "payeur": "@{var=Payeur}",
+            "pourcentage_Assure": "@{var=Pourcentage_assure}",
+            "taux": "@{var=Taux}",
+            "year": "@{var=YearPlus12}"
+          },
           "outputs": {}
         }
       ]
@@ -156,7 +464,16 @@
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "checkPrets=N;
+checkPlan=N;
+checkCommissions=N;
+checkAssurances=Y;
+checkCoutsEtTEGInitiaux=N;
+
+Assurances=ASSUR1;
+Devise=EUR;
+Assure=HELOU;
+",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
@@ -167,7 +484,17 @@
           "stepName": "Consultation de Dossier",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "assurances1": "@{var=Assurances}",
+            "assure1": "@{var=Assure}",
+            "checkAssurances": "@{var=checkAssurances}",
+            "checkCommissions": "@{var=checkCommissions}",
+            "checkCoutsEtTEGInitiaux": "@{var=checkCoutsEtTEGInitiaux}",
+            "checkPlan": "@{var=checkPlan}",
+            "checkPrets": "@{var=checkPrets}",
+            "devise1": "@{var=Devise}",
+            "numero_de_Dossier": "@{var=Numero_de_dossier}"
+          },
           "outputs": {}
         }
       ]
