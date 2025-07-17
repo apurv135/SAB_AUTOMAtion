@@ -123,10 +123,7 @@ The user clicks on the button :\t| Abandonner |\t|  |",
       "type": "section",
       "name": "Prerequisite",
       "description": "This section includes 
-1. Consultation_Date_Compatable
-2. Client Creation
-3. Account Creation
-4. Consultation Client",
+1. Consultation_Date_Compatable",
       "groupingSteps": [
         {
           "type": "section",
@@ -313,6 +310,7 @@ Mode_d_integration=Aucun intérêt;
           "stepName": "Saisie des mises à disposition",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is to make entry of provisions of AUT and CSM type",
           "inputs": {
             "avis": "@{var=Avis}",
             "beneficiaire": "@{var=Beneficiaire}",
@@ -345,6 +343,7 @@ Mode_d_integration=Aucun intérêt;
           "stepName": "Traitement_Des_Echeances_Dossier",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario runs the batch processing",
           "inputs": {
             "dossier_de_Credit": "@{var=NumeroDossier_Retrieved}"
           },
@@ -412,7 +411,7 @@ Synthese_du_pret=Y;
           "stepName": "Date_Comptable_Modification",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This subscenario is used to update current sate to +40 days",
+          "parentDescription": "This subscenario is used to update current sate to +6 days",
           "inputs": {
             "accountingDate": "@{var=AccoutingDate}"
           },
@@ -431,6 +430,7 @@ Synthese_du_pret=Y;
           "stepName": "Traitement des échéances/dossier",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario runs the batch processing",
           "inputs": {
             "dossier_de_Credit": "@{var=NumeroDossier_Retrieved}"
           },
@@ -441,7 +441,7 @@ Synthese_du_pret=Y;
     {
       "type": "section",
       "name": "Historique événements d'un prêt",
-      "description": "",
+      "description": "Loan event history",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -506,6 +506,7 @@ YearPlus15=@{date=year($Date15after)};",
           "stepName": "Modification_De_Plan",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to modify the existing credit file",
           "inputs": {
             "base_de_Calcul": "@{var=Base_de_calcul}",
             "code_revision_Taux": "@{var=EmptyVar}",
@@ -558,7 +559,7 @@ AccoutingDate=@{var=DayPlus15}/@{var=MonthPlus15}/@{var=YearPlus15};",
           "stepName": "Date_Comptable_Modification",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This subscenario is used to update current sate to +40 days",
+          "parentDescription": "This subscenario is used to update current sate to +15 days",
           "inputs": {
             "accountingDate": "@{var=AccoutingDate}"
           },
@@ -577,6 +578,7 @@ AccoutingDate=@{var=DayPlus15}/@{var=MonthPlus15}/@{var=YearPlus15};",
           "stepName": "Traitement des échéances/dossier",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario runs the batch processing",
           "inputs": {
             "dossier_de_Credit": "@{var=NumeroDossier_Retrieved}"
           },
@@ -592,7 +594,11 @@ AccoutingDate=@{var=DayPlus15}/@{var=MonthPlus15}/@{var=YearPlus15};",
         {
           "type": "tsetup",
           "scenario": "CheckPlan=Y;
-Plan=002;",
+Plan=002;
+Jours_reels=Non;
+Check_taux=5,000000000;
+Check_marge=3,000000000;
+Check_marge_commercial=1,000000000;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -603,19 +609,25 @@ Plan=002;",
           "stepName": "Consultation_De_Dossier",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used for consultation",
           "inputs": {
             "base_de_Calcul": "@{var=Base_de_calcul}",
+            "cap": "@{var=EmptyVar}",
             "checkAssurances": "@{var=EmptyVar}",
             "checkCommissions": "@{var=EmptyVar}",
             "checkCoutsEtTEGInitiaux": "@{var=EmptyVar}",
             "checkPlan": "@{var=CheckPlan}",
             "checkPrets": "@{var=EmptyVar}",
             "code_Autorisation": "@{var=Code_autorisation}",
+            "code_revision_taux": "@{var=EmptyVar}",
+            "code_taux": "@{var=EmptyVar}",
             "devise": "@{var=Devise}",
             "differe_Total": "@{var=Differe_total}",
             "differe_d_Amortissement": "@{var=Differe_amortissement}",
             "dossier": "@{var=NumeroDossier_Retrieved}",
             "emprunteurs": "@{var=Emprunteurs}",
+            "fixing": "@{var=EmptyVar}",
+            "floor": "@{var=EmptyVar}",
             "interets_separes_du_Capital": "@{var=Interets_separes_du_capital}",
             "jours_Reels": "@{var=Jours_reels}",
             "marge": "@{var=Marge}",
@@ -624,12 +636,14 @@ Plan=002;",
             "montant": "@{var=Montant}",
             "n_Plan": "@{var=Plan}",
             "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
+            "nombre_de_periodes_du_Differe": "@{var=EmptyVar}",
             "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}",
             "objet": "@{var=Objet}",
             "ou_code_Date": "@{var=EmptyVar}",
             "periodicite": "@{var=Periodicite}",
-            "taux": "@{var=Taux}",
-            "type_de_Report": "@{var=Type_de_report}"
+            "taux": "@{var=Check_taux}",
+            "type_de_Report": "@{var=Type_de_report}",
+            "valeur_du_Taux": "@{var=EmptyVar}"
           },
           "outputs": {}
         }
