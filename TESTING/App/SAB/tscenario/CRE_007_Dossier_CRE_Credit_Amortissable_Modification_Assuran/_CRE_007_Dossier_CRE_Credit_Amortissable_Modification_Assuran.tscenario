@@ -2,6 +2,121 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "CRE_07_DossierCRE_CreditAmortissable_Modification Assurance : Ajout d'une assurance non cumulable (CRE File_Amortizable Credit_Insurance Modification: Addition of a non-cumulative insurance policy)
+
+
+Steps:
+
+-----------------------------------------------------------------------------------------------------------------------------------------
+Login into SAB Application\t\t
+
+-----------------------------------------------------------------------------------------------------------------------------------------\t
+Consultation date comptable
+The user enters the data :\t| Date Comptable |
+\t\t| $DATEDUJOUR-1 |
+The user stores the data in variables:\t| Date Comptable |
+\t\t\t| #dateComptable |
+The user clicks on the button :\t| Valider |
+
+-----------------------------------------------------------------------------------------------------------------------------------------
+MENU CREDIT -> MENU GESTION DES CREDITS -> Saisie de dossier de crédit
+The user enters the data :\t| Nature du crédit  |
+\t\t| AMO |
+The user clicks on the button :\t| Soumettre |
+The user enters the data :\t| Montant | Devise | Validité du | au | Objet | Emprunteur 1 | Code portefeuille | Crédit acheté  | Références du client | Code autorisation | Garant | Garanties | Taux | jusqu'au |
+\t\t| 15000 | EUR | #dateComptable |  31/12/2025 | DIVERS | 0000331 | COIAS1 | Oui | Dossier CREAMO | AMO | 0000331 | GARBAN | 2 | 31/12/2025 |
+The user clicks on the button :\t| Enregistrer |
+The user clicks on the button :\t| Valider |
+The user clicks on the button :\t| Prets |
+The user enters the data :\t| Nature du prêt |
+\t\t| AUT |
+The user clicks on the button :\t| Soumettre |
+The user enters the data :\t| Montant  | Devise | Cours  | Objet du Prêt | Remboursement Anticipé  | Gestion des Impayés  | Code autorisation  | Avis d'échéance  | Code multi-calendrier  | Jours supplémentaires  |
+\t\t| 15.000,00 | EUR |  | AUTO |RA | IMPCRE | AMO | Oui | CAL001 |  |
+The user clicks on the button :\t| Objet |
+The user enters the data :\t| Prix d'achat |
+\t\t| 15000 |
+The user clicks on the button :\t| Valider |
+The user clicks on the button :\t| Abandonner |
+The user clicks on the button :\t| Valider |
+The user enters the data :\t| Mode de remboursement  | Nombre de périodes  | Périodicité  | Date de 1ère échéance | Jour de l'échéance  | ou code date |Type de report |Intérêts séparés du capital | Jours réels|Différé d'amortissement | Différé total | Nombre de périodes du différé |Taux | Base de calcul |
+\t\t| Constant | 36 | Mensuelle | $DATEDUJOUR+12 |$DATEDUJOUR+12 |  |  N |  Non |  Oui | Non |Non | |3 |2 |
+The user clicks on the button :\t| Payeurs |
+The user enters the data :\t| Payeur  | Mode de règlement  | Pourcentage d'échéance  | Pourcentage d'amortissement  | Pourcentage d'intérêts  |
+\t\t| 0000331 | CHQ | 100 |  | |
+The user clicks on the button :\t| Valider |
+The user clicks on the button :\t| Abandonner |
+The user clicks on the button :\t| Valider |
+The user clicks on the button :\t| Abandonner |
+The user clicks on the button :\t| Echeancier |
+The user clicks on the button :\t| Abandonner |
+The user clicks on the button :\t| Valider |
+The user stores the data in variables:\t| Numéro de l'opération |
+\t\t\t| #numéroDossier |
+The user clicks on the button :\t| Abandonner |
+
+-----------------------------------------------------------------------------------------------------------------------------------------
+MENU CREDIT -> MENU GESTION DES CREDITS -> Saisie des mises à disposition
+The user enters the data :\t| Numéro de dossier |
+\t\t| #numéroDossier |
+The user clicks on the button :\t| Soumettre |
+The user enters the data :\t| Date de l'utilisation | Montant MAD | Bénéficiaire | Mode de réglement | Devise de réglement | Cours |Références du règlement| Avis | Démarrage du prêt |
+\t\t| #dateComptable | 15.000,00 | 0000331 | CHQ | EUR |  | Reglement MAD | Oui | Oui |
+The user clicks on the button :\t| Valider |
+The user clicks on the button :\t| Valider la saisie |
+The user enters the data :\t| Mode d'intégration |
+\t\t| Aucun intérêt |
+The user clicks on the button :\t| Valider |
+The user clicks on the button :\t| Quitter |
+
+-----------------------------------------------------------------------------------------------------------------------------------------
+MENU CREDIT -> MENU GESTION DES CREDITS -> Traitement des échéances/dossier
+The user enters the data :\t| Numéro dossier |
+\t\t| #numéroDossier |
+The user clicks on the button :\t| Valider |
+The user clicks on the button :\t| Fermer |
+
+-----------------------------------------------------------------------------------------------------------------------------------------
+MENU CREDIT -> MENU GESTION DES CREDITS -> Historique événements d'un prêt\t\t
+The user enters the data :\t| Numéro de dossier  |
+\t\t| #numéroDossier |
+The user clicks on the button :\t| Soumettre |
+The user clicks on the button :\t| Synthèse du prêt |
+The user stores the data in variables:\t| Date de la prochaine écheance |
+\t\t\t| #dateEcheance |
+l'utilisateur vérifie les données de l'écran :\t| Emprunteur  | Numéro de dossier  | Objet du prêt  | Capital initial  | Nombre d'échéances échues  |   Etat |\t
+\t\t\t| 0000331 | #numéroDossier | AUTO | 15.000,00 |  000 | 007 |
+The user clicks on the button :\t| Quitter |
+The user clicks on the button :\t| Quitter |
+
+-----------------------------------------------------------------------------------------------------------------------------------------
+MENU CREDIT -> MENU GESTION DES CREDITS -> Maj des assurances\t
+The user enters the data :\t| Numéro de crédit  |
+\t\t| #numéroDossier |
+The user clicks on the button :\t| Soumettre |
+@MAJ_DOSSIER_RA l'utilisateur séléctionne le dossier de crédit (001)\t\t
+The user clicks on the button :\t| Choisir |
+The user enters the data :\t| Code Assurances  | Code devise |
+\t\t| ASSUR1 | EUR |
+The user clicks on the button :\t| Soumettre |
+The user enters the data :\t| Assuré | Code TVA | Montant assuré | Pourcentage assuré | Montant d'assurance | Taux  | Base | Date prochain réglement | Jour du réglement | Payeur | Mode de réglement |
+\t\t| 0000076 | CAPS |  | 100 |  | 5 | Capital initial | #dateEcheance | #dateEcheance | 0000076 | CHQ |
+The user clicks on the button :\t| Valider |
+The user clicks on the button :\t| Quitter |
+
+-----------------------------------------------------------------------------------------------------------------------------------------
+MENU CREDIT -> MENU GESTION DES CREDITS -> Consultation de Dossier
+The user enters the data :\t| Numéro dossier |
+\t\t| #numéroDossier |
+The user clicks on the button :\t| Soumettre |
+The user clicks on the button :\t| Prets |
+The user clicks on the button :\t| Assurances |
+@CONSULTATIONCREDIT l'utilisateur visulise l'assurance sur dossier :\t| Assurances | Devise | Assuré |
+\t\t\t\t\t| ASSUR1 | EUR | HELOU |
+The user clicks on the button :\t| Quitter |
+
+-----------------------------------------------------------------------------------------------------------------------------------------
+The user disconnects from the application\t\t",
   "versionNumber": 2,
   "steps": [
     {
