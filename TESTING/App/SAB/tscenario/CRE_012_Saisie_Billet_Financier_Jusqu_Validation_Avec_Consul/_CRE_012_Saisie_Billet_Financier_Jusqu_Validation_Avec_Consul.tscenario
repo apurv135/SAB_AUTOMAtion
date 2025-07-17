@@ -2,12 +2,46 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "CRE_12_DossierCRE_Billet financier avec Consultation \t\t
+- The user chooses the browser (CHROME)\t\t
+- The user opens theURL : (http://dlnxsabu21xat624.marc.fr.ssg:9087/CCLCom/Welcome.jsp?samewindow=yes)\t\t
+- The user logs in with the login (QA009) et and password (QA02009)\t\t
+- The user opens the menu and submenu (Consultation date comptable)\t\t
+- The user enters the data :\t| Date Comptable |\t| $DATEDUJOUR |
+- The user stores the data in variables:\t| Date Comptable |\t| #dateComptable |
+- The user clicks on the button :\t| Valider |
+- The user opens the menu and submenu (MENU CREDIT -> MENU GESTION DES CREDITS -> Saisie de dossier de crédit)\t\t
+- The user enters the data :\t| Nature du crédit  |\t| BIL |
+- The user clicks on the button :\t| Soumettre |
+- The user enters the data :\t| Montant | Devise | Validité du | au | Objet | Emprunteur 1 | Références du client | Garant | Garanties | Taux | jusqu'au |\t| 12500 | EUR | $DATEDUJOUR |  31/12/2025 | DIVERS | 0000057 | Dossier CREAMO | 0000057 | GARBAN | 2 | 31/12/2025 |
+- The user clicks on the button :\t| Enregistrer |
+- The user clicks on the button :\t| Valider |
+- The user clicks on the button :\t| Prets |
+- The user enters the data :\t| Code autorisation | Nombre de billets  | Périodicité  | Date du premier billet  | Jour de l'échéance  | Date fin du billet  | Montant du billet  | Nombre de jours supplémentaires  | Intérêts pré-comptés  | Taux fixe  | Code taux  | Fixing  | Code révision de taux  | Marge commerciale  | Marge  | Minimum  | Maximum  | Base de calcul  |  Compte  |\t| BIL | 3 | Mensuelle | $DATEDUJOUR+7 | #dateComptable+7 | #dateComptable+120 | 2500 | 3 | Oui |  | EONIA | En début de période |  | 2 | 2,5 | 1 | 10 | 360 | 010000057CA |
+- @BILLETFINANCIER l'utilisateur saisit une nature de prêt (BIL)\t\t
+- The user clicks on the button :\t| Détail des billets |
+- @BILLETFINANCIER l'utilisateur saisit et vérifie les détails d'une Billet financier :\t| Numéro Billet  | Emission | Echéance | Montant des billets |\t| 1 | $DATEDUJOUR+7 | $DATEDUJOUR+40 | 2500 |
+- @BILLETFINANCIER l'utilisateur saisit et vérifie les détails d'une Billet financier :\t| Numéro Billet  | Emission | Echéance | Montant des billets |\t| 2 | $DATEDUJOUR+40 | $DATEDUJOUR+70 | 2500 |
+- @BILLETFINANCIER l'utilisateur saisit et vérifie les détails d'une Billet financier :\t| Numéro Billet  | Emission | Echéance | Montant des billets |\t| 3 | $DATEDUJOUR+70 | $DATEDUJOUR+100 | 2500 |
+- The user clicks on the button :\t| Valider |
+- l'utilisateur stoque le numéro du dossier créé (#numéroDossier)\t\t
+- The user clicks on the button :\t| Quitter |
+- The user opens the menu and submenu (MENU CREDIT -> MENU GESTION DES CREDITS -> Consultation de Dossier)\t\t
+- The user enters the data :\t| Numéro de dossier  |\t| #numéroDossier |
+- The user clicks on the button :\t| Soumettre |
+- l'utilisateur vérifie les données de l'écran :\t| Numéro de dossier | Nature du crédit | Montant | Devise | Validité du | au | Objet | Emprunteur 1 | Références du client | Garant | Garanties | Taux | jusqu'au |\t| #numéroDossier | BIL | 12.500,00 | EUR | #dateComptable |  31/12/2025 | DIVERS | 0000057 | Dossier CREAMO | 0000057 | GARBAN | 2,00 | 31/12/2025 |
+- The user clicks on the button :\t| Prets |
+- l'utilisateur vérifie les données de l'écran :\t| Code autorisation | Nombre de billets  | Périodicité  | Date du premier billet  | Date fin du billet  | Nombre de jours supplémentaires  | Intérêts pré-comptés  | Taux fixe  | Code taux  | Fixing  | Code révision de taux  | Marge commerciale  | Marge  | Minimum  | Maximum  | Base de calcul  | Mode Règlement | Compte  |\t| BIL | 3 | Mensuelle | #dateComptable+7 |  #dateComptable+40 | 3 | Oui |  | EONIA | En début de période |  | 2,000000000 | 2,500000000 | 1,000000000 | 10,000000000 | 365 | INT | 010000057CA |
+- The user clicks on the button :\t| Quitter |
+- The user clicks on the button :\t| Quitter |
+- The user disconnects from the application",
   "versionNumber": 2,
   "steps": [
     {
       "type": "tswitch",
       "channel": "SAB",
-      "profile": "officer"
+      "profile": "officer",
+      "name": "Login to SAB application"
     },
     {
       "type": "section",
@@ -43,7 +77,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     {
       "type": "section",
       "name": "Saisie de dossier de crédit",
-      "description": "",
+      "description": "Credit Report Entry",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -96,15 +130,16 @@ Dayplus100=@{date=day($Date100after)};
 Monthplus100=@{date=month($Date100after)};
 Yearplus100=@{date=year($Date100after)};",
           "campaign": "",
-          "name": "",
+          "name": "Define the input values",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "CRE_Sub_Saisie_De_Dossier_De_Credit",
-          "stepName": "New",
+          "stepName": "Saisie_De_Dossier_De_Credit",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to create an entry for the Credit file based on Credit Type where nature du credit and nature du pret is BILL.",
           "inputs": {
             "base_de_Calcul": "@{var=Base_De_calcul}",
             "code_Taux": "@{var=Code_taux}",
@@ -161,7 +196,7 @@ Yearplus100=@{date=year($Date100after)};",
     {
       "type": "section",
       "name": "Consultation de Dossier",
-      "description": "",
+      "description": "File Consultation",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -173,7 +208,7 @@ Code_Revision_De_taux=;
 CheckPrets=Y;
 Marge_updated=25,000000000;",
           "campaign": "",
-          "name": "",
+          "name": "Define the input values",
           "file": ""
         },
         {
@@ -182,6 +217,7 @@ Marge_updated=25,000000000;",
           "stepName": "New",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to consult file where nature du credit and nature du pret is BILL.",
           "inputs": {
             "base_de_Calcul": "@{var=Base_De_calcul1}",
             "checkAssurances": "@{var=EmptyVar}",
