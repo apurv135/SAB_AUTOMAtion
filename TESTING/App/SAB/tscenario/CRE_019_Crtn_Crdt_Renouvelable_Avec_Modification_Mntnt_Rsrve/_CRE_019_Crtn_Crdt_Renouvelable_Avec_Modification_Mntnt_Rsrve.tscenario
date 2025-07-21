@@ -425,6 +425,8 @@ Date21after = @{date=after($NewDate, 21)};
 DayPlus21=@{date=day($Date21after)};
 MonthPlus21=@{date=month($Date21after)};
 YearPlus21=@{date=year($Date21after)};
+Day_au=31;
+Month_au=12;
 
 NumeroDossier_Retrieved=;",
           "campaign": "",
@@ -444,6 +446,7 @@ NumeroDossier_Retrieved=;",
             "code_Formule": "@{var=Code_formule}",
             "code_selection_Echelle": "@{var=Code_selection_echelle}",
             "day": "@{var=Day}",
+            "day_Au": "@{var=Day_au}",
             "dayplus21": "@{var=DayPlus21}",
             "devise": "@{var=Devise}",
             "emprunteurs": "@{var=Identifiant}",
@@ -457,6 +460,7 @@ NumeroDossier_Retrieved=;",
             "mode_de_Reglement": "@{var=Mode_de_reglement}",
             "montant": "@{var=Montant}",
             "month": "@{var=Month}",
+            "month_Au": "@{var=Month_au}",
             "monthplus21": "@{var=MonthPlus21}",
             "nature_du_Credit": "@{var=Nature_du_credit}",
             "nature_du_Pret": "@{var=Nature_du_pret}",
@@ -563,14 +567,14 @@ AccoutingDate=@{var=DayPlus40}/@{var=MonthPlus40}/@{var=YearPlus40};",
     {
       "type": "section",
       "name": "Enreg. du montant de réserve",
-      "description": "",
+      "description": "Enreg. du montant de réserve",
       "groupingSteps": [
         {
           "type": "tsetup",
           "scenario": "Nouvelle_reserve=70000;
 Day=31;
 Month=05;
-Year=2026;",
+NextYear=select to_char(trunc(SYSDATE + interval '1' year,'YEAR'),'YYYY') from dual;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -587,7 +591,7 @@ Year=2026;",
             "month": "@{var=Month}",
             "nouvelle_Reserve": "@{var=Nouvelle_reserve}",
             "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}",
-            "year": "@{var=Year}"
+            "year": "@{var=NextYear}"
           },
           "outputs": {}
         }
