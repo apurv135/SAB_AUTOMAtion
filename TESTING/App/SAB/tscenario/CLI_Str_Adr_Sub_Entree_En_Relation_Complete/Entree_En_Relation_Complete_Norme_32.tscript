@@ -96,10 +96,71 @@
       "iterations": [
         {
           "_iteration": "________ iteration ________",
-          "name": "Iteration 0"
+          "name": "Iteration 1",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldAppEtaEsc']",
+              "value": "@{var=appartement_Piece}"
+            }
+          ],
+          "closure": {
+            "stores": [
+              {
+                "type": "field",
+                "variableName": "appartement_Piece_Retrieved",
+                "expression": "//*[@title='FldAppEtaEsc']"
+              }
+            ],
+            "jythonScript": {
+              "name": "",
+              "script": "length=len(ttool.getVariable('appartement_Piece_Retrieved'));
+ttool.print(length);
+if length<=32:
+\tttool.print('Appartement length is 32');
+else:
+\tttool.print('Appartement length exceeds 32');"
+            }
+          }
         },
         {
-          "_iteration": "________ iteration ________"
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldIndRep']",
+              "value": "@{var=indice_de_Repetition}"
+            }
+          ],
+          "checkMessages": [
+            {
+              "locator": "__GENERAL__MESSAGE__",
+              "errorMessages": [
+                {
+                  "type": "error",
+                  "message": "@{error=CLI1146}"
+                },
+                {
+                  "type": "error",
+                  "message": "@{error=\t L'indice de répétition est incorrect}"
+                }
+              ]
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "btn2 (link)"
+          },
+          "closure": {
+            "sendKeys": [
+              {
+                "locator": "//*[@title='FldIndRep']",
+                "value": "ENTER",
+                "type": "INPUT"
+              }
+            ]
+          }
         }
       ]
     },
