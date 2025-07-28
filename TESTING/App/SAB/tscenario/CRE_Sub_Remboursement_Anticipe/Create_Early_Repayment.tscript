@@ -1,0 +1,272 @@
+{
+  "description": "Early repayment of credit",
+  "screens": [
+    {
+      "screenName": "CRE_Remboursement_Anticipe_Soumettre",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='NFLD_FMA_NUDOS_R08C053' and @class='x3Text']",
+              "value": "@{var=dossier}"
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF0_Soumettre (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "CRE_Remboursement_Anticipe_Abandonner",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_TABL_SF1_R13C002_0 (link)"
+          },
+          "closure": {
+            "tableActions": [
+              {
+                "type": "CheckBoxTableValue",
+                "locator": "//*[@title='TABL_SF1_R13C002']",
+                "rowNumber": "1",
+                "element": "CHECKBOX"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "CRE_Remboursement_Anticipe_Historique",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF9_AutreRemboursementAnticipe (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "CRE_Remboursement_Anticipe_Valider",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='AFLD_FMA_MTECH_R14C022' and @class='x3Text']",
+              "value": "@{var=montant}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMA_MOTIF_R16C036' and @class='x3Text']",
+              "value": "@{var=code_motif_du_remb_anti}"
+            },
+            {
+              "type": "select",
+              "locator": "//*[@title='COMB_FMA_RATOT_R12C076' and @class='x3Combo']",
+              "value": "@{var=remboursement_total}"
+            },
+            {
+              "type": "select",
+              "locator": "//*[@title='COMB_FMA_CAINT_R18C041' and @class='x3Combo']",
+              "value": "@{var=calcul_d_interests}"
+            },
+            {
+              "type": "select",
+              "locator": "//*[@title='COMB_FMA_BASE_R19C041' and @class='x3Combo']",
+              "value": "@{var=base_de_calcul}"
+            },
+            {
+              "type": "inputdate",
+              "locator": "//*[@title='DFLD_FMA_DTCAL_R15C034' and @class='x3Date']",
+              "date": {
+                "day": "@{var=dayplusX}",
+                "month": "@{var=monthplusX}",
+                "year": "@{var=yearplusX}"
+              }
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF5_Valider (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "CRE_Remboursement_Anticipe_Valider",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "checkMessages": [
+            {
+              "locator": "__GENERAL__MESSAGE__",
+              "errorMessages": [
+                {
+                  "type": "error",
+                  "message": "@{error=CRE0323}"
+                },
+                {
+                  "type": "error",
+                  "message": "@{error=Vous devez saisir les payeurs}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 1",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "btn2 (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "CRE_Remboursement_Anticipe_Valider",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF15_Payeurs (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "CRE_Remboursement_Anticipe_Valider",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMA_PAYEU_R07C022' and @class='x3Text']",
+              "value": "@{var=payeur}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMA_MOREG_R11C045' and @class='x3Text']",
+              "value": "@{var=mode_de_reglement}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMA_DEVCO_R13C045' and @class='x3Text']",
+              "value": "@{var=devise_de_reglement}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMA_POECH_R18C042' and @class='x3Text']",
+              "value": "@{var=pourcentage_echeance}"
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF5_Valider (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "CRE_Remboursement_Anticipe_Valider",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF12_Abandonner (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "CRE_Remboursement_Anticipe_Valider",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF5_Valider (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "CRE_Remboursement_Anticipe_Valider",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "checkMessages": [
+            {
+              "locator": "__GENERAL__MESSAGE__",
+              "errorMessages": [
+                {
+                  "type": "error",
+                  "message": "@{error=CRE7666}"
+                },
+                {
+                  "type": "error",
+                  "message": "@{error=RA validé}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 1",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "btn2 (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "CRE_Remboursement_Anticipe_Valider",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF3_Quitter (link)"
+          }
+        }
+      ]
+    }
+  ]
+}
