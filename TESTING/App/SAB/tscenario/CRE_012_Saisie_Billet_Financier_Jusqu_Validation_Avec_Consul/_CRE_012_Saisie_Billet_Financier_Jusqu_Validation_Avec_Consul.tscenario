@@ -1,0 +1,260 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "CRE_12_DossierCRE_Billet financier avec Consultation \t\t
+- The user chooses the browser (CHROME)\t\t
+- The user opens theURL : (http://dlnxsabu21xat624.marc.fr.ssg:9087/CCLCom/Welcome.jsp?samewindow=yes)\t\t
+- The user logs in with the login (QA009) et and password (QA02009)\t\t
+- The user opens the menu and submenu (Consultation date comptable)\t\t
+- The user enters the data :\t| Date Comptable |\t| $DATEDUJOUR |
+- The user stores the data in variables:\t| Date Comptable |\t| #dateComptable |
+- The user clicks on the button :\t| Valider |
+- The user opens the menu and submenu (MENU CREDIT -> MENU GESTION DES CREDITS -> Saisie de dossier de crédit)\t\t
+- The user enters the data :\t| Nature du crédit  |\t| BIL |
+- The user clicks on the button :\t| Soumettre |
+- The user enters the data :\t| Montant | Devise | Validité du | au | Objet | Emprunteur 1 | Références du client | Garant | Garanties | Taux | jusqu'au |\t| 12500 | EUR | $DATEDUJOUR |  31/12/2025 | DIVERS | 0000057 | Dossier CREAMO | 0000057 | GARBAN | 2 | 31/12/2025 |
+- The user clicks on the button :\t| Enregistrer |
+- The user clicks on the button :\t| Valider |
+- The user clicks on the button :\t| Prets |
+- The user enters the data :\t| Code autorisation | Nombre de billets  | Périodicité  | Date du premier billet  | Jour de l'échéance  | Date fin du billet  | Montant du billet  | Nombre de jours supplémentaires  | Intérêts pré-comptés  | Taux fixe  | Code taux  | Fixing  | Code révision de taux  | Marge commerciale  | Marge  | Minimum  | Maximum  | Base de calcul  |  Compte  |\t| BIL | 3 | Mensuelle | $DATEDUJOUR+7 | #dateComptable+7 | #dateComptable+120 | 2500 | 3 | Oui |  | EONIA | En début de période |  | 2 | 2,5 | 1 | 10 | 360 | 010000057CA |
+- @BILLETFINANCIER l'utilisateur saisit une nature de prêt (BIL)\t\t
+- The user clicks on the button :\t| Détail des billets |
+- @BILLETFINANCIER l'utilisateur saisit et vérifie les détails d'une Billet financier :\t| Numéro Billet  | Emission | Echéance | Montant des billets |\t| 1 | $DATEDUJOUR+7 | $DATEDUJOUR+40 | 2500 |
+- @BILLETFINANCIER l'utilisateur saisit et vérifie les détails d'une Billet financier :\t| Numéro Billet  | Emission | Echéance | Montant des billets |\t| 2 | $DATEDUJOUR+40 | $DATEDUJOUR+70 | 2500 |
+- @BILLETFINANCIER l'utilisateur saisit et vérifie les détails d'une Billet financier :\t| Numéro Billet  | Emission | Echéance | Montant des billets |\t| 3 | $DATEDUJOUR+70 | $DATEDUJOUR+100 | 2500 |
+- The user clicks on the button :\t| Valider |
+- l'utilisateur stoque le numéro du dossier créé (#numéroDossier)\t\t
+- The user clicks on the button :\t| Quitter |
+- The user opens the menu and submenu (MENU CREDIT -> MENU GESTION DES CREDITS -> Consultation de Dossier)\t\t
+- The user enters the data :\t| Numéro de dossier  |\t| #numéroDossier |
+- The user clicks on the button :\t| Soumettre |
+- l'utilisateur vérifie les données de l'écran :\t| Numéro de dossier | Nature du crédit | Montant | Devise | Validité du | au | Objet | Emprunteur 1 | Références du client | Garant | Garanties | Taux | jusqu'au |\t| #numéroDossier | BIL | 12.500,00 | EUR | #dateComptable |  31/12/2025 | DIVERS | 0000057 | Dossier CREAMO | 0000057 | GARBAN | 2,00 | 31/12/2025 |
+- The user clicks on the button :\t| Prets |
+- l'utilisateur vérifie les données de l'écran :\t| Code autorisation | Nombre de billets  | Périodicité  | Date du premier billet  | Date fin du billet  | Nombre de jours supplémentaires  | Intérêts pré-comptés  | Taux fixe  | Code taux  | Fixing  | Code révision de taux  | Marge commerciale  | Marge  | Minimum  | Maximum  | Base de calcul  | Mode Règlement | Compte  |\t| BIL | 3 | Mensuelle | #dateComptable+7 |  #dateComptable+40 | 3 | Oui |  | EONIA | En début de période |  | 2,000000000 | 2,500000000 | 1,000000000 | 10,000000000 | 365 | INT | 010000057CA |
+- The user clicks on the button :\t| Quitter |
+- The user clicks on the button :\t| Quitter |
+- The user disconnects from the application",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Saisie de dossier de crédit",
+      "description": "Credit Report Entry",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Varibales
+Nature_Du_credit=BIL;
+Montant=12.500,00;
+Devise=EUR;
+Objet=DIVERS;
+Emprunteurs=0000057;
+Reference_Du_Client=Dossier CREAMO;
+Garant=0000057;
+Garanties=GARBAN;
+Taux=2,00;
+Code_autorisation=BIL;
+Nombre_De_billets=3;
+Montant_Du_billet=2,5;
+Periodicite=Mensuelle;
+Interets_Pre_comptes=Oui;
+Code_taux=EONIA;
+Marge_commerciale=2;
+Marge=2.5;
+Minimum=1,000000000;
+Maximum=10,000000000;
+Fixing=En début de période;
+Base_De_calcul=360;
+Base_De_calcul1=365;
+Compte=010000057CA;
+NumeroDossier_Retrieved=;
+Nature_Du_pret=BIL;
+New_montant=2500;
+Nombre_De_Jours_supplementaires=3;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date7after = @{date=after($NewDate, 7)};
+Dayplus7=@{date=day($Date7after)};
+Monthplus7=@{date=month($Date7after)};
+Date120after = @{date=after($NewDate, 120)};
+Dayplus120=@{date=day($Date120after)};
+Monthplus120=@{date=month($Date120after)};
+Yearplus120=@{date=year($Date120after)};
+Date40after = @{date=after($NewDate, 40)};
+Dayplus40=@{date=day($Date40after)};
+Monthplus40=@{date=month($Date40after)};
+Yearplus40=@{date=year($Date40after)};
+Date70after = @{date=after($NewDate, 70)};
+Dayplus70=@{date=day($Date70after)};
+Monthplus70=@{date=month($Date70after)};
+Yearplus70=@{date=year($Date70after)};
+Date100after = @{date=after($NewDate, 100)};
+Dayplus100=@{date=day($Date100after)};
+Monthplus100=@{date=month($Date100after)};
+Yearplus100=@{date=year($Date100after)};",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Saisie_De_Dossier_De_Credit",
+          "stepName": "Saisie_De_Dossier_De_Credit",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to create an entry for the Credit file based on Credit Type where nature du credit and nature du pret is BILL.",
+          "inputs": {
+            "base_de_Calcul": "@{var=Base_De_calcul}",
+            "code_Taux": "@{var=Code_taux}",
+            "code_autorisation": "@{var=Code_autorisation}",
+            "compte": "@{var=Compte}",
+            "day": "@{var=Day}",
+            "day100": "@{var=Dayplus100}",
+            "day40": "@{var=Dayplus40}",
+            "day70": "@{var=Dayplus70}",
+            "dayplus120": "@{var=Dayplus120}",
+            "dayplus7": "@{var=Dayplus7}",
+            "devise": "@{var=Devise}",
+            "emprunteurs": "@{var=Emprunteurs}",
+            "fixing": "@{var=Fixing}",
+            "garant": "@{var=Garant}",
+            "garanties": "@{var=Garanties}",
+            "grant": "@{var=Grant}",
+            "interets_pre_Comptes": "@{var=Interets_Pre_comptes}",
+            "marge": "@{var=Marge}",
+            "marge_Commerciale": "@{var=Marge_commerciale}",
+            "maximum": "@{var=Maximum}",
+            "minimum": "@{var=Minimum}",
+            "montant": "@{var=Montant}",
+            "montant1": "@{var=New_montant}",
+            "montant2": "@{var=New_montant}",
+            "montant3": "@{var=New_montant}",
+            "montant_du_Billet": "@{var=Montant_Du_billet}",
+            "month": "@{var=Month}",
+            "month100": "@{var=Monthplus100}",
+            "month40": "@{var=Monthplus40}",
+            "month70": "@{var=Monthplus70}",
+            "monthplus120": "@{var=Monthplus120}",
+            "monthplus7": "@{var=Monthplus7}",
+            "nature_du_Credit": "@{var=Nature_Du_credit}",
+            "nature_du_Pret": "@{var=Nature_Du_pret}",
+            "nombre_de_Billets": "@{var=Nombre_De_billets}",
+            "nombre_de_Supplement": "@{var=Nombre_De_Jours_supplementaires}",
+            "objet": "@{var=Objet}",
+            "periodicite": "@{var=Periodicite}",
+            "reference_du_Client": "@{var=Reference_Du_Client}",
+            "taux": "@{var=Taux}",
+            "year": "@{var=Year}",
+            "year100": "@{var=Yearplus100}",
+            "year40": "@{var=Yearplus40}",
+            "year70": "@{var=Yearplus70}",
+            "yearplus120": "@{var=Yearplus120}"
+          },
+          "outputs": {
+            "numeroDossier_Retrieved": "NumeroDossier_Retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation de Dossier",
+      "description": "File Consultation",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+EmptyVar=;
+Reglement=INT;
+Taux_fixe=;
+Code_Revision_De_taux=;
+CheckPrets=Y;
+Marge_updated=25,000000000;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Consultation_De_Dossier",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to consult file where nature du credit and nature du pret is BILL.",
+          "inputs": {
+            "base_de_Calcul": "@{var=Base_De_calcul1}",
+            "checkAssurances": "@{var=EmptyVar}",
+            "checkCommissions": "@{var=EmptyVar}",
+            "checkCoutsEtTEGInitiaux": "@{var=EmptyVar}",
+            "checkPlan": "@{var=EmptyVar}",
+            "checkPrets": "@{var=CheckPrets}",
+            "code_Autorisation": "@{var=Code_autorisation}",
+            "code_Taux": "@{var=Code_taux}",
+            "code_revision_de_Taux": "@{var=Code_Revision_De_taux}",
+            "code_taux": "@{var=Code_taux}",
+            "compte": "@{var=Compte}",
+            "devise": "@{var=Devise}",
+            "dossier": "@{var=NumeroDossier_Retrieved}",
+            "emprunteurs": "@{var=Emprunteurs}",
+            "fixing": "@{var=Fixing}",
+            "garant": "@{var=Grant}",
+            "garanties": "@{var=Garanties}",
+            "interets_pre_Comptes": "@{var=Interets_Pre_comptes}",
+            "marge": "@{var=Marge_updated}",
+            "maximum": "@{var=Maximum}",
+            "minimum": "@{var=Minimum}",
+            "montant": "@{var=Montant}",
+            "nature_du_Pret": "@{var=Nature_Du_pret}",
+            "nombre_de_Billets": "@{var=Nombre_De_billets}",
+            "nombre_de_jours_Supplementaires": "@{var=Nombre_De_Jours_supplementaires}",
+            "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}",
+            "objet": "@{var=Objet}",
+            "periodicite": "@{var=Periodicite}",
+            "references_du_Client": "@{var=Reference_Du_Client}",
+            "reglement": "@{var=Reglement}",
+            "taux": "@{var=Taux}",
+            "taux_Fixe": "@{var=Taux_fixe}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}

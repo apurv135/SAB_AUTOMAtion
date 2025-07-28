@@ -1,0 +1,88 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is to make entry of provisions.
+
+Entry of provisions is based on 'Nature du credit' and 'Nature du pret':
+1. Nature du credit: AMO or OUV
+2. Nature du pret: AUT or CSM or CA2",
+  "versionNumber": 2,
+  "parameters": [
+    "avis",
+    "beneficiaire",
+    "cours",
+    "day",
+    "demarrage_du_Pret",
+    "devise_de_Reglement",
+    "mode_d_Integration",
+    "mode_de_Reglement",
+    "montant_MAD",
+    "month",
+    "nature_du_Credit",
+    "nature_du_Pret",
+    "numero_de_Dossier",
+    "references_du_Reglement",
+    "year"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU CREDIT -> MENU GESTION DES CREDITS -> Saisie des mises à disposition",
+      "name": "Open"
+    },
+    {
+      "type": "if",
+      "name": "Nature du crédit is AMO",
+      "condition": "'@{var=nature_du_Credit}' == 'AMO'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Nature du prêt is AUT",
+          "condition": "'@{var=nature_du_Pret}' == 'AUT'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Mises_Disposition"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Nature du prêt is CSM",
+          "condition": "'@{var=nature_du_Pret}' == 'CSM'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Mises_Disposition1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Nature du crédit is OUV",
+      "condition": "'@{var=nature_du_Credit}' == 'OUV'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Nature du prêt is CA2",
+          "condition": "'@{var=nature_du_Pret}' == 'CA2'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Mises_Disposition11"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU GESTION DES CREDITS -> MENU CREDIT",
+      "name": "Close"
+    }
+  ]
+}
