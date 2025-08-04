@@ -4,11 +4,11 @@
   "parameters": [
     "agence",
     "civilite",
-    "dayNai",
+    "day_DOB",
     "etage_Escalier",
     "gestion_des_Adresses",
     "indice_de_Repitition",
-    "monthNai",
+    "month_DOB",
     "motif_entree_Relation",
     "nature_de_Relation",
     "nature_de_Voie",
@@ -18,7 +18,7 @@
     "numero_de_Voie",
     "prenom",
     "responsable_Commercial",
-    "yearNai",
+    "year_DOB",
     "appartement_Piece",
     "boite_Postale",
     "boite_Postale1",
@@ -69,10 +69,14 @@
     "ville1",
     "siren",
     "raison_Sociale",
-    "suite_raison_Sociale"
+    "suite_raison_Sociale",
+    "sous_Service",
+    "service",
+    "suite_Identite"
   ],
   "results": [
-    "appartement_Piece_Retrieved"
+    "appartement_Piece_Retrieved",
+    "identifiant_Retrieved"
   ],
   "steps": [
     {
@@ -87,8 +91,15 @@
       "condition": "'@{var=gestion_des_Adresses}'=='Norme 32'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Entree_En_Relation_Complete_Norme_32"
+          "type": "if",
+          "name": "Civilite is MR",
+          "condition": "'@{var=civilite}'=='MR'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Entree_En_Relation_Complete_Norme_3211"
+            }
+          ]
         },
         {
           "type": "if",
@@ -98,17 +109,12 @@
             {
               "type": "sab",
               "name": "ASSO_Client"
+            },
+            {
+              "type": "sab",
+              "name": "Entree_En_Relation_Complete_Norme_321"
             }
           ]
-        },
-        {
-          "type": "sab",
-          "name": "Entree_En_Relation_Complete_Norme_321"
-        },
-        {
-          "type": "sab",
-          "name": "Entree_En_Relation_Complete_Norme_3211",
-          "disabled": true
         },
         {
           "type": "tjython",
@@ -160,7 +166,21 @@ length7=len(ttool.getVariable('region_Retrieved'));
 if length7<=32:
 \tttool.print('Region length is 32');
 else:
-\tttool.print('Region length exceeds 32');"
+\tttool.print('Region length exceeds 32');
+
+
+length8=len(ttool.getVariable('service_Retrieved'));
+if length8<=32:
+\tttool.print('Service length is 32');
+else:
+\tttool.print('Service length exceeds 32');
+
+
+length9=len(ttool.getVariable('sous_Service_Retrieved'));
+if length9<=32:
+\tttool.print('Sous Service length is 32');
+else:
+\tttool.print('Sous Service length exceeds 32');"
         }
       ]
     },
