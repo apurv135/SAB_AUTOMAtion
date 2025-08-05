@@ -2,12 +2,50 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Cas 7 : Legal entity  or Personne Morale/Norme 32/ Entrée en relation simplifiée
+- Navigate to Menu Agence/Menu Client/ Menu Paramétrage Client/Gestion norme adresses 32/38 Set norme as 32
+- Access to the « Entrée en relation simplifiée » option,
+- Choose civilité/Forme in the form of a natural person:
+- Enter the mandatory fields:
+- Nature de relation
+- Agence
+- Responsable commercial
+- Motif d'entrée en relation
+- Nom de famille
+- Prénom
+- Date de naissance
+- Click on the Rechercher Doublon button 
+- Click on the btncreer button
+- Click on the « modifier » button to the right of the “identité destinataire” field.
+- Check that the \"Suite identité\" field is editable (since Norme 32 is active).
+- Click on the “valider” button.
+- After validation, check the following fields:
+- In the Appartement, Pièce field: It is not possible to enter a string longer than 32 characters.
+- In the Etage, Escalier field: It is not possible to enter a string longer than 32 characters.
+- In the Nom Immeuble, Résidence field: It is not possible to enter a string longer than 32 characters.
+- In the Numéro de voie field: It is possible to enter an alphanumeric string.
+- In the Indice de répétition field: Enter a “indice de repetition”  (e.g., TRE) that does not exist in the list of repetition indices defined in option \"28429 Paramétrage indices de répétition\" ⇒ A blocking message is displayed. \t\"CLI1146
+- L'indice de répétition est incorrect\"
+- In the Nature de voie field: Enter a street type (e.g., BB*) that does not exist in the list of street types defined in option \"\"28526 Paramétrage nature de voie\"\" ⇒ A blocking message is  Displayed
+  CLI1148 La nature de voie est incorrecte
+- Leave the following fields empty: Nom de voie, Nature Boite postale, Boite Postale, Lieu-dit ⇒ A blocking message is displayed: \"L’une des données suivantes est obligatoire : nom de voie, lieu-dit, nature boîte postale, boîte postale.\" \tCLI1143 L'une des données suivantes est obligatoire : nom de voie, lieu dit, nature boîte postale, boîte postale 
+- Verify that the Nom de voie field cannot accept more than 32 characters. \t
+- In the Nature boite postale field: Enter a mailbox type (e.g., 33) that does not exist in the list of mailbox types defined in option \"28430 Paramétrage nature boite postale\" ⇒ A blocking message is displayed indicating that the mailbox type is incorrect. \tCLI1145 Le nature de la boite postale est incorrecte
+- Verify that the Lieu-dit field cannot accept more than 32 characters. \t
+- The length of the postal code must comply with the length defined for the country in the configuration 10330 BASDIV Gestion codes pays normalisés. Enter a postal code with a length that does not comply—for example, for France, enter 123 ⇒ An error message is displayed\t
+- Verify that the ville field is mandatory ⇒ A blocking message is displayed if the field is not filled in. \tCLI1139 La ville est obligatoire
+- Verify that the Région field cannot accept more than 32 characters.\t
+- Verify that the Pays field is mandatory ⇒ A blocking message is displayed if the field is not filled in. \tCLI0416 Le code pays est obligatoire
+- Enter an incorrect code pays ⇒ A blocking message is displayed indicating that the country code is incorrect. \t
+- Verify that the Boite postale field cannot accept more than 14 characters\tCLI0416 Le code pays est obligatoire
+- Click on the \"Adresse postale\" button.  > Error message for incorrect address.\t",
   "versionNumber": 2,
   "steps": [
     {
       "type": "tswitch",
       "channel": "SAB",
-      "profile": "officer"
+      "profile": "officer",
+      "name": "Login to SAB"
     },
     {
       "type": "section",
@@ -43,28 +81,42 @@ CurrentDate=;",
       ]
     },
     {
-      "type": "section",
-      "name": "Change Norme to 32",
+      "type": "tsql",
+      "name": "SQL query to check the status of Structured Address",
       "description": "",
+      "script": "DB_CLI403ACT=select COUNT(*) from sabstd.zcli4030 where CLI403ACT = 'O';"
+    },
+    {
+      "type": "if",
+      "name": "Check whether Structure Address is enabled for Norm 32",
+      "description": "Check whether Structure Address is enabled for Norm 32",
+      "condition": "'@{var=DB_CLI403ACT}'=='1'",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "--
-Gestion_Des_adresses=Norme 32;",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CLI_Str_Adr_Sub_Gestion_Norme_Adresses_32_38",
-          "stepName": "New",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {
-            "gestion_des_Adresses": "@{var=Gestion_Des_adresses}"
-          },
-          "outputs": {}
+          "type": "section",
+          "name": "Change Norme to 32",
+          "description": "IF standard norm is not set to 32",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Gestion_des_adresses=Norme 32;",
+              "campaign": "",
+              "name": "Define the input variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Str_Adr_Sub_Gestion_Norme_Adresses_32_38",
+              "stepName": "Set Norm to 32",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Choose the Norme value to 32",
+              "inputs": {
+                "gestion_des_Adresses": "@{var=Gestion_des_adresses}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
@@ -128,15 +180,16 @@ Identit_Destinataire_Check=ASSOCIATION NASR & FRERES;
 Nom_immeuble_Residence_Check=STRUCTURED 111 TESTING FOR SAB N;
 Numero_et_nom_de_Voie_Check=12",
           "campaign": "",
-          "name": "",
+          "name": "Define the input variables",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "CLI_Str_Adr_Sub_Entree_En_Relation_Simplifiee",
-          "stepName": "New",
+          "stepName": "Asso Type Client Creation",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This Sub Scenario execute Simplified entry into the relationship where Norme 32  for client type ASSO",
           "inputs": {
             "agence": "@{var=Agence}",
             "appartement_Piece": "@{var=Appartement_Piece}",
