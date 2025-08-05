@@ -1,13 +1,19 @@
 {
   "type": "subscenario",
+  "description": "This subsceanrio is used to create the client with Structured Address using Entree_En_Relation_Complete for Norme 32 and Norm 38.
+This is divided into Personal and Morale conditions
+1. Personal - Civilite is of MR Type
+2. Morale - Civilite is of ASSO type",
   "versionNumber": 2,
   "parameters": [
     "agence",
     "civilite",
+    "day_DOB",
+    "etage_Escalier",
     "dayNai",
     "gestion_des_Adresses",
     "indice_de_Repitition",
-    "monthNai",
+    "month_DOB",
     "motif_entree_Relation",
     "nature_de_Relation",
     "nature_de_Voie",
@@ -16,7 +22,7 @@
     "numero_de_Voie",
     "prenom",
     "responsable_Commercial",
-    "yearNai",
+    "year_DOB",
     "appartement_Piece",
     "boite_Postale",
     "boite_Postale1",
@@ -66,10 +72,51 @@
     "etage_Escalier",
     "siren",
     "raison_Sociale",
-    "suite_raison_Sociale"
-  ],
-  "results": [
-    "appartement_Piece_Retrieved"
+    "suite_raison_Sociale",
+    "sous_Service",
+    "service",
+    "suite_Identite",
+    "appartement_Piece_2",
+    "appartement_Piece_Retrieved",
+    "appartement_piece_Retrieved",
+    "boite_Postale2_Retrieved",
+    "boite_postale_Retrieved",
+    "boite_Postale_Retrieved",
+    "capital_Social",
+    "categorie_de_Tiers",
+    "code_APE",
+    "cotation_Interne",
+    "day",
+    "devise",
+    "district_Retrieved",
+    "etage_Escalier_Retrieved",
+    "etage_escalier_Retrieved",
+    "forme_Juridique",
+    "identifiant_Dirigeant",
+    "identifiant_Retrieved",
+    "lieu_dit_2",
+    "lieu_dit_Retrieved",
+    "lieu_Dit_Retrived",
+    "monthNai",
+    "nom_de_Voie_Retrieved",
+    "nature_boite_Postale_2",
+    "nom_de_voie_Retrieved",
+    "nom_immeuble_Residence",
+    "nom_immeuble_residence_Retrieved",
+    "numero_de_Registre",
+    "numero_de_Voie_2",
+    "numero_de_voie_Retrieved",
+    "numero_de_Voie_Retrieved",
+    "qualite_du_Tiers",
+    "service_Retrieved",
+    "sigle_Usuel",
+    "sous_Service_Retrieved",
+    "suite_de_la_raison_Sociale",
+    "Ville1",
+    "year",
+    "yearNai",
+    "month",
+    "categorie_de_tiers"
   ],
   "results": [],
   "steps": [
@@ -85,8 +132,15 @@
       "condition": "'@{var=gestion_des_Adresses}'=='Norme 32'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Entree_En_Relation_Complete_Norme_32"
+          "type": "if",
+          "name": "Civilite is MR",
+          "condition": "'@{var=civilite}'=='MR'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Str_Adr_Entree_En_Relation_Complete_Norme_32"
+            }
+          ]
         },
         {
           "type": "if",
@@ -95,18 +149,13 @@
           "groupingSteps": [
             {
               "type": "sab",
-              "name": "ASSO_Client"
+              "name": "Entree_En_Relation_Complete_Norme_ASSO_Client"
+            },
+            {
+              "type": "sab",
+              "name": "Entree_En_Relation_Complete_Norme_ASSO_Client1"
             }
           ]
-        },
-        {
-          "type": "sab",
-          "name": "Entree_En_Relation_Complete_Norme_321"
-        },
-        {
-          "type": "sab",
-          "name": "Entree_En_Relation_Complete_Norme_3211",
-          "disabled": true
         },
         {
           "type": "tjython",
@@ -158,7 +207,21 @@ length7=len(ttool.getVariable('region_Retrieved'));
 if length7<=32:
 \tttool.print('Region length is 32');
 else:
-\tttool.print('Region length exceeds 32');"
+\tttool.print('Region length exceeds 32');
+
+
+length8=len(ttool.getVariable('service_Retrieved'));
+if length8<=32:
+\tttool.print('Service length is 32');
+else:
+\tttool.print('Service length exceeds 32');
+
+
+length9=len(ttool.getVariable('sous_Service_Retrieved'));
+if length9<=32:
+\tttool.print('Sous Service length is 32');
+else:
+\tttool.print('Sous Service length exceeds 32');"
         }
       ]
     },
@@ -168,23 +231,28 @@ else:
       "condition": "'@{var=gestion_des_Adresses}'=='Norme 38'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Entree_En_Relation_Complete_Norme_38"
-        },
-        {
-          "type": "tpause",
-          "description": "",
-          "timeout": 10
-        },
-        {
-          "type": "sab",
-          "name": "New"
-        },
-        {
-          "type": "tjython",
-          "name": "To calculate the length of each field",
-          "description": "",
-          "script": "apparment_length=len(ttool.getVariable('appartement_Piece_Retrieved'));
+          "type": "if",
+          "name": "Civilite is MR",
+          "condition": "'@{var=civilite}'=='MR'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Entree_En_Relation_Complete_Norme_38"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 10
+            },
+            {
+              "type": "sab",
+              "name": "New"
+            },
+            {
+              "type": "tjython",
+              "name": "To calculate the length of each field",
+              "description": "",
+              "script": "apparment_length=len(ttool.getVariable('appartement_Piece_Retrieved'));
 if apparment_length<=38:
 \tttool.print('Appartement length is '+str(apparment_length)+' and its within 38 limit range');
 else:
@@ -252,11 +320,23 @@ else:
 
 
 "
+            }
+          ]
         },
         {
-          "type": "sab",
-          "name": "New1",
-          "disabled": true
+          "type": "if",
+          "name": "Civilite is ASSO",
+          "condition": "'@{var=civilite}'=='ASSO'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "ASSO_Client1"
+            },
+            {
+              "type": "sab",
+              "name": "Entree_En_Relation_Complete_Norme_3212"
+            }
+          ]
         }
       ]
     },
