@@ -6,7 +6,7 @@
     "civilite",
     "day_DOB",
     "etage_Escalier",
-	"dayNai",
+    "dayNai",
     "gestion_des_Adresses",
     "indice_de_Repitition",
     "month_DOB",
@@ -72,10 +72,6 @@
     "sous_Service",
     "service",
     "suite_Identite"
-  ],
-  "results": [
-    "appartement_Piece_Retrieved",
-    "identifiant_Retrieved"
   ],
   "results": [],
   "steps": [
@@ -190,23 +186,28 @@ else:
       "condition": "'@{var=gestion_des_Adresses}'=='Norme 38'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Entree_En_Relation_Complete_Norme_38"
-        },
-        {
-          "type": "tpause",
-          "description": "",
-          "timeout": 10
-        },
-        {
-          "type": "sab",
-          "name": "New"
-        },
-        {
-          "type": "tjython",
-          "name": "To calculate the length of each field",
-          "description": "",
-          "script": "apparment_length=len(ttool.getVariable('appartement_Piece_Retrieved'));
+          "type": "if",
+          "name": "Civilite is MR",
+          "condition": "'@{var=civilite}'=='MR'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Entree_En_Relation_Complete_Norme_38"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 10
+            },
+            {
+              "type": "sab",
+              "name": "New"
+            },
+            {
+              "type": "tjython",
+              "name": "To calculate the length of each field",
+              "description": "",
+              "script": "apparment_length=len(ttool.getVariable('appartement_Piece_Retrieved'));
 if apparment_length<=38:
 \tttool.print('Appartement length is '+str(apparment_length)+' and its within 38 limit range');
 else:
@@ -274,11 +275,23 @@ else:
 
 
 "
+            }
+          ]
         },
         {
-          "type": "sab",
-          "name": "New1",
-          "disabled": true
+          "type": "if",
+          "name": "Civilite is ASSO",
+          "condition": "'@{var=civilite}'=='ASSO'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "ASSO_Client1"
+            },
+            {
+              "type": "sab",
+              "name": "Entree_En_Relation_Complete_Norme_3212"
+            }
+          ]
         }
       ]
     },
