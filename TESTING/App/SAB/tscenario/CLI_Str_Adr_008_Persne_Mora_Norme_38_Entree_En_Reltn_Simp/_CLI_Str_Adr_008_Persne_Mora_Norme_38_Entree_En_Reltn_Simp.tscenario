@@ -2,6 +2,35 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": true,
+  "description": "This scenario verifies the Norme 38 compliance for a legal entity (Personne morale) during simplified relation entry. It follows following steps:
+
+1. Verify \"Suite identité\" field editability
+     Confirm that the \"Suite identité\" field is editable.
+2. After validation, check:
+     Service: editable, max 38 chars
+     Sous-Service: editable, max 38 chars
+     Appartement, Pièce: max 38 chars
+     Etage, Escalier: max 38 chars
+     Nom Immeuble, Résidence: max 35 chars
+3. Numéro de voie: alphanumeric allowed
+4. Indice de répétition: enter non-existent code → blocking message
+5.Nature de voie: enter non-existent code → blocking message
+6. Leave Nom de voie, Nature Boite postale, Boite Postale, Lieu-dit empty → blocking message
+7. Verify:
+   Nom de voie max 38 chars
+   If Numéro de voie filled, Nom de voie or Lieu-dit must be filled
+   Nom de voie mandatory if Nature de voie filled
+8. Nature boite postale: enter non-existent code → blocking message
+9. Lieu-dit max 35 chars and at least one of Nom de voie, Nature boite, Boite postale, or Lieu-dit must be filled
+10. Code postal length must comply with country config (example: France 112 invalid) → error message
+11. Ville mandatory → blocking message if empty
+12. Région max 32 chars
+13. Pays mandatory → blocking message if empty
+14. Incorrect code pays → blocking message
+15. Boite postale max 14 chars
+16. Postal address auto-generated with transcoding rules as specified
+
+",
   "versionNumber": 2,
   "steps": [
     {
@@ -45,7 +74,8 @@ CurrentDate=;",
     {
       "type": "section",
       "name": "Change Norme to 38",
-      "description": "",
+      "description": "Change the norme to 38 
+",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -71,7 +101,7 @@ Gestion_Des_adresses=Norme 38;",
     {
       "type": "section",
       "name": "Client Creation",
-      "description": "",
+      "description": "Creation of client with structured address with norme 38",
       "groupingSteps": [
         {
           "type": "tsetup",
