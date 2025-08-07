@@ -1,0 +1,257 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Scenario 011:Individual Entrepreneur / Standard 32 / Simplified Entry into a Relationship
+ 
+“23315 Management of 32/38 address standards” set to 32
+ 
+Path: Branch Menu/Customer Menu/ Customer Settings/Address Standard Management 32/38
+ 
+Access to the “Simplified entry into relationship” option,
+ 
+Choose a title/Form of sole trader type: State code with a sole trader designation \"10016 CLIPAR State code management\",
+ 
+Introduce the required fields:
+ 
+• Nature of relationship
+• Agency
+• Sales manager
+• Reason for entering into relationship
+• Last name
+• First name
+• Company name
+• Date of birth
+ 
+Press the Search Duplicate button ==> Access to the Civil Status screen of the Individual Entrepreneur customer and a Customer ID will be created automatically to the right of the Identifier field
+ 
+The Civil Status screen is displayed with the address box:
+The fields in the \"Legal/Tax Address\" section are:
+·Recipient Identity
+• Identity Suite
+• Department
+• Sub-Department
+• Apartment, Room
+• Floor, Staircase
+• Building Name, Residence
+• Street Number
+• Repetition Index
+• Street Type
+• Street Name
+• PO Box Type of PO Box
+• Locality (alphanumeric field, 35 characters long)
+• Postal Code / City
+• District / Region
+• Country Code
+• At this address since
+ 
+Verify that the \"Identity Suite\" field is a seizable field (since Standard 32 is active)
+Validation and verification action on the following areas:
+ 
+• In the field Appartement, Pièce, it is not possible to enter a string longer than 32 characters.
+• In the field Etage, Escalier, it is not possible to enter a string longer than 32 characters.
+• In the field Nom Immeuble, Résidence, it is not possible to enter a string longer than 32 characters.
+• In the field Numéro de voie, it is possible to enter an alphanumeric string.
+• In the field Indice de répétition, enter a repetition index (e.g., TRE) that does not exist in the list of repetition indices defined in option 28429 « Paramétrage indices de répétition » → A blocking message is displayed.
+• In the field Nature de voie, enter a type of road (e.g., BB) that does not exist in the list of road types defined in option 28526 « Paramétrage nature de voie » → A blocking message is displayed.
+•  Leave the following fields empty: Nom de voie, Lieu-dit, Nature Boite postale, Boite Postale → A blocking message is displayed indicating that at least one of the fields — nom de la voie, nature de boite, or boite postale — must be filled in.
+•  Verify that the field Nom de voie cannot accept more than 32 characters.
+•  In the field Nature boite postale, enter a type of mailbox (e.g., 33) that does not exist in the list defined in option 28430 « Paramétrage nature boîte postale » → A blocking message is displayed stating that the nature de la boite postale is incorrect.
+•  Verify that the field Lieu-dit cannot accept more than 32 characters.
+•  The length of the code postal must comply with the length defined for the country (in parameter 10330 BASDIV Gestion codes pays normalisés). Enter a postal code with a length that does not match the defined length (e.g., enter 123 for France) → An error message is displayed.
+•  Locality Test if file ZBASLOC0 is populated: If the entered code pays is that of the institution “FR”, enter a city that does not exist in the localities file (ZBACLOC0, if populated), for example “TEST” → A message should be displayed stating that the city does not exist in the localities file. If the file ZBASLOC0 is not populated, no control is performed.
+• Verify that the field District cannot accept more than 32 characters (14).
+• Verify that the field Région cannot accept more than 32 characters.
+• Verify that the field Pays is mandatory → A blocking message is displayed if the field is not filled in.
+• Enter an incorrect code pays → A blocking message is displayed indicating that the code pays is incorrect.
+• Verify that the field Boite postale cannot accept more than 14 characters.
+ 
+Press the “Postal Address” button
+Apartment, floor, staircase: Not specified
+Building, building, residence: Field Name building+ Apartment, Room + Floor, Staircase
+Track Number and Name: Track Number + Repeat Index + Track Type (Abbreviated) + Track Name
+Special mention, locality: Concatenation of the following 3 fields \"Nature code mailbox postale\", \"Boite postale\", \"Lieu-dit\"
+Postal Code/Locality: If the length allowed by country is exceeded, the field is not valued. Otherwise, the postal code is valued
+City: If the length check detects an overflow (or greater than 6 characters), concatenate the zip code and city to populate the city area of the street address.
+Country: SAB country code
+ 
+When the \"Next step\" button is pressed to continue entering the customerè Access to the Signage screen with display of the address data entered during the consultation",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "section",
+      "name": "Date Update",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Change Norme to 32",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Gestion_des_adresses=Norme 32;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Str_Adr_Sub_Gestion_Norme_Adresses_32_38",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "gestion_des_Adresses": "@{var=Gestion_des_adresses}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Simplified Client creation with Norme 38 and Civilite MLLE",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+Agence=0001;
+Appartement_piece=STRUCTURED 123 TESTING FOR SAB NRT AUT;
+Appartement_piece1=TESTING123;
+Boite_postale=STRUCTURED 123 TESTING FOR SAB N;
+Boite_postale1=BP;
+Boite_postale2=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
+Boite_postale3=TEST;
+Civilite=EIMR;
+Classe_de_securite=INTERNE;
+Code_pays=11;
+Code_pays1=FR;
+Code_postal=123;
+Code_postal1=75000;
+Commune_de_naissance=AMBLEON;
+Categorie_du_tiers=EI;
+DayNai=10;
+District=DISTRICT TESTS;
+Etage_escalier=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
+Etage_escalier1=TESTING456;
+Identifiant=;
+Indice_de_repitition=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
+Indice_de_repitition1=B;
+Indice_de_repitition2=;
+Lieu_dit=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
+Lieu_dit1=TEST;
+Lieu_de_naissance=CLASSIFICAT° MÉTROPOLE;
+MonthNai=06;
+Motif_entree_relation=CONTREPARTIE;
+Nature_de_relation=TIERS CLIENT;
+Nature_de_voie=CLI1146;
+Nature_de_voie1=AIRE;
+Nature_de_voie2=AUT;
+Nom_de_famille=DAABOUL;
+Nom_de_voie=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
+Nom_de_voie1=TESTING;
+Numero_de_voie=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
+Numero_de_voie1=TESTING123;
+Prenom=IMAD;
+Pays_de_naissance=FR;
+Pays_de_nationalite=FR;
+Qualite_Du_tiers=EI;
+Raison_sociale=DAABOUL;
+Region=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
+Residence=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
+Residence1=TESTING789;
+Responsable_commercial=D01;
+Suite_identite=SUITE IDENTITE;
+Ville=ASTRUCTURED 123 TESTING FOR SAB N;
+Ville1=TEST;
+YearNai=2000;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Str_Adr_Sub_Entree_En_Relation_Simplifiee",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to create the client with Structured Address of EIMR type and Gestion des Norme 32.",
+          "inputs": {
+            "agence": "@{var=Agence}",
+            "appartement_Piece": "@{var=Appartement_piece}",
+            "appartement_Piece1": "@{var=Appartement_piece1}",
+            "boite_Postale": "@{var=Boite_postale}",
+            "boite_Postale1": "@{var=Boite_postale1}",
+            "boite_Postale2": "@{var=Boite_postale2}",
+            "boite_Postale3": "@{var=Boite_postale3}",
+            "categorie_du_Tiers": "@{var=Categorie_du_tiers}",
+            "civilite": "@{var=Civilite}",
+            "classe_de_Securite": "@{var=Classe_de_securite}",
+            "code_Pays": "@{var=Code_pays}",
+            "code_Pays1": "@{var=Code_pays1}",
+            "code_Postal": "@{var=Code_postal}",
+            "code_Postal1": "@{var=Code_postal1}",
+            "code_pay_Blank": "@{var=EmptyVar}",
+            "commune_de_naissance": "@{var=Commune_de_naissance}",
+            "dayNai": "@{var=DayNai}",
+            "etage_Escalier": "@{var=Etage_escalier}",
+            "etage_Escalier1": "@{var=Etage_escalier1}",
+            "indice_de_Repetition": "@{var=Indice_de_repitition}",
+            "indice_de_Repitition": "@{var=Indice_de_repitition}",
+            "indice_de_Repitition1": "@{var=Indice_de_repitition1}",
+            "indice_de_Repitition2": "@{var=Indice_de_repitition2}",
+            "lieu_Dit": "@{var=Lieu_dit}",
+            "lieu_Dit1": "@{var=Lieu_dit1}",
+            "lieu_de_Naissance": "@{var=Lieu_de_naissance}",
+            "monthNai": "@{var=MonthNai}",
+            "motif_entree_Relation": "@{var=Motif_entree_relation}",
+            "nature_de_Relation": "@{var=Nature_de_relation}",
+            "nature_de_Voie": "@{var=Nature_de_voie}",
+            "nature_de_Voie1": "@{var=Nature_de_voie1}",
+            "nature_de_Voie2": "@{var=Nature_de_voie2}",
+            "nom_de_Famille": "@{var=Nom_de_famille}",
+            "nom_de_Voie": "@{var=Nom_de_voie}",
+            "nom_de_Voie1": "@{var=Nom_de_voie1}",
+            "norme": "@{var=Gestion_des_adresses}",
+            "numero_de_Voie": "@{var=Numero_de_voie}",
+            "numero_de_Voie1": "@{var=Numero_de_voie1}",
+            "pays_de_Naissance": "@{var=Pays_de_naissance}",
+            "pays_de_nationalite": "@{var=Pays_de_nationalite}",
+            "prenom": "@{var=Prenom}",
+            "qualite_du_Tiers": "@{var=Qualite_Du_tiers}",
+            "raison_Sociale": "@{var=Raison_sociale}",
+            "region": "@{var=Region}",
+            "residence": "@{var=Residence}",
+            "residence1": "@{var=Residence1}",
+            "responsable_Commercial": "@{var=Responsable_commercial}",
+            "suite_Identite": "@{var=Suite_identite}",
+            "ville": "@{var=Ville}",
+            "ville1": "@{var=Ville1}",
+            "yearNai": "@{var=YearNai}"
+          },
+          "outputs": {
+            "": "Identifiant",
+            "identifiant": "Identifiant"
+          }
+        }
+      ]
+    }
+  ]
+}
