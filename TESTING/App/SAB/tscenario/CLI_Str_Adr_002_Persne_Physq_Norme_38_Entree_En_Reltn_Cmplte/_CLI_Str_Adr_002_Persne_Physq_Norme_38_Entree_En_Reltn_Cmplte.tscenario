@@ -61,38 +61,50 @@ Click on the \"Adresse postale\" button.  > Error message for incorrect address.
       ]
     },
     {
-      "type": "section",
-      "name": "Change Norme to 38",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Gestion_des_adresses=Norme 38;",
-          "campaign": "",
-          "name": "Define the input variables",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CLI_Str_Adr_Sub_Gestion_Norme_Adresses_32_38",
-          "stepName": "New",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {
-            "gestion_des_Adresses": "@{var=Gestion_des_adresses}"
-          },
-          "outputs": {}
-        }
-      ]
+      "type": "tsql",
+      "name": "SQL query to check the status of Structured Address",
+      "description": "This SQL query to check the status of Structured Address",
+      "script": "DB_CLI403ACT=select COUNT(*) from sabstd.zcli4030 where CLI403ACT = 'O';"
     },
     {
-      "type": "section",
-      "name": "Client creation with Structured address",
-      "description": "",
+      "type": "if",
+      "name": "Check whether Structure Address is enabled",
+      "description": "This condition is used to check if DB_CLI403ACT is 1",
+      "condition": "'@{var=DB_CLI403ACT}'=='1'",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "EmptyVar=;
+          "type": "section",
+          "name": "Change Norme to 38",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Gestion_des_adresses=Norme 38;",
+              "campaign": "",
+              "name": "Define the input variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Str_Adr_Sub_Gestion_Norme_Adresses_32_38",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "gestion_des_Adresses": "@{var=Gestion_des_adresses}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Client creation with Structured address",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;
 Agence=0001;
 Appartement_piece=STRUCTURED 123 TESTING FOR SAB NRT AUT;
 Appartement_piece1=TESTING123;
@@ -192,6 +204,8 @@ YearNai=2000;",
             "yearNai": "@{var=YearNai}"
           },
           "outputs": {}
+		  }
+		 ]
         }
       ]
     }
