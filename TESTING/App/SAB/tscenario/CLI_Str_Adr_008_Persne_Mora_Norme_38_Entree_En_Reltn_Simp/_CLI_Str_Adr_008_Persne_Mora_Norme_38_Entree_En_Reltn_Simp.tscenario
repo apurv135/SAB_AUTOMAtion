@@ -2,6 +2,35 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": true,
+  "description": "This scenario verifies the Norme 38 compliance for a legal entity (Personne morale) during simplified relation entry. It follows following steps:
+
+1. Verify \"Suite identité\" field editability
+     Confirm that the \"Suite identité\" field is editable.
+2. After validation, check:
+     Service: editable, max 38 chars
+     Sous-Service: editable, max 38 chars
+     Appartement, Pièce: max 38 chars
+     Etage, Escalier: max 38 chars
+     Nom Immeuble, Résidence: max 35 chars
+3. Numéro de voie: alphanumeric allowed
+4. Indice de répétition: enter non-existent code → blocking message
+5.Nature de voie: enter non-existent code → blocking message
+6. Leave Nom de voie, Nature Boite postale, Boite Postale, Lieu-dit empty → blocking message
+7. Verify:
+   Nom de voie max 38 chars
+   If Numéro de voie filled, Nom de voie or Lieu-dit must be filled
+   Nom de voie mandatory if Nature de voie filled
+8. Nature boite postale: enter non-existent code → blocking message
+9. Lieu-dit max 35 chars and at least one of Nom de voie, Nature boite, Boite postale, or Lieu-dit must be filled
+10. Code postal length must comply with country config (example: France 112 invalid) → error message
+11. Ville mandatory → blocking message if empty
+12. Région max 32 chars
+13. Pays mandatory → blocking message if empty
+14. Incorrect code pays → blocking message
+15. Boite postale max 14 chars
+16. Postal address auto-generated with transcoding rules as specified
+
+",
   "versionNumber": 2,
   "steps": [
     {
@@ -43,39 +72,52 @@ CurrentDate=;",
       ]
     },
     {
-      "type": "section",
-      "name": "Change Norme to 38",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "--
-Gestion_Des_adresses=Norme 38;",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CLI_Str_Adr_Sub_Gestion_Norme_Adresses_32_38",
-          "stepName": "New",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {
-            "gestion_des_Adresses": "@{var=Gestion_Des_adresses}"
-          },
-          "outputs": {}
-        }
-      ]
+      "type": "tsql",
+      "name": "SQL query to check the status of Structured Address",
+      "description": "This SQL query to check the status of Structured Address",
+      "script": "DB_CLI403ACT=select COUNT(*) from sabstd.zcli4030 where CLI403ACT = 'O';"
     },
     {
-      "type": "section",
-      "name": "Client Creation",
-      "description": "",
+      "type": "if",
+      "name": "Check whether Structure Address is enabled",
+      "description": "This condition is used to check if DB_CLI403ACT is 1",
+      "condition": "'@{var=DB_CLI403ACT}'=='1'",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Gestion_Des_adresses=Norme_38;
+          "type": "section",
+          "name": "Change Norme to 38",
+          "description": "Change the norme to 38 
+",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--
+Gestion_Des_adresses=Norme 38;",
+              "campaign": "",
+              "name": "",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Str_Adr_Sub_Gestion_Norme_Adresses_32_38",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "gestion_des_Adresses": "@{var=Gestion_Des_adresses}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Client Creation",
+          "description": "Creation of client with structured address with norme 38",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Gestion_Des_adresses=Norme_38;
 Agence=0001;
 Civilite=ASSO;
 Nature_de_Relation=TIERS CLIENT;
@@ -124,78 +166,81 @@ Numero_De_voie_Short=678;
 Nom_De_voie_Short=PRINCIPLE;
 Lieu_dit_Short=BO;
 Region_short=Add;
-Identit_Destinataire_Check=ASSOCIATION EID;
+Identit_Destinataire_Check=ASSOCIATION EID & FRERES;
 Nom_immeuble_Residence_Check=STRUCTURED 111 TESTING FOR SAB N;
 Numero_et_nom_de_Voie_Check=12",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CLI_Str_Adr_Sub_Entree_En_Relation_Simplifiee",
-          "stepName": "New",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {
-            "agence": "@{var=Agence}",
-            "appartment_Piece": "@{var=Appartement_Piece}",
-            "blank": "@{var=EmptyVar}",
-            "boite_Postale": "@{var=Boite_postale}",
-            "boite_Postale_Correct": "@{var=Boite_postale_Correct}",
-            "capital_Social": "@{var=Capital_social}",
-            "categorie_de_Tiers": "@{var=Categorie_de_tiers}",
-            "civilite": "@{var=Civilite}",
-            "code_Ape": "@{var=Code_ape}",
-            "code_Pay_Correct": "@{var=Code_pays_Correct}",
-            "code_Pays": "@{var=Code_pays}",
-            "code_Pays_Correct": "@{var=Code_pays_Correct}",
-            "code_Postal": "@{var=Code_postal}",
-            "code_Postal_Correct": "@{var=Code_postal_Correct}",
-            "cotation_Interne": "@{var=Cotation_interne}",
-            "day": "@{var=Day}",
-            "devise": "@{var=Devise}",
-            "empty_Var": "@{var=EmptyVar}",
-            "etage_Escalier": "@{var=Etage_Escalier}",
-            "forme_Juridique": "@{var=Forme_juridique}",
-            "identit_Destinataire": "@{var=Identit_destinataire}",
-            "indice_de_Repetition": "@{var=Indice_de_repetition}",
-            "indice_de_Repetition_Correct": "@{var=Indice_de_repetition_Correct}",
-            "lieu_Dit": "@{var=Lieu_dit}",
-            "lieu_dit_Short": "@{var=Lieu_dit_Short}",
-            "month": "@{var=Month}",
-            "motif_entree_Relation": "@{var=Motif_entree_Relation}",
-            "nature_de_Relation": "@{var=Nature_de_Relation}",
-            "nature_de_Voie": "@{var=Nature_de_voie}",
-            "nature_de_Voie_Correct": "@{var=Nature_de_voie_Correct}",
-            "nom_de_Voie": "@{var=Nom_De_voie}",
-            "nom_de_Voie_Short": "@{var=Nom_De_voie_Short}",
-            "nom_immeuble_Residence": "@{var=Nom_Immeuble_residence}",
-            "nom_immeuble_Residence_Check": "@{var=Nom_immeuble_Residence_Check}",
-            "norme": "@{var=Gestion_Des_adresses}",
-            "numero_de_Voie": "@{var=Numero_de_Voie}",
-            "numero_de_Voie_Correct": "@{var=Numero_De_voie_Correct}",
-            "numero_de_registre": "@{var=Numero_De_registre}",
-            "numero_de_voie_Short": "@{var=Numero_De_voie_Correct}",
-            "numero_et_nom_de_Voie": "@{var=Numero_Et_Nom_De_voie}",
-            "numero_et_nom_de_Voie_Check": "@{var=Numero_et_nom_de_Voie_Check}",
-            "qualite_du_Tiers": "@{var=Qualite_du_tiers}",
-            "raison_Sociale": "@{var=Raison_sociale}",
-            "region": "@{var=Region}",
-            "region_short": "@{var=Region_short}",
-            "responsable_Commercial": "@{var=Responsable_Commercial}",
-            "service": "@{var=Service}",
-            "single_usuel": "@{var=Single_usuel}",
-            "siren": "@{var=Siren}",
-            "source_Service": "@{var=Source_service}",
-            "suite_Identite": "@{var=Suite_identite}",
-            "suite_raison_Sociale": "@{var=Suite_raison_sociale}",
-            "ville": "@{var=Ville}",
-            "ville_Correct": "@{var=Ville_Correct}",
-            "ville_de_Registre": "@{var=Ville_De_registre}",
-            "year": "@{var=Year}"
-          },
-          "outputs": {}
+              "campaign": "",
+              "name": "",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Str_Adr_Sub_Entree_En_Relation_Simplifiee",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "agence": "@{var=Agence}",
+                "appartment_Piece": "@{var=Appartement_Piece}",
+                "blank": "@{var=EmptyVar}",
+                "boite_Postale": "@{var=Boite_postale}",
+                "boite_Postale_Correct": "@{var=Boite_postale_Correct}",
+                "capital_Social": "@{var=Capital_social}",
+                "categorie_de_Tiers": "@{var=Categorie_de_tiers}",
+                "civilite": "@{var=Civilite}",
+                "code_Ape": "@{var=Code_ape}",
+                "code_Pay_Correct": "@{var=Code_pays_Correct}",
+                "code_Pays": "@{var=Code_pays}",
+                "code_Pays_Correct": "@{var=Code_pays_Correct}",
+                "code_Postal": "@{var=Code_postal}",
+                "code_Postal_Correct": "@{var=Code_postal_Correct}",
+                "cotation_Interne": "@{var=Cotation_interne}",
+                "day": "@{var=Day}",
+                "devise": "@{var=Devise}",
+                "empty_Var": "@{var=EmptyVar}",
+                "etage_Escalier": "@{var=Etage_Escalier}",
+                "forme_Juridique": "@{var=Forme_juridique}",
+                "identit_Destinataire": "@{var=Identit_destinataire}",
+                "identit_Destinataire_Check": "@{var=Identit_Destinataire_Check}",
+                "indice_de_Repetition": "@{var=Indice_de_repetition}",
+                "indice_de_Repetition_Correct": "@{var=Indice_de_repetition_Correct}",
+                "lieu_Dit": "@{var=Lieu_dit}",
+                "lieu_dit_Short": "@{var=Lieu_dit_Short}",
+                "month": "@{var=Month}",
+                "motif_entree_Relation": "@{var=Motif_entree_Relation}",
+                "nature_de_Relation": "@{var=Nature_de_Relation}",
+                "nature_de_Voie": "@{var=Nature_de_voie}",
+                "nature_de_Voie_Correct": "@{var=Nature_de_voie_Correct}",
+                "nom_de_Voie": "@{var=Nom_De_voie}",
+                "nom_de_Voie_Short": "@{var=Nom_De_voie_Short}",
+                "nom_immeuble_Residence": "@{var=Nom_Immeuble_residence}",
+                "nom_immeuble_Residence_Check": "@{var=Nom_immeuble_Residence_Check}",
+                "norme": "@{var=Gestion_Des_adresses}",
+                "numero_de_Voie": "@{var=Numero_de_Voie}",
+                "numero_de_Voie_Correct": "@{var=Numero_De_voie_Correct}",
+                "numero_de_registre": "@{var=Numero_De_registre}",
+                "numero_de_voie_Short": "@{var=Numero_De_voie_Correct}",
+                "numero_et_nom_de_Voie": "@{var=Numero_Et_Nom_De_voie}",
+                "numero_et_nom_de_Voie_Check": "@{var=Numero_et_nom_de_Voie_Check}",
+                "qualite_du_Tiers": "@{var=Qualite_du_tiers}",
+                "raison_Sociale": "@{var=Raison_sociale}",
+                "region": "@{var=Region}",
+                "region_short": "@{var=Region_short}",
+                "responsable_Commercial": "@{var=Responsable_Commercial}",
+                "service": "@{var=Service}",
+                "single_usuel": "@{var=Single_usuel}",
+                "siren": "@{var=Siren}",
+                "source_Service": "@{var=Source_service}",
+                "suite_Identite": "@{var=Suite_identite}",
+                "suite_raison_Sociale": "@{var=Suite_raison_sociale}",
+                "ville": "@{var=Ville}",
+                "ville_Correct": "@{var=Ville_Correct}",
+                "ville_de_Registre": "@{var=Ville_De_registre}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     }
