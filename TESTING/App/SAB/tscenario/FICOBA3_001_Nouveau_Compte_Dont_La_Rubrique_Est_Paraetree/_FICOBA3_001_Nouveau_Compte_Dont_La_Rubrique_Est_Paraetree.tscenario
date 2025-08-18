@@ -2,6 +2,7 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario 001: FICOBA3_001_Nouveau_Compte_Dont_La_Rubrique_Est_Paraetree (New Account with a Paraetree Section)",
   "versionNumber": 2,
   "steps": [
     {
@@ -12,8 +13,8 @@
     },
     {
       "type": "section",
-      "name": "Pre-requisites for FICOBA specific",
-      "description": "",
+      "name": "Pre-requisites for FICOBA configurations",
+      "description": "Pre-requisites for FICOBA configurations",
       "groupingSteps": [
         {
           "type": "tsql",
@@ -54,8 +55,8 @@ It will pull the latest date from unix server  and update the same on SAB env.",
             "day": "Day",
             "month": "Month",
             "year": "Year",
-            "": "CurrentDate",
-            "formatted_date": "CurrentDate"
+            "": "DB_DGI601REX",
+            "formatted_date": "DB_DGI601REX"
           }
         }
       ]
@@ -73,7 +74,7 @@ Nature_Des_Relation=TIERS CLIENT;
 
 Agence=0001;
 Responsable_Commercial=D01;
-Date_dentree_en_relation=@{var=CurrentDate};
+Date_dentree_en_relation=@{var=DB_DGI601REX};
 Motif_dentree_en_relation=SPONTANEE;
 
 Nom_de_famille=MICHEL;
@@ -206,7 +207,7 @@ CodeProfession=;
     {
       "type": "section",
       "name": "Account Creation",
-      "description": "Account Creation",
+      "description": "Account Creation of CCO type",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -289,14 +290,40 @@ Check_Num_Titulaires=@{var=Identifiant};
     },
     {
       "type": "section",
-      "name": "New Section",
+      "name": "Intial and Daily Deposit",
+      "description": "Intial and Daily Deposit jobs",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FICOBA3_Sub_Depot_Initial",
+          "stepName": "Depot_Initial",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to check the initial deposit.",
+          "inputs": {},
+          "outputs": {}
+        },
+        {
+          "type": "subscenario",
+          "name": "FICOBA3_Sub_Depot_Journalier",
+          "stepName": "Depot_Journalier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to check the daily deposit.",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "tpause",
       "description": "",
-      "groupingSteps": []
+      "timeout": 90
     },
     {
       "type": "section",
       "name": "Gestion des Jobs",
-      "description": "",
+      "description": "Gestion des Jobs",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -313,7 +340,7 @@ Travail=FICOBA_3 - Dépôt journalier;
         {
           "type": "subscenario",
           "name": "FWK_Sub_Gestion_Des_Jobs",
-          "stepName": "New",
+          "stepName": "Gestion_Des_Jobs",
           "application": "SAB",
           "technicalGroup": "SAB",
           "parentDescription": "\t\t",
@@ -326,6 +353,35 @@ Travail=FICOBA_3 - Dépôt journalier;
             "year": "@{var=Year}"
           },
           "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Checks for process completion and Extraction",
+      "description": "Checks for process completion and Extraction",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "SQL query to check if the process has been completed",
+          "description": "",
+          "script": "DB_DGI601REX_Updated=SELECT DGI601REX FROM SABSTD.ZDGI6010;
+
+assert @{var=DB_DGI601REX} < @{var=DB_DGI601REX_Updated};
+
+
+"
+        },
+        {
+          "type": "tsql",
+          "name": "SQL query for verifying extraction of file upload ",
+          "description": "",
+          "script": "DB_ZDGI6FC0 = SELECT COUNT(*) FROM SABSTD.ZDGI6FC0 WHERE DGI6FCCOP = '01' AND SAB_MBR = 'D0001ENCOU'; 
+
+DB_ZDGI6FT0 = SELECT COUNT(*) FROM SABSTD.ZDGI6FT0 WHERE SAB_MBR = 'D0001ENCOU';
+
+assert @{var=DB_ZDGI6FC0} ==1;
+assert @{var=DB_ZDGI6FT0} ==1;"
         }
       ]
     }
