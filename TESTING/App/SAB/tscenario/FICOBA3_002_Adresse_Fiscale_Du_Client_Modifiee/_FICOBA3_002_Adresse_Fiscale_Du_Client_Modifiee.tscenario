@@ -286,6 +286,97 @@ Check_Num_Titulaires=@{var=Identifiant};
           }
         }
       ]
+    },
+    {
+      "type": "section",
+      "name": "Update Client Address",
+      "description": "Update Client Address using Gestion des adresses tiers/comptes",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Identifiant=0010621;
+Pays=FR;
+Appartement=SBS SQUARE;
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Gestion_Des_Adresses_Tiers_Comptes",
+          "stepName": "Gestion_Des_Adresses_Tiers_Comptes",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "appartement": "@{var=Appartement}",
+            "identifiant": "@{var=Identifiant}",
+            "pays": "@{var=Pays}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Intial and Daily Deposit",
+      "description": "Intial and Daily Deposit jobs",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FICOBA3_Sub_Depot_Initial",
+          "stepName": "Depot_Initial",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to check the initial deposit.",
+          "inputs": {},
+          "outputs": {}
+        },
+        {
+          "type": "subscenario",
+          "name": "FICOBA3_Sub_Depot_Journalier",
+          "stepName": "Depot_Journalier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to check the daily deposit.",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Checks for process completion and Extraction",
+      "description": "Checks for process completion and Extraction",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "SQL query to check if the process has been completed",
+          "description": "",
+          "script": "DB_DGI601REX_Updated=SELECT DGI601REX FROM SABSTD.ZDGI6010;
+
+assert @{var=DB_DGI601REX} < @{var=DB_DGI601REX_Updated};"
+        },
+        {
+          "type": "tcomment",
+          "comment": "Above query is giving reverse dates
+Like its was 20250822 before, after rnning the batch date is 20250821
+
+
+Also, below query is giving incorrect result."
+        },
+        {
+          "type": "tsql",
+          "name": "SQL query for verifying extraction of file upload ",
+          "description": "",
+          "script": "DB_ZDGI6FC0 = SELECT COUNT(*) FROM SABSTD.ZDGI6FC0 WHERE DGI6FCCOP = '04' AND SAB_MBR = 'D0001ENCOU'; 
+
+DB_ZDGI6FT0 = SELECT COUNT(*) FROM SABSTD.ZDGI6FT0 WHERE SAB_MBR = 'D0001ENCOU';
+
+assert @{var=DB_ZDGI6FC0} ==1;
+assert @{var=DB_ZDGI6FT0} ==1;"
+        }
+      ]
     }
   ]
 }
