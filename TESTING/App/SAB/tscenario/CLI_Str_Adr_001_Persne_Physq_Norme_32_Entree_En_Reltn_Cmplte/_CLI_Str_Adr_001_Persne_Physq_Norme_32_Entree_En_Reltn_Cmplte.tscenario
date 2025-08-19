@@ -194,13 +194,30 @@ Please find below the transcoding rules applied:
       "description": "Date Update",
       "groupingSteps": [
         {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
           "type": "subscenario",
           "name": "CLI_Sub_Consultation_Date_Compatable",
-          "stepName": "New",
+          "stepName": "Consultation date comptable",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "Update Current Date of env.",
           "inputs": {},
-          "outputs": {}
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "formatted_date": "CurrentDate"
+          }
         }
       ]
     },
@@ -289,7 +306,10 @@ Residence1=TESTING789;
 Responsable_commercial=D01;
 Ville=ASTRUCTURED 123 TESTING FOR SAB N;
 Ville1=TEST;
-YearNai=2000;",
+YearNai=2000;
+Month_DOB=02;
+Day_DOB=04;
+",
               "campaign": "",
               "name": "Define the input variables",
               "file": ""
@@ -297,7 +317,7 @@ YearNai=2000;",
             {
               "type": "subscenario",
               "name": "CLI_Sub_Str_Adr_Entree_En_Relation_Complete",
-              "stepName": "Entree_En_Relation_Complete",
+              "stepName": "MR Type Client Creation with Structure Address",
               "application": "SAB",
               "technicalGroup": "SAB",
               "parentDescription": "This subsceanrio is used to create the client with Structured Address of MR type.",
@@ -316,6 +336,7 @@ YearNai=2000;",
                 "code_Postal": "@{var=Code_postal}",
                 "code_Postal1": "@{var=Code_postal1}",
                 "dayNai": "@{var=DayNai}",
+                "day_DOB": "@{var=Day_DOB}",
                 "emptyVar": "@{var=EmptyVar}",
                 "etage_Escalier": "@{var=Etage_escalier}",
                 "etage_Escalier1": "@{var=Etage_escalier1}",
@@ -326,6 +347,7 @@ YearNai=2000;",
                 "lieu_Dit": "@{var=Lieu_dit}",
                 "lieu_Dit1": "@{var=Lieu_dit1}",
                 "monthNai": "@{var=MonthNai}",
+                "month_DOB": "@{var=Month_DOB}",
                 "motif_entree_Relation": "@{var=Motif_entree_relation}",
                 "nature_de_Relation": "@{var=Nature_de_relation}",
                 "nature_de_Voie": "@{var=Nature_de_voie}",
@@ -343,7 +365,8 @@ YearNai=2000;",
                 "responsable_Commercial": "@{var=Responsable_commercial}",
                 "ville": "@{var=Ville}",
                 "ville1": "@{var=Ville1}",
-                "yearNai": "@{var=YearNai}"
+                "yearNai": "@{var=YearNai}",
+                "year_DOB": "@{var=YearNai}"
               },
               "outputs": {}
             }
