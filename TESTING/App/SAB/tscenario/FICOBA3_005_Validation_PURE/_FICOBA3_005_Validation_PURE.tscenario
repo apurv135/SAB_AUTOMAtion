@@ -1,0 +1,118 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "DB Validation for today's date",
+      "description": "DB Validation for today's date",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "SQL query to verify that the current period is active and store the start date",
+          "description": "SQL query to verify that the current period is active and store the start date",
+          "script": "DB_ZDGI6GS0 = SELECT DGI6GSDT1 FROM SABSTD.ZDGI6GS0 WHERE DGI6GSCDF = 'D';"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Intial and Daily Deposit",
+      "description": "Intial and Daily Deposit jobs",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FICOBA3_Sub_Depot_Initial",
+          "stepName": "Depot_Initial",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to check the initial deposit.",
+          "inputs": {},
+          "outputs": {}
+        },
+        {
+          "type": "subscenario",
+          "name": "FICOBA3_Sub_Depot_Journalier",
+          "stepName": "Depot_Journalier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to check the daily deposit.",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "FICOBA_3 - Valid. Entrées PURE",
+      "description": "FICOBA_3 - Valid. Entrées PURE",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FICOBA3_Sub_Valid_Entrees_PURE",
+          "stepName": "FICOBA3_Valid_Entrees_PURE",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download File from Server",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "File1=ART_ACC_INI_600.csv;
+File2=ART_CPT_INI_600.csv;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "tdownfile",
+          "name": "ART_ACC_INI_600.csv File Download",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{config=server.bes.path.fichiers_externes.out}",
+          "variablePath": "path",
+          "fileName": "@{var=File1}"
+        },
+        {
+          "type": "tdownfile",
+          "name": "ART_CPT_INI_600.csv File Downaload",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{config=server.bes.path.fichiers_externes.out}",
+          "variablePath": "path",
+          "fileName": "@{var=File2}"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "DB Validation to check if the process has been completed ",
+      "description": "DB Validation to check if the process has been completed ",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "SQL query to to check if the process has been completed ",
+          "description": "",
+          "script": "DB_ZDGI6GS0_Updated=SELECT COUNT(*) FROM SABSTD.ZDGI6GS0 WHERE DGI6GSCDF = 'D' AND DGI6GSDT1 > @{var=DB_ZDGI6GS0};
+
+assert '@{var=DB_ZDGI6GS0_Updated}' == '1';"
+        }
+      ]
+    }
+  ]
+}
