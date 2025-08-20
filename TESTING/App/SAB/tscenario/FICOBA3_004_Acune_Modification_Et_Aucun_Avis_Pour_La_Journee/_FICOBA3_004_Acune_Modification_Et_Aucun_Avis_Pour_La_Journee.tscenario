@@ -1,0 +1,109 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "section",
+      "name": "Database validation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Fetching_Date",
+          "description": "",
+          "script": "DATEDUJOUR=SELECT DGI601REX from SABSTD.ZDGI6010;"
+        },
+        {
+          "type": "tjython",
+          "name": "Current Date_Format",
+          "description": "This Jython script has been used to convert the date format into DD-MM-YYYY",
+          "script": "from java.text import SimpleDateFormat
+date_str = ttool.getVariable('DATEDUJOUR')
+input_format = SimpleDateFormat(\"yyyyMMdd\")
+date_obj = input_format.parse(date_str)
+output_format = SimpleDateFormat(\"dd-MM-yyyy\") 
+formatted_date = output_format.format(date_obj)
+print(\"Original:\", date_str)
+print(\"Formatted:\", date_str)
+ttool.setVariable('DATEDUJOUR_formatted',formatted_date)"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Depot Journalier",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FICOBA3_Sub_Depot_Journalier",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Database validation 2",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Fetching_Date",
+          "description": "",
+          "script": "OUVRE_SUIVANT=SELECT DGI601REX from SABSTD.ZDGI6010;"
+        },
+        {
+          "type": "tjython",
+          "name": "To Check  process has been completed",
+          "description": "",
+          "script": "from java.text import SimpleDateFormat
+date_str = ttool.getVariable('OUVRE_SUIVANT')
+input_format = SimpleDateFormat(\"yyyyMMdd\")
+date_obj = input_format.parse(date_str)
+output_format = SimpleDateFormat(\"dd-MM-yyyy\") 
+formatted_date = output_format.format(date_obj)
+ttool.setVariable('OUVRE_SUIVANT_formatted',formatted_date)
+
+
+#############################3
+fmt = SimpleDateFormat(\"yyyyMMdd\")
+date1 = fmt.parse(ttool.getVariable('OUVRE_SUIVANT_formatted'))
+date2 = fmt.parse(ttool.getVariable('DATEDUJOUR_formatted'))
+# Step 3: Compare
+if date1.after(date2):
+    ttool.print(\"The Process has been completed\")
+elif date1.before(date2):
+    ttool.print(\"Process is not completed\")
+else:
+    ttool.print(\"Both dates are equal\")"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Database_validation_NoChange",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "To check End result as 0 because of no modification",
+          "description": "",
+          "script": "DB_Result=select count(*) from SABSTD.ZDGI6FC0 where DGI6FCDTP = '@{var=DATEDUJOUR}' and SAB_MBR = 'D0001ENCOU';
+
+assert @{var=DB_Result} == 0;"
+        }
+      ]
+    }
+  ]
+}
