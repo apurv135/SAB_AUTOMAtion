@@ -2,6 +2,23 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Sceanrio 002: FICOBA3_002_Adresse_Fiscale_Du_Client_Modifiee
+\t
+1. Login to SAB Application
+2. Run DB_ZDGI6010=SELECT COUNT ( * ) from SABSTD.ZDGI6010;
+3. Run DB_ZDGI6150=SELECT COUNT ( * ) from SABSTD.ZDGI6150;
+4. assert @{var=DB_ZDGI6010} ==1;
+5. assert @{var=DB_ZDGI6150} >=1;
+6. Consultation Date Compatible
+7. Create MR Client
+8. Create CCO Account
+9. Update the Client Address using Gestion_Des_Adresses_Tiers_Comptes
+10. Run DB_DGI601REX=SELECT DGI601REX FROM SABSTD.ZDGI6010;
+11. Run Intial Deposit and Daily Deposit jobs
+12. Wait till job status is Termine
+13. Run database query to check the job status
+14. Run SQL query to check if the process has been completed
+15. Run SQL query for verifying extraction of file upload ",
   "versionNumber": 2,
   "steps": [
     {
@@ -308,6 +325,7 @@ Appartement=SBS SQUARE;
           "stepName": "Gestion_Des_Adresses_Tiers_Comptes",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This This subscenario is used for Address details for the cleint",
           "inputs": {
             "appartement": "@{var=Appartement}",
             "identifiant": "@{var=Identifiant}",
