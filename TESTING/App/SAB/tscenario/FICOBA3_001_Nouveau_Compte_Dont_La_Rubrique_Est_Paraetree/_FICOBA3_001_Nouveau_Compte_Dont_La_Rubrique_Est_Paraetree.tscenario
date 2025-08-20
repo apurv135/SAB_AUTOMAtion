@@ -2,7 +2,22 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
-  "description": "Scenario 001: FICOBA3_001_Nouveau_Compte_Dont_La_Rubrique_Est_Paraetree (New Account with a Paraetree Section)",
+  "description": "Scenario 001: FICOBA3_001_Nouveau_Compte_Dont_La_Rubrique_Est_Paraetree (New Account with a Paraetree Section)
+
+1. Login to SAB Application
+2. Run DB_ZDGI6010=SELECT COUNT ( * ) from SABSTD.ZDGI6010;
+3. Run DB_ZDGI6150=SELECT COUNT ( * ) from SABSTD.ZDGI6150;
+4. assert @{var=DB_ZDGI6010} ==1;
+5. assert @{var=DB_ZDGI6150} >=1;
+6. Consultation Date Compatible
+7. Create MR Client
+8. Create CCO Account
+9. Run DB_DGI601REX=SELECT DGI601REX FROM SABSTD.ZDGI6010;
+10. Run Intial Deposit and Daily Deposit jobs
+11. Wait till job status is Termine
+12. Run database query to check the job status
+13. Run SQL query to check if the process has been completed
+14. Run SQL query for verifying extraction of file upload ",
   "versionNumber": 2,
   "steps": [
     {
@@ -10,6 +25,38 @@
       "channel": "SAB",
       "profile": "officer",
       "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "This subsceanrio is used to update the date of the env to the system date. ",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "DB_DGI601REX",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
     },
     {
       "type": "section",
@@ -26,38 +73,8 @@ DB_ZDGI6150=SELECT COUNT ( * ) from SABSTD.ZDGI6150;
 assert @{var=DB_ZDGI6010} ==1;
 assert @{var=DB_ZDGI6150} >=1;
 
+-- This query to used to retrieve the current date which will be used later to compare the updated date
 DB_DGI601REX=SELECT DGI601REX FROM SABSTD.ZDGI6010;"
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Consultation_Date_Compatable",
-      "description": "Consultation_Date_Compatable",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "EmptyVar=;",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CLI_Sub_Consultation_Date_Compatable",
-          "stepName": "Consultation_Date_Compatable",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario will update the date of the env to the system date. 
-It will pull the latest date from unix server  and update the same on SAB env.",
-          "inputs": {},
-          "outputs": {
-            "day": "Day",
-            "month": "Month",
-            "year": "Year",
-            "": "DB_DGI601REX",
-            "formatted_date": "DB_DGI601REX"
-          }
         }
       ]
     },
@@ -247,7 +264,7 @@ Check_Num_Titulaires=@{var=Identifiant};
         {
           "type": "subscenario",
           "name": "CLI_Sub_Creation_Clients_Comptes",
-          "stepName": "Creation of CAV type Client",
+          "stepName": "Creation of CCO type Client",
           "application": "SAB",
           "technicalGroup": "SAB",
           "parentDescription": "This sub scenario aims to update values on screen for Creation_Clients_Comptes screen flow to create a new account.",
@@ -316,47 +333,6 @@ Check_Num_Titulaires=@{var=Identifiant};
       ]
     },
     {
-      "type": "tpause",
-      "description": "",
-      "timeout": 90
-    },
-    {
-      "type": "section",
-      "name": "Gestion des Jobs",
-      "description": "Gestion des Jobs",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Tris=Date de fin;
-Sorting=desc;
-
-Etat=Terminé;
-Travail=FICOBA_3 - Dépôt journalier;
-",
-          "campaign": "",
-          "name": "Define the input variables",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "FWK_Sub_Gestion_Des_Jobs",
-          "stepName": "Gestion_Des_Jobs",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "\t\t",
-          "inputs": {
-            "day": "@{var=Day}",
-            "etat": "@{var=Etat}",
-            "month": "@{var=Month}",
-            "travail": "@{var=Travail}",
-            "tris": "@{var=Tris}",
-            "year": "@{var=Year}"
-          },
-          "outputs": {}
-        }
-      ]
-    },
-    {
       "type": "section",
       "name": "Checks for process completion and Extraction",
       "description": "Checks for process completion and Extraction",
@@ -364,7 +340,7 @@ Travail=FICOBA_3 - Dépôt journalier;
         {
           "type": "tsql",
           "name": "SQL query to check if the process has been completed",
-          "description": "",
+          "description": "In this Script, DB_DGI601REX_Updated is updated date after batch is executed and this should be greater than previous.",
           "script": "DB_DGI601REX_Updated=SELECT DGI601REX FROM SABSTD.ZDGI6010;
 
 assert @{var=DB_DGI601REX} < @{var=DB_DGI601REX_Updated};"
@@ -372,7 +348,7 @@ assert @{var=DB_DGI601REX} < @{var=DB_DGI601REX_Updated};"
         {
           "type": "tsql",
           "name": "SQL query for verifying extraction of file upload ",
-          "description": "",
+          "description": "This script is used for verifying the extraction of file upload ",
           "script": "DB_ZDGI6FC0 = SELECT COUNT(*) FROM SABSTD.ZDGI6FC0 WHERE DGI6FCCOP = '01' AND SAB_MBR = 'D0001ENCOU'; 
 
 DB_ZDGI6FT0 = SELECT COUNT(*) FROM SABSTD.ZDGI6FT0 WHERE SAB_MBR = 'D0001ENCOU';
