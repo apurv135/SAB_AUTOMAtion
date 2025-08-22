@@ -224,6 +224,44 @@ CodeProfession=;
     },
     {
       "type": "section",
+      "name": "Update Client Address",
+      "description": "Update Client Address using Gestion des adresses tiers/comptes",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Pays=DE;
+Appartement=SBS SQUARE;
+CodePays_Update=7500;
+Address_DayUpdate=@{var=Day};
+Address_MonthUpdate=@{var=Month};
+Address_YearUpdate=@{var=Year};
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Gestion_Des_Adresses_Tiers_Comptes",
+          "stepName": "Gestion_Des_Adresses_Tiers_Comptes",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This This subscenario is used for Address details for the cleint",
+          "inputs": {
+            "appartement": "@{var=Appartement}",
+            "codePays_update": "@{var=CodePays_Update}",
+            "day_update": "@{var=Address_DayUpdate}",
+            "identifiant": "@{var=Identifiant}",
+            "month_update": "@{var=Address_MonthUpdate}",
+            "pays": "@{var=Pays}",
+            "year_update": "@{var=Address_YearUpdate}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Account Creation",
       "description": "Account Creation of CCO type",
       "groupingSteps": [
@@ -255,7 +293,7 @@ Num_Cli=;
 
 --Check Variables
 Check_Compte_Plan=001;
-Check_Rubrique=251190;
+Check_Rubrique=251300;
 Check_Num_Titulaires=@{var=Identifiant};
 ",
           "campaign": "",
@@ -303,37 +341,6 @@ Check_Num_Titulaires=@{var=Identifiant};
             "numcpt": "Numcpt",
             "succession": "Succession"
           }
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Update Client Address",
-      "description": "Update Client Address using Gestion des adresses tiers/comptes",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Identifiant=0010621;
-Pays=FR;
-Appartement=SBS SQUARE;
-",
-          "campaign": "",
-          "name": "Define the input variables",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CLI_Sub_Gestion_Des_Adresses_Tiers_Comptes",
-          "stepName": "Gestion_Des_Adresses_Tiers_Comptes",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This This subscenario is used for Address details for the cleint",
-          "inputs": {
-            "appartement": "@{var=Appartement}",
-            "identifiant": "@{var=Identifiant}",
-            "pays": "@{var=Pays}"
-          },
-          "outputs": {}
         }
       ]
     },
