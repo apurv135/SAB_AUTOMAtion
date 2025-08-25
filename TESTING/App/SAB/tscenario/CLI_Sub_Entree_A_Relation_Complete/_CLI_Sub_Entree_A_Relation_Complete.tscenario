@@ -103,67 +103,87 @@ if __name__ == \"__main__\":
     ttool.setVariable('year', year)  # Set the variable in your tool"
     },
     {
-      "type": "tmenubar",
-      "menu": "sab",
-      "item": "Menu Saisie Tiers -> Entrée en relation complète",
-      "name": "Entree a Relation Complete"
-    },
-    {
       "type": "if",
-      "name": "When Client Type = ASSO",
-      "condition": "'@{var=civilte}' == 'ASSO'",
+      "name": "Structure Address is Disabled",
+      "condition": "'@{var=structureAddress}' == 'N'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Client_Type_-ASSO"
-        }
-      ]
-    },
-    {
-      "type": "if",
-      "name": "When Client Type = MR and Type Identifiant is not defined",
-      "description": "When Client Type = MR and Type Identifiant is not defined",
-      "condition": "'@{var=civilte}' == 'MR'",
-      "groupingSteps": [
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Menu Saisie Tiers -> Entrée en relation complète",
+          "name": "Entree a Relation Complete"
+        },
         {
           "type": "if",
-          "name": "When Client Type = MR and NatureDesRelation is TIERS CLIENT and Type Identifiant values is not defined ",
-          "description": "When Client Type = MR and NatureDesRelation is TIERS CLIENT and Type Identifiant values is not defined ",
-          "condition": "'@{var=naturedesRelation}' == 'TIERS CLIENT'",
+          "name": "When Client Type = ASSO",
+          "condition": "'@{var=civilte}' == 'ASSO'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Client_Type_-ASSO"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When Client Type = MR and Type Identifiant is not defined",
+          "description": "When Client Type = MR and Type Identifiant is not defined",
+          "condition": "'@{var=civilte}' == 'MR'",
           "groupingSteps": [
             {
               "type": "if",
-              "name": "When Client Type = MR and Type Identifiant is defined",
-              "description": "When Client Type = MR and Type Identifiant is defined",
-              "condition": "('@{var=typeIdentifiant}' == 'ID Nat PP' || '@{var=typeIdentifiant}' == 'CONCAT')",
+              "name": "When Client Type = MR and NatureDesRelation is TIERS CLIENT and Type Identifiant values is not defined ",
+              "description": "When Client Type = MR and NatureDesRelation is TIERS CLIENT and Type Identifiant values is not defined ",
+              "condition": "'@{var=naturedesRelation}' == 'TIERS CLIENT'",
               "groupingSteps": [
                 {
-                  "type": "sab",
-                  "name": "When_Client_Type_MR_And_Nature_Des_Relation_Is_TIERS_CLIENT1"
+                  "type": "if",
+                  "name": "When Client Type = MR and Type Identifiant is defined",
+                  "description": "When Client Type = MR and Type Identifiant is defined",
+                  "condition": "('@{var=typeIdentifiant}' == 'ID Nat PP' || '@{var=typeIdentifiant}' == 'CONCAT')",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "When_Clnt_Type_MR_And_Nature_Des_Reltn_Is_TIERS_Without_Str"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "When Client Type = MR and Type Identifiant is not defined",
+                  "description": "When Client Type = MR and Type Identifiant is not defined",
+                  "condition": "'@{var=typeIdentifiant}' != 'ID Nat PP' && '@{var=typeIdentifiant}' != 'CONCAT' && '@{var=prenom}' != 'OUSSAMA'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "When_Client_Type_MR_And_Nature_Des_Relation_Is_TIERS_CLIENT"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "When Client Type = MR and Type Identifiant is not defined",
+                  "description": "When Client Type = MR and Type Identifiant is not defined",
+                  "condition": "'@{var=typeIdentifiant}' != 'ID Nat PP' && '@{var=typeIdentifiant}' != 'CONCAT'  && '@{var=prenom}' == 'OUSSAMA'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "When_Clnt_Type_MR_Ntre_Des_Reltn_Is_TIERS_CLIENT_W_O_Str"
+                    }
+                  ]
                 }
               ]
             },
             {
               "type": "if",
-              "name": "When Client Type = MR and Type Identifiant is not defined",
-              "description": "When Client Type = MR and Type Identifiant is not defined",
-              "condition": "'@{var=typeIdentifiant}' != 'ID Nat PP' && '@{var=typeIdentifiant}' != 'CONCAT' && '@{var=prenom}' != 'OUSSAMA'",
+              "name": "When Client Type = MR and NatureDesRelation is PROSPECT and Type Identifiant values is not defined ",
+              "description": "When Client Type = MR and NatureDesRelation is PROSPECT and Type Identifiant values is not defined ",
+              "condition": "'@{var=naturedesRelation}' == 'PROSPECT'
+",
               "groupingSteps": [
                 {
                   "type": "sab",
-                  "name": "When_Client_Type_MR_And_Nature_Des_Relation_Is_TIERS_CLIENT"
-                }
-              ]
-            },
-            {
-              "type": "if",
-              "name": "When Client Type = MR and Type Identifiant is not defined",
-              "description": "When Client Type = MR and Type Identifiant is not defined",
-              "condition": "'@{var=typeIdentifiant}' != 'ID Nat PP' && '@{var=typeIdentifiant}' != 'CONCAT'  && '@{var=prenom}' == 'OUSSAMA'",
-              "groupingSteps": [
-                {
-                  "type": "sab",
-                  "name": "When_Client_Type_MR_And_Nature_Des_Relation_Is_TIERS_CLIENT2"
+                  "name": "When_Client_Type_MR_And_Nature_Des_Relation_Is_PROSPECT"
                 }
               ]
             }
@@ -171,46 +191,150 @@ if __name__ == \"__main__\":
         },
         {
           "type": "if",
-          "name": "When Client Type = MR and NatureDesRelation is PROSPECT and Type Identifiant values is not defined ",
-          "description": "When Client Type = MR and NatureDesRelation is PROSPECT and Type Identifiant values is not defined ",
-          "condition": "'@{var=naturedesRelation}' == 'PROSPECT'
-",
+          "name": "When Client Type = EIMR",
+          "condition": "'@{var=civilte}' == 'EIMR'",
           "groupingSteps": [
             {
               "type": "sab",
-              "name": "When_Client_Type_MR_And_Nature_Des_Relation_Is_PROSPECT"
+              "name": "When_Client_Type_EIMR"
             }
           ]
+        },
+        {
+          "type": "if",
+          "name": "When Client Type = TCO",
+          "condition": "'@{var=civilte}' == 'TCO'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Client_Type_TCO"
+            }
+          ]
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
+          "name": ""
         }
       ]
     },
     {
       "type": "if",
-      "name": "When Client Type = EIMR",
-      "condition": "'@{var=civilte}' == 'EIMR'",
+      "name": "Structure Address is Enabled",
+      "condition": "'@{var=structureAddress}' == 'Y'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "When_Client_Type_EIMR"
-        }
-      ]
-    },
-    {
-      "type": "if",
-      "name": "When Client Type = TCO",
-      "condition": "'@{var=civilte}' == 'TCO'",
-      "groupingSteps": [
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Menu Saisie Tiers -> Entrée en relation complète",
+          "name": "Entree a Relation Complete"
+        },
         {
-          "type": "sab",
-          "name": "Client_Type_TCO"
+          "type": "if",
+          "name": "When Client Type = ASSO",
+          "condition": "'@{var=civilte}' == 'ASSO'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Client_Type_-ASSO1"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When Client Type = MR and Type Identifiant is not defined",
+          "description": "When Client Type = MR and Type Identifiant is not defined",
+          "condition": "'@{var=civilte}' == 'MR'",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "When Client Type = MR and NatureDesRelation is TIERS CLIENT and Type Identifiant values is not defined ",
+              "description": "When Client Type = MR and NatureDesRelation is TIERS CLIENT and Type Identifiant values is not defined ",
+              "condition": "'@{var=naturedesRelation}' == 'TIERS CLIENT'",
+              "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "When Client Type = MR and Type Identifiant is defined",
+                  "description": "When Client Type = MR and Type Identifiant is defined",
+                  "condition": "('@{var=typeIdentifiant}' == 'ID Nat PP' || '@{var=typeIdentifiant}' == 'CONCAT')",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "When_Clnt_Type_MR_And_Nature_Des_Reltn_Is_TIERS_With_Str1"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "When Client Type = MR and Type Identifiant is not defined",
+                  "description": "When Client Type = MR and Type Identifiant is not defined",
+                  "condition": "'@{var=typeIdentifiant}' != 'ID Nat PP' && '@{var=typeIdentifiant}' != 'CONCAT' && '@{var=prenom}' != 'OUSSAMA'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "When_Client_Type_MR_Nature_Des_Relation_Is_TIERS_CLIENT_Str2"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "When Client Type = MR and Type Identifiant is not defined",
+                  "description": "When Client Type = MR and Type Identifiant is not defined",
+                  "condition": "'@{var=typeIdentifiant}' != 'ID Nat PP' && '@{var=typeIdentifiant}' != 'CONCAT'  && '@{var=prenom}' == 'OUSSAMA'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "When_Clnt_Type_MR_Ntre_Des_Reltn_Is_TIERS_CLIENT_Str3"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "When Client Type = MR and NatureDesRelation is PROSPECT and Type Identifiant values is not defined ",
+              "description": "When Client Type = MR and NatureDesRelation is PROSPECT and Type Identifiant values is not defined ",
+              "condition": "'@{var=naturedesRelation}' == 'PROSPECT'
+",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "When_Client_Type_MR_And_Nature_Des_Relation_Is_PROSPECT1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When Client Type = EIMR",
+          "condition": "'@{var=civilte}' == 'EIMR'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "When_Client_Type_EIMR1"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When Client Type = TCO",
+          "condition": "'@{var=civilte}' == 'TCO'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Client_Type_TCO1"
+            }
+          ]
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
+          "name": ""
         }
       ]
-    },
-    {
-      "type": "tmenubar",
-      "menu": "sab",
-      "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
-      "name": ""
     }
   ]
 }
