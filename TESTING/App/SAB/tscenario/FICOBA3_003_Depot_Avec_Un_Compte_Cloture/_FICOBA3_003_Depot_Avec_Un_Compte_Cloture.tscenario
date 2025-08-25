@@ -2,6 +2,24 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario_003 : FICOBA3_003_Depot_Avec_Un_Compte_Cloture
+Below are the steps being performed in this scenario:
+
+Login to SAB Application
+Run DB_ZDGI6010=SELECT COUNT ( * ) from SABSTD.ZDGI6010;
+Run DB_ZDGI6150=SELECT COUNT ( * ) from SABSTD.ZDGI6150;
+assert @{var=DB_ZDGI6010} ==1;
+assert @{var=DB_ZDGI6150} >=1;
+Consultation Date Compatible
+Create MR Client
+Create CCO Account
+Run Cloture compte process to close the account
+Run DB_DGI601REX=SELECT DGI601REX FROM SABSTD.ZDGI6010;
+Run Depot journalier jobs
+Wait till job status is Termine
+Run database query to check the job status
+Run SQL query to check if the process has been completed
+Run SQL query for verifying extraction of file upload ",
   "versionNumber": 2,
   "steps": [
     {
@@ -12,12 +30,12 @@
     {
       "type": "section",
       "name": "Pre requisite",
-      "description": "",
+      "description": "Pre requisite",
       "groupingSteps": [
         {
           "type": "tsql",
-          "name": "New",
-          "description": "",
+          "name": "Pre requisite",
+          "description": "Through this XScript we are just checking the pre requisite for FICOBA3",
           "script": "DB_ZDGI6010=SELECT COUNT ( * ) from SABSTD.ZDGI6010;
 DB_ZDGI6150=SELECT COUNT ( * ) from SABSTD.ZDGI6150;
 
@@ -206,8 +224,8 @@ CodeProfession=;
     },
     {
       "type": "section",
-      "name": "Creation Clients Comptes CAV",
-      "description": "",
+      "name": "Creation Clients Comptes CCO",
+      "description": "Account creation CCO",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -248,7 +266,7 @@ Check_Num_Titulaires=;
         {
           "type": "subscenario",
           "name": "CLI_Sub_Creation_Clients_Comptes",
-          "stepName": "Creation of CAV type Client",
+          "stepName": "Creation of CCO type Client Compte",
           "application": "SAB",
           "technicalGroup": "SAB",
           "parentDescription": "This sub scenario aims to update values on screen for Creation_Clients_Comptes screen flow to create a new client.",
@@ -292,7 +310,7 @@ Check_Num_Titulaires=;
     {
       "type": "section",
       "name": "Compte Cloture",
-      "description": "",
+      "description": "Account closure",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -306,7 +324,7 @@ Code_Fonction=0;
         {
           "type": "subscenario",
           "name": "CPT_Sub_Cloture_Compte",
-          "stepName": "New",
+          "stepName": "Sub_Cloture_Compte",
           "application": "SAB",
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario is used to close the client account.",
@@ -322,41 +340,28 @@ Code_Fonction=0;
     {
       "type": "section",
       "name": "Database validation",
-      "description": "",
+      "description": "Database validation",
       "groupingSteps": [
         {
           "type": "tsql",
           "name": "Fetch the current date",
-          "description": "",
+          "description": "This XScript is used to fetch the current date ",
           "script": "DATEDUJOUR=SELECT DGI601REX from SABSTD.ZDGI6010;"
-        },
-        {
-          "type": "tjython",
-          "name": "Current Date_Format",
-          "description": "This Jython script is used to convert the date into DD-MM-YYYY format",
-          "script": "from java.text import SimpleDateFormat
-date_str = ttool.getVariable('DATEDUJOUR')
-input_format = SimpleDateFormat(\"yyyyMMdd\")
-date_obj = input_format.parse(date_str)
-output_format = SimpleDateFormat(\"dd-MM-yyyy\") 
-formatted_date = output_format.format(date_obj)
-print(\"Original:\", date_str)
-print(\"Formatted:\", date_str)
-ttool.setVariable('DATEDUJOUR_formatted',formatted_date)"
         }
       ]
     },
     {
       "type": "section",
       "name": "Depot Journalier",
-      "description": "",
+      "description": "Depot Journalier",
       "groupingSteps": [
         {
           "type": "subscenario",
           "name": "FICOBA3_Sub_Depot_Journalier",
-          "stepName": "New",
+          "stepName": "Depot_Journalier",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario aims to run the Depot Journalier job ",
           "inputs": {},
           "outputs": {}
         }
@@ -365,38 +370,28 @@ ttool.setVariable('DATEDUJOUR_formatted',formatted_date)"
     {
       "type": "section",
       "name": "Database validation",
-      "description": "",
+      "description": "Database validation",
       "groupingSteps": [
         {
           "type": "tsql",
-          "name": "New",
-          "description": "",
-          "script": "OUVRE_SUIVANT=SELECT DGI601REX from SABSTD.ZDGI6010;"
+          "name": "SQL Query to check if the process has been completed or not ",
+          "description": "This XScript is used to check the current date after running the depot journalier job and this date should be greated than the previous date",
+          "script": "OUVRE_SUIVANT=SELECT DGI601REX FROM SABSTD.ZDGI6010;
+
+assert @{var=DATEDUJOUR} < @{var=OUVRE_SUIVANT};"
         },
         {
-          "type": "tjython",
-          "name": "To Check  process has been completed",
-          "description": "",
-          "script": "from java.text import SimpleDateFormat
-date_str = ttool.getVariable('OUVRE_SUIVANT')
-input_format = SimpleDateFormat(\"yyyyMMdd\")
-date_obj = input_format.parse(date_str)
-output_format = SimpleDateFormat(\"dd-MM-yyyy\") 
-formatted_date = output_format.format(date_obj)
-ttool.setVariable('OUVRE_SUIVANT_formatted',formatted_date)
+          "type": "tsql",
+          "name": "SQL Query to check file extraction upload",
+          "description": "This script is used to check the file upload",
+          "script": "DB_ZDGI6FC0 = SELECT COUNT(*) FROM SABSTD.ZDGI6FC0 WHERE DGI6FCCOP = '02' AND SAB_MBR = 'D0001ENCOU'; 
 
+DB_ZDGI6FT0 = SELECT COUNT(*) FROM SABSTD.ZDGI6FT0 WHERE SAB_MBR = 'D0001ENCOU';
 
-#############################3
-fmt = SimpleDateFormat(\"yyyyMMdd\")
-date1 = fmt.parse(ttool.getVariable('OUVRE_SUIVANT_formatted'))
-date2 = fmt.parse(ttool.getVariable('DATEDUJOUR_formatted'))
-# Step 3: Compare
-if date1.after(date2):
-    ttool.print(\"The Process has been completed\")
-elif date1.before(date2):
-    ttool.print(\"Process is not completed\")
-else:
-    ttool.print(\"Both dates are equal\")"
+assert @{var=DB_ZDGI6FC0} ==1;
+assert @{var=DB_ZDGI6FT0} ==1;
+
+"
         }
       ]
     }
