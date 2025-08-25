@@ -1,0 +1,154 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Generation with OCD1 & OCD1 ",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tjython",
+          "name": "New",
+          "description": "",
+          "script": "Previous_year=int(ttool.getVariable('Year'))-1;
+ttool.setVariable('Previous_year',str(Previous_year));
+ttool.print(Previous_year);"
+        },
+        {
+          "type": "tsetup",
+          "scenario": "Account_report=OECD1 : Données nouvellesType;
+ReportingFI=OECD1 : Données nouvelles;
+Nom_du_ficher=;
+Server_Path=/data/sab/sabcore/SABSTD/fichiers_externes/AED/Validation;
+identifiants_de_la_banque=;
+Status_before=Extraite;
+Status_after=Flux généré;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AED_Sub_Generation",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "account_report": "@{var=Account_report}",
+            "annee_civile": "@{var=Previous_year}",
+            "reportingfi": "@{var=ReportingFI}",
+            "status_after": "@{var=Status_after}",
+            "status_before": "@{var=Status_before}"
+          },
+          "outputs": {
+            "nom_du_Fichier": "Nom_du_ficher"
+          }
+        },
+        {
+          "type": "tdownfile",
+          "name": "Based on search criteria nom_du_ficher name",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=server_path}",
+          "variablePath": "path",
+          "criteria": {
+            "fileContent": "",
+            "nameContent": "@{var=Nom_du_ficher}.xml"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Generation with OCD1 & OCD0",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tjython",
+          "name": "New",
+          "description": "",
+          "script": "Previous_year=int(ttool.getVariable('Year'))-1;
+ttool.setVariable('Previous_year',str(Previous_year));
+ttool.print(Previous_year);"
+        },
+        {
+          "type": "tsetup",
+          "scenario": "Account_report=OECD1 : Données nouvellesType;
+ReportingFI=OECD0 : Données renvoyées;
+Nom_du_ficher=;
+Server_Path=/data/sab/sabcore/SABSTD/fichiers_externes/AED/Validation;
+identifiants_de_la_banque=;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AED_Sub_Generation",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "account_report": "@{var=Account_report}",
+            "annee_civile": "@{var=Previous_year}",
+            "reportingfi": "@{var=ReportingFI}"
+          },
+          "outputs": {
+            "nom_du_Fichier": "Nom_du_ficher"
+          }
+        },
+        {
+          "type": "tdownfile",
+          "name": "Based on search criteria nom_du_ficher name",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=server_path}",
+          "variablePath": "path",
+          "criteria": {
+            "fileContent": "",
+            "nameContent": "@{var=Nom_du_ficher}.xml"
+          }
+        }
+      ]
+    }
+  ]
+}
