@@ -59,7 +59,9 @@ For every client type we have have added sperate if conditions to executed on th
     "profession",
     "centre_interet",
     "identiteDest_retrieved",
-    "identifiant_Retrieved"
+    "identifiant_Retrieved",
+    "structureAddress",
+    "norme"
   ],
   "results": [
     "statut_retrieved",
@@ -99,61 +101,223 @@ if __name__ == \"__main__\":
     ttool.setVariable('year', year)  # Set the variable in your tool"
     },
     {
-      "type": "tmenubar",
-      "menu": "sab",
-      "item": "Menu Saisie Tiers -> Entrée en relation simplifiée",
-      "name": ""
-    },
-    {
       "type": "if",
-      "name": "When Client Type = MR",
-      "description": "When Client Type = MR",
-      "condition": "'@{var=civilte}' == 'MR'",
+      "name": "Structure Address is Disabled",
+      "condition": "'@{var=structureAddress}' == 'N'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "When_Client_Type_MR_And_Nature_Des_Relation_Is_TIERS_CLIENT3"
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Menu Saisie Tiers -> Entrée en relation simplifiée",
+          "name": ""
+        },
+        {
+          "type": "if",
+          "name": "When Client Type = MR",
+          "description": "When Client Type = MR",
+          "condition": "'@{var=civilte}' == 'MR'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "When_Client_Type_MR_And_Nature_Des_Relation_Without_STR"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When Client Type = ASSO",
+          "condition": "'@{var=civilte}' == 'ASSO'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "When_Client_Type_ASSO"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When Client Type = EIMR",
+          "condition": "'@{var=civilte}' == 'EIMR'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "When_Client_Type_EIMR"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When Client Type = TCO",
+          "condition": "'@{var=civilte}' == 'TCO'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "New_Client_Type_TCO"
+            }
+          ]
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
+          "name": ""
         }
       ]
     },
     {
       "type": "if",
-      "name": "When Client Type = ASSO",
-      "condition": "'@{var=civilte}' == 'ASSO'",
+      "name": "Structure Address is Enabled",
+      "condition": "'@{var=structureAddress}' == 'Y'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "When_Client_Type_ASSO"
-        }
-      ]
-    },
-    {
-      "type": "if",
-      "name": "When Client Type = EIMR",
-      "condition": "'@{var=civilte}' == 'EIMR'",
-      "groupingSteps": [
+          "type": "if",
+          "name": "Norme 32",
+          "condition": "'@{var=norme}' == 'Norme 32'",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "code_Pays=FR;
+nom_de_Voie=BELLEVILLE;
+boite_Postale=CS;
+lieu_Dit=BOIS DE BELOGNE;
+appartement=LOTUS;
+residence=VILLE PARLE;
+etage=5TH;",
+              "campaign": "",
+              "name": "Define the input variables",
+              "file": ""
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Saisie Tiers -> Entrée en relation simplifiée",
+              "name": ""
+            },
+            {
+              "type": "if",
+              "name": "When Client Type = MR",
+              "description": "When Client Type = MR",
+              "condition": "'@{var=civilte}' == 'MR'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "When_Client_Type_MR_And_Nature_Des_Relation_With_STR_32"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "When Client Type = ASSO",
+              "condition": "'@{var=civilte}' == 'ASSO'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "When_Client_Type_ASSO_STR"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "When Client Type = EIMR",
+              "condition": "'@{var=civilte}' == 'EIMR'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "When_Client_Type_EIMR_Str"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "When Client Type = TCO",
+              "condition": "'@{var=civilte}' == 'TCO'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "New_Client_Type_TCO_Str"
+                }
+              ]
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
+              "name": ""
+            }
+          ]
+        },
         {
-          "type": "sab",
-          "name": "When_Client_Type_EIMR"
+          "type": "if",
+          "name": "Norme 38",
+          "condition": "'@{var=norme}' == 'Norme 38'",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "",
+              "campaign": "",
+              "name": "",
+              "file": ""
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Saisie Tiers -> Entrée en relation simplifiée",
+              "name": ""
+            },
+            {
+              "type": "if",
+              "name": "When Client Type = MR",
+              "description": "When Client Type = MR",
+              "condition": "'@{var=civilte}' == 'MR'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "When_Client_Type_MR_And_Nature_Des_Relation_With_STR11"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "When Client Type = ASSO",
+              "condition": "'@{var=civilte}' == 'ASSO'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "When_Client_Type_ASSO_STR1"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "When Client Type = EIMR",
+              "condition": "'@{var=civilte}' == 'EIMR'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "When_Client_Type_EIMR_Str1"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "When Client Type = TCO",
+              "condition": "'@{var=civilte}' == 'TCO'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "New_Client_Type_TCO_Str1"
+                }
+              ]
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
+              "name": ""
+            }
+          ]
         }
       ]
-    },
-    {
-      "type": "if",
-      "name": "When Client Type = TCO",
-      "condition": "'@{var=civilte}' == 'TCO'",
-      "groupingSteps": [
-        {
-          "type": "sab",
-          "name": "New_Client_Type_TCO"
-        }
-      ]
-    },
-    {
-      "type": "tmenubar",
-      "menu": "sab",
-      "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
-      "name": ""
     }
   ]
 }
