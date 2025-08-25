@@ -94,6 +94,11 @@ YearNai: 2000",
           "inputs": [
             {
               "type": "simple",
+              "locator": "//*[@title='FldCodAge']",
+              "value": "@{var=agence}"
+            },
+            {
+              "type": "simple",
               "locator": "//*[@title='FldResSoc']",
               "value": "@{var=raison_Sociale}"
             },
@@ -212,7 +217,31 @@ YearNai: 2000",
               "locator": "//*[@title='FldReg']",
               "value": "@{var=region}"
             }
-          ]
+          ],
+          "inputPhase": {
+            "stores": [
+              {
+                "type": "field",
+                "variableName": "lieu_dit_length",
+                "expression": "//*[@title='FldMent']"
+              },
+              {
+                "type": "field",
+                "variableName": "nom_de_voie_length",
+                "expression": "//*[@title='FldNumNomVoie']"
+              },
+              {
+                "type": "field",
+                "variableName": "appartment_length",
+                "expression": "//*[@title='FldAppEtaEsc']"
+              },
+              {
+                "type": "field",
+                "variableName": "service_length",
+                "expression": "//*[@title='FldService']"
+              }
+            ]
+          }
         }
       ]
     },
@@ -566,33 +595,13 @@ YearNai: 2000",
               },
               {
                 "type": "field",
-                "variableName": "nom_de_voie_length",
-                "expression": "//*[@title='FldNumNomVoie']"
-              },
-              {
-                "type": "field",
                 "variableName": "region_length",
                 "expression": "//*[@title='FldReg']"
               },
               {
                 "type": "field",
-                "variableName": "lieu_dit_length",
-                "expression": "//*[@title='FldMent']"
-              },
-              {
-                "type": "field",
-                "variableName": "service_length",
-                "expression": "//*[@title='FldService']"
-              },
-              {
-                "type": "field",
                 "variableName": "saus_service_checked",
                 "expression": "//*[@title='FldSousService']"
-              },
-              {
-                "type": "field",
-                "variableName": "appartment_length",
-                "expression": "//*[@title='FldAppEtaEsc']"
               },
               {
                 "type": "field",
@@ -603,64 +612,62 @@ YearNai: 2000",
             "jythonScript": {
               "name": "",
               "script": "length=len(ttool.getVariable('service_length'));
-ttool.print(length);
 if length<=32:
-\tttool.print('Service length is 32');
+\tttool.print('Service length is =<32');
 else:
 \tttool.print('Service length exceeds 32');
 saus_service_len=len(ttool.getVariable('saus_service_checked'));
-ttool.print(saus_service_len);
 if saus_service_len<=32:
-\tttool.print('Saus Service length is 32');
+\tttool.print('Saus Service length is =<32');
 else:
 \tttool.print('Saus Service length exceeds 32');
 
 appartment_len=len(ttool.getVariable('appartment_length'));
-ttool.print(appartment_len);
+
 if appartment_len<=32:
-\tttool.print('appartment length is 32');
+\tttool.print('appartment length is =<32');
 else:
 \tttool.print('appartment length exceeds 32');
 
 etage_len=len(ttool.getVariable('etage_length'));
-ttool.print(etage_len);
+
 if etage_len<=32:
-\tttool.print('ETAGE length is 32');
+\tttool.print('ETAGE length is =<32');
 else:
 \tttool.print('ETAGE length exceeds 32');
 
 nom_immeuble_len=len(ttool.getVariable('nom_immeuble_length'));
-ttool.print(nom_immeuble_len);
+
 if nom_immeuble_len<=32:
-\tttool.print('nom_immeuble length is 32');
+\tttool.print('nom_immeuble length is =<32');
 else:
 \tttool.print('nom_immeuble length exceeds 32');
 
 nom_de_voie_len=len(ttool.getVariable('nom_de_voie_length'));
-ttool.print(nom_de_voie_len);
+
 if nom_de_voie_len<=32:
-\tttool.print('nom_de_voie length is 32');
+\tttool.print('nom_de_voie length is =<32');
 else:
 \tttool.print('nom_de_voie length exceeds 32');
 
 boit_poste_len=len(ttool.getVariable('boit_poste_length'));
-ttool.print(boit_poste_len);
+
 if boit_poste_len<=32:
-\tttool.print('boit_poste_len length is 32');
+\tttool.print('boit_poste_len length is =<32');
 else:
 \tttool.print('boit_poste_len length exceeds 32');
 
 lieu_dit_len=len(ttool.getVariable('lieu_dit_length'));
-ttool.print(lieu_dit_len);
+
 if lieu_dit_len<=32:
-\tttool.print('lieu_dit_len length is 32');
+\tttool.print('lieu_dit_len length is =<32');
 else:
 \tttool.print('lieu_dit_len length exceeds 32');
 
 region_len=len(ttool.getVariable('region_length'));
-ttool.print(region_len);
+
 if region_len<=32:
-\tttool.print('region length is 32');
+\tttool.print('region length is =<32');
 else:
 \tttool.print('region length exceeds 32');"
             },
@@ -707,6 +714,16 @@ else:
               "type": "simple",
               "locator": "//*[@title='FldMent']",
               "value": "@{var=lieu_dit_Short}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldCP']",
+              "value": "@{var=code_Postal_Correct}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldLocalite']",
+              "value": "@{var=ville_Correct}"
             },
             {
               "type": "simple",
