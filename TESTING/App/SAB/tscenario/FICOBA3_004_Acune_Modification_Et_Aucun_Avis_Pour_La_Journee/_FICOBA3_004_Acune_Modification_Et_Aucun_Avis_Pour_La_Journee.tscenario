@@ -2,6 +2,15 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Sceanrio_004 : FICOBA3_004_Acune modification et aucun avis pour la journée
+
+Login to SAB Application
+Run DB_DGI601REX=SELECT DGI601REX FROM SABSTD.ZDGI6010;
+Run Depot Journalier
+Wait till job status is Termine
+Run database query to check the job status
+Run SQL query to check if the process has been completed
+Run SQL query for verifying extraction of file upload ",
   "versionNumber": 2,
   "steps": [
     {
@@ -19,20 +28,6 @@
           "name": "Fetching_Date",
           "description": "Fetching the current date ",
           "script": "DATEDUJOUR=SELECT DGI601REX from SABSTD.ZDGI6010;"
-        },
-        {
-          "type": "tjython",
-          "name": "Current Date_Format",
-          "description": "This Jython script has been used to convert the date format into DD-MM-YYYY",
-          "script": "from java.text import SimpleDateFormat
-date_str = ttool.getVariable('DATEDUJOUR')
-input_format = SimpleDateFormat(\"yyyyMMdd\")
-date_obj = input_format.parse(date_str)
-output_format = SimpleDateFormat(\"dd-MM-yyyy\") 
-formatted_date = output_format.format(date_obj)
-print(\"Original:\", date_str)
-print(\"Formatted:\", date_str)
-ttool.setVariable('DATEDUJOUR_formatted',formatted_date)"
         }
       ]
     },
@@ -61,35 +56,12 @@ ttool.setVariable('DATEDUJOUR_formatted',formatted_date)"
         {
           "type": "tsql",
           "name": "Fetching_Date",
-          "description": "This is used to get the current date",
-          "script": "OUVRE_SUIVANT=SELECT DGI601REX from SABSTD.ZDGI6010;"
-        },
-        {
-          "type": "tjython",
-          "name": "To Check  process has been completed",
-          "description": "This Jython script is performing two different task:
-1) Converting the date into DD-MM-YYYY format
-2) Comparing the two dates and based upon that printing the mesaage in the console",
-          "script": "from java.text import SimpleDateFormat
-date_str = ttool.getVariable('OUVRE_SUIVANT')
-input_format = SimpleDateFormat(\"yyyyMMdd\")
-date_obj = input_format.parse(date_str)
-output_format = SimpleDateFormat(\"dd-MM-yyyy\") 
-formatted_date = output_format.format(date_obj)
-ttool.setVariable('OUVRE_SUIVANT_formatted',formatted_date)
+          "description": "This XScript is used to check the current date after running the depot journalier job and this date should be greated than the previous date",
+          "script": "OUVRE_SUIVANT=SELECT DGI601REX FROM SABSTD.ZDGI6010;
 
+assert @{var=DATEDUJOUR} < @{var=OUVRE_SUIVANT};
 
-#############################3
-fmt = SimpleDateFormat(\"yyyyMMdd\")
-date1 = fmt.parse(ttool.getVariable('OUVRE_SUIVANT_formatted'))
-date2 = fmt.parse(ttool.getVariable('DATEDUJOUR_formatted'))
-# Step 3: Compare
-if date1.after(date2):
-    ttool.print(\"The Process has been completed\")
-elif date1.before(date2):
-    ttool.print(\"Process is not completed\")
-else:
-    ttool.print(\"Both dates are equal\")"
+"
         }
       ]
     },
