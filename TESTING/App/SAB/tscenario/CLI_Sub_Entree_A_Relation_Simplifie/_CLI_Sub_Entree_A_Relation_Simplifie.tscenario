@@ -101,6 +101,13 @@ if __name__ == \"__main__\":
     ttool.setVariable('year', year)  # Set the variable in your tool"
     },
     {
+      "type": "tjython",
+      "name": "This script is used to set the default values",
+      "description": "",
+      "script": "if ttool.getVariable('structureAddress') is None:
+\tttool.setVariable('structureAddress', 'N')"
+    },
+    {
       "type": "if",
       "name": "Structure Address is Disabled",
       "condition": "'@{var=structureAddress}' == 'N'",
@@ -174,6 +181,32 @@ if __name__ == \"__main__\":
           "name": "Norme 32",
           "condition": "'@{var=norme}' == 'Norme 32'",
           "groupingSteps": [
+            {
+              "type": "section",
+              "name": "Change Norme to 32",
+              "description": "Change Norme to 32",
+              "groupingSteps": [
+                {
+                  "type": "tsetup",
+                  "scenario": "Gestion_des_adresses=Norme 32;",
+                  "campaign": "",
+                  "name": "Define the input variables",
+                  "file": ""
+                },
+                {
+                  "type": "subscenario",
+                  "name": "CLI_Str_Adr_Sub_Gestion_Norme_Adresses_32_38",
+                  "stepName": "Gestion_Norme_Adresses_32",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This subscenario is used to update the Norme to 32",
+                  "inputs": {
+                    "gestion_des_Adresses": "@{var=Gestion_des_adresses}"
+                  },
+                  "outputs": {}
+                }
+              ]
+            },
             {
               "type": "tsetup",
               "scenario": "code_Pays=FR;
@@ -252,11 +285,29 @@ etage=5TH;",
           "condition": "'@{var=norme}' == 'Norme 38'",
           "groupingSteps": [
             {
-              "type": "tsetup",
-              "scenario": "",
-              "campaign": "",
-              "name": "",
-              "file": ""
+              "type": "section",
+              "name": "Change Norme to 38",
+              "description": "",
+              "groupingSteps": [
+                {
+                  "type": "tsetup",
+                  "scenario": "Gestion_des_adresses=Norme 38;",
+                  "campaign": "",
+                  "name": "Define the input variables",
+                  "file": ""
+                },
+                {
+                  "type": "subscenario",
+                  "name": "CLI_Str_Adr_Sub_Gestion_Norme_Adresses_32_38",
+                  "stepName": "New",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "inputs": {
+                    "gestion_des_Adresses": "@{var=Gestion_des_adresses}"
+                  },
+                  "outputs": {}
+                }
+              ]
             },
             {
               "type": "tmenubar",
@@ -272,7 +323,7 @@ etage=5TH;",
               "groupingSteps": [
                 {
                   "type": "sab",
-                  "name": "When_Client_Type_MR_And_Nature_Des_Relation_With_STR11"
+                  "name": "When_Client_Type_MR_And_Nature_Des_Relation_With_STR_38"
                 }
               ]
             },
@@ -283,7 +334,7 @@ etage=5TH;",
               "groupingSteps": [
                 {
                   "type": "sab",
-                  "name": "When_Client_Type_ASSO_STR1"
+                  "name": "When_Client_Type_ASSO_STR_38"
                 }
               ]
             },
@@ -294,7 +345,7 @@ etage=5TH;",
               "groupingSteps": [
                 {
                   "type": "sab",
-                  "name": "When_Client_Type_EIMR_Str1"
+                  "name": "When_Client_Type_EIMR_Str_38"
                 }
               ]
             },
@@ -305,7 +356,7 @@ etage=5TH;",
               "groupingSteps": [
                 {
                   "type": "sab",
-                  "name": "New_Client_Type_TCO_Str1"
+                  "name": "New_Client_Type_TCO_Str_38"
                 }
               ]
             },
