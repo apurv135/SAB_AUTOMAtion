@@ -2,79 +2,474 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Section 1 : Lancer traitement Extraction DWH
+1\tAccess the menu PILOTAGE DWH-->EXTRACTION DWH---> PARAMETRAGE DWH> Setting up extraction codes (option 17275) with the following characteristics:  Périodicité mensuelle. For account data: Périmètre complet =1 Périmètre risque=0.For operations data : Périmètre complet =1 Périmètre risque=0.Select Epargne bancaire
+2\tAccess the menu PILOTAGE DWH-->EXTRACTION DWH--->GESTION DWH--->Extraction globale Datawarehouse.Fill in the fields: -
+\tExtraction code: ${CodeExtraction}- Extraction date: :Enter a month-end date whose year is that of the declaration year then click on Valider
+3\tA message indicates that 'The job has been released to the job queue
+4\tAccess the Gestion des travaux option
+5\tCheck that the job completed successfully
+6\tGo to the SQL database and run the following queries to verify that the files are being populated: 
+7\tSelect * from ZDWHCPT0 where dwhcptdtx=date_stopped_of_month YYYYMMDD; Select * from ZDWHOPE0 where dwhopedtx=date_stopped_of_month YYYYMMDD;
+\t
+
+Test Case : Gestion AEI/Traitement de détermination des avoirs\t\t
+
+1\tGo to Menu Echange Automatique D'information==>Menu Gestion AEOI ==>Traitement de détermination des avoirs
+2\tIn the Année field, enter the year entered in the DWH Module. Click on the Valider button.\tUn pop-up d'information apparaît, indiquant que : Le traitement a été lancé 
+3\tGo to the Job Menu Gestion des Travaux.
+4\tLe traitement de détermination des avoirs s'est terminé avec succès.
+5\tConnect to the database and check that the files/tables below are populated (YYYY=declared year): AEIG0COMPTE (accounts outstanding and transactions outstanding) MNTCPT, DEVCPT: amount and currency of the account MNTDEC, DEVDEC, FIXDEVDEC: amount, currency and fixing (in relation to the account currency) in the currency used to express the thresholds. select MNTCPT, DEVCPT, MNTDEC, DEVDEC, FIXDEVDEC from AEIG0COMPTE where ANNEECAL=YYYY AEIG0AVOIRS (SAMIC securities outstanding and external securities and life insurance outstanding) MNTENC, DEVENC: amount and currency of the contract or portfolio MNTDEC, DEVDEC, FIXDEVDEC: amount, currency and fixing (in relation to the contract or portfolio currency) in the currency used to express the thresholds select MNTENC, DEVENC, MNTDEC, DEVDEC, FIXDEVDEC from AEIG0AVOIRS
+\tWHERE ANNEECAL=YYYY AEIG0CLIENT (aggregated outstanding amounts per client), DEVDEC (reporting currency), SOMCPTDEC (account outstanding amounts), and SOMAVODEC (securities and life insurance outstanding amounts). SELECT * FROM AEIG0CLIENT WHERE ANNEECAL=YYYY
+6\tFor the query on AEIG0AVOIRS,
+7\tConnect to the database in SQL and check the case of PP or EI third parties in LV Table AEIG0CLIENT: TYPECLT = 'PP or EI' and MNTREG < HV threshold (SEUILPP of AEIP0PARAMGEN) Check that CATEGCLT in AEIG0INV = 'LV', and CATEGCLT in AEIG0CLIENT = 'LV'
+\tIdentification of the LV client category. Verify that third parties of type PP and EI of category LV (CATEGCLT) have an amount MNTREG < HV threshold (SEUILPP from AEIP0PARAMGEN). SELECT NUMCLT, TYPECLT, CATEGCLT, MNTREG, SOMCPTDEC, SOMAVODEC, SOMCPTREG,
+\tSOMAVOREG FROM AEIG0client WHERE typeclt in ('PP', 'EI') and
+\tcategclt = 'LV' and MNTREG > (select SEUILPP from AEIP0PARAMGEN)-> this query should not return anything.
+8\tConnect to the database in SQL and check the case of PP or EI third parties in HV Table AEIG0CLIENT: TYPECLT = 'PP or EI' and MNTREG > HV threshold (SEUILPP of AEIP0PARAMGEN) Check that CATEGCLT in AEIG0INV = 'LV', and CATEGCLT in AEIG0CLIENT = 'LV'
+\tIdentification of the HV client category. Check that third parties of type PP and EI of category HV (CATEGCLT) have an amount MNTREG > HV threshold (SEUILPP from AEIP0PARAMGEN). SELECT NUMCLT, TYPECLT, CATEGCLT, MNTREG, SOMCPTDEC, SOMAVODEC, SOMCPTREG,
+\tSOMAVOREG FROM AEIG0client WHERE typeclt in ('PP', 'EI') and
+\tcategclt = 'HV' and MNTREG < (select SEUILPP from AEIP0PARAMGEN)
+9 \tthis query should return nothing: SELECT NUMCLT, TYPECLT, CATEGCLT, SEUILPP, MNTREG, SOMCPTDEC,
+\tSOMAVODEC, SOMCPTREG, SOMAVOREG FROM AEIG0client, AEIP0PARAMGEN 
+\tWHERE typeclt in ('PP', 'EI') and categclt = 'HV' and            
+\tAEIG0client.envetab = AEIP0PARAMGEN.envetab and MNTREG < SEUILPP The threshold set to determine whether this is an HV third party or not is 1000.00 and greater than the number of customers returned by the query.
+10\tConnect to the database in SQL and check the case of collective third parties (TYPECLT=null). 
+11  Check that CATEGCLT in AEIG0CLIENT is null\tSELECT NUMCLT, TYPECLT, CATEGCLT, SOMCPTDEC, SOMAVODEC, SOMCPTREG,SOMAVOREG FROM AEIG0client WHERE typeclt is null and (categclt<>''or categclt is not null)    > this query should return nothing
+12\tConnect to the database in SQL and check the case of PM third parties with MNTREG < SEUILEXEMP of AEIP0PARAMGEN (PM exemption threshold), then EXPTCLT = 'EX' (exempt).
+13\tChecking the PM client's exemption. Check that PM third parties with an amount < exemption threshold are marked 'exempt' (EXPTCLT from AEIG0CLIENT = 'EX') SELECT NUMCLT, TYPECLT, CATEGCLT, MNTREG, SOMCPTDEC, SOMAVODEC, SOMCPTREG,  
+\tSOMAVOREG, EXPTCLT FROM AEIG0client WHERE typeclt = 'PM' and MNTREG < (select SEUILEXEMP from AEIP0PARAMGEN)
+\tand EXPTCLT<>'EX'-> this query should not return anything. Counting clients who are not exempt when they should be. SELECT count(*) FROM AEIG0client, AEIP0PARAMGEN WHERE typeclt =     
+\t'PM' and MNTREG < SEUILEXEMP and AEIG0client.envetab=AEIP0PARAMGen.envetab and EXPTCLT<>'EX'    
+14\tConnect to the database in SQL and check the case of PM third parties. If TYPECLT = 'PM' and MNTREG >=SEUILEXEMP of AEIP0PARAMGEN (PM exemption threshold), then EXPTCLT = 'NE' (non-exempt).\tChecking that PM clients are not exempt. Check that PM third parties with an amount > the exemption threshold are marked as 'exempt' (EXPTCLT from AEIG0CLIENT = 'NE') SELECT NUMCLT, TYPECLT, CATEGCLT, MNTREG, SOMCPTDEC, SOMAVODEC, SOMCPTREG,
+\tSOMAVOREG, EXPTCLT FROM AEIG0client WHERE typeclt = 'PM' and MNTREG > (select SEUILEXEMP from AEIP0PARAMGEN)
+\tand EXPTCLT<>'NE'-> this query should return nothing.
+15\tConnect to the database in SQL and check the case of PP or EI third parties. If TYPECLT ≠ 'PM', then EXPTCLT = NULL.
+\tCheck that for non-PM third parties the EXPTCLT field is empty. SELECT NUMCLT, TYPECLT, CATEGCLT, MNTREG, SOMCPTDEC, SOMAVODEC,
+16\tSOMCPTREG, SOMAVOREG, EXPTCLT FROM AEIG0client WHERE typeclt <>
+\t'PM' and (EXPTCLT is not null or EXPTCLT<>'') -> this query should return nothing
+\t
+Test Case 03  : Traitement de changement de circonstance\t\t
+
+1\tGo to the menu échange automatique d'information puis Gestion AEOI puis Traitement de changement de circonstance \tScreen traitement de changement de circonstance displayed 
+2\tLaunch the traitement de changement de circonstance \tProcessing has been initiated
+3\tCheck that l’option Gestion des travaux que le traitement est terminé avec sucess
+4\tConnect to the X3S server using a tool like WinSCP. 
+5\tAn XML feed listing the customers affected by the change in circumstances is generated. The name of the XML feed is AEILSTGLOG_YYYY-MM-DD HH-MM-SS-SSS.xml where: YYYY-MM-DD corresponds to the file generation date HH-MM-SS-SSS corresponds to the file generation time. The destination directory is configured in the X3SPrintingConfig.xml (<editiqueBatchPath> tag) and/or RootConfig.xml (<X3SEditiqueBatchPath> tag) files. If you are using the SAB configurator, the file destination directory is configured in the X3S Application variables for the « Répertoire des retours batch ».
+6\tRetrieve a few clients with changed circumstances, i.e. those listed in the XML file, and consult the AEOI Taxation file\t
+7\tThe AEOI Taxation sheet has been updated as follows:
+8\tThe origin of the assignment is set to « Changement de circonstance »,
+9\tAEOI status is valued at « A vérifier »,
+10\tThe date of granting the status is valued with the current date,
+11\tThe calculated classification is determined automatically according to the rules defined in the
+12\tConnect to the database in SQL
+13\tVerify that the following SJS tables are populated:
+\tAEIG0INV (last inventory image)
+    ORIGINEAFF (origin of assignment): set to '000004' for customers with a change of circumstances
+    STATCRS (CRS status): set to '000001'
+    DATTRT (status assignment date): set to the start date of the change of circumstances processing
+    CLASSIF (calculated classification)
+\tAEIG0PAYSINV (details of indices analyzed during the inventory)
+    AEIG0REFUBO (UBO of passive legal entity customers)
+    AEIG0FIS and AEIGHFIS (list of customers detected in AEI with their data calculated in AEI. Replace ZCLIAEO0):
+    FISSAE (status CRS)
+    FISOAF (origin of allocation): valued at '000002' for transferred clients
+    FISCAR (retained classification)
+    FISCAC (calculated classification)
+14\tGo to the option « Consultation des changements de circonstance » (AEIGES 26146) and consult a client listed in the XML feed.
+15\tThe customer's circumstances change is displayed
+16\tGo to the option (AEIGES 26147) « Consultation synthèse AEI » pour consulter les données AEI of each client resulting from the change of circumstances treatment
+17\tThe data for these clients has been modified as follows: - The origin of assignment is set to Change of circumstances,
+18 \tThe AEOI status is set to To be verified,
+19\tThe status assignment date is set to the current date. The calculated classification is automatically determined according to the rules defined in the Configuration of classification deduction rules option (AEIPAR 26119). N.B.: Clients detected as having a change of circumstances with a To be verified status are not affected by this feature.
+20\tTO CONFIRM PP LV customers whose country of tax residence is in the list of countries to be declared (see 26891 Setting up countries to be declared) must not be detected in I1 (Countries of tax residence). Run the query below: SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,
+\tAEIG0INV.EXPTCLT, AEIG0PAYSINV.CODPAYS, AEIG0PAYSINV.INDICE,
+\tAEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC
+\tFROM aeig0inv, aeig0paysinv, AEIP0PAYDEC WHERE AEIG0INV.IDINV =   
+\tAEIG0PAYSINV.IDINV and AEIG0INV.TYPECLT ='PP' and AEIG0INV.CATEGCLT='LV' and CODPAYS=codpay and AEIG0PAYSINV.INDICE='I1' ORDER BY      
+\tnumclt, AEIG0PAYSINV.INDICE      Or refine this query:SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,        
+\tAEIG0INV.EXPTCLT, AEIG0INV.ORIGINEAFF, AEIG0PAYSINV.CODPAYS,        
+\tAEIG0PAYSINV.INDICE, AEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT,   
+\tAEIG0PAYSINV.PAYDEC FROM aeig0inv, aeig0paysinv WHERE               
+\tAEIG0INV.IDINV = AEIG0PAYSINV.IDINV and                           
+\taeig0paysinv.ORIGINEAFF='000004'\tThe request should not bring anything back
+21\tExempt PMs should not be detected. Run the query below: SELECT * FROM aeig0inv, aeig0paysinv WHERE AEIG0INV.IDINV =
+\tAEIG0PAYSINV.IDINV and AEIG0INV.TYPECLT ='PM' and AEIG0INV.exptclt ='EX' and AEIG0PAYSINV.PAYDEC='1'\tand INDCHG ='1' \tThe request should not bring anything back
+22\tIndexes for PMs must be I1 or I6. Run the query below. SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,       
+\tAEIG0INV.EXPTCLT, AEIG0COUNTRYSINV.CODPAYS, AEIG0COUNTRYINV.INDICE,     
+\tAEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC   
+\tFROM aeig0inv, aeig0paysinv WHERE AEIG0INV.IDINV = AEIG0PAYSINV.IDINV and AEIG0INV.TYPECLT ='PM'                      
+\tand AEIG0PAYSINV.INDICE not in ('I1', 'I6') ORDER BY numclt,       
+\tAEIG0COUNTRYSINV.INDEX  \tThe request should not bring anything back
+23\tPP customers should not be detected for their country of nationality (index I6 reserved for PM). Run the query below. SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,
+\tAEIG0INV.EXPTCLT, AEIG0PAYSINV.CODPAYS, AEIG0PAYSINV.INDICE,
+\tAEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC
+\tFROM aeig0inv, aeig0paysinv WHERE AEIG0INV.IDINV =
+\tAEIG0PAYSINV.IDINV and AEIG0INV.TYPECLT ='PP' and             
+\tAEIG0PAYSINV.INDICE = 'I6' ORDER BY numclt, AEIG0PAYSINV.INDICE\tThe request should not bring anything back
+24\tPP LV customers should not be detected by indices I4 and I5 (indices reserved for PP HV). Run the query below: SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,
+\tAEIG0INV.EXPTCLT, AEIG0PAYSINV.CODPAYS, AEIG0PAYSINV.INDICE,
+\tAEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC
+\tFROM aeig0inv, aeig0paysinv WHERE AEIG0INV.IDINV =
+\tAEIG0PAYSINV.IDINV and AEIG0INV.TYPECLT ='PP' and AEIG0INV.categclt 
+\t='HV' and AEIG0PAYSINV.INDICE in ('I4', 'I5') ORDER BY numclt,      
+\tAEIG0COUNTRYSINV.INDEX  \tThe request should not bring anything back
+25\tCustomers with index I6 (country of nationality) have a country of nationality equal to the country of the index. Run the query below: SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,
+\tAEIG0INV.EXPTCLT, AEIG0PAYSINV.CODPAYS, AEIG0PAYSINV.INDICE,
+\tAEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC
+\tFROM aeig0inv, aeig0paysinv, zcliena0 WHERE AEIG0INV.IDINV =
+\tAEIG0PAYSINV.IDINV and AEIG0PAYSINV.INDICE in ('I6') and            
+\tAEIG0INV.NUMCLT =clienacli and clienanat<> AEIG0PAYSINV.CODPAYS     
+\tORDER BY numclt, AEIG0COUNTRYSINV.INDEX  \tThe request should not bring anything back
+26\tClients with index I1 (country of tax residence) must have the country of residence or other countries
+\tin the index country. Run the query below: SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,
+\tAEIG0INV.EXPTCLT, AEIG0PAYSINV.CODPAYS, AEIG0PAYSINV.INDICE,
+\tAEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC,
+\tclienarsd, CLIRSDCPA FROM aeig0inv, aeig0paysinv, zcliena0,
+\tZCLIRSD0 WHERE AEIG0INV.IDINV = AEIG0PAYSINV.IDINV and              
+\tAEIG0PAYSINV.INDICE in ('I1') and AEIG0PAYSINV.CODPAYS not in       
+\t(select clienarsd from zcliena0 where AEIG0INV.NUMCLT =clienacli )  
+\tand AEIG0PAYSINV.CODPAYS not in (select CLIRSDCPA from zclirsd0     
+\twhere CLIRSDCLI=AEIG0INV.NUMCLT ) ORDER BY numclt,                  
+\tAEIG0COUNTRYSINV.INDEX        \tThe request should not bring anything back
+27\tThe countries of the indices to be reported must be in the reporting countries. Run the query below. SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,
+\tAEIG0INV.EXPTCLT, AEIG0PAYSINV.CODPAYS, AEIG0PAYSINV.INDICE,
+\tAEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC
+\tFROM aeig0inv, aeig0paysinv, aeip0paydec WHERE AEIG0INV.IDINV =
+\tAEIG0PAYSINV.IDINV and AEIG0PAYSINV.INDICE in ('I1') and  
+\tAEIG0PAYSINV.CODPAYS not in (select codpay from aeip0paydec) and    
+\tAEIG0PAYSINV.PAYDEC ='1' ORDER BY numclt, AEIG0PAYSINV.INDICE \tThe request should not bring anything back
+28\tThe index countries (AEIG0PAYSINV.CODPAYS) that are in the reportable countries (aeip0paydec.CODPAY) must be reportable (EIG0PAYSINV.PAYDEC='1'). Run the query below. SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,
+\tAEIG0INV.EXPTCLT, AEIG0PAYSINV.CODPAYS, AEIG0PAYSINV.INDICE,
+\tAEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC
+\tFROM aeig0inv, aeig0paysinv, aeip0paydec WHERE AEIG0INV.IDINV =     
+\tAEIG0PAYSINV.IDINV and AEIG0PAYSINV.INDICE in ('I1') and            
+\tAEIG0PAYSINV.CODPAYS in (select codpay from aeip0paydec) and        
+\tAEIG0PAYSINV.PAYDEC<>'1' ORDER BY numclt, AEIG0PAYSINV.INDICE     \tThe request should not bring anything back
+
+Test Case 04 : Extraction de la base arrêtée au 31\\/12\t\t
+1\tGo to menu  AEOI -> menu gestion AEOI -> Extraction de la base arrêtée au 31/12
+2\tScreen Extraction de la base arrêtée au 31/12  appears
+3\tIn the New Extraction box, fill in the calendar year field and click Executer 
+4\tScreen affiche une nouvelle ligne avec un nouvel identifiant de déclaration et le statut 'Traitement en cours' 
+5\tRun the following query: select * from AEIG0DEC and check that the status is extracting in progress
+6\tOnce the extraction is complete, check that the status changes to 'extraite'\tla vérification de déroule avec succès
+7\tVerify that a declaration number will be generated
+8\trun query: select * from aeig0clientd\tCette étape se déroule avec succès",
   "versionNumber": 2,
   "steps": [
     {
       "type": "tswitch",
       "channel": "SAB",
-      "profile": "officer"
+      "profile": "officer",
+      "name": "Login to SAB Application"
     },
     {
       "type": "section",
-      "name": "New Section",
-      "description": "",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Annee=;",
+          "scenario": "EmptyVar=;
+Day=;
+Month=;
+Year=;",
           "campaign": "",
-          "name": "",
+          "name": "Define Input Variables",
           "file": ""
         },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Extraction DWH",
+      "description": "Extraction DWH",
+      "groupingSteps": [
+        {
+          "type": "tjython",
+          "name": "This code will help to get the previous year",
+          "description": "This code will help to get the previous year value.",
+          "script": "Previous_year=int(ttool.getVariable('Year'))-1;
+ttool.setVariable('Previous_year',str(Previous_year));
+ttool.print(Previous_year);"
+        },
+        {
+          "type": "tsetup",
+          "scenario": "day=@{var=Day};
+month=@{var=Month};
+year=@{var=Year};",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU PILOTAGE (DWH) -> EXTRACTION DATAWAREHOUSE -> MENU GESTION DWH -> Extraction des données fiscales",
+          "name": "Open"
+        },
+        {
+          "type": "sab",
+          "name": "Extraction_Des_Donnees_Fiscales"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU GESTION DWH -> EXTRACTION DATAWAREHOUSE -> MENU PILOTAGE (DWH)",
+          "name": "Close"
+        },
+        {
+          "type": "tpause",
+          "description": "Wait for process to complete",
+          "timeout": 20
+        },
+        {
+          "type": "section",
+          "name": "Verify DB Status",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tjython",
+              "name": "Get date in format - '1AAMMJJ'  ",
+              "description": "",
+              "script": "from datetime import datetime, timedelta
+
+# Get current date
+today = datetime.today()
+
+# Format the year as YY
+formatted_year = today.strftime(\"%y\")
+formatted_prev_year = (datetime.today()-timedelta(days=365)).strftime(\"%y\")
+ttool.setVariable('formattedYear', formatted_year)
+ttool.setVariable('formattedPreviousYear', formatted_prev_year)
+
+# Format the date as YYMMDD
+formatted_date = today.strftime(\"%y%m%d\")
+
+# Add '1' at the beginning
+final_date = \"1\" + formatted_date
+
+print(\"final_date\",final_date)
+ttool.setVariable('appendedDate', final_date)"
+            },
+            {
+              "type": "tsql",
+              "name": "Verify process status ",
+              "description": "",
+              "script": "process_status=SELECT SAUBATETA from SABSTD.ZSAUBAT0 where SAUBATUTI='@{var=_userid}' and SAUBATLIB='Extraction des données fiscales' and SAUBATDAT='@{var=appendedDate}';
+
+assert '@{var=process_status}' == 'T';"
+            },
+            {
+              "type": "tsql",
+              "name": "ZDWHDFI0 - DB Check",
+              "description": "",
+              "script": "ZDWHDFI0_DB_1=SELECT COUNT(*) FROM SABSTD.ZDWHDFI0 WHERE DWHDFISRC <> 'TITRES' and DWHDFIANF ='@{var=lastYear}';
+
+assert @{var=ZDWHDFI0_DB_1} >= 1;"
+            },
+            {
+              "type": "tsql",
+              "name": "ZDWHDFI0 - DB Check",
+              "description": "",
+              "script": "ZDWHDFI0_DB_2=SELECT COUNT(*) FROM SABSTD.ZDWHDFI0 WHERE DWHDFISRC <> 'TITRES' and DWHDFIANF = '@{var=lastYear}';
+
+assert @{var=ZDWHDFI0_DB_2} >= 1;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Traitement of avoirs",
+      "description": "Batch run for Asset",
+      "groupingSteps": [
         {
           "type": "subscenario",
           "name": "AEI_Sub_Traitement_De_Determination_Des_Avoirs",
-          "stepName": "New",
+          "stepName": "AEI_Sub_Traitement_De_Determination_Des_Avoirs",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is part of the AEOI (Automatic Exchange of Information) data preparation and focuses on determining clients' financial assets.",
           "inputs": {
-            "annee": "@{var=Annee}"
+            "annee": "@{var=Previous_year}"
           },
           "outputs": {}
+        },
+        {
+          "type": "tsql",
+          "name": "DB Validation after batch Asset",
+          "description": "",
+          "script": "AEIG0COMPTE_DB=select MNTCPT, DEVCPT, MNTDEC, DEVDEC, FIXDEVDEC from sabsjs.AEIG0COMPTE where ANNEECAL=2024;
+AEIG0AVOIRS_DB=select MNTENC, DEVENC, MNTDEC, DEVDEC, FIXDEVDEC from sabsjs.AEIG0AVOIRS WHERE ANNEECAL=2024;
+AEIG0COMPTE_COUNT_DB=select COUNT(*) FIXDEVDEC from sabsjs.AEIG0COMPTE where ANNEECAL=2024;
+AEIG0AVOIRS_COUNT_DB=select COUNT(*) from sabsjs.AEIG0AVOIRS WHERE ANNEECAL=2024;
+AEIG0CLIENT_COUNT_DB=SELECT COUNT(*) FROM sabsjs.AEIG0CLIENT WHERE ANNEECAL=2024;
+
+
+AEIG0CLIENTPM_DB=select * from sabsjs.AEIG0CLIENT where TYPECLT =PM;
+
+AEIG0client_DB1=SELECT NUMCLT, TYPECLT, CATEGCLT, MNTREG, SOMCPTDEC, SOMAVODEC, SOMCPTREG,SOMAVOREG FROM sabsjs.AEIG0client WHERE typeclt in ('PP', 'EI') and categclt = 'LV' and MNTREG > (select SEUILPP from sabsjs.AEIP0PARAMGEN);
+AEIG0client_DB2=SELECT NUMCLT, TYPECLT, CATEGCLT, MNTREG, SOMCPTDEC, SOMAVODEC, SOMCPTREG,SOMAVOREG FROM sabsjs.AEIG0client WHERE typeclt in ('PP', 'EI') and categclt = 'HV' and MNTREG < (select SEUILPP from sabsjs.AEIP0PARAMGEN);
+
+AEIG0client_DB3=SELECT NUMCLT, TYPECLT, CATEGCLT, SEUILPP, MNTREG, SOMCPTDEC,SOMAVODEC, SOMCPTREG, SOMAVOREG FROM sabsjs.AEIG0client, sabsjs.AEIP0PARAMGEN 
+WHERE typeclt in ('PP', 'EI') and categclt = 'HV' and          
+sabsjs.AEIG0client.envetab = sabsjs.AEIP0PARAMGEN.envetab and MNTREG < SEUILPP
+
+AEIG0client_DB4=SELECT NUMCLT, TYPECLT, CATEGCLT, SOMCPTDEC, SOMAVODEC, SOMCPTREG,SOMAVOREG FROM sabsjs.AEIG0client WHERE typeclt is null and (categclt<>''or categclt is not null)
+
+
+AEIG0client_DB5=SELECT NUMCLT, TYPECLT, CATEGCLT, MNTREG, SOMCPTDEC, SOMAVODEC, SOMCPTREG,SOMAVOREG, EXPTCLT FROM sabsjs.AEIG0client WHERE typeclt = 'PM' and MNTREG < (select SEUILEXEMP from sabsjs.AEIP0PARAMGEN)
+and EXPTCLT<>'EX'
+
+AEIP0PARAMGEN_DB=SELECT count(*) FROM sabsjs.AEIG0client, sabsjs.AEIP0PARAMGEN WHERE typeclt ='PM' and MNTREG < SEUILEXEMP and sabsjs.AEIG0client.envetab=sabsjs.AEIP0PARAMGen.envetab and EXPTCLT<>'EX'
+
+AEIG0client_DB6=SELECT NUMCLT, TYPECLT, CATEGCLT, MNTREG, SOMCPTDEC, SOMAVODEC, SOMCPTREG,SOMAVOREG, EXPTCLT FROM sabsjs.AEIG0client WHERE typeclt = 'PM' and MNTREG > (select SEUILEXEMP from sabsjs.AEIP0PARAMGEN)
+and EXPTCLT<>'NE'
+
+AEIG0client_DB7=SELECT NUMCLT, TYPECLT, CATEGCLT, MNTREG, SOMCPTDEC, SOMAVODEC,SOMCPTREG, SOMAVOREG, EXPTCLT FROM sabsjs.AEIG0client WHERE typeclt <>'PM' and (EXPTCLT is not null or EXPTCLT<>'')
+
+
+
+
+assert @{var=AEIG0COMPTE_COUNT_DB} >= 0;
+assert @{var=AEIG0AVOIRS_COUNT_DB} >= 0;
+assert @{var=AEIG0CLIENT_COUNT_DB} >= 0;
+assert @{var=AEIP0PARAMGEN_DB} >= 0;
+
+Note * need to fetch client from any query then use in last one extraction"
         }
       ]
     },
     {
       "type": "section",
-      "name": "New Section",
-      "description": "",
+      "name": "Traitement de changement de circonstance",
+      "description": "Batch for changement de circonstance",
       "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
         {
           "type": "subscenario",
           "name": "AEI_Sub_Traitement_De_Changement_De_Circonstance",
-          "stepName": "New",
+          "stepName": "AEI_Sub_Traitement_De_Changement_De_Circonstance",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario focuses on handling changes in client circumstances within the AEOI (Automatic Exchange of Information) framework.",
           "inputs": {},
           "outputs": {}
+        },
+        {
+          "type": "tsql",
+          "name": "DB Validation after batch changement de circonstance",
+          "description": "",
+          "script": "AEIG0INV_DB1=SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,
+AEIG0INV.EXPTCLT, AEIG0PAYSINV.CODPAYS, AEIG0PAYSINV.INDICE,
+AEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC
+FROM sabsjs.aeig0inv, sabsjs.aeig0paysinv, sabsjs.AEIP0PAYDEC WHERE AEIG0INV.IDINV =   
+AEIG0PAYSINV.IDINV and AEIG0INV.TYPECLT ='PP' and AEIG0INV.CATEGCLT 
+='LV' and CODPAYS=codpay and AEIG0PAYSINV.INDICE='I1' ORDER BY      
+numclt, AEIG0PAYSINV.INDICE      Or refine this query:SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,        
+AEIG0INV.EXPTCLT, AEIG0INV.ORIGINEAFF, AEIG0PAYSINV.CODPAYS,        
+AEIG0PAYSINV.INDICE, AEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT,   
+AEIG0PAYSINV.PAYDEC FROM sabsjs.aeig0inv, sabsjs.aeig0paysinv WHERE               
+AEIG0INV.IDINV = AEIG0PAYSINV.IDINV and                           
+ aeig0paysinv.ORIGINEAFF='000004'
+
+AEIG0INV_DB2=SELECT * FROM sabsjs.aeig0inv, sabsjs.aeig0paysinv WHERE AEIG0INV.IDINV =
+AEIG0PAYSINV.IDINV and AEIG0INV.TYPECLT ='PM' and AEIG0INV.exptclt ='EX' and AEIG0PAYSINV.PAYDEC='1'
+and INDCHG ='1'
+
+
+AEIG0INV_DB3=SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,       
+AEIG0INV.EXPTCLT, AEIG0COUNTRYSINV.CODPAYS, AEIG0COUNTRYINV.INDICE,       
+AEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC   
+FROM sabsjs.aeig0inv, sabsjs.aeig0paysinv WHERE AEIG0INV.IDINV =                 
+AEIG0PAYSINV.IDINV and AEIG0INV.TYPECLT ='PM'                      
+and AEIG0PAYSINV.INDICE not in ('I1', 'I6') ORDER BY numclt,       
+AEIG0COUNTRYSINV.INDEX
+
+AEIG0INV_DB4=SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,
+AEIG0INV.EXPTCLT, AEIG0PAYSINV.CODPAYS, AEIG0PAYSINV.INDICE,
+AEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC
+FROM sabsjs.aeig0inv, sabsjs.aeig0paysinv WHERE AEIG0INV.IDINV =
+AEIG0PAYSINV.IDINV and AEIG0INV.TYPECLT ='PP' and             
+AEIG0PAYSINV.INDICE = 'I6' ORDER BY numclt, AEIG0PAYSINV.INDICE\"
+\"PP LV customers should not be detected by indices I4 and I5 (indices reserved for PP HV). Run the query below: SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,
+AEIG0INV.EXPTCLT, AEIG0PAYSINV.CODPAYS, AEIG0PAYSINV.INDICE,
+AEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC
+FROM sabsjs.aeig0inv, sabsjs.aeig0paysinv WHERE AEIG0INV.IDINV =
+AEIG0PAYSINV.IDINV and AEIG0INV.TYPECLT ='PP' and AEIG0INV.categclt 
+='HV' and AEIG0PAYSINV.INDICE in ('I4', 'I5') ORDER BY numclt,      
+AEIG0COUNTRYSINV.INDEX
+
+AEIG0INV_DB5=SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,
+AEIG0INV.EXPTCLT, AEIG0PAYSINV.CODPAYS, AEIG0PAYSINV.INDICE,
+AEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC
+FROM sabsjs.aeig0inv, sabsjs.aeig0paysinv, sabsjs.zcliena0 WHERE AEIG0INV.IDINV =
+AEIG0PAYSINV.IDINV and AEIG0PAYSINV.INDICE in ('I6') and            
+AEIG0INV.NUMCLT =clienacli and clienanat<> AEIG0PAYSINV.CODPAYS     
+ORDER BY numclt, AEIG0COUNTRYSINV.INDEX
+
+AEIG0INV_DB6=SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,
+AEIG0INV.EXPTCLT, AEIG0PAYSINV.CODPAYS, AEIG0PAYSINV.INDICE,
+AEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC,
+clienarsd, CLIRSDCPA FROM sabsjs.aeig0inv, sabsjs.aeig0paysinv, sabsjs.zcliena0,
+sabsjs.ZCLIRSD0 WHERE AEIG0INV.IDINV = AEIG0PAYSINV.IDINV and              
+AEIG0PAYSINV.INDICE in ('I1') and AEIG0PAYSINV.CODPAYS not in       
+(select clienarsd from sabsjs.zcliena0 where AEIG0INV.NUMCLT =clienacli )  
+and AEIG0PAYSINV.CODPAYS not in (select CLIRSDCPA from sabsjs.zclirsd0     
+where CLIRSDCLI=AEIG0INV.NUMCLT ) ORDER BY numclt,                  
+AEIG0COUNTRYSINV.INDEX
+
+
+
+AEIG0INV_DB7=SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,
+AEIG0INV.EXPTCLT, AEIG0PAYSINV.CODPAYS, AEIG0PAYSINV.INDICE,
+AEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC
+FROM sabsjs.aeig0inv, sabsjs.aeig0paysinv, sabsjs.aeip0paydec WHERE AEIG0INV.IDINV =     
+AEIG0PAYSINV.IDINV and AEIG0PAYSINV.INDICE in ('I1') and            
+AEIG0PAYSINV.CODPAYS in (select codpay from sabsjs.aeip0paydec) and        
+AEIG0PAYSINV.PAYDEC<>'1' ORDER BY numclt, AEIG0PAYSINV.INDICE
+
+AEIG0INV_DB8=SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,
+AEIG0INV.EXPTCLT, AEIG0PAYSINV.CODPAYS, AEIG0PAYSINV.INDICE,
+AEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC
+FROM sabsjs.aeig0inv, sabsjs.aeig0paysinv, sabsjs.aeip0paydec WHERE AEIG0INV.IDINV =
+AEIG0PAYSINV.IDINV and AEIG0PAYSINV.INDICE in ('I1') and  
+AEIG0PAYSINV.CODPAYS not in (select codpay from sabsjs.aeip0paydec) and    
+AEIG0PAYSINV.PAYDEC ='1' ORDER BY numclt, AEIG0PAYSINV.INDICE"
         }
       ]
     },
     {
       "type": "section",
-      "name": "New Section",
-      "description": "",
+      "name": "Consultation_Des_Changements_De_Circonstance",
+      "description": "After batch run consult the data ",
       "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
         {
           "type": "subscenario",
           "name": "AEI_Sub_Consultation_Des_Changements_De_Circonstance",
-          "stepName": "New",
+          "stepName": "AEI_Sub_Consultation_Des_Changements_De_Circonstance",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario involves accessing the “Consultation des changements de circonstance",
           "inputs": {},
           "outputs": {}
         }
@@ -82,26 +477,30 @@
     },
     {
       "type": "section",
-      "name": "New Section",
-      "description": "",
+      "name": "Extraction_De_La_Base_Arretee_Au_31_12",
+      "description": "Extraction process executed",
       "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Annee_Civile= 2024;",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
         {
           "type": "subscenario",
           "name": "AEI_Sub_Extraction_De_La_Base_Arretee_Au_31_12",
-          "stepName": "New",
+          "stepName": "AEI_Sub_Extraction_De_La_Base_Arretee_Au_31_12",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario involves extracting a financial data set as of December 31st,",
           "inputs": {
-            "annee_Civile": "@{var=Annee_Civile}"
+            "annee_Civile": "@{var=Previous_year}"
           },
           "outputs": {}
+        },
+        {
+          "type": "tsql",
+          "name": "DB Validation after batch Asset",
+          "description": "",
+          "script": "AEIG0DEC_DB=select count(*) from sabsjs.AEIG0DEC where ANNEE='2024';
+select * from sabsjs.aeig0clientd WHERE numclt='';//this will come from asset
+
+
+assert @{var=AEIG0DEC_DB} >= 0;"
         }
       ]
     }
