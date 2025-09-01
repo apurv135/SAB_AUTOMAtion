@@ -54,14 +54,29 @@ Run SQL query for verifying extraction of file upload ",
       "description": "This section is used to check the date and compare the date between two date so as to check that the process is completed or not.",
       "groupingSteps": [
         {
-          "type": "tsql",
-          "name": "Fetching_Date",
-          "description": "This XScript is used to check the current date after running the depot journalier job and this date should be greated than the previous date",
-          "script": "OUVRE_SUIVANT=SELECT DGI601REX FROM SABSTD.ZDGI6010;
+          "type": "tsetup",
+          "scenario": "Status=Failure;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "loop",
+          "name": "Execute this loop until OUVRE_SUIVANT date is updated",
+          "condition": "'@{var=Status}' != 'Success'",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "Fetching_Date",
+              "description": "This XScript is used to check the current date after running the depot journalier job and this date should be greated than the previous date",
+              "script": "OUVRE_SUIVANT=SELECT DGI601REX FROM SABSTD.ZDGI6010;
 
 assert @{var=DATEDUJOUR} < @{var=OUVRE_SUIVANT};
 
-"
+",
+              "variableResult": "Status"
+            }
+          ]
         }
       ]
     },
