@@ -1,0 +1,159 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario aims to process File Management process.",
+  "versionNumber": 2,
+  "parameters": [
+    "motifdemiseencontentieux",
+    "motifderepechage",
+    "historiquedesevenements",
+    "modedeprovisionnement",
+    "motifdemiseenlitigieux",
+    "code_Motif",
+    "date_Echeance",
+    "des_Provisions",
+    "montant_actuel_des_provisions_Value",
+    "evenement",
+    "montant_de_Levenement",
+    "utilisateur_Enregistreur",
+    "utilisateur_Valideur",
+    "etat",
+    "base_de_Calcul",
+    "montant_de_Lencours",
+    "libelle_base_de_Calcul",
+    "taux_de_Provisions",
+    "pourcentage_Plafond",
+    "reprise_Automatique"
+  ],
+  "results": [
+    "motif_de_mise_en_contentieux_Retrieved",
+    "date_dentree_en_contentieux_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "Code_processus=MCM;
+Code_action=VALMCM;
+Code_operation=PRO;
+
+Validation_multiple=Oui;
+Nombre_de_validations=1;
+Activation_WKF_sur_simple_validation=Oui;
+Notification_du_saisisseur =Oui;\t
+
+Annotation=IMP;
+Nature_de_limpaye=IMP;
+Nature_de_lecheance=IMP;
+Numero_decheance=001;
+Code_incident=20;
+Code_contrepartie=CTP;
+
+Evenement=PRO;
+Date_de_levenement=dateComptable;
+Montant_de_levenement=125,00;
+Utilisateur_enregistreur=QA002;
+Utilisateur_valideur=QA002;
+Etat=Comptabilisé;
+
+
+Date_dentree_en_contentieux_retrieved=;
+Motif_de_mise_en_contentieux_retrieved=;
+Date_de_repechage=Y;
+Date_echeance=09/10/2025;
+
+Motifdemiseencontentieux=N;
+Motifderepechage=Y;
+Historiquedesevenements=N;
+Modedeprovisionnement=N;
+Motifdemiseenlitigieux=N;
+Code_motif=SUREND;
+Des_provisions=Montant global des provisions sociales;
+Montant_actuel_des_provisions_value=              125,00;
+
+Montant_de_lencours=14.601,28;
+Base_de_calcul=1;
+Libelle_base_de_calcul=MT ENCOURS;
+Taux_de_provisions=60,000;
+Pourcentage_plafond=60,000;
+Reprise_automatique=Oui;
+
+\t",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU CREANCES DOUTEUSES -> MENU CONTENTIEUX -> MENU GESTION     CREANCES DOUTEUSES -> Gestion des dossiers ",
+      "name": "Open Menu"
+    },
+    {
+      "type": "section",
+      "name": "Gestion des dossiers",
+      "description": "This section is used to test with different different condition.",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Motifdemiseencontentieux is Y",
+          "condition": "('@{var=motifdemiseencontentieux}' == 'Y') && ('@{var=motifderepechage}' == 'N') && ('@{var=historiquedesevenements}' == 'N') && ('@{var=modedeprovisionnement}' == 'N') && ('@{var=motifdemiseenlitigieux}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Motifdemiseencontentieux"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Motifderepechage is Y",
+          "condition": "('@{var=motifdemiseencontentieux}' == 'N')  &&  ('@{var=motifderepechage}' == 'Y')  &&  ('@{var=historiquedesevenements}' == 'N')  &&  ('@{var=modedeprovisionnement}' == 'N') && ('@{var=motifdemiseenlitigieux}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Motifderepechage"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Historiquedesevenements is Y",
+          "condition": "('@{var=motifdemiseencontentieux}' == 'N')  &&  ('@{var=motifderepechage}' == 'N')  &&  ('@{var=historiquedesevenements}' == 'Y')  &&  ('@{var=modedeprovisionnement}' == 'N') && ('@{var=motifdemiseenlitigieux}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Historiquedesevenements"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Modedeprovisionnement is Y",
+          "condition": "('@{var=motifdemiseencontentieux}' == 'N')  &&  ('@{var=motifderepechage}' == 'N')  &&  ('@{var=historiquedesevenements}' == 'N')  &&  ('@{var=modedeprovisionnement}' == 'Y') && ('@{var=motifdemiseenlitigieux}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Modedeprovisionnement"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Motifdemiseenlitigieux is Y",
+          "condition": "('@{var=motifdemiseencontentieux}' == 'N')  &&  ('@{var=motifderepechage}' == 'N')  &&  ('@{var=historiquedesevenements}' == 'N')  &&  ('@{var=modedeprovisionnement}' == 'N') && ('@{var=motifdemiseenlitigieux}' == 'Y')",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Motifdemiseenlitigieux"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU GESTION CREANCES DOUTEUSES -> MENU CONTENTIEUX -> MENU CREANCES DOUTEUSES",
+      "name": "Close Menu"
+    }
+  ]
+}
