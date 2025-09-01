@@ -106,11 +106,11 @@ ttool.print(Previous_year);"
           "description": "Fetch the DB value before extraction process",
           "script": "AEDG0DEC_COUNT1_DB=select  count(*) from sabsjs.AEDG0DEC;
 AEDG0TR_COUNT1_DB=select count(*) from sabsjs.AEDG0TRT;
-AEDG0ANO_COUNT1_DB=select * from sabsjs.AEDG0ANO;
-AEDG0DECR_COUNT1_DB=select * from sabsjs.AEDG0DECR;
-AEDG0TRTR_COUNT1_DB=select * from sabsjs.AEDG0TRTR;
-AEDG0ANOR_COUNT1_DB=select * from sabsjs.AEDG0ANOR;
-AEDG0CLTR_COUNT1_DB=select * from sabsjs.AEDG0CLTR;
+AEDG0ANO_COUNT1_DB=select count(*) from sabsjs.AEDG0ANO;
+AEDG0DECR_COUNT1_DB=select count(*) from sabsjs.AEDG0DECR;
+AEDG0TRTR_COUNT1_DB=select count(*) from sabsjs.AEDG0TRTR;
+AEDG0ANOR_COUNT1_DB=select count(*) from sabsjs.AEDG0ANOR;
+AEDG0CLTR_COUNT1_DB=select count(*) from sabsjs.AEDG0CLTR
 "
         },
         {
@@ -150,7 +150,7 @@ Extraction_Status=;
         },
         {
           "type": "if",
-          "name": "My Statement",
+          "name": "Processing ends in an anomaly",
           "description": "If the processing ends in an anomaly,status will be Anomalie extraction'",
           "condition": "'@{var=Extraction_Status}' == 'Anomalie extraction'",
           "groupingSteps": [
@@ -158,11 +158,11 @@ Extraction_Status=;
               "type": "tsql",
               "name": "DB",
               "description": "Fetch the DB value after  extraction process when processing ends in an anomaly",
-              "script": "AEDG0ANO_COUNT2_DB=select * from sabsjs.AEDG0ANO;
-AEDG0DECR_COUNT2_DB=select * from sabsjs.AEDG0DECR;
-AEDG0TRTR_COUNT2_DB=select * from sabsjs.AEDG0TRTR;
-AEDG0ANOR_COUNT2_DB=select * from sabsjs.AEDG0ANOR;
-AEDG0CLTR_COUNT2_DB=select * from sabsjs.AEDG0CLTR;
+              "script": "AEDG0ANO_COUNT2_DB=select count(*) from  sabsjs.AEDG0ANO;
+AEDG0DECR_COUNT2_DB=select count(*) from  sabsjs.AEDG0DECR;
+AEDG0TRTR_COUNT2_DB=select count(*) from  sabsjs.AEDG0TRTR;
+AEDG0ANOR_COUNT2_DB=select count(*) from  sabsjs.AEDG0ANOR;
+AEDG0CLTR_COUNT2_DB=select count(*) from  sabsjs.AEDG0CLTR;
 
 
 assert @{var=AEDG0ANO_COUNT2_DB}>@{var=AEDG0ANO_COUNT1_DB};
@@ -175,8 +175,8 @@ assert @{var=AEDG0CLTR_COUNT2_DB}>@{var=AEDG0CLTR_COUNT1_DB};"
         },
         {
           "type": "if",
-          "name": "My Statement",
-          "description": "If the processing ends in an sucess , status will be Flux généré",
+          "name": "Processing ends in an success",
+          "description": "If the processing ends in an success , status will be Flux généré",
           "condition": "'@{var=Extraction_Status}' == 'Flux généré'",
           "groupingSteps": [
             {
