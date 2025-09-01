@@ -1,0 +1,72 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section will complete the prerequisite for the scenario: 
+ 1. Record the date from the system.
+ 2. Configures the workflow by disabling multiple validations, setting zero required validations, and turning off notifications and automatic activation.
+ 3. Create a client of MR type of nature TIERS CLIENT.
+ 4. Create a account of CAV type for the client created.",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        },
+        {
+          "type": "tsetup",
+          "scenario": "Variables:
+Civilte=MR;
+Nature_des_relation =  TIERS CLIENT;
+Agence=0001;
+Nom_de_famille=SAMBOU12; 
+Prenom=HAROUN;
+Nom_patronymique= SAMBOU12HAROUN;
+Date_de_naissance= 10/03/1998;
+",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Entree_A_Relation_Complete",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "agence": "@{var=Agence}",
+            "civilte": "@{var=Civilte}",
+            "naturedesRelation": "@{var=Nature_des_relation}",
+            "nomDeFamille": "@{var=Nom_de_famille}",
+            "prenom": "@{var=Prenom}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "subscenario",
+      "name": "CLI_Sub_Consultation_Date_Compatable",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {},
+      "outputs": {}
+    }
+  ]
+}
