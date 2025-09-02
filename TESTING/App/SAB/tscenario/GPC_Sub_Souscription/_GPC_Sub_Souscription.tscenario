@@ -148,6 +148,54 @@ Here, mainly we are using:
           ]
         }
       ]
+    },
+    {
+      "type": "if",
+      "name": "When Famille is produit journée bancaire",
+      "condition": "'@{var=famille}' == 'produit journée bancaire'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "When Produit is Package",
+          "condition": "'@{var=produit}' == 'Package'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> GESTION SOCLE DU POSTE COMMERCIAL -> Souscription",
+              "name": "Souscription Menu"
+            },
+            {
+              "type": "sab",
+              "name": "Souscription_Produit_Unitaires_Banque_A_Distance2"
+            },
+            {
+              "type": "tsetup",
+              "scenario": "check_Reference=@{string=replace($reference_Retrieved,-000, )};
+",
+              "campaign": "",
+              "name": "This setup is used to truncate extra zeros from the refrence retrieved.",
+              "file": ""
+            },
+            {
+              "type": "sab",
+              "name": "Souscription_Produit_Unitaires_Banque_A_Distance11"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "GESTION SOCLE DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> MENU GESTION DU POSTE COMMERCIAL",
+              "name": "Close Souscription Menu"
+            },
+            {
+              "type": "tsql",
+              "name": "Assert the values in the table",
+              "description": "",
+              "script": "assert '@{var=comptes_Couverts}' == '1';"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
