@@ -224,44 +224,6 @@ CodeProfession=;
     },
     {
       "type": "section",
-      "name": "Update Client Address",
-      "description": "Update Client Address using Gestion des adresses tiers/comptes",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Pays=DE;
-Appartement=SBS SQUARE;
-CodePays_Update=7500;
-Address_DayUpdate=@{var=Day};
-Address_MonthUpdate=@{var=Month};
-Address_YearUpdate=@{var=Year};
-",
-          "campaign": "",
-          "name": "Define the input variables",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CLI_Sub_Gestion_Des_Adresses_Tiers_Comptes",
-          "stepName": "Gestion_Des_Adresses_Tiers_Comptes",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This This subscenario is used for Address details for the cleint",
-          "inputs": {
-            "appartement": "@{var=Appartement}",
-            "codePays_update": "@{var=CodePays_Update}",
-            "day_update": "@{var=Address_DayUpdate}",
-            "identifiant": "@{var=Identifiant}",
-            "month_update": "@{var=Address_MonthUpdate}",
-            "pays": "@{var=Pays}",
-            "year_update": "@{var=Address_YearUpdate}"
-          },
-          "outputs": {}
-        }
-      ]
-    },
-    {
-      "type": "section",
       "name": "Account Creation",
       "description": "Account Creation of CCO type",
       "groupingSteps": [
@@ -346,6 +308,44 @@ Check_Num_Titulaires=@{var=Identifiant};
     },
     {
       "type": "section",
+      "name": "Update Client Address",
+      "description": "Update Client Address using Gestion des adresses tiers/comptes",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Pays=DE;
+Appartement=SBS SQUARE;
+CodePays_Update=7500;
+Address_DayUpdate=@{var=Day};
+Address_MonthUpdate=@{var=Month};
+Address_YearUpdate=@{var=Year};
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Gestion_Des_Adresses_Tiers_Comptes",
+          "stepName": "Gestion_Des_Adresses_Tiers_Comptes",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This This subscenario is used for Address details for the cleint",
+          "inputs": {
+            "appartement": "@{var=Appartement}",
+            "codePays_update": "@{var=CodePays_Update}",
+            "day_update": "@{var=Address_DayUpdate}",
+            "identifiant": "@{var=Identifiant}",
+            "month_update": "@{var=Address_MonthUpdate}",
+            "pays": "@{var=Pays}",
+            "year_update": "@{var=Address_YearUpdate}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Intial and Daily Deposit",
       "description": "Intial and Daily Deposit jobs",
       "groupingSteps": [
@@ -377,32 +377,40 @@ Check_Num_Titulaires=@{var=Identifiant};
       "description": "Checks for process completion and Extraction",
       "groupingSteps": [
         {
-          "type": "tsql",
-          "name": "SQL query to check if the process has been completed",
-          "description": "",
-          "script": "DB_DGI601REX_Updated=SELECT DGI601REX FROM SABSTD.ZDGI6010;
-
---Here, we are comparing the date after batch is executed
-assert @{var=DB_DGI601REX} < @{var=DB_DGI601REX_Updated};"
+          "type": "tsetup",
+          "scenario": "Status=Failure;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
         },
         {
-          "type": "tcomment",
-          "comment": "Above query is giving reverse dates
-Like its was 20250822 before, after rnning the batch date is 20250821
+          "type": "loop",
+          "name": "Execute this loop until DB_DGI601REX date is updated",
+          "condition": "'@{var=Status}' != 'Success'",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "SQL query to check if the process has been completed",
+              "description": "",
+              "script": "DB_DGI601REX_Updated=SELECT DGI601REX FROM SABSTD.ZDGI6010;
 
+--Here, we are comparing the date after batch is executed
 
-Also, below query is giving incorrect result."
+assert @{var=DB_DGI601REX} < @{var=DB_DGI601REX_Updated};",
+              "variableResult": "Status"
+            }
+          ]
         },
         {
           "type": "tsql",
           "name": "SQL query for verifying extraction of file upload ",
           "description": "",
-          "script": "DB_ZDGI6FC0 = SELECT COUNT(*) FROM SABSTD.ZDGI6FC0 WHERE DGI6FCCOP = '04' AND SAB_MBR = 'D0001ENCOU'; 
+          "script": "DB_ZDGI6FC0 = SELECT COUNT(*) FROM SABSTD.ZDGI6FC0 WHERE DGI6FCCOP = '04' AND SAB_MBR = 'D0001ENCOU' AND DGI6FCCPT='@{var=Numcpt}';
 
-DB_ZDGI6FT0 = SELECT COUNT(*) FROM SABSTD.ZDGI6FT0 WHERE SAB_MBR = 'D0001ENCOU';
+DB_ZDGI6FT0 = SELECT COUNT(*) FROM SABSTD.ZDGI6FT0 WHERE SAB_MBR = 'D0001ENCOU' AND DGI6FTCPT='@{var=Numcpt}';
 
-assert @{var=DB_ZDGI6FC0} ==1;
-assert @{var=DB_ZDGI6FT0} ==1;"
+assert '@{var=DB_ZDGI6FC0}' ==1;
+assert '@{var=DB_ZDGI6FT0}' =='1';"
         }
       ]
     }
