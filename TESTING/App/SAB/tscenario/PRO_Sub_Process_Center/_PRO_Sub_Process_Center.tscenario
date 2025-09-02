@@ -1,0 +1,58 @@
+{
+  "type": "subscenario",
+  "description": "Here the user validates the client with different Provision 
+The user chooses the menu (Process Center)
+The user chooses the process code (Provision)
+The user chooses the action code (Validation client)
+The user checks the data.
+3 types of action code used : Validation contentieux/Validation litigieux manuelle/Validat° Repêchage contentieux",
+  "versionNumber": 2,
+  "parameters": [
+    "action_Code",
+    "contentieux_manuelle",
+    "identifiant",
+    "litigieux_manuelle"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "Process Center",
+      "name": "Navigate to Process Center"
+    },
+    {
+      "type": "if",
+      "name": "litigieux manuelle is true",
+      "condition": "'@{var=litigieux_manuelle}'=='Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "New"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "contentieux manuelle is true",
+      "condition": "'@{var=contentieux_manuelle}'=='Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "New1"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Repêchage contentieux manuel is true",
+      "condition": "''@{var=repechage_contentieux_manuelle}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "New2"
+        }
+      ]
+    }
+  ]
+}
