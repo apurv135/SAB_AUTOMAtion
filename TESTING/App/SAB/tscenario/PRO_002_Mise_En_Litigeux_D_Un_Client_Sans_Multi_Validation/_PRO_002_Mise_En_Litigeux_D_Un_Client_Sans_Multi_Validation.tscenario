@@ -1,6 +1,6 @@
 {
   "subType": "Regression Test",
-  "timeBased": false,
+  "timeBased": true,
   "dataDriven": false,
   "versionNumber": 2,
   "steps": [
@@ -687,19 +687,56 @@ YearPlus36=@{date=year($Date36after)};",
     },
     {
       "type": "section",
+      "name": "PRO_Sub_Saisie_D_Un_Impaye",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Annotation=IMP;
+Nature_de_limpaye=IMP;
+Nature_de_lecheance=IMP;
+Numero_decheance=001;
+Code_incident=20;
+Code_contrepartie=CTP;
+
+--Stored variable
+--Numero_de_dossier_Retrieved=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "PRO_Sub_Saisie_D_Un_Impaye",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "annotation": "@{var=Annotation}",
+            "code_Contrepartie": "@{var=Code_contrepartie}",
+            "code_Incident": "@{var=Code_incident}",
+            "nature_de_lecheance": "@{var=Nature_de_lecheance}",
+            "nature_de_limpaye": "@{var=Nature_de_limpaye}",
+            "numero_Decheance": "@{var=Numero_decheance}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
       "description": "",
       "groupingSteps": [
         {
           "type": "tsetup",
           "scenario": "--Set variables
-Identifiant=0009621;
 Nouveau_Res=MCH;
 Code_Redact=BO3;
 Statut_Impaye=DECHEA;
 Code_Modif=SUREND;",
           "campaign": "",
-          "name": "",
+          "name": "Define the input values",
           "file": ""
         },
         {
@@ -720,53 +757,38 @@ Code_Modif=SUREND;",
           },
           "outputs": {}
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
-      "name": "Historique événements d'un prêt 1",
+      "name": "GESTION DES DOSSIERS",
       "description": "",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Nature_du_credit=AMO;
-Synthese_du_pret=Y;
-Updation=;
-
-Capital_initial=15.000,00;
-Nombre_d_echeances_echues=000;
-Etat=007;
-
-Date_echeance=;",
+          "scenario": "Code_motif=SUREND;
+Motifdemiseencontentieux=Y;
+Motifderepechage=N;
+Historiquedesevenements=N;
+Modedeprovisionnement=N;
+Motifdemiseenlitigieux=N;",
           "campaign": "",
-          "name": "Define Input Variables",
+          "name": "Define the input values",
           "file": ""
         },
         {
           "type": "subscenario",
-          "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
-          "stepName": "Historique événements d'un prêt 1",
+          "name": "PRO_Sub_GESTION_DES_DOSSIERS",
+          "stepName": "New",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "Retrieving loan event history and verifying data",
           "inputs": {
-            "capital_Initial": "@{var=Capital_initial}",
-            "emprunteur": "@{var=Emprunteurs}",
-            "etat": "@{var=Etat}",
-            "nature_du_Credit": "@{var=Nature_du_credit}",
-            "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
-            "numero_de_Dossier": "@{var=Numero_de_dossier}",
-            "objet_du_Pret": "@{var=Objet_pret}",
-            "synthese_du_Pret": "@{var=Synthese_du_pret}",
-            "updation": "@{var=Updation}"
+            "code_Motif": "@{var=Code_motif}",
+            "identifiant_Retrieved": "@{var=Identifiant}"
           },
-          "outputs": {
-            "date_Echeance": "Date_echeance"
-          }
+          "outputs": {}
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
@@ -795,44 +817,6 @@ Validat° Repêchage contentieux",
         }
       ],
       "disabled": true
-    },
-    {
-      "type": "section",
-      "name": "PRO_Sub_Saisie_D_Un_Impaye",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Annotation=IMP;
-Nature_de_limpaye=IMP;
-Nature_de_lecheance=IMP;
-Numero_decheance=001;
-Code_incident=20;
-Code_contrepartie=CTP;
-
---Stored variable
---Numero_de_dossier_Retrieved=;",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "PRO_Sub_Saisie_D_Un_Impaye",
-          "stepName": "New",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {
-            "annotation": "@{var=Annotation}",
-            "code_Contrepartie": "@{var=Code_contrepartie}",
-            "code_Incident": "@{var=Code_incident}",
-            "nature_de_lecheance": "@{var=Nature_de_lecheance}",
-            "nature_de_limpaye": "@{var=Nature_de_limpaye}",
-            "numero_Decheance": "@{var=Numero_decheance}"
-          },
-          "outputs": {}
-        }
-      ]
     }
   ]
 }
