@@ -232,8 +232,8 @@ CodeProfession=;
           "scenario": "--Input Variables
 Code_compte=CCO;
 --Client=0004311;
-Compte_Principal=Non;
-Succession=Non;
+Compte_Principal=Oui;
+Succession=Oui;
 
 --Output Variables
 Plan=;
@@ -373,20 +373,35 @@ Code_Fonction=0;
       "description": "Database validation",
       "groupingSteps": [
         {
-          "type": "tsql",
-          "name": "SQL Query to check if the process has been completed or not ",
-          "description": "This XScript is used to check the current date after running the depot journalier job and this date should be greated than the previous date",
-          "script": "OUVRE_SUIVANT=SELECT DGI601REX FROM SABSTD.ZDGI6010;
+          "type": "tsetup",
+          "scenario": "Status=Failure;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "loop",
+          "name": "Execute this loop until OUVRE_SUIVANT date is updated",
+          "condition": "'@{var=Status}' != 'Success'",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "SQL Query to check if the process has been completed or not ",
+              "description": "This XScript is used to check the current date after running the depot journalier job and this date should be greated than the previous date",
+              "script": "OUVRE_SUIVANT=SELECT DGI601REX FROM SABSTD.ZDGI6010;
 
-assert @{var=DATEDUJOUR} < @{var=OUVRE_SUIVANT};"
+assert @{var=DATEDUJOUR} < @{var=OUVRE_SUIVANT};",
+              "variableResult": "Status"
+            }
+          ]
         },
         {
           "type": "tsql",
           "name": "SQL Query to check file extraction upload",
           "description": "This script is used to check the file upload",
-          "script": "DB_ZDGI6FC0 = SELECT COUNT(*) FROM SABSTD.ZDGI6FC0 WHERE DGI6FCCOP = '02' AND SAB_MBR = 'D0001ENCOU'; 
+          "script": "DB_ZDGI6FC0 = SELECT COUNT(*) FROM SABSTD.ZDGI6FC0 WHERE DGI6FCCOP = '02' AND SAB_MBR = 'D0001ENCOU' AND DGI6FCCPT='@{var=Numcpt}'; 
 
-DB_ZDGI6FT0 = SELECT COUNT(*) FROM SABSTD.ZDGI6FT0 WHERE SAB_MBR = 'D0001ENCOU';
+DB_ZDGI6FT0 = SELECT COUNT(*) FROM SABSTD.ZDGI6FT0 WHERE SAB_MBR = 'D0001ENCOU' AND DGI6FTCPT='@{var=Numcpt}';
 
 assert @{var=DB_ZDGI6FC0} ==1;
 assert @{var=DB_ZDGI6FT0} ==1;
