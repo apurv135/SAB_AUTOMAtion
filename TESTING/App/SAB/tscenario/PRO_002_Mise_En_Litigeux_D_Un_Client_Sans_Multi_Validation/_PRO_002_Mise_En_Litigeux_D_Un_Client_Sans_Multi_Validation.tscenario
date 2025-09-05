@@ -673,6 +673,10 @@ Demarrage_du_pret=Oui;
 
 Mode_d_integration=Aucun intérêt;
 
+Date1after = @{date=after($NewDate, 1)};
+DayPlus1=@{date=day($Date1after)};
+MonthPlus1=@{date=month($Date1after)};
+YearPlus1=@{date=year($Date1after)};
 ",
           "campaign": "",
           "name": "Define Input Variables",
@@ -691,18 +695,18 @@ Nature du pret: AUT",
             "avis": "@{var=Avis}",
             "beneficiaire": "@{var=Identifiant}",
             "cours": "@{var=Cours}",
-            "day": "@{var=Day}",
+            "day": "@{var=DayPlus1}",
             "demarrage_du_Pret": "@{var=Demarrage_du_pret}",
             "devise_de_Reglement": "@{var=Devise_de_reglement}",
             "mode_d_Integration": "@{var=Mode_d_integration}",
             "mode_de_Reglement": "@{var=Mode_de_reglement}",
             "montant_MAD": "@{var=Montant_MAD}",
-            "month": "@{var=Month}",
+            "month": "@{var=MonthPlus1}",
             "nature_du_Credit": "@{var=Nature_du_credit}",
             "nature_du_Pret": "@{var=Nature_du_pret}",
             "numero_de_Dossier": "@{var=Numero_de_dossier}",
             "references_du_Reglement": "@{var=References_du_reglement}",
-            "year": "@{var=Year}"
+            "year": "@{var=YearPlus1}"
           },
           "outputs": {}
         }
@@ -714,18 +718,6 @@ Nature du pret: AUT",
       "description": "Set enviorement date to system date +1 days",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "--Input Variables
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date1after = @{date=after($NewDate, 1)};
-DayPlus1=@{date=day($Date1after)};
-MonthPlus1=@{date=month($Date1after)};
-YearPlus1=@{date=year($Date1after)};",
-          "campaign": "",
-          "name": "Define Input Variables",
-          "file": ""
-        },
-        {
           "type": "tmenubar",
           "menu": "sab",
           "item": "Consultation date comptable",
@@ -733,7 +725,7 @@ YearPlus1=@{date=year($Date1after)};",
         },
         {
           "type": "sab",
-          "name": "Consultation_Date_Compatable_41"
+          "name": "Consultation_Date_Compatable_1"
         }
       ]
     },
@@ -758,7 +750,7 @@ YearPlus1=@{date=year($Date1after)};",
     },
     {
       "type": "section",
-      "name": "Historique événements d'un prêt 1",
+      "name": "Historique événements d'un prêt",
       "description": "Loan Event History",
       "groupingSteps": [
         {
@@ -808,11 +800,10 @@ Date_echeance=;",
         {
           "type": "tsetup",
           "scenario": "--Input Variables
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date36after = @{date=after($NewDate, 36)};
-DayPlus36=@{date=day($Date36after)};
-MonthPlus36=@{date=month($Date36after)};
-YearPlus36=@{date=year($Date36after)};",
+NewDateEch=@{date=convertfromto($Date_echeance,dd/MM/yyyy,output)};
+DayPlus36=@{date=day($NewDateEch)};
+MonthPlus36=@{date=month($NewDateEch)};
+YearPlus36=@{date=year($NewDateEch)};",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
@@ -899,7 +890,9 @@ Code_contrepartie=CTP;
 Nouveau_Res=MCH;
 Code_Redact=BO3;
 Statut_Impaye=DECHEA;
-Code_Modif=SUREND;",
+Code_Modif=SUREND;
+Valid=Y;
+Enregistrer=N;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -915,10 +908,12 @@ Code_Modif=SUREND;",
             "code_Modif": "@{var=Code_Modif}",
             "code_Redact": "@{var=Code_Redact}",
             "day": "@{var=Day}",
+            "enregistrer": "@{var=Enregistrer}",
             "identifiant": "@{var=Identifiant}",
             "month": "@{var=Month}",
             "nouveau_Res": "@{var=Nouveau_Res}",
             "statut_Impaye": "@{var=Statut_Impaye}",
+            "valid": "@{var=Valid}",
             "year": "@{var=Year}"
           },
           "outputs": {}
@@ -951,13 +946,15 @@ Motifdemiseenlitigieux=Y;",
           "parentDescription": "Subscenario aims to process File Management process where Motif de mise en litigieux is SUREND",
           "inputs": {
             "code_Motif": "@{var=Code_motif}",
-            "date_Echeance": "@{var=Date_echeance}",
+            "day": "@{var=DayPlus36}",
             "historiquedesevenements": "@{var=Historiquedesevenements}",
             "identifiant_Retrieved": "@{var=Identifiant}",
             "modedeprovisionnement": "@{var=Modedeprovisionnement}",
+            "month": "@{var=MonthPlus36}",
             "motifdemiseencontentieux": "@{var=Motifdemiseencontentieux}",
             "motifdemiseenlitigieux": "@{var=Motifdemiseenlitigieux}",
-            "motifderepechage": "@{var=Motifderepechage}"
+            "motifderepechage": "@{var=Motifderepechage}",
+            "year": "@{var=YearPlus36}"
           },
           "outputs": {}
         }
