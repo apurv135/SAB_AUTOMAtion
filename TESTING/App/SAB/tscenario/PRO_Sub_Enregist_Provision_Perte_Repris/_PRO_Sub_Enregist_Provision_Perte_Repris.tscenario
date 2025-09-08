@@ -1,0 +1,52 @@
+{
+  "type": "subscenario",
+  "description": "This menu aims to manage the accounting side of doubtful debts — provisioning, writing off, or reversing based on payment updates.",
+  "versionNumber": 2,
+  "parameters": [
+    "montant_de_Lencours",
+    "montant_de_Levenement",
+    "identifiant",
+    "evenement",
+    "dayPlus2",
+    "yearPlus2",
+    "monthPlus2"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "Evenement = PRO;
+Effet_d_actualisation = ;
+Date_de_valeur = $DATEDUJOUR+2;
+Montant_de_levenement=125;
+Montant_de_lencours=14.601,28;
+--Identifiant=;
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date2after = @{date=after($NewDate, 2)};
+DayPlus2=@{date=day($Date2after)};
+MonthPlus2=@{date=month($Date2after)};
+YearPlus2=@{date=year($Date2after)};",
+      "campaign": "",
+      "name": "",
+      "file": "",
+      "disabled": true
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU CREANCES DOUTEUSES -> MENU CONTENTIEUX -> MENU GESTION CREANCES DOUTEUSES -> Enregist. provision/perte/reprise",
+      "name": "Open Menu"
+    },
+    {
+      "type": "sab",
+      "name": "Enregist_Provision_Perte_Repris"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU GESTION CREANCES DOUTEUSES -> MENU CONTENTIEUX -> MENU CREANCES DOUTEUSES",
+      "name": "Close Menu"
+    }
+  ]
+}

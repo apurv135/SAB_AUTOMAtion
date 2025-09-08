@@ -152,27 +152,29 @@ The user disconnects from the application\t\t",
   "versionNumber": 2,
   "steps": [
     {
-      "type": "tsetup",
-      "scenario": "",
-      "campaign": "",
-      "name": "",
-      "file": ""
-    },
-    {
       "type": "tswitch",
       "channel": "SAB",
-      "profile": "officer"
+      "profile": "officer",
+      "name": "Launch URL"
     },
     {
       "type": "section",
-      "name": "Consultation_Date_Compatible",
-      "description": "",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation",
       "groupingSteps": [
         {
-          "type": "tjython",
-          "name": "New",
-          "description": "",
-          "script": "from datetime import datetime
+          "type": "section",
+          "name": "Consultation_Date_Compatible",
+          "description": "Consultation_Date_Compatible",
+          "groupingSteps": [
+            {
+              "type": "tjython",
+              "name": "New",
+              "description": "",
+              "script": "from datetime import datetime
 
 def get_system_date():
     # Get current date
@@ -192,12 +194,12 @@ if __name__ == \"__main__\":
     ttool.setVariable('day', day)  # Set the variable in your tool
     ttool.setVariable('month', month)  # Set the variable in your tool
     ttool.setVariable('year', year)  # Set the variable in your tool"
-        },
-        {
-          "type": "tjython",
-          "name": "New",
-          "description": "",
-          "script": "from datetime import datetime
+            },
+            {
+              "type": "tjython",
+              "name": "New",
+              "description": "",
+              "script": "from datetime import datetime
 
 def get_system_date():
     # Get current date
@@ -211,10 +213,10 @@ if __name__ == \"__main__\":
     formatted_date = get_system_date()  # Call the function to get the formatted date
     print(formatted_date)  # Print the formatted date
     ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
-        },
-        {
-          "type": "tsetup",
-          "scenario": "CurrentDate=@{var=formatted_date};
+            },
+            {
+              "type": "tsetup",
+              "scenario": "CurrentDate=@{var=formatted_date};
 NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
 Date3after = @{date=after($NewDate, 3)};
 DayPlus3=@{date=day($Date3after)};
@@ -223,33 +225,33 @@ YearPlus3=@{date=year($Date3after)};
 
 
 ",
-          "campaign": "",
-          "name": "Define the input variable",
-          "file": ""
+              "campaign": "",
+              "name": "Define the input variable",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+              "stepName": "Consultation date comptable 3",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Updating env date to echeance date
+",
+              "inputs": {
+                "accountingDate": "@{var=DayPlus3}/@{var=MonthPlus3}/@{var=YearPlus3}"
+              },
+              "outputs": {}
+            }
+          ]
         },
         {
-          "type": "subscenario",
-          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
-          "stepName": "Consultation date comptable 3",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "Updating env date to echeance date
-",
-          "inputs": {
-            "accountingDate": "@{var=DayPlus3}/@{var=MonthPlus3}/@{var=YearPlus3}"
-          },
-          "outputs": {}
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Entree_A_Relation_Complete",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Civilite_Forme = MR;
+          "type": "section",
+          "name": "Entree_A_Relation_Complete",
+          "description": "Client Creation",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Civilite_Forme = MR;
 Nature_des_relation = TIERS CLIENT;
 Agence = 0001;
 Responsable_commercial = PAT;
@@ -278,88 +280,89 @@ Qualite_du_tiers = PAR;
 Pays_de_residence = FR;
 Profession = 0015;
 Responsable_commercial = PAT;
-EmptyVar=;
-Identifiant=0010935;",
-          "campaign": "",
-          "name": "Define the input variable",
-          "file": ""
+EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input variable",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Entree_A_Relation_Complete",
+              "stepName": "Entree_A_Relation_Complete",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario aims to create a client",
+              "inputs": {
+                "agence": "@{var=Agence}",
+                "centre_interet": "@{var=EmptyVar}",
+                "civilte": "@{var=Civilite_Forme}",
+                "codePostal": "@{var=Code_postal}",
+                "codepostal": "@{var=Code_postal}",
+                "commune_de_naissance": "@{var=Commune_de_naissance}",
+                "date_dentree_en_relation": "@{var=Date_d_entree_en_relation}",
+                "localite": "@{var=Localite}",
+                "motifdentreeenRelation": "@{var=Motif_d_entree_en_relation}",
+                "naturedesRelation": "@{var=Nature_des_relation}",
+                "nomDeFamille": "@{var=Nom_de_famille}",
+                "nsecurite_Social": "@{var=EmptyVar}",
+                "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
+                "paydeNaissance": "@{var=Pays_de_naissance}",
+                "paydeNationalite": "@{var=Pays_de_nationalite}",
+                "paysResidence": "@{var=Pays_de_residence}",
+                "prenom": "@{var=Prenom}",
+                "profession": "@{var=Profession}",
+                "qualiteTiers": "@{var=Qualite_du_tiers}",
+                "responsableCommercial": "@{var=Responsable_commercial}",
+                "typeIdentifiant": "@{var=EmptyVar}"
+              },
+              "outputs": {
+                "identifiant": "Identifiant"
+              }
+            }
+          ]
         },
         {
-          "type": "subscenario",
-          "name": "CLI_Sub_Entree_A_Relation_Complete",
-          "stepName": "Entree_A_Relation_Complete",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario aims to create a client",
-          "inputs": {
-            "agence": "@{var=Agence}",
-            "centre_interet": "@{var=EmptyVar}",
-            "civilte": "@{var=Civilite_Forme}",
-            "codePostal": "@{var=Code_postal}",
-            "codepostal": "@{var=Code_postal}",
-            "commune_de_naissance": "@{var=Commune_de_naissance}",
-            "date_dentree_en_relation": "@{var=Date_d_entree_en_relation}",
-            "localite": "@{var=Localite}",
-            "motifdentreeenRelation": "@{var=Motif_d_entree_en_relation}",
-            "naturedesRelation": "@{var=Nature_des_relation}",
-            "nomDeFamille": "@{var=Nom_de_famille}",
-            "nsecurite_Social": "@{var=EmptyVar}",
-            "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
-            "paydeNaissance": "@{var=Pays_de_naissance}",
-            "paydeNationalite": "@{var=Pays_de_nationalite}",
-            "paysResidence": "@{var=Pays_de_residence}",
-            "prenom": "@{var=Prenom}",
-            "profession": "@{var=Profession}",
-            "qualiteTiers": "@{var=Qualite_du_tiers}",
-            "responsableCommercial": "@{var=Responsable_commercial}",
-            "typeIdentifiant": "@{var=EmptyVar}"
-          },
-          "outputs": {
-            "identifiant": "Identifiant"
-          }
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Creation_Clients_Comptes",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Code_compte = CAV;
+          "type": "section",
+          "name": "Creation_Clients_Comptes",
+          "description": "Account Creation",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Code_compte = CAV;
 Devise=EUR;
 Compte_principal=Oui;
 Check_compte_plan=001;
 Check_num_titulaires=@{var=Identifiant};
 Check_rubrique=251190;",
-          "campaign": "",
-          "name": "Define the input variable",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CLI_Sub_Creation_Clients_Comptes",
-          "stepName": "Creation_Clients_Comptes",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario aims to create the account ",
-          "inputs": {
-            "check_compte_plan": "@{var=Check_compte_plan}",
-            "check_num_titulaires": "@{var=Check_num_titulaires}",
-            "check_rubrique": "@{var=Check_rubrique}",
-            "client": "@{var=Identifiant}",
-            "code_Compte": "@{var=Code_compte}",
-            "compte_principal": "@{var=Compte_principal}"
-          },
-          "outputs": {}
+              "campaign": "",
+              "name": "Define the input variable",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Creation_Clients_Comptes",
+              "stepName": "Creation_Clients_Comptes",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario aims to create the account ",
+              "inputs": {
+                "check_compte_plan": "@{var=Check_compte_plan}",
+                "check_num_titulaires": "@{var=Check_num_titulaires}",
+                "check_rubrique": "@{var=Check_rubrique}",
+                "client": "@{var=Identifiant}",
+                "code_Compte": "@{var=Code_compte}",
+                "compte_principal": "@{var=Compte_principal}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
     {
       "type": "section",
       "name": "Parametrage_De_La_Multiple_Validat",
-      "description": "",
+      "description": "Configuration of Multiple Validation ",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -400,7 +403,7 @@ Notification_du_saisisseur =Oui;",
     {
       "type": "section",
       "name": "Saisie_De_Dossier_De_Credit",
-      "description": "",
+      "description": "Section for Create Credit File Entry",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -543,7 +546,7 @@ Year=@{date=year($NewDate)};
     {
       "type": "section",
       "name": "Saisie des mises à disposition",
-      "description": "",
+      "description": "Section for Disposition(Provision) Entry",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -603,16 +606,11 @@ Nature du pret: AUT",
     {
       "type": "section",
       "name": "Consultation_Date_Compatible_03",
-      "description": "",
+      "description": "Set enviorement date to system date +1 days",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date10after = @{date=after($NewDate, 10)};
-DayPlus10=@{date=day($Date10after)};
-MonthPlus10=@{date=month($Date10after)};
-YearPlus10=@{date=year($Date10after)};
-",
+          "scenario": "",
           "campaign": "",
           "name": "Define the input variable",
           "file": ""
@@ -635,7 +633,7 @@ YearPlus10=@{date=year($Date10after)};
     {
       "type": "section",
       "name": "Traitement des échéances/dossier 1",
-      "description": "",
+      "description": "Processing of deadlines/files",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -654,14 +652,14 @@ YearPlus10=@{date=year($Date10after)};
     {
       "type": "section",
       "name": "Historique événements d'un prêt 1",
-      "description": "",
+      "description": "Loan Event History ",
       "groupingSteps": [
         {
           "type": "tsetup",
           "scenario": "Nature_du_credit=AMO;
 Synthese_du_pret=Y;
 Updation=;
-Emprunteur=0011070;
+Emprunteur=@{var=Identifiant};
 Capital_initial=15.000,00;
 Nombre_d_echeances_echues=000;
 Etat=007;
@@ -685,7 +683,7 @@ Date_echeance=;",
             "nature_du_Credit": "@{var=Nature_du_credit}",
             "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
             "numero_de_Dossier": "@{var=Numero_de_dossier}",
-            "objet_du_Pret": "@{var=EmptyVar}",
+            "objet_du_Pret": "@{var=Objet_du_Pret}",
             "synthese_du_Pret": "@{var=Synthese_du_pret}",
             "updation": "@{var=Updation}"
           },
@@ -698,7 +696,7 @@ Date_echeance=;",
     {
       "type": "section",
       "name": "Consultation_Date_Compatible_04",
-      "description": "",
+      "description": "Set enviorement date to echenance date",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -718,7 +716,7 @@ Date_echeance=;",
     {
       "type": "section",
       "name": "Traitement des échéances/dossier 2",
-      "description": "",
+      "description": "Processing of deadlines/files",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -737,7 +735,7 @@ Date_echeance=;",
     {
       "type": "section",
       "name": "Saisie d'un impayé",
-      "description": "",
+      "description": "Records a missed payment/default",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -778,7 +776,7 @@ Code_contrepartie=CTP;
     {
       "type": "section",
       "name": " Mise en contentieux d'un client",
-      "description": "",
+      "description": "Escalate a non-paying client into the legal recovery process",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -819,7 +817,7 @@ Flag=N;
     {
       "type": "section",
       "name": "Process Center",
-      "description": "",
+      "description": "To get the approvals",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -858,7 +856,7 @@ The user checks the data.
     {
       "type": "section",
       "name": "Gestion_des_dossiers 1",
-      "description": "",
+      "description": "Section for file management",
       "groupingSteps": [
         {
           "type": "tsetup",
