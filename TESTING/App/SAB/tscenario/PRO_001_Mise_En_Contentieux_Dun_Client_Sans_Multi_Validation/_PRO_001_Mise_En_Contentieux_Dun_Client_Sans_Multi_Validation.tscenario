@@ -63,7 +63,7 @@
         {
           "type": "section",
           "name": "Consulation date compatable",
-          "description": "",
+          "description": "Takes input date from the system",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -408,18 +408,19 @@ Updation=N;
 Montant=15000;
 Devise=EUR;
 Objet=DIVERS;
-Emprunteurs=0009264;
+Emprunteurs = @{var=Identifiant};
 Code_portefeuille=COIAS1;
 Credit_achete=Oui;
 References_du_client=Dossier CREAMO;
 Code_autorisation=AMO;
-Garant=0009264;
+Garant= @{var=Identifiant};
 Garanties=GARBAN;
 Taux1=2;
 Dayplus547=31;
 Monthplus547=12;
 Yearplus547=@{var=Year};
 
+Payeur=@{var=Identifiant};
 Objet_pret=AUTO;
 Remboursement_anticipe=RA;
 Gestio_impayes=IMPCRE;
@@ -429,10 +430,15 @@ Jours_supplementaires=;
 
 Prix_d_achat=15000;
 
-Numero_de_dossier=;
+
 Mode_de_remboursement=Constant;
 Nombre_de_periodes=36;
 Periodicite=Mensuelle;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date38after = @{date=after($NewDate, 38)};
+DayPlus38=@{date=day($Date38after)};
+MonthPlus38=@{date=month($Date38after)};
+YearPlus38=@{date=year($Date38after)};
 Type_de_report=N;
 Interets_separes_du_capital=Non;
 Jours_reels=Oui;
@@ -441,13 +447,8 @@ Differe_total=Non;
 Nombre_de_periodes_du_differe=;
 Taux3=3;
 Base_de_calcul=2;
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date38after = @{date=after($NewDate, 38)};
-DayPlus38=@{date=day($Date38after)};
-MonthPlus38=@{date=month($Date38after)};
-YearPlus38=@{date=year($Date38after)};
 
-Payeur=0009264;
+
 Mode_de_reglement=CHQ;
 Pourcentage_d_echeance=100;
 Pourcentage_d_amortissement=;
@@ -457,7 +458,9 @@ Apporteur_principal=1;
 Apporteur=2;
 Correspondant=1;
 Canal=B2B;
-",
+
+--output
+Numero_de_dossier=;",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
@@ -546,6 +549,11 @@ Nature du Prét == Loan Type- == AUT",
           "scenario": "Nature_du_credit=AMO;
 Nature_du_pret=AUT;
 
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date3after = @{date=after($NewDate, 3)};
+DayPlus3=@{date=day($Date3after)};
+MonthPlus3=@{date=month($Date3after)};
+YearPlus3=@{date=year($Date3after)};
 Montant_MAD=15000;
 Mode_de_reglement=CHQ;
 Devise_de_reglement=EUR;
@@ -574,52 +582,37 @@ Nature du pret: AUT",
             "avis": "@{var=Avis}",
             "beneficiaire": "@{var=Identifiant}",
             "cours": "@{var=Cours}",
-            "day": "@{var=Day}",
+            "day": "@{var=DayPlus3}",
             "demarrage_du_Pret": "@{var=Demarrage_du_pret}",
             "devise_de_Reglement": "@{var=Devise_de_reglement}",
             "mode_d_Integration": "@{var=Mode_d_integration}",
             "mode_de_Reglement": "@{var=Mode_de_reglement}",
             "montant_MAD": "@{var=Montant_MAD}",
-            "month": "@{var=Month}",
+            "month": "@{var=MonthPlus3}",
             "nature_du_Credit": "@{var=Nature_du_credit}",
             "nature_du_Pret": "@{var=Nature_du_pret}",
             "numero_de_Dossier": "@{var=Numero_de_dossier}",
             "references_du_Reglement": "@{var=References_du_reglement}",
-            "year": "@{var=Year}"
+            "year": "@{var=YearPlus3}"
           },
           "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation date comptable+3",
+      "description": "Set enviorement date to system date +38 days",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Consultation date comptable",
+          "name": "ConsultationDateCompatable"
         },
         {
-          "type": "section",
-          "name": "Consulation date compatable",
-          "description": "",
-          "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "EmptyVar=;
-Day=;
-Month=;
-Year=;
-Current_Date=;",
-              "campaign": "",
-              "name": "Define the input values",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "CLI_Sub_Consultation_Date_Compatable",
-              "stepName": "New",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "inputs": {},
-              "outputs": {
-                "day": "Day",
-                "month": "Month",
-                "year": "Year",
-                "formatted_date": "Current_Date"
-              }
-            }
-          ]
+          "type": "sab",
+          "name": "Consultation_Date_Compatable_4111"
         }
       ]
     },
@@ -682,35 +675,35 @@ Date_echeance=;",
           "outputs": {
             "date_Echeance": "Date_echeance"
           }
-        },
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation date comptable+38",
+      "description": "Set enviorement date to system date +38 days",
+      "groupingSteps": [
         {
-          "type": "section",
-          "name": "Consultation date comptable+38",
-          "description": "Set enviorement date to system date +36 days",
-          "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "--Input Variables
+          "type": "tsetup",
+          "scenario": "--Input Variables
 NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
 Date38after = @{date=after($NewDate, 38)};
 DayPlus38=@{date=day($Date38after)};
 MonthPlus38=@{date=month($Date38after)};
 YearPlus38=@{date=year($Date38after)};",
-              "campaign": "",
-              "name": "Define Input Variables",
-              "file": ""
-            },
-            {
-              "type": "tmenubar",
-              "menu": "sab",
-              "item": "Consultation date comptable",
-              "name": "ConsultationDateCompatable"
-            },
-            {
-              "type": "sab",
-              "name": "Consultation_Date_Compatable_411"
-            }
-          ]
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Consultation date comptable",
+          "name": "ConsultationDateCompatable"
+        },
+        {
+          "type": "sab",
+          "name": "Consultation_Date_Compatable_411"
         }
       ]
     },
