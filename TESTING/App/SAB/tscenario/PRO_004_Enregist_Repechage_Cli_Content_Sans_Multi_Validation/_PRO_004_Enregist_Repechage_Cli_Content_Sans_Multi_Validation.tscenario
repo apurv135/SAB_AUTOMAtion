@@ -159,132 +159,10 @@ The user clicks on the button :\t| Quitter |\t|  |",
   "versionNumber": 2,
   "steps": [
     {
-      "type": "tsetup",
-      "scenario": "-------------------------------Creation of Client
-Civilite_Forme = MR;
-Nature_des_relation = TIERS CLIENT;
-Agence = 0001;
-Responsable_commercial = PAT;
-Date_d_entree_en_relation = 10/03/2021;
-Motif_d_entree_en_relation = SPONTANEE;
-
-Nom_de_famille = SAMBOU12;
-Prenom = HAROUN;
-Nom_patronymique = SAMBOU12HAROUN;
-Date_de_naissance = 10/03/1998;
-
-Pays_de_naissance = FR;
-Commune_de_naissance = L'ABERGEMENT-CLEMENCIAT;
-Pays_de_nationalite = FR;
-Departement_de_naissance = 01;
-Departement_de_naissance = 001;
-
-Immeuble_batiment_residence = IMM LE BOULEVARD;
-Mention_speciale_lieu_dit = AZERTY;
-Numero_et_nom_de_la_voie = LE GRAND BOULEVARD DE LA CORNICH;
-Code_postal = 01001;
-Localite = L_ABERGEMENT-CLEMENCIAT;
-Date_effet = 10/04/2022;
-
-Qualite_du_tiers = PAR;
-Pays_de_residence = FR;
-Profession = 0015;
-Responsable_commercial = PAT;
-EmptyVar=;
-Identifiant=0010935;
-
---------Account Creation------
-Code_compte = CAV;
-Devise=EUR;
-Compte_principal=Oui;
-Check_compte_plan=001;
-Check_num_titulaires=@{var=Identifiant};
-Check_rubrique=251190;
-
--------Workflow------
-Code_processus=MCM;
-Code_action=VALMCM;
-Code_operation=PRO;
-
-Validation_multiple=Oui;
-Nombre_de_validations=1;
-Activation_WKF_sur_simple_validation=Oui;
-Notification_du_saisisseur =Oui;
-
-
----------Saisie de dossier---------
-Apporteur = 2;
-Apporteur_principal = 1;
-Avis_d_echeance = Oui;
-Base_de_calcul = 2;
-Canal = B2B;
-Code_autorisation = AMO;
-Code_autorisation_pret = AMO;
-Code_multi_calendrier = CAL001;
-Code_portefeuille = COIAS1;
-Commission=N;
-Correspondant=1;
-Credit_achete = Oui;
-Date_de_1ere_echeance = $DATEDUJOUR+40;
-Devise = EUR;
-Devise_pret = EUR;
-Differe_d_amortissement = Non;
-Differe_total = Non;
-Emprunteur_1 =@{var=Identifiant};
-Garant = @{var=Identifiant};
-Garanties = GARBAN;
-Gestion_des_Impayes = IMPCRE;
-Interets_separes_du_capital = Non;
-Jour_de_l_echeance = $DATEDUJOUR+40;
-Jours_reels = Oui;
-Montant = 15000;
-Montant_pret = 15.000,00;
-Mode_de_remboursement = Constant;
-Mode_de_reglement = CHQ;
-Nombre_de_periodes = 36;
-Nombre_de_periodes_du_differe = Non;
-Nature_du_credit = AMO;
-Nature_du_pret = AUT;
-Numero_de_l_operation = #numeroDossier;
-Objet = DIVERS;
-Objet_du_Pret = AUTO;
-Payeur = @{var=Identifiant};
-Periodicite = Mensuelle;
-Pourcentage_d_echeance = 100;
-Prix_d_achat = 15000;
-References_du_client = Dossier_CREAMO;
-Remboursement_Anticipe = RA;
-Taux = 2;
-Taux_pret = 3;
-Type_de_report = N;
-Validite_du = $DATEDUJOUR;
-au = 31/12/2025;
-jusqu_au = 31/12/2025;
-Taux3=3;
-Apporteurs=Y;
-Assurances=N;
-Echeancier=N;
-Numero_de_dossier=;
-
-
-
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date40after = @{date=after($NewDate, 40)};
-DayPlus40=@{date=day($Date40after)};
-MonthPlus40=@{date=month($Date40after)};
-YearPlus40=@{date=year($Date40after)};
-
-
-",
-      "campaign": "",
-      "name": "",
-      "file": "",
-      "disabled": true
-    },
-    {
       "type": "tswitch",
       "channel": "SAB",
-      "profile": "officer"
+      "profile": "officer",
+      "name": "Launch URL"
     },
     {
       "type": "section",
@@ -438,14 +316,14 @@ Check_rubrique=251190;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Code_processus=MCM;
-Code_action=VALMCM;
+          "scenario": "Code_processus=RCM;
+Code_action=VALRCM;
 Code_operation=PRO;
 
-Validation_multiple=Oui;
-Nombre_de_validations=1;
-Activation_WKF_sur_simple_validation=Oui;
-Notification_du_saisisseur =Oui;",
+Validation_multiple=Non;
+Nombre_de_validations=0;
+Activation_WKF_sur_simple_validation=Non;
+Notification_du_saisisseur =Non;",
           "campaign": "",
           "name": "Define the input variable",
           "file": ""
@@ -458,11 +336,13 @@ Notification_du_saisisseur =Oui;",
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario is used to do configuration of multiple validation ",
           "inputs": {
+            "activation_WKF_Sur_Simple_Validation": "@{var=Activation_WKF_sur_simple_validation}",
             "activation_wfk_sur_simple_Validation": "@{var=Activation_WKF_sur_simple_validation}",
             "code_Action": "@{var=Code_action}",
             "code_Operation": "@{var=Code_operation}",
             "code_Processus": "@{var=Code_processus}",
             "nombre_de_Validations": "@{var=Nombre_de_validations}",
+            "notification_Du_Saisisseur": "@{var=Notification_du_saisisseur}",
             "notification_du_Saisisseur": "@{var=Notification_du_saisisseur}",
             "validation_Multiple": "@{var=Validation_multiple}"
           },
@@ -780,12 +660,12 @@ Date_echeance=;",
           "parentDescription": "Retrieving loan event history and verifying data",
           "inputs": {
             "capital_Initial": "@{var=Capital_initial}",
-            "emprunteur": "@{var=Emprunteurs}",
+            "emprunteur": "@{var=EmptyVar}",
             "etat": "@{var=Etat}",
             "nature_du_Credit": "@{var=Nature_du_credit}",
             "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
             "numero_de_Dossier": "@{var=Numero_de_dossier}",
-            "objet_du_Pret": "@{var=Objet_pret}",
+            "objet_du_Pret": "@{var=EmptyVar}",
             "synthese_du_Pret": "@{var=Synthese_du_pret}",
             "updation": "@{var=Updation}"
           },
@@ -869,9 +749,7 @@ Code_contrepartie=CTP;
             "numero_Decheance": "@{var=Numero_decheance}",
             "numero_de_Dossier": "@{var=Numero_de_dossier}"
           },
-          "outputs": {
-            "numero_de_dossier_Retrieved": "Numero_de_dossier"
-          }
+          "outputs": {}
         }
       ]
     },
