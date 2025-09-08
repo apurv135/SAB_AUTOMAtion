@@ -1,0 +1,131 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "Code_processus=MCM;
+Code_action=VALMCM;
+Code_operation=PRO;
+
+Validation_multiple=Oui;
+Nombre_de_validations=1;
+Activation_WKF_sur_simple_validation=Oui;
+Notification_du_saisisseur =Oui;\t
+
+Annotation=IMP;
+Nature_de_limpaye=IMP;
+Nature_de_lecheance=IMP;
+Numero_decheance=001;
+Code_incident=20;
+Code_contrepartie=CTP;
+
+Evenement=PRO;
+Date_de_levenement=dateComptable;
+Montant_de_levenement=125,00;
+Utilisateur_enregistreur=QA002;
+Utilisateur_valideur=QA002;
+Etat=Comptabilisé;
+
+
+Date_dentree_en_contentieux_retrieved=;
+Motif_de_mise_en_contentieux_retrieved=;
+Date_de_repechage=Y;
+Date_echeance=09/10/2025;
+
+Motifdemiseencontentieux=N;
+Motifderepechage=Y;
+Historiquedesevenements=N;
+Modedeprovisionnement=N;
+Motifdemiseenlitigieux=N;
+Code_motif=SUREND;
+Des_provisions=Montant global des provisions sociales;
+Montant_actuel_des_provisions_value=              125,00;
+
+Montant_de_lencours=14.601,28;
+Base_de_calcul=1;
+Libelle_base_de_calcul=MT ENCOURS;
+Taux_de_provisions=60,000;
+Pourcentage_plafond=60,000;
+Reprise_automatique=Oui;
+
+\t",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "subscenario",
+      "name": "WKFLW_Sub_Parametrage_De_La_Multiple_Validat",
+      "stepName": "WKFLW_Sub_Parametrage_De_La_Multiple_Validat",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "parentDescription": "This subscenario is used to do configuration of multiple validation ",
+      "inputs": {
+        "code_Action": "@{var=Code_action}",
+        "code_Operation": "@{var=Code_operation}",
+        "code_Processus": "@{var=Code_processus}",
+        "nombre_de_Validations": "@{var=Nombre_de_validations}"
+      },
+      "outputs": {}
+    },
+    {
+      "type": "subscenario",
+      "name": "PRO_Sub_Saisie_D_Un_Impaye",
+      "stepName": "PRO_Sub_Saisie_D_Un_Impaye",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "parentDescription": "This subscenario is used to log and manage unpaid transactions in a financial application so that the institution can follow up with customers and ensure recovery.",
+      "inputs": {
+        "annotation": "@{var=Annotation}",
+        "code_Contrepartie": "@{var=Code_contrepartie}",
+        "code_Incident": "@{var=Code_incident}",
+        "nature_de_lecheance": "@{var=Nature_de_lecheance}",
+        "nature_de_limpaye": "@{var=Nature_de_limpaye}",
+        "numero_Decheance": "@{var=Numero_decheance}"
+      },
+      "outputs": {}
+    },
+    {
+      "type": "subscenario",
+      "name": "PRO_Sub_GESTION_DES_DOSSIERS",
+      "stepName": "PRO_Sub_GESTION_DES_DOSSIERS",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "parentDescription": "This subscenario aims to process File Management process.",
+      "inputs": {
+        "base_de_Calcul": "@{var=Base_de_calcul}",
+        "code_Motif": "@{var=Code_motif}",
+        "date_Echeance": "@{var=Date_echeance}",
+        "des_Provisions": "@{var=Des_provisions}",
+        "etat": "@{var=Etat}",
+        "evenement": "@{var=Evenement}",
+        "historiquedesevenements": "@{var=Historiquedesevenements}",
+        "libelle_base_de_Calcul": "@{var=Libelle_base_de_calcul}",
+        "modedeprovisionnement": "@{var=Modedeprovisionnement}",
+        "montant_actuel_des_provisions_Value": "@{var=Montant_actuel_des_provisions_value}",
+        "montant_de_Lencours": "@{var=Montant_de_lencours}",
+        "montant_de_Levenement": "@{var=Montant_de_levenement}",
+        "motifdemiseencontentieux": "@{var=Motifdemiseencontentieux}",
+        "motifdemiseenlitigieux": "@{var=Motifdemiseenlitigieux}",
+        "motifderepechage": "@{var=Motifderepechage}",
+        "pourcentage_Plafond": "@{var=Pourcentage_plafond}",
+        "reprise_Automatique": "@{var=Reprise_automatique}",
+        "taux_de_Provisions": "@{var=Taux_de_provisions}",
+        "utilisateur_Enregistreur": "@{var=Utilisateur_enregistreur}",
+        "utilisateur_Valideur": "@{var=Utilisateur_valideur}"
+      },
+      "outputs": {
+        "date_dentree_en_contentieux_Retrieved": "Date_dentree_en_contentieux_retrieved",
+        "motif_de_mise_en_contentieux_Retrieved": "Motif_de_mise_en_contentieux_retrieved"
+      }
+    }
+  ]
+}
