@@ -244,6 +244,7 @@ Check_Num_Titulaires=@{var=Identifiant};
                 "check_num_titulaires": "@{var=Check_Num_Titulaires}",
                 "check_rubrique": "@{var=Check_Rubrique}",
                 "client": "@{var=Identifiant}",
+                "code_Compte": "@{var=Code_Compte}",
                 "code_compte": "@{var=Code_Compte}",
                 "compte_principal": "@{var=Compte_Principal}",
                 "day": "@{var=Day}",
@@ -283,8 +284,8 @@ Check_Num_Titulaires=@{var=Identifiant};
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Code_processus=MCM;
-Code_action=VALMCM;
+          "scenario": "Code_processus=RC1;
+Code_action=VALRC1;
 Code_operation=PRO;
 
 Validation_multiple=Non;
@@ -483,10 +484,10 @@ Demarrage_du_pret=Oui;
 
 Mode_d_integration=Aucun intérêt;
 
-Date1after = @{date=after($NewDate, 1)};
-DayPlus1=@{date=day($Date1after)};
-MonthPlus1=@{date=month($Date1after)};
-YearPlus1=@{date=year($Date1after)};
+Date4after = @{date=after($NewDate, 4)};
+DayPlus4=@{date=day($Date4after)};
+MonthPlus4=@{date=month($Date4after)};
+YearPlus4=@{date=year($Date4after)};
 ",
           "campaign": "",
           "name": "Define Input Variables",
@@ -505,18 +506,18 @@ Nature du pret: AUT",
             "avis": "@{var=Avis}",
             "beneficiaire": "@{var=Identifiant}",
             "cours": "@{var=Cours}",
-            "day": "@{var=DayPlus1}",
+            "day": "@{var=DayPlus4}",
             "demarrage_du_Pret": "@{var=Demarrage_du_pret}",
             "devise_de_Reglement": "@{var=Devise_de_reglement}",
             "mode_d_Integration": "@{var=Mode_d_integration}",
             "mode_de_Reglement": "@{var=Mode_de_reglement}",
             "montant_MAD": "@{var=Montant_MAD}",
-            "month": "@{var=MonthPlus1}",
+            "month": "@{var=MonthPlus4}",
             "nature_du_Credit": "@{var=Nature_du_credit}",
             "nature_du_Pret": "@{var=Nature_du_pret}",
             "numero_de_Dossier": "@{var=Numero_de_dossier}",
             "references_du_Reglement": "@{var=References_du_reglement}",
-            "year": "@{var=YearPlus1}"
+            "year": "@{var=YearPlus4}"
           },
           "outputs": {}
         }
@@ -524,8 +525,8 @@ Nature du pret: AUT",
     },
     {
       "type": "section",
-      "name": "Consultation date comptable+1",
-      "description": "Set enviorement date to system date +1 days",
+      "name": "Consultation date comptable+4",
+      "description": "Set enviorement date to system date +4 days",
       "groupingSteps": [
         {
           "type": "tmenubar",
@@ -683,6 +684,7 @@ Code_contrepartie=CTP;
             "nature_de_lecheance": "@{var=Nature_de_lecheance}",
             "nature_de_limpaye": "@{var=Nature_de_limpaye}",
             "numero_Decheance": "@{var=Numero_decheance}",
+            "numero_de_Dossier": "@{var=Numero_de_dossier}",
             "numero_de_dossier_Retrieved": "@{var=Numero_de_dossier}"
           },
           "outputs": {}
@@ -736,12 +738,25 @@ Enregistrer=N;",
       "description": "Enreg. repêchage client litigieux",
       "groupingSteps": [
         {
+          "type": "tsetup",
+          "scenario": "CodeMotifNew= LIQUID;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
           "type": "subscenario",
           "name": "PRO_Sub_Enreg_Repechage_Client_Litigieux",
           "stepName": "New",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "code_Motif_New": "@{var=CodeMotifNew}",
+            "day": "@{var=Day}",
+            "identifiant": "@{var=Identifiant}",
+            "month": "@{var=Month}",
+            "year": "@{var=Year}"
+          },
           "outputs": {}
         }
       ]
@@ -750,7 +765,19 @@ Enregistrer=N;",
       "type": "section",
       "name": "Enregistrement des reclassements",
       "description": "Enregistrement des reclassements",
-      "groupingSteps": []
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "PRO_Sub_Enregistrement_Des_Reclassements",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "num_Client": "@{var=Identifiant}"
+          },
+          "outputs": {}
+        }
+      ]
     },
     {
       "type": "section",
