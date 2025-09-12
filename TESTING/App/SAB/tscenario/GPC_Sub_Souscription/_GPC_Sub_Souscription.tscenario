@@ -50,7 +50,17 @@ Here, mainly we are using:
     "type_d_Utilisation",
     "type_de_Formule",
     "type_porteur_Carte",
-    "typeProduit"
+    "typeProduit",
+    "reglement",
+    "versement_initial_Compte",
+    "versement_initial_Montant",
+    "versement_periodique_Compte",
+    "versement_periodique_Montant",
+    "versement_periodique_Type_de_Reglement",
+    "day",
+    "month",
+    "periodicite",
+    "year"
   ],
   "results": [
     "caracteristique_Retrieved",
@@ -193,41 +203,59 @@ Here, mainly we are using:
               "name": "Souscription Menu"
             },
             {
-              "type": "sab",
-              "name": "Souscription_Package"
-            },
-            {
-              "type": "tpause",
-              "description": "",
-              "timeout": 5
-            },
-            {
-              "type": "sab",
-              "name": "Souscription_Package_1"
-            },
-            {
-              "type": "tsetup",
-              "scenario": "check_Reference=@{string=replace($reference_Retrieved,-000, )};
+              "type": "if",
+              "name": "Reglement is not present",
+              "condition": "'@{var=reglement}'=='N'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Souscription_Package"
+                },
+                {
+                  "type": "tpause",
+                  "description": "",
+                  "timeout": 5
+                },
+                {
+                  "type": "sab",
+                  "name": "Souscription_Package_1"
+                },
+                {
+                  "type": "tsetup",
+                  "scenario": "check_Reference=@{string=replace($reference_Retrieved,-000, )};
 ",
-              "campaign": "",
-              "name": "This setup is used to truncate extra zeros from the refrence retrieved.",
-              "file": ""
+                  "campaign": "",
+                  "name": "This setup is used to truncate extra zeros from the refrence retrieved.",
+                  "file": ""
+                },
+                {
+                  "type": "sab",
+                  "name": "Souscription_Package_2"
+                },
+                {
+                  "type": "tsql",
+                  "name": "Assert the values in the table",
+                  "description": "",
+                  "script": "assert '@{var=comptes_Couverts}' == '1';"
+                }
+              ]
             },
             {
-              "type": "sab",
-              "name": "Souscription_Package_2"
+              "type": "if",
+              "name": "Reglement is present",
+              "condition": "'@{var=reglement}'=='Y'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Souscription_Package_ERE"
+                }
+              ]
             },
             {
               "type": "tmenubar",
               "menu": "sab",
               "item": "GESTION SOCLE DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> MENU GESTION DU POSTE COMMERCIAL",
               "name": "Close Souscription Menu"
-            },
-            {
-              "type": "tsql",
-              "name": "Assert the values in the table",
-              "description": "",
-              "script": "assert '@{var=comptes_Couverts}' == '1';"
             }
           ]
         }
