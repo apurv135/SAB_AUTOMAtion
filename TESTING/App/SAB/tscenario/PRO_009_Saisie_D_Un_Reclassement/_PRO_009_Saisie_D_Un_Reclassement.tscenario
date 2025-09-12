@@ -2,6 +2,46 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "This scenario follows the following steps:
+
+1. Accounting Date Setup
+    Navigates to “Consultation date comptable” and stores the current accounting date for further processing.
+
+2. Client Creation
+    Creates a new client via “Entrée en relation complète” by entering personal, contact, and identity information, then stores the client ID.
+
+3. Account Setup
+    Creates a client account using “Création Clients - Comptes” and submits required data (currency, account type), then validates the account.
+
+4. Workflow Configuration
+    Disables multiple validation by setting \"Validation multiple\" to \"Non\" for operation code PRO in the workflow parameters.
+
+5. Credit File Creation
+    Opens “Saisie de dossier de crédit”, fills in loan details (amount, object, guarantees, interest rate), creates the loan, and sets up repayment terms and schedules.
+
+6. Loan Disbursement
+    Goes to “Saisie des mises à disposition”, enters disbursement data (amount, date, mode), then validates and integrates the transaction.
+
+7. Installment Processing & Adjustment
+    Processes installments via “Traitement des échéances/dossier”, checks next due date in “Synthèse du prêt”, and adjusts the accounting date accordingly.
+
+8. Manual Default Entry
+    Registers a payment default through “Saisie d’un impayé”, including reason codes, incident info, and related installment.
+
+9. Client Litigation Handling
+    Initiates litigation via “Mise en contentieux d’un client”, assigns responsibility, enters reason (e.g., SUREND), and validates.
+
+10. Client Recovery (Repêchage)
+      Reinstates the client using “Enreg. repêchage client litigieux”, retrieves provisions, enters recovery reason (e.g., LIQUID), and validates.
+
+11. Debt Reclassification
+      Performs reclassification through “Enregistrement des reclassements” by submitting and validating the client data.
+
+12. Reclassification Accounting
+      Finalizes the reclassification by validating accounting entries in “Comptabilisation des reclassements”.
+
+13. Post-Process Verification
+      Opens “Gestion des dossiers” to confirm that litigation entry date and reason match expected values",
   "versionNumber": 2,
   "steps": [
     {
@@ -13,10 +53,10 @@
     {
       "type": "section",
       "name": "Prerequisite",
-      "description": "This section includes 
-1. Consultation_Date_Compatable
-2. Client Creation
-3. Account Creation",
+      "description": "This section will complete the prerequisite for the scenario:
+ 1. Record the date from the system.
+ 2. Create a client of MR type of nature TIERS CLIENT.
+ 3. Create a account of CAV type for the client created.",
       "groupingSteps": [
         {
           "type": "section",
@@ -280,7 +320,7 @@ Check_Num_Titulaires=@{var=Identifiant};
     {
       "type": "section",
       "name": "WORKFLOW Parameter",
-      "description": "Section for WORKFLOW Parameter Setting",
+      "description": "This section configures the workflow by disabling multiple validations, setting zero required validations, and turning off notifications and automatic activation.",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -322,7 +362,7 @@ Notification_du_saisisseur =Non;",
     {
       "type": "section",
       "name": "Saisie de dossier de crédit",
-      "description": "Section for Create Credit File Entry",
+      "description": "This section handles the creation and validation of a new credit dossier and its associated loan details.",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -467,7 +507,7 @@ Nature du Prét == Loan Type- == AUT",
     {
       "type": "section",
       "name": "Saisie des mises à disposition",
-      "description": "Section for Disposition(Provision) Entry ",
+      "description": "This section handles the disbursement (\"mise à disposition\") of an approved credit dossier.",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -543,7 +583,7 @@ Nature du pret: AUT",
     {
       "type": "section",
       "name": "Traitement des échéances/dossier",
-      "description": "Processing of deadlines/files",
+      "description": "This section handles the processing of loan installments linked to a specific credit dossier.",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -562,7 +602,7 @@ Nature du pret: AUT",
     {
       "type": "section",
       "name": "Historique événements d'un prêt",
-      "description": "Loan Event History",
+      "description": "This section allows the user to consult the event history and summary of a loan linked to a specific credit dossier.",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -634,7 +674,7 @@ YearPlus36=@{date=year($NewDateEch)};",
     {
       "type": "section",
       "name": "Traitement des échéances/dossier",
-      "description": "Processing of deadlines/files",
+      "description": "This section handles the processing of loan installments linked to a specific credit dossier.",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -652,8 +692,8 @@ YearPlus36=@{date=year($NewDateEch)};",
     },
     {
       "type": "section",
-      "name": "PRO_Sub_Saisie_D_Un_Impaye",
-      "description": "Section for Seizure of an unpaid bill",
+      "name": "Saisie D'un Impaye",
+      "description": "This section handles the entry of a payment default (\"impayé\") related to a specific credit dossier.",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -693,8 +733,8 @@ Code_contrepartie=CTP;
     },
     {
       "type": "section",
-      "name": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
-      "description": "Section for Dispute Registration",
+      "name": "Enregistrement_Mise_En_Litigieux",
+      "description": "This section handles the registration of a doubtful debt case (\"créance douteuse\") and its escalation to litigation.",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -735,7 +775,8 @@ Enregistrer=N;",
     {
       "type": "section",
       "name": "Enreg. repêchage client litigieux",
-      "description": "Enreg. repêchage client litigieux",
+      "description": "This section handles the reinstatement of a litigated client by recovering provisions and specifying the reason for the recovery.
+",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -764,12 +805,13 @@ Enregistrer=N;",
     {
       "type": "section",
       "name": "Enregistrement des reclassements",
-      "description": "Enregistrement des reclassements",
+      "description": "This section handles the reclassification of a doubtful debt case by submitting and validating client information.
+",
       "groupingSteps": [
         {
           "type": "subscenario",
           "name": "PRO_Sub_Enregistrement_Des_Reclassements",
-          "stepName": "New",
+          "stepName": "PRO_Sub_Enregistrement_Des_Reclassements",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
@@ -782,12 +824,13 @@ Enregistrer=N;",
     {
       "type": "section",
       "name": "Comptabilisation des reclassements",
-      "description": "Comptabilisation des reclassements",
+      "description": "This section handles the accounting of reclassified doubtful debts by validating and closing the related entries.
+",
       "groupingSteps": [
         {
           "type": "subscenario",
           "name": "PRO_Sub_Comptabilisation_Des_Reclassements",
-          "stepName": "New",
+          "stepName": "PRO_Sub_Comptabilisation_Des_Reclassements",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {},
@@ -798,11 +841,11 @@ Enregistrer=N;",
     {
       "type": "section",
       "name": "GESTION DES DOSSIERS",
-      "description": "Section for file management",
+      "description": "This section allows the user to view and verify details of litigation files related to doubtful debts for a specific client.",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Code_motif=SUREND;
+          "scenario": "Code_motif=LIQUID;
 Motifdemiseencontentieux=N;
 Motifderepechage=N;
 Historiquedesevenements=N;
@@ -821,15 +864,15 @@ Motifdemiseenlitigieux=Y;",
           "parentDescription": "Subscenario aims to process File Management process where Motif de mise en litigieux is SUREND",
           "inputs": {
             "code_Motif": "@{var=Code_motif}",
-            "day": "@{var=DayPlus36}",
+            "day": "@{var=Day}",
             "historiquedesevenements": "@{var=Historiquedesevenements}",
             "identifiant_Retrieved": "@{var=Identifiant}",
             "modedeprovisionnement": "@{var=Modedeprovisionnement}",
-            "month": "@{var=MonthPlus36}",
+            "month": "@{var=Month}",
             "motifdemiseencontentieux": "@{var=Motifdemiseencontentieux}",
             "motifdemiseenlitigieux": "@{var=Motifdemiseenlitigieux}",
             "motifderepechage": "@{var=Motifderepechage}",
-            "year": "@{var=YearPlus36}"
+            "year": "@{var=Year}"
           },
           "outputs": {}
         }
