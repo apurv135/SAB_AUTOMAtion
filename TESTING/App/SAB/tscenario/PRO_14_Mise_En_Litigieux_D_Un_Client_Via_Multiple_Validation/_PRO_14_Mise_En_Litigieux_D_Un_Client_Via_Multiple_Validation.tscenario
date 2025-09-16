@@ -1,0 +1,702 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "tswitch",
+      "channel": "B2O",
+      "profile": "officer"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Entree_A_Relation_Complete",
+          "description": "Client Creation",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Civilite_Forme = MR;
+Nature_des_relation = TIERS CLIENT;
+Agence = 0001;
+Responsable_commercial = PAT;
+Date_d_entree_en_relation = 10/03/2021;
+Motif_d_entree_en_relation = SPONTANEE;
+
+Nom_de_famille = SAMBOU12;
+Prenom = HAROUN;
+Nom_patronymique = SAMBOU12HAROUN;
+Date_de_naissance = 10/03/1998;
+
+Pays_de_naissance = FR;
+Commune_de_naissance = L'ABERGEMENT-CLEMENCIAT;
+Pays_de_nationalite = FR;
+Departement_de_naissance = 01;
+Departement_de_naissance = 001;
+
+Immeuble_batiment_residence = IMM LE BOULEVARD;
+Mention_speciale_lieu_dit = AZERTY;
+Numero_et_nom_de_la_voie = LE GRAND BOULEVARD DE LA CORNICH;
+Code_postal = 01001;
+Localite = L_ABERGEMENT-CLEMENCIAT;
+Date_effet = 10/04/2022;
+
+Qualite_du_tiers = PAR;
+Pays_de_residence = FR;
+Profession = 0015;
+Responsable_commercial = PAT;
+EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input variable",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Entree_A_Relation_Complete",
+              "stepName": "Entree_A_Relation_Complete",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario aims to create a client",
+              "inputs": {
+                "agence": "@{var=Agence}",
+                "centre_interet": "@{var=EmptyVar}",
+                "civilte": "@{var=Civilite_Forme}",
+                "codePostal": "@{var=Code_postal}",
+                "codepostal": "@{var=Code_postal}",
+                "commune_de_naissance": "@{var=Commune_de_naissance}",
+                "date_dentree_en_relation": "@{var=Date_d_entree_en_relation}",
+                "localite": "@{var=Localite}",
+                "motifdentreeenRelation": "@{var=Motif_d_entree_en_relation}",
+                "naturedesRelation": "@{var=Nature_des_relation}",
+                "nomDeFamille": "@{var=Nom_de_famille}",
+                "nsecurite_Social": "@{var=EmptyVar}",
+                "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
+                "paydeNaissance": "@{var=Pays_de_naissance}",
+                "paydeNationalite": "@{var=Pays_de_nationalite}",
+                "paysResidence": "@{var=Pays_de_residence}",
+                "prenom": "@{var=Prenom}",
+                "profession": "@{var=Profession}",
+                "qualiteTiers": "@{var=Qualite_du_tiers}",
+                "responsableCommercial": "@{var=Responsable_commercial}",
+                "typeIdentifiant": "@{var=EmptyVar}"
+              },
+              "outputs": {
+                "identifiant": "Identifiant"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Creation_Clients_Comptes",
+          "description": "Account Creation",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Code_compte = CAV;
+Devise=EUR;
+Compte_principal=Oui;
+Check_compte_plan=001;
+Check_num_titulaires=@{var=Identifiant};
+Check_rubrique=251190;
+Numcpt=;",
+              "campaign": "",
+              "name": "Define the input variable",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Creation_Clients_Comptes",
+              "stepName": "Creation_Clients_Comptes",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario aims to create the account ",
+              "inputs": {
+                "check_compte_plan": "@{var=Check_compte_plan}",
+                "check_num_titulaires": "@{var=Check_num_titulaires}",
+                "check_rubrique": "@{var=Check_rubrique}",
+                "client": "@{var=Identifiant}",
+                "code_Compte": "@{var=Code_compte}",
+                "compte_principal": "@{var=Compte_principal}"
+              },
+              "outputs": {
+                "numcpt": "Numcpt"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Saisie de dossier de crédit",
+      "description": "Section for Create Credit File Entry",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Nature_du_credit=AMO;
+Nature_du_pret=AUT;
+Commission=N;
+Apporteurs=Y;
+Assurances=N;
+Simulation=N;
+Echeancier=Y;
+Updation=N;
+
+Montant=15000;
+Devise=EUR;
+Objet=DIVERS;
+Code_portefeuille=COIAS1;
+Credit_achete=Oui;
+References_du_client=Dossier CREAMO;
+Code_autorisation=AMO;
+Garanties=GARBAN;
+Taux1=2;
+Dayplus547=31;
+Monthplus547=12;
+Yearplus547=@{var=Year};
+
+Objet_pret=AUTO;
+Remboursement_anticipe=RA;
+Gestio_impayes=IMPCRE;
+Avis_d_echeance=Oui;
+Code_multi_calendrier=CAL001;
+Jours_supplementaires=;
+
+Prix_d_achat=15000;
+
+Numero_de_dossier=;
+Mode_de_remboursement=Constant;
+Nombre_de_periodes=36;
+Periodicite=Mensuelle;
+Type_de_report=N;
+Interets_separes_du_capital=Non;
+Jours_reels=Oui;
+Differe_amortissement=Non;
+Differe_total=Non;
+Nombre_de_periodes_du_differe=;
+Taux3=3;
+Base_de_calcul=2;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date36after = @{date=after($NewDate, 36)};
+DayPlus36=@{date=day($Date36after)};
+MonthPlus36=@{date=month($Date36after)};
+YearPlus36=@{date=year($Date36after)};
+
+
+Mode_de_reglement=CHQ;
+Pourcentage_d_echeance=100;
+Pourcentage_d_amortissement=;
+Pourcentage_d_interets=;
+
+Apporteur_principal=1;
+Apporteur=2;
+Correspondant=1;
+Canal=B2B;
+",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Saisie_De_Dossier_De_Credit",
+          "stepName": "Saisie de dossier de crédit",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Creating an entry for the Credit file based on Credit Type and Loan Type
+ 
+Nature du crédit == Credit Type == AMO
+Nature du Prét == Loan Type- == AUT",
+          "inputs": {
+            "apporteur": "@{var=Apporteur}",
+            "apporteur_Principal": "@{var=Apporteur_principal}",
+            "apporteurs": "@{var=Apporteurs}",
+            "assurances": "@{var=Assurances}",
+            "avis_d_Echeance": "@{var=Avis_d_echeance}",
+            "base_de_Calcul": "@{var=Base_de_calcul}",
+            "canal": "@{var=Canal}",
+            "code_Portefeuille": "@{var=Code_portefeuille}",
+            "code_autorisation": "@{var=Code_autorisation}",
+            "code_multi_Calendrier": "@{var=Code_multi_calendrier}",
+            "commission": "@{var=Commission}",
+            "correspondant": "@{var=Correspondant}",
+            "credit_Achete": "@{var=Credit_achete}",
+            "day": "@{var=Day}",
+            "day_Au": "@{var=Dayplus547}",
+            "dayplus547": "@{var=Dayplus547}",
+            "dayplusX": "@{var=DayPlus36}",
+            "devise": "@{var=Devise}",
+            "differe_Amortissement": "@{var=Differe_amortissement}",
+            "differe_Total": "@{var=Differe_total}",
+            "echeancier": "@{var=Echeancier}",
+            "emprunteurs": "@{var=Identifiant}",
+            "garant": "@{var=Identifiant}",
+            "garanties": "@{var=Garanties}",
+            "gestion_Impayes": "@{var=Gestio_impayes}",
+            "interets_separes_du_Capital": "@{var=Interets_separes_du_capital}",
+            "jour_Supplementaires": "@{var=Jours_supplementaires}",
+            "jours_Reel": "@{var=Jours_reels}",
+            "jours_Reels": "@{var=Jours_reels}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "mode_de_Remboursement": "@{var=Mode_de_remboursement}",
+            "montant": "@{var=Montant}",
+            "month": "@{var=Month}",
+            "month_Au": "@{var=Monthplus547}",
+            "monthplus547": "@{var=Monthplus547}",
+            "monthplusX": "@{var=MonthPlus36}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "nature_du_Pret": "@{var=Nature_du_pret}",
+            "next_year": "@{var=Year}",
+            "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
+            "objet": "@{var=Objet}",
+            "objet_pret": "@{var=Objet_pret}",
+            "payeur": "@{var=Identifiant}",
+            "periodicite": "@{var=Periodicite}",
+            "pourcentage_d_Echeance": "@{var=Pourcentage_d_echeance}",
+            "prix_d_Achat": "@{var=Prix_d_achat}",
+            "reference_du_Client": "@{var=References_du_client}",
+            "remboursement_Anticipe": "@{var=Remboursement_anticipe}",
+            "simulation": "@{var=Simulation}",
+            "taux1": "@{var=Taux1}",
+            "taux3": "@{var=Taux3}",
+            "type_de_Report": "@{var=Type_de_report}",
+            "updation": "@{var=Updation}",
+            "year": "@{var=Year}",
+            "yearplus547": "@{var=Yearplus547}",
+            "yearplusX": "@{var=YearPlus36}"
+          },
+          "outputs": {
+            "numeroDossier_Retrieved": "Numero_de_dossier"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Saisie des mises à disposition",
+      "description": "Section for Disposition(Provision) Entry ",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Nature_du_credit=AMO;
+Nature_du_pret=AUT;
+
+Montant_MAD=15000;
+Mode_de_reglement=CHQ;
+Devise_de_reglement=EUR;
+Cours=;
+References_du_reglement=Reglement MAD;
+Avis=Oui;
+Demarrage_du_pret=Oui;
+
+Mode_d_integration=Aucun intérêt;
+
+Date1after = @{date=after($NewDate, 1)};
+DayPlus1=@{date=day($Date1after)};
+MonthPlus1=@{date=month($Date1after)};
+YearPlus1=@{date=year($Date1after)};
+",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Saisie_Des_Mises_A_Disposition",
+          "stepName": "Saisie des mises à disposition",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Entring the provisions for
+Nature du credit: AMO
+Nature du pret: AUT",
+          "inputs": {
+            "avis": "@{var=Avis}",
+            "beneficiaire": "@{var=Identifiant}",
+            "cours": "@{var=Cours}",
+            "day": "@{var=DayPlus1}",
+            "demarrage_du_Pret": "@{var=Demarrage_du_pret}",
+            "devise_de_Reglement": "@{var=Devise_de_reglement}",
+            "mode_d_Integration": "@{var=Mode_d_integration}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "montant_MAD": "@{var=Montant_MAD}",
+            "month": "@{var=MonthPlus1}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "nature_du_Pret": "@{var=Nature_du_pret}",
+            "numero_de_Dossier": "@{var=Numero_de_dossier}",
+            "references_du_Reglement": "@{var=References_du_reglement}",
+            "year": "@{var=YearPlus1}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation date comptable+1",
+      "description": "Set enviorement date to system date +1 days",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Consultation date comptable",
+          "name": "ConsultationDateCompatable"
+        },
+        {
+          "type": "sab",
+          "name": "Consultation_Date_Compatable_1"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Traitement des échéances/dossier 1",
+      "description": "Processing of deadlines/files",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
+          "stepName": "Traitement des échéances/dossier 1",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Processing file based on numero de dossier",
+          "inputs": {
+            "dossier_de_Credit": "@{var=Numero_de_dossier}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Historique événements d'un prêt 1",
+      "description": "Loan Event History ",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Nature_du_credit=AMO;
+Synthese_du_pret=Y;
+Updation=;
+Emprunteur=@{var=Identifiant};
+Capital_initial=15.000,00;
+Nombre_d_echeances_echues=000;
+Etat=007;
+EmptyVar=;
+Date_echeance=;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
+          "stepName": "Historique événements d'un prêt 1",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Retrieving loan event history and verifying data",
+          "inputs": {
+            "capital_Initial": "@{var=Capital_initial}",
+            "emprunteur": "@{var=Emprunteur}",
+            "etat": "@{var=Etat}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
+            "numero_de_Dossier": "@{var=Numero_de_dossier}",
+            "objet_du_Pret": "@{var=Objet_du_Pret}",
+            "synthese_du_Pret": "@{var=Synthese_du_pret}",
+            "updation": "@{var=Updation}"
+          },
+          "outputs": {
+            "date_Echeance": "Date_echeance"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatible_04",
+      "description": "Set enviorement date to echenance date",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Consultation date comptable 3",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Updating env date to echeance date
+",
+          "inputs": {
+            "accountingDate": "@{var=Date_echeance}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Traitement des échéances/dossier 2",
+      "description": "Processing of deadlines/files",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
+          "stepName": "Traitement des échéances/dossier 1",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Processing file based on numero de dossier",
+          "inputs": {
+            "dossier_de_Credit": "@{var=Numero_de_dossier}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Saisie d'un impayé",
+      "description": "Records a missed payment/default",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Annotation=IMP;
+Nature_de_limpaye=IMP;
+Nature_de_lecheance=IMP;
+Numero_decheance=001;
+Code_incident=20;
+Code_contrepartie=CTP;
+
+",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "PRO_Sub_Saisie_D_Un_Impaye",
+          "stepName": "Saisie_D_Un_Impaye",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to log and manage unpaid transactions in a financial application so that the institution can follow up with customers and ensure recovery.",
+          "inputs": {
+            "annotation": "@{var=Annotation}",
+            "code_Contrepartie": "@{var=Code_contrepartie}",
+            "code_Incident": "@{var=Code_incident}",
+            "nature_de_lecheance": "@{var=Nature_de_lecheance}",
+            "nature_de_limpaye": "@{var=Nature_de_limpaye}",
+            "numero_Decheance": "@{var=Numero_decheance}",
+            "numero_de_Dossier": "@{var=Numero_de_dossier}"
+          },
+          "outputs": {
+            "numero_de_dossier_Retrieved": "Numero_de_dossier"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Parametrage_De_La_Multiple_Validat",
+      "description": "Configuration of Multiple Validation ",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Code_processus=MCM;
+Code_action=VALMCM;
+Code_operation=PRO;
+
+Validation_multiple=Oui;
+Nombre_de_validations=1;
+Activation_WKF_sur_simple_validation=Oui;
+Notification_du_saisisseur =Oui;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "WKFLW_Sub_Parametrage_De_La_Multiple_Validat",
+          "stepName": "Parametrage_De_La_Multiple_Validat",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to do configuration of multiple validation ",
+          "inputs": {
+            "activation_WKF_Sur_Simple_Validation": "@{var=Activation_WKF_sur_simple_validation}",
+            "activation_wfk_sur_simple_Validation": "@{var=Activation_WKF_sur_simple_validation}",
+            "code_Action": "@{var=Code_action}",
+            "code_Operation": "@{var=Code_operation}",
+            "code_Processus": "@{var=Code_processus}",
+            "nombre_de_Validations": "@{var=Nombre_de_validations}",
+            "notification_Du_Saisisseur": "@{var=Notification_du_saisisseur}",
+            "notification_du_Saisisseur": "@{var=Notification_du_saisisseur}",
+            "validation_Multiple": "@{var=Validation_multiple}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
+      "description": "Section for Dispute Registration",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Set variables
+Nouveau_Res=MCH;
+Code_Redact=BO3;
+Statut_Impaye=DECHEA;
+Code_Modif=SUREND;
+Valid=Y;
+Enregistrer=N;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
+          "stepName": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "sub scenario used to register the dispute ,where modif code will be MCH",
+          "inputs": {
+            "code_Modif": "@{var=Code_Modif}",
+            "code_Redact": "@{var=Code_Redact}",
+            "day": "@{var=Day}",
+            "enregistrer": "@{var=Enregistrer}",
+            "identifiant": "@{var=Identifiant}",
+            "month": "@{var=Month}",
+            "nouveau_Res": "@{var=Nouveau_Res}",
+            "statut_Impaye": "@{var=Statut_Impaye}",
+            "valid": "@{var=Valid}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Process Center",
+      "description": "To get the approvals",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Contentieux_manuelle=Y;
+Litigieux_manuelle=N;
+Repechage_contentieux_manuelle=N;
+Action_code=Validation contentieux;
+",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "PRO_Sub_Process_Center",
+          "stepName": "PRO_Sub_Process_Center",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Here the user validates the client with different Provision 
+The user chooses the menu (Process Center)
+The user chooses the process code (Provision)
+The user chooses the action code (Validation client)
+The user checks the data.
+3 types of action code used : Validation contentieux/Validation litigieux manuelle/Validat° Repêchage contentieux",
+          "inputs": {
+            "action_Code": "@{var=Action_code}",
+            "contentieux_manuelle": "@{var=Contentieux_manuelle}",
+            "identifiant": "@{var=Identifiant}",
+            "litigieux_manuelle": "@{var=Litigieux_manuelle}",
+            "repechage_contentieux_manuelle": "@{var=Repechage_contentieux_manuelle}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Gestion_des_dossiers 1",
+      "description": "Section for file management",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Date_d_entree_en_contentieux=@{var=Date_echeance};
+Motif_de_mise_en_contentieux_1= SUREND;
+Motifdemiseencontentieux=Y;
+Motifderepechage=N;
+Historiquedesevenements=N;
+Modedeprovisionnement=N;
+Motifdemiseenlitigieux=N;
+Code_motif=MOTIF CTX;",
+          "campaign": "",
+          "name": "Define the input varibale",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "PRO_Sub_GESTION_DES_DOSSIERS",
+          "stepName": "Gestion_des_dossiers",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario aims to process File Management process.",
+          "inputs": {
+            "code_Motif": "@{var=Code_motif}",
+            "date_Echeance": "@{var=Date_echeance}",
+            "historiquedesevenements": "@{var=Historiquedesevenements}",
+            "identifiant_Retrieved": "@{var=Identifiant}",
+            "modedeprovisionnement": "@{var=Modedeprovisionnement}",
+            "motifdemiseencontentieux": "@{var=Motifdemiseencontentieux}",
+            "motifdemiseenlitigieux": "@{var=Motifdemiseenlitigieux}",
+            "motifderepechage": "@{var=Motifderepechage}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}
