@@ -168,57 +168,17 @@ The user disconnects from the application\t\t",
         {
           "type": "section",
           "name": "Consultation_Date_Compatible",
-          "description": "Consultation_Date_Compatible",
+          "description": "Consultation_Date_Compatible - Need to increase day by 3 days",
           "groupingSteps": [
             {
-              "type": "tjython",
-              "name": "New",
-              "description": "",
-              "script": "from datetime import datetime
-
-def get_system_date():
-    # Get current date
-    current_date = datetime.now()
-    # Extract day, month, and year
-    day = current_date.strftime(\"%d\")
-    month = current_date.strftime(\"%m\")
-    year = current_date.strftime(\"%Y\")
-    return day, month, year
-
-# Example usage
-if __name__ == \"__main__\":
-    day, month, year = get_system_date()  # Get day, month, and year
-    print(\"Day:\", day)        # Print the day
-    print(\"Month:\", month)    # Print the month
-    print(\"Year:\", year)      # Print the year
-    ttool.setVariable('day', day)  # Set the variable in your tool
-    ttool.setVariable('month', month)  # Set the variable in your tool
-    ttool.setVariable('year', year)  # Set the variable in your tool"
-            },
-            {
-              "type": "tjython",
-              "name": "New",
-              "description": "",
-              "script": "from datetime import datetime
-
-def get_system_date():
-    # Get current date
-    current_date = datetime.now()
-    # Format date as dd/mm/yyyy
-    formatted_date = current_date.strftime(\"%d/%m/%Y\")
-    return formatted_date
-
-# Example usage
-if __name__ == \"__main__\":
-    formatted_date = get_system_date()  # Call the function to get the formatted date
-    print(formatted_date)  # Print the formatted date
-    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
-            },
-            {
               "type": "tsetup",
-              "scenario": "CurrentDate=@{var=formatted_date};
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date3after = @{date=after($NewDate, 3)};
+              "scenario": "CurrentDate=@{date=_today};
+Day = @{date=day($CurrentDate)};
+Month = @{date=month($CurrentDate)};
+Year = @{date=year($CurrentDate)};
+EndOfYear=@{date=eoy($CurrentDate)};
+EndOfYearFormatted=@{date=convertfromto($EndOfYear,input,output)};
+Date3after = @{date=after($CurrentDate, 3)};
 DayPlus3=@{date=day($Date3after)};
 MonthPlus3=@{date=month($Date3after)};
 YearPlus3=@{date=year($Date3after)};
@@ -452,21 +412,19 @@ Taux = 2;
 Taux_pret = 3;
 Type_de_report = N;
 Validite_du = $DATEDUJOUR;
-au = 31/12/2025;
-jusqu_au = 31/12/2025;
+Au = @{var=EndOfYearFormatted} ;
+Jusqu_au = @{var=EndOfYearFormatted};
 Taux3=3;
 Apporteurs=Y;
 Assurances=N;
 Echeancier=N;
 Numero_de_dossier=;
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date42after = @{date=after($NewDate, 42)};
+--NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date42after = @{date=after($CurrentDate, 42)};
 DayPlus42=@{date=day($Date42after)};
 MonthPlus42=@{date=month($Date42after)};
 YearPlus42=@{date=year($Date42after)};
-Day=@{date=day($NewDate)};
-Month=@{date=month($NewDate)};
-Year=@{date=year($NewDate)};
+
 
 
 ",
@@ -517,7 +475,7 @@ Year=@{date=year($NewDate)};
             "monthplusX": "@{var=MonthPlus42}",
             "nature_du_Credit": "@{var=Nature_du_credit}",
             "nature_du_Pret": "@{var=Nature_du_pret}",
-            "next_year": "@{var=jusqu_au}",
+            "next_year": "@{var=Jusqu_au}",
             "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
             "numbre_de_Periode": "@{var=Nombre_de_periodes}",
             "objet": "@{var=Objet}",
@@ -535,6 +493,7 @@ Year=@{date=year($NewDate)};
             "type_de_Report": "@{var=Type_de_report}",
             "updation": "@{var=EmptyVar}",
             "year": "@{var=Year}",
+            "year_Au": "@{var=Year}",
             "yearplusX": "@{var=YearPlus42}"
           },
           "outputs": {
@@ -564,7 +523,7 @@ Demarrage_du_pret=Oui;
 
 Mode_d_integration=Aucun interet;
 
-Date10after = @{date=after($NewDate, 10)};
+Date10after = @{date=after($CurrentDate, 10)};
 DayPlus10=@{date=day($Date10after)};
 MonthPlus10=@{date=month($Date10after)};
 YearPlus10=@{date=year($Date10after)};
@@ -606,7 +565,7 @@ Nature du pret: AUT",
     {
       "type": "section",
       "name": "Consultation_Date_Compatible_03",
-      "description": "Set enviorement date to system date +1 days",
+      "description": "Set enviorement date to system date +10 days",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -621,8 +580,7 @@ Nature du pret: AUT",
           "stepName": "Consultation date comptable 3",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "Updating env date to echeance date
-",
+          "parentDescription": "Update the system date by +10 days",
           "inputs": {
             "accountingDate": "@{var=DayPlus10}/@{var=MonthPlus10}/@{var=YearPlus10}"
           },
@@ -716,7 +674,7 @@ Date_echeance=;",
     {
       "type": "section",
       "name": "Traitement des échéances/dossier 2",
-      "description": "Processing of deadlines/files",
+      "description": "Processing of deadlines/files second time",
       "groupingSteps": [
         {
           "type": "subscenario",
