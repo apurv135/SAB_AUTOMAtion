@@ -162,47 +162,55 @@ The user clicks on the button :\t| Quitter |\t|  |",
       "type": "tswitch",
       "channel": "SAB",
       "profile": "officer",
-      "name": "Launch URL"
+      "name": "Login to Application"
     },
     {
       "type": "section",
-      "name": "Consultation_Date_Compatable",
-      "description": "Consultation_Date_Compatable",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "EmptyVar=;",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
         },
         {
-          "type": "subscenario",
-          "name": "CLI_Sub_Consultation_Date_Compatable",
-          "stepName": "Consultation_Date_Compatable",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario will update the date of the env to the system date. 
-It will pull the latest date from unix server  and update the same on SAB env.",
-          "inputs": {},
-          "outputs": {
-            "day": "Day",
-            "month": "Month",
-            "year": "Year",
-            "": "CurrentDate",
-            "formatted_date": "CurrentDate"
-          }
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Entree_A_Relation_Complete",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Civilite_Forme = MR;
+          "type": "section",
+          "name": "Entree_A_Relation_Complete",
+          "description": "Client Creation",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Civilite_Forme = MR;
 Nature_des_relation = TIERS CLIENT;
 Agence = 0001;
 Responsable_commercial = PAT;
@@ -232,87 +240,89 @@ Pays_de_residence = FR;
 Profession = 0015;
 Responsable_commercial = PAT;
 EmptyVar=;
-Identifiant=0010935;",
-          "campaign": "",
-          "name": "Define the input variable",
-          "file": ""
+",
+              "campaign": "",
+              "name": "Define the input variable",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Entree_A_Relation_Complete",
+              "stepName": "Entree_A_Relation_Complete",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario aims to create a client",
+              "inputs": {
+                "agence": "@{var=Agence}",
+                "centre_interet": "@{var=EmptyVar}",
+                "civilte": "@{var=Civilite_Forme}",
+                "codePostal": "@{var=Code_postal}",
+                "codepostal": "@{var=Code_postal}",
+                "commune_de_naissance": "@{var=Commune_de_naissance}",
+                "date_dentree_en_relation": "@{var=Date_d_entree_en_relation}",
+                "localite": "@{var=Localite}",
+                "motifdentreeenRelation": "@{var=Motif_d_entree_en_relation}",
+                "naturedesRelation": "@{var=Nature_des_relation}",
+                "nomDeFamille": "@{var=Nom_de_famille}",
+                "nsecurite_Social": "@{var=EmptyVar}",
+                "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
+                "paydeNaissance": "@{var=Pays_de_naissance}",
+                "paydeNationalite": "@{var=Pays_de_nationalite}",
+                "paysResidence": "@{var=Pays_de_residence}",
+                "prenom": "@{var=Prenom}",
+                "profession": "@{var=Profession}",
+                "qualiteTiers": "@{var=Qualite_du_tiers}",
+                "responsableCommercial": "@{var=Responsable_commercial}",
+                "typeIdentifiant": "@{var=EmptyVar}"
+              },
+              "outputs": {
+                "identifiant": "Identifiant"
+              }
+            }
+          ]
         },
         {
-          "type": "subscenario",
-          "name": "CLI_Sub_Entree_A_Relation_Complete",
-          "stepName": "Entree_A_Relation_Complete",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario aims to create a client",
-          "inputs": {
-            "agence": "@{var=Agence}",
-            "centre_interet": "@{var=EmptyVar}",
-            "civilte": "@{var=Civilite_Forme}",
-            "codePostal": "@{var=Code_postal}",
-            "codepostal": "@{var=Code_postal}",
-            "commune_de_naissance": "@{var=Commune_de_naissance}",
-            "date_dentree_en_relation": "@{var=Date_d_entree_en_relation}",
-            "localite": "@{var=Localite}",
-            "motifdentreeenRelation": "@{var=Motif_d_entree_en_relation}",
-            "naturedesRelation": "@{var=Nature_des_relation}",
-            "nomDeFamille": "@{var=Nom_de_famille}",
-            "nsecurite_Social": "@{var=EmptyVar}",
-            "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
-            "paydeNaissance": "@{var=Pays_de_naissance}",
-            "paydeNationalite": "@{var=Pays_de_nationalite}",
-            "paysResidence": "@{var=Pays_de_residence}",
-            "prenom": "@{var=Prenom}",
-            "profession": "@{var=Profession}",
-            "qualiteTiers": "@{var=Qualite_du_tiers}",
-            "responsableCommercial": "@{var=Responsable_commercial}",
-            "typeIdentifiant": "@{var=EmptyVar}"
-          },
-          "outputs": {
-            "identifiant": "Identifiant"
-          }
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Creation_Clients_Comptes",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Code_compte = CAV;
+          "type": "section",
+          "name": "Creation_Clients_Comptes",
+          "description": "Account Creation",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Code_compte = CAV;
 Devise=EUR;
 Compte_principal=Oui;
 Check_compte_plan=001;
 Check_num_titulaires=@{var=Identifiant};
 Check_rubrique=251190;",
-          "campaign": "",
-          "name": "Define the input variable",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CLI_Sub_Creation_Clients_Comptes",
-          "stepName": "Creation_Clients_Comptes",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario aims to create the account ",
-          "inputs": {
-            "check_compte_plan": "@{var=Check_compte_plan}",
-            "check_num_titulaires": "@{var=Check_num_titulaires}",
-            "check_rubrique": "@{var=Check_rubrique}",
-            "client": "@{var=Identifiant}",
-            "code_Compte": "@{var=Code_compte}",
-            "compte_principal": "@{var=Compte_principal}"
-          },
-          "outputs": {}
+              "campaign": "",
+              "name": "Define the input variable",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Creation_Clients_Comptes",
+              "stepName": "Creation_Clients_Comptes",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario aims to create the account ",
+              "inputs": {
+                "check_compte_plan": "@{var=Check_compte_plan}",
+                "check_num_titulaires": "@{var=Check_num_titulaires}",
+                "check_rubrique": "@{var=Check_rubrique}",
+                "client": "@{var=Identifiant}",
+                "code_Compte": "@{var=Code_compte}",
+                "compte_principal": "@{var=Compte_principal}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
     {
       "type": "section",
       "name": "Parametrage_De_La_Multiple_Validat",
-      "description": "",
+      "description": "Configuration of Multiple Validation ",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -384,7 +394,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     {
       "type": "section",
       "name": "Saisie_De_Dossier_De_Credit",
-      "description": "",
+      "description": "Section for Create Credit File Entry",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -523,7 +533,7 @@ YearPlus40=@{date=year($Date40after)};
     {
       "type": "section",
       "name": "Saisie des mises à disposition",
-      "description": "",
+      "description": "Section for Disposition(Provision) Entry",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -583,7 +593,7 @@ Nature du pret: AUT",
     {
       "type": "section",
       "name": "Consultation_Date_Compatible_03",
-      "description": "",
+      "description": "Set enviorement date to system date +1 days",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -615,7 +625,7 @@ YearPlus2=@{date=year($Date2after)};
     {
       "type": "section",
       "name": "Traitement des échéances/dossier 1",
-      "description": "",
+      "description": "Processing of deadlines/files",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -634,7 +644,7 @@ YearPlus2=@{date=year($Date2after)};
     {
       "type": "section",
       "name": "Historique événements d'un prêt 1",
-      "description": "",
+      "description": "Loan Event History",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -678,7 +688,7 @@ Date_echeance=;",
     {
       "type": "section",
       "name": "Consultation_Date_Compatible_04",
-      "description": "",
+      "description": "Updating env date to echeance date",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -698,7 +708,7 @@ Date_echeance=;",
     {
       "type": "section",
       "name": "Traitement des échéances/dossier 2",
-      "description": "",
+      "description": "Processing of deadlines/files",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -717,7 +727,7 @@ Date_echeance=;",
     {
       "type": "section",
       "name": "Saisie d'un impayé",
-      "description": "",
+      "description": "Section for Seizure of an unpaid bill",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -756,7 +766,7 @@ Code_contrepartie=CTP;
     {
       "type": "section",
       "name": " Mise en contentieux d'un client",
-      "description": "",
+      "description": "This section manages the initiation of legal proceedings (\"mise en contentieux\") for a doubtful debt related to a client",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -789,7 +799,7 @@ Flag=Y;
             "num_Cli": "@{var=Identifiant}",
             "redacteur": "@{var=Redacteur}",
             "statut_Impaye": "@{var=Statut_impaye}",
-			"valid": "@{var=Valid}",
+            "valid": "@{var=Valid}",
             "year": "@{var=Year}"
           },
           "outputs": {}
@@ -799,7 +809,7 @@ Flag=Y;
     {
       "type": "section",
       "name": "Gestion_des_dossiers 1",
-      "description": "",
+      "description": "Section for file management",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -838,12 +848,12 @@ Motifdemiseenlitigieux=N;",
     {
       "type": "section",
       "name": "Enregist_Repechage_Client_Content",
-      "description": "",
+      "description": "This section record the reinstatement (repêchage) of a customer whose account was previously classified as “contentieux” (in dispute or in litigation).
+",
       "groupingSteps": [
         {
           "type": "tsetup",
           "scenario": "Code_motif_2= LIQUID;
-Date_du_jour = @{var=CurrentDate};
 Flag=Y;",
           "campaign": "",
           "name": "Define the input variable",
@@ -859,7 +869,7 @@ Flag=Y;",
           "inputs": {
             "code_Motif": "@{var=Code_motif_2}",
             "day": "@{var=Day}",
-		    "flag": "@{var=Flag}",
+            "flag": "@{var=Flag}",
             "month": "@{var=Month}",
             "numCli": "@{var=Identifiant}",
             "year": "@{var=Year}"
@@ -871,12 +881,11 @@ Flag=Y;",
     {
       "type": "section",
       "name": "Gestion_des_dossier_2",
-      "description": "",
+      "description": "Section for file management",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Date_d_entree_en_contentieux =@{var=Date_echeance};
-Code_motif=SUREND;
+          "scenario": "Code_motif=SUREND;
 Code_motif1=LIQUID;
 Motifdemiseencontentieux=N;
 Motifderepechage=Y;
