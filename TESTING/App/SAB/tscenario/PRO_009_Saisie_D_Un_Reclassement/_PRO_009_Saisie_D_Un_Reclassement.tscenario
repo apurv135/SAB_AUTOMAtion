@@ -3,45 +3,208 @@
   "timeBased": false,
   "dataDriven": false,
   "description": "This scenario follows the following steps:
-
 1. Accounting Date Setup
     Navigates to “Consultation date comptable” and stores the current accounting date for further processing.
-
 2. Client Creation
-    Creates a new client via “Entrée en relation complète” by entering personal, contact, and identity information, then stores the client ID.
-
+   Creates a new client via “Entrée en relation complète” by entering personal, contact, and identity information, then stores the client ID.
 3. Account Setup
     Creates a client account using “Création Clients - Comptes” and submits required data (currency, account type), then validates the account.
-
 4. Workflow Configuration
     Disables multiple validation by setting \"Validation multiple\" to \"Non\" for operation code PRO in the workflow parameters.
-
 5. Credit File Creation
     Opens “Saisie de dossier de crédit”, fills in loan details (amount, object, guarantees, interest rate), creates the loan, and sets up repayment terms and schedules.
-
 6. Loan Disbursement
     Goes to “Saisie des mises à disposition”, enters disbursement data (amount, date, mode), then validates and integrates the transaction.
-
 7. Installment Processing & Adjustment
     Processes installments via “Traitement des échéances/dossier”, checks next due date in “Synthèse du prêt”, and adjusts the accounting date accordingly.
-
 8. Manual Default Entry
     Registers a payment default through “Saisie d’un impayé”, including reason codes, incident info, and related installment.
-
 9. Client Litigation Handling
     Initiates litigation via “Mise en contentieux d’un client”, assigns responsibility, enters reason (e.g., SUREND), and validates.
-
 10. Client Recovery (Repêchage)
       Reinstates the client using “Enreg. repêchage client litigieux”, retrieves provisions, enters recovery reason (e.g., LIQUID), and validates.
-
 11. Debt Reclassification
       Performs reclassification through “Enregistrement des reclassements” by submitting and validating the client data.
-
 12. Reclassification Accounting
       Finalizes the reclassification by validating accounting entries in “Comptabilisation des reclassements”.
-
 13. Post-Process Verification
-      Opens “Gestion des dossiers” to confirm that litigation entry date and reason match expected values",
+      Opens “Gestion des dossiers” to confirm that litigation entry date and reason match expected values
+
+PRO-09-Saisie d'un reclassement\t\t
+-The user chooses the browser (CHROME)\t\t
+-The user opens theURL : (http://dlnxsabu21xat624.marc.fr.ssg:9087/CCLCom/Welcome.jsp?samewindow=yes)\t\t
+-The user logs in with the login (QA008) et and password (QA02008)\t\t
+-The user opens the menu and submenu (Consultation date comptable)\t\t
+-The user enters the data :\t| Date Comptable |\t| $DATEDUJOUR |
+-The user stores the data in variables:\t| Date Comptable |\t| #dateComptable |
+-The user clicks on the button :\t| Valider |
+-The user opens the menu and submenu (Menu Saisie Tiers -> Menu Gestion Tiers -> Entrée en relation complète)\t\t
+-The user enters the data :\t
+ | Civilté / Forme      | Nature des relation       |\t
+ | MR     | TIERS CLIENT
+-The user enters the data :
+ | Agence      | Responsable commercial | Date d'entrée en relation         | Motif d'entrée en relation |\t
+ | 0001   | PAT  | 10/03/2021  | SPONTANEE  |
+-The user enters the data :\t| Date d'entrée en relation         |\t| 10/03/2021  |
+-The user stores the data in variables:\t|Responsable commercial|\t|#Respcom |
+-The user clicks on the ENTER button\t\t
+-The user enters the data :\t| Agence      |\t| 0001 |
+-The user enters the data :\t
+ | Nom de famille | Prénom | Nom patronymique  | Date de naissance |\t
+ | SAMBOU12          | HAROUN | SAMBOU12HAROUN  | 10/03/1998  |
+-The user stores the data in variables:\t
+ | Nom de famille | Prénom | Nom patronymique  |Date de naissance |\t
+ | #Nom        | #prenom| #NomDUsage  | #DateNais  |
+-The user clicks on the button :\t| Recherche doublons |\t| Recherche doublons |
+-The user clicks on the button :\t| Créer le tiers|
+-The user enters the data :\t
+ | Pays de naissance  | Commune de naissance  | Pays de nationalité | Département de naissance :| Département de naissance : |\t
+ | FR |  L'ABERGEMENT-CLEMENCIAT | FR | 01 | 001 |
+-The user stores the data in variables:\t
+ | Pays de naissance  | Commune de naissance  | Pays de nationalité | Département de naissance :| Département de naissance : |
+ | #PayNais |  #LieuNaiss | #PaysNais | #DepNaiss | #DepNais |
+-The user enters the data :\t
+ | Immeuble,bâtiment,résidence      | Mention spéciale, lieu-dit :  | Numéro et nom de la voie         | Code postal     | Localité | Date effet |\t
+ |  IMM LE BOULEVARD   |  AZERTY | LE GRAND BOULEVARD DE LA CORNICH | 01001 | L'ABERGEMENT-CLEMENCIAT | 10/04/2022 |
+-The user stores the data in variables:\t
+ | identifiant              |  Numéro et nom de la voie    | Code postal  | Localité | Pays de nationnalité | Capacité juridique |\t
+ | #NumCli  | #numvoie | #codepostal  | #localité | #paysNat | #capaciteJur |
+-The user clicks on the ENTER button\t\t
+-The user clicks on the button :\t| Etape suivante |
+-The user clicks on the button :\t| Créer le tiers|
+-The user enters the data :\t|Qualité du tiers | Pays de résidence |\t|  PAR             |  FR          |
+-The user clicks on the ENTER button\t\t
+-The user clicks on the button :\t| Etape suivante |
+-The user clicks on the button :\t| Etape suivante |
+-The user clicks on the button :\t| Etape suivante |
+-The user clicks on the button :\t| Etape suivante |
+-The user clicks on the button :\t| Données simples 1 |
+-The user clicks on the button :\t| Valider|\t| Valider |
+-The user clicks on the button :\t| Etape suivante |
+-The user enters the data :\t|Profession |\t| 0015 |
+-The user stores the data in variables:\t| identifiant              |\t| #NumCli |
+-The user enters the data :\t|Responsable commercial |\t| PAT |
+-The user clicks on the button :\t| Etape suivante |
+-The user clicks on the button :\t| Etape suivante |
+-The user clicks on the button :\t| Terminer |
+-The user opens the menu and submenu (MENU AGENCE -> MENU CLIENT -> MENU GESTION DES CLIENTS -> Création Clients - Comptes)\t\t
+-The user enters the data :\t| Code compte  | Client |\t| CAV |  #NumCli |
+-The user clicks on the button :\t| Soumettre |
+-The user enters the data :\t| Devise  |Compte principal |\t| EUR |  Oui |
+-The user clicks on the button :\t| Pièces |\t| Pièces |
+-The user clicks on the button :\t| Pièces |\t| Pièces |
+-The user clicks on the button :\t| Valider le compte avant la saisie des pièces |\t| Valider le compte avant la saisie des pièces |
+-The user clicks on the button :\t| Abandonner |
+-The user opens the menu and submenu (MENU WORKFLOW -> MENU PARAMETRAGE WORKFLOW -> Paramétrage de la multiple validat°)\t\t
+-The user enters the data :\t| Code processus | Code action | Code opération |\t| RC1 | VALRC1 | PRO |
+-The user clicks on the button :\t| Soumettre |
+-The user enters the data :\t| Validation multiple | Nombre de validations | Activation WKF sur simple validation | Notification du saisisseur |\t| Non | 0 | Non | Non |
+-The user clicks on the button :\t| Valider |
+-The user clicks on the button :\t| Quitter |
+-The user opens the menu and submenu (MENU CREDIT -> MENU GESTION DES CREDITS -> Saisie de dossier de crédit)\t\t
+-The user enters the data :\t| Nature du crédit  |\t| AMO |
+-The user clicks on the button :\t| Soumettre |
+-The user enters the data :\t
+ | Montant | Devise | Validité du | au | Objet | Emprunteur 1 | Code portefeuille | Crédit acheté  | Références du client | Code autorisation | Garant | Garanties | Taux | jusqu'au |
+ | 15000 | EUR | $DATEDUJOUR |  31/12/2025 | DIVERS | #NumCli | COIAS1 | Oui | Dossier CREAMO | AMO | #NumCli | GARBAN | 2 | 31/12/2025 |
+-The user clicks on the button :\t| Enregistrer |
+-The user clicks on the button :\t| Valider |
+-The user clicks on the button :\t| Prets |
+-The user enters the data :\t| Nature du prêt |\t| AUT |
+-The user clicks on the button :\t| Soumettre |
+-The user enters the data :\t
+ | Montant  | Devise | Cours  | Objet du Prêt | Remboursement Anticipé  | Gestion des Impayés  | Code autorisation  | Avis d'échéance  | Code multi-calendrier  | Jours supplémentaires  |\t
+ | 15.000,00 | EUR |  | AUTO |RA | IMPCRE | AMO | Oui | CAL001 |  |
+-The user clicks on the button :\t| Objet |
+-The user enters the data :\t| Prix d'achat |\t| 15000 |
+-The user clicks on the button :\t| Valider |
+-The user clicks on the button :\t| Abandonner |
+-The user clicks on the button :\t| Valider |
+-The user enters the data :\t
+ | Mode de remboursement  | Nombre de périodes  | Périodicité  | Date de 1ère échéance | Jour de l'échéance  | ou code date |Type de report |Intérêts séparés du capital | Jours réels|Différé d'amortissement | Différé total | Nombre de périodes du différé |Taux | Base de calcul |\t
+ | Constant | 36 | Mensuelle | $DATEDUJOUR+36 |$DATEDUJOUR+36 |  |  N |  Non |  Oui | Non |Non | |3 |2 |
+-The user clicks on the button :\t| Payeurs |
+-The user enters the data :\t| Payeur  | Mode de règlement  | Pourcentage d'échéance  | Pourcentage d'amortissement  | Pourcentage d'intérêts  |\t| #NumCli | CHQ | 100 |  | |
+-The user clicks on the button :\t| Valider |
+-The user clicks on the button :\t| Abandonner |
+-The user clicks on the button :\t| Apporteurs |
+-The user enters the data :\t| Apporteur principal | Apporteur | Correspondant | Canal |\t| 1 | 2 | 1 | B2B |
+-The user clicks on the button :\t| Ecran suivant |
+-The user clicks on the button :\t| Valider |
+-The user clicks on the button :\t| Valider |
+-The user clicks on the button :\t| Abandonner |
+-The user clicks on the button :\t| Echeancier |
+-The user clicks on the button :\t| Abandonner |
+-The user clicks on the button :\t| Valider |
+-The user stores the data in variables:\t| Numéro de l'opération |\t| #numéroDossier |
+-The user clicks on the button :\t| Abandonner |
+-The user opens the menu and submenu (MENU CREDIT -> MENU GESTION DES CREDITS -> Saisie des mises à disposition)\t\t
+-The user enters the data :\t| Numéro de dossier |\t| #numéroDossier |
+-The user clicks on the button :\t| Soumettre |
+-The user enters the data :\t
+ | Date de l'utilisation | Montant MAD | Bénéficiaire | Mode de réglement | Devise de réglement | Cours |Références du règlement| Avis | Démarrage du prêt |
+ | $DATEDUJOUR+4 | 15.000,00 | #NumCli | CHQ | EUR |  | Reglement MAD | Oui | Oui |
+-The user clicks on the button :\t| Valider |
+-The user clicks on the button :\t| Valider la saisie |
+-The user enters the data :\t| Mode d'intégration |\t| Aucun intérêt |
+-The user clicks on the button :\t| Valider |
+-The user clicks on the button :\t| Quitter |
+-The user opens the menu and submenu (Consultation date comptable)\t\t
+-The user enters the data :\t| Date Comptable |\t| $DATEDUJOUR+4 |
+-The user clicks on the button :\t| Valider |
+-The user opens the menu and submenu (MENU CREDIT -> MENU GESTION DES CREDITS -> Traitement des échéances/dossier)\t\t
+-The user enters the data :\t| Numéro dossier |\t| #numéroDossier |
+-The user clicks on the button :\t| Valider |
+-The user opens the menu and submenu (MENU CREDIT -> MENU GESTION DES CREDITS -> Historique événements d'un prêt)\t\t
+-The user enters the data :\t| Numéro de dossier  |\t| #numéroDossier |
+-The user clicks on the button :\t| Soumettre |
+-The user clicks on the button :\t| Synthèse du prêt |
+-The user stores the data in variables:\t| Date de la prochaine écheance |\t| #dateEcheance |
+-The user clicks on the button :\t| Quitter |
+-The user clicks on the button :\t| Quitter |
+-The user opens the menu and submenu (Consultation date comptable)\t\t
+-The user enters the data :\t| Date Comptable |\t| #dateEcheance |
+-The user clicks on the button :\t| Valider |
+-The user opens the menu and submenu (MENU CREDIT -> MENU GESTION DES CREDITS -> Traitement des échéances/dossier)\t\t
+-The user enters the data :\t| Numéro dossier |\t| #numéroDossier |
+-The user clicks on the button :\t| Valider |
+-The user opens the menu and submenu (MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES-> Saisie d'un impayé)\t\t
+-The user enters the data :\t| Numéro de dossier |\t| #numéroDossier |
+-The user clicks on the button :\t| Soumettre |
+-The user enters the data :\t
+ | Annotation  |  Nature de l'impayé | Nature de l'échéance | Numéro d'échéance | Code incident | Code contrepartie |\t
+ | IMP | IMP | IMP | 001 | 20 | CTP |
+-The user clicks on the button :\t| Valider |
+-@REFEXTERNE l'utilisateur clique sur fermer\t\t
+-The user clicks on the button :\t| Quitter |\t| Quitter|
+-The user opens the menu and submenu (MENU CREANCES DOUTEUSES -> MENU CONTENTIEUX -> MENU GESTION CREANCES DOUTEUSES -> Enregistrement mise en litigieux)\t\t-The user enters the data :\t| Num client |\t| #NumCli|
+-The user clicks on the button :\t| Soumettre |
+-The user enters the data :\t| Nouveau responsable | Rédacteur | Statut impayé |\t| MJB | BO3 | DECHEA |
+-The user clicks on the button :\t| Motif |
+-@PROVISION l'utilisateur saisie les motifs de la mise en contentieux :\t| Code motif | Date du jour |\t| SUREND | $DATEDUJOUR |
+-The user clicks on the button :\t| Soumettre |
+-The user clicks on the button :\t| Abandonner |
+-The user clicks on the button :\t| Valider |
+-The user opens the menu and submenu (MENU CREANCES DOUTEUSES -> MENU CONTENTIEUX -> MENU GESTION CREANCES DOUTEUSES -> Enreg. repêchage client litigieux)\t\t-The user enters the data :\t| Num client |\t| #NumCli|
+-The user clicks on the button :\t| Soumettre |
+-The user clicks on the button :\t| Reprendre les provisions |
+-The user clicks on the button :\t| Motif |
+-@PROVISION l'utilisateur saisie les motifs de la mise en contentieux :\t\t| LIQUID | $DATEDUJOUR |
+-The user clicks on the button :\t| Soumettre |
+-The user clicks on the button :\t| Abandonner |
+-The user clicks on the button :\t| Valider |
+-The user opens the menu and submenu (MENU CREANCES DOUTEUSES -> MENU CONTENTIEUX -> MENU GESTION CREANCES DOUTEUSES -> Enregistrement des reclassements)\t\t-The user enters the data :\t| Num client |\t| #NumCli|
+-The user clicks on the button :\t| Soumettre |
+-The user clicks on the button :\t| Valider |
+-The user clicks on the button :\t| Quitter |
+-The user opens the menu and submenu (MENU CREANCES DOUTEUSES -> MENU CONTENTIEUX -> MENU COMPTABILIS.CREANCES DOUTEUSES -> Comptabilisation des reclassements)\t\t-The user clicks on the button :\t| Valider |
+-The user clicks on the button :\t| Fermer |
+-The user clicks on the button :\t| Quitter |
+-The user opens the menu and submenu (MENU CREANCES DOUTEUSES -> MENU CONTENTIEUX -> MENU GESTION CREANCES DOUTEUSES -> GESTION DES DOSSIERS )\t\t
+-The user enters the data :\t| Num client |\t| #NumCli|
+-The user clicks on the button :\t| Soumettre |
+-The user checks the data :\t| Date d'entrée en contentieux | Motif de mise en contentieux |\t| #dateEcheance | LIQUID |
+-The user clicks on the button :\t| Quitter |",
   "versionNumber": 2,
   "steps": [
     {
@@ -625,7 +788,7 @@ Date_echeance=;",
           "stepName": "Historique événements d'un prêt 1",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "Retrieving loan event history and verifying data when Nature_du_credit is AMO;",
+          "parentDescription": "Retrieving loan event history and verifying data when Nature_du_credit is AMO",
           "inputs": {
             "capital_Initial": "@{var=Capital_initial}",
             "emprunteur": "@{var=Identifiant}",
@@ -645,8 +808,8 @@ Date_echeance=;",
     },
     {
       "type": "section",
-      "name": "Consultation date comptable+36",
-      "description": "Set enviorement date to system date +36 days",
+      "name": "Consultation date to date echeance",
+      "description": "Set enviorement date to date echeance",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -782,15 +945,17 @@ Enregistrer=N;",
           "type": "tsetup",
           "scenario": "CodeMotifNew= LIQUID;",
           "campaign": "",
-          "name": "",
+          "name": "Define the input values",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "PRO_Sub_Enreg_Repechage_Client_Litigieux",
-          "stepName": "New",
+          "stepName": "Disputed_Client_Record",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario used for Disputed_Client_Record .
+As input please provide new modif code and identifiant/client number .",
           "inputs": {
             "code_Motif_New": "@{var=CodeMotifNew}",
             "day": "@{var=Day}",
@@ -814,6 +979,7 @@ Enregistrer=N;",
           "stepName": "PRO_Sub_Enregistrement_Des_Reclassements",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This sub scenrio used for Recording of reclassifications",
           "inputs": {
             "num_Client": "@{var=Identifiant}"
           },
@@ -833,6 +999,7 @@ Enregistrer=N;",
           "stepName": "PRO_Sub_Comptabilisation_Des_Reclassements",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This sub scenrio used for accounting for reclassifications. Batch is running for accounting .",
           "inputs": {},
           "outputs": {}
         }
@@ -845,12 +1012,11 @@ Enregistrer=N;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Code_motif=LIQUID;
-Motifdemiseencontentieux=N;
-Motifderepechage=N;
+          "scenario": "Motifdemiseencontentieux=N;
+Motifderepechage=Y;
 Historiquedesevenements=N;
 Modedeprovisionnement=N;
-Motifdemiseenlitigieux=Y;",
+Motifdemiseenlitigieux=N;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -863,7 +1029,10 @@ Motifdemiseenlitigieux=Y;",
           "technicalGroup": "SAB",
           "parentDescription": "Subscenario aims to process File Management process where Motif de mise en litigieux is SUREND",
           "inputs": {
-            "code_Motif": "@{var=Code_motif}",
+            "code_Motif": "@{var=Code_Modif}",
+            "code_Motif1": "@{var=CodeMotifNew}",
+            "date_Echeance": "@{var=Date_echeance}",
+            "date_echeance_Retrieved": "@{var=CurrentDate}",
             "day": "@{var=Day}",
             "historiquedesevenements": "@{var=Historiquedesevenements}",
             "identifiant_Retrieved": "@{var=Identifiant}",
