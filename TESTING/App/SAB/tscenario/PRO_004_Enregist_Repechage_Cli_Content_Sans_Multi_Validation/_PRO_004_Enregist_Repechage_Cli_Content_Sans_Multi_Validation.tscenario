@@ -175,7 +175,7 @@ The user clicks on the button :\t| Quitter |\t|  |",
         {
           "type": "section",
           "name": "Consultation_Date_Compatable",
-          "description": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable - Update to Current Date",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -443,15 +443,17 @@ Taux = 2;
 Taux_pret = 3;
 Type_de_report = N;
 Validite_du = $DATEDUJOUR;
-au = 31/12/2025;
-jusqu_au = 31/12/2025;
 Taux3=3;
 Apporteurs=Y;
 Assurances=N;
 Echeancier=N;
 Numero_de_dossier=;
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date40after = @{date=after($NewDate, 40)};
+CurrentDate=@{date=_today};
+EndOfYear=@{date=eoy($CurrentDate)};
+EndOfYearFormatted=@{date=convertfromto($EndOfYear,input,output)};
+Au = @{var=EndOfYearFormatted} ;
+Jusqu_au = @{var=EndOfYearFormatted};
+Date40after = @{date=after($CurrentDate, 40)};
 DayPlus40=@{date=day($Date40after)};
 MonthPlus40=@{date=month($Date40after)};
 YearPlus40=@{date=year($Date40after)};
@@ -551,7 +553,7 @@ Demarrage_du_pret=Oui;
 
 Mode_d_integration=Aucun intérêt;
 
-Date1after = @{date=after($NewDate, 1)};
+Date1after = @{date=after($CurrentDate, 1)};
 DayPlus1=@{date=day($Date1after)};
 MonthPlus1=@{date=month($Date1after)};
 YearPlus1=@{date=year($Date1after)};
@@ -593,12 +595,11 @@ Nature du pret: AUT",
     {
       "type": "section",
       "name": "Consultation_Date_Compatible_03",
-      "description": "Set enviorement date to system date +1 days",
+      "description": "Set enviorement date to system date +2 days",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date2after = @{date=after($NewDate, 2)};
+          "scenario": "Date2after = @{date=after($CurrentDate, 2)};
 DayPlus2=@{date=day($Date2after)};
 MonthPlus2=@{date=month($Date2after)};
 YearPlus2=@{date=year($Date2after)};
