@@ -176,7 +176,7 @@ The user disconnects from the application\t\t
         {
           "type": "section",
           "name": "Consultation_Date_Compatable",
-          "description": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable - need to update the current date",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -375,7 +375,6 @@ Taux = 2;
 Taux_pret = 3;
 Type_de_report = N;
 Validite_du = $DATEDUJOUR;
-au = 31/12/2025;
 Day_au=31;
 Month_au=12;
 Year_au=2025;
@@ -393,27 +392,27 @@ Mode_de_reglement = CHQ;
 Payeur_Beneficiaire = @{var=Identifiant};
 Provisionnee = Oui;
 Taux2=5;
-
-
-jusqu_au = 31/12/2025;
 Taux3=3;
 Apporteurs=Y;
 Assurances=N;
 Echeancier=N;
 Numero_de_dossier=;
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+NewDate=@{date=convertfromto($CurrentDate,input,output)};
+EndOfYear=@{date=eoy($NewDate)};
+Au = @{var=EndOfYear} ;
+Jusqu_au = @{var=EndOfYear};
 Date40after = @{date=after($NewDate, 40)};
 DayPlus40=@{date=day($Date40after)};
 MonthPlus40=@{date=month($Date40after)};
 YearPlus40=@{date=year($Date40after)};
 
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+NewDate=@{date=convertfromto($CurrentDate,input,output)};
 Date35after = @{date=after($NewDate, 35)};
 DayPlus35=@{date=day($Date35after)};
 MonthPlus35=@{date=month($Date35after)};
 YearPlus35=@{date=year($Date35after)};
 
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+NewDate=@{date=convertfromto($CurrentDate,input,output)};
 Date365after = @{date=after($NewDate, 365)};
 DayPlus365=@{date=day($Date365after)};
 MonthPlus365=@{date=month($Date365after)};
@@ -480,7 +479,7 @@ YearPlus365=@{date=year($Date365after)};
             "monthplusX": "@{var=MonthPlus40}",
             "nature_du_Credit": "@{var=Nature_du_credit}",
             "nature_du_Pret": "@{var=Nature_du_pret}",
-            "next_year": "@{var=jusqu_au}",
+            "next_year": "@{var=Jusqu_au}",
             "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
             "numCpt": "@{var=Numcpt}",
             "numbre_de_Periode": "@{var=Nombre_de_periodes}",
