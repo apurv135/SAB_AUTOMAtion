@@ -344,31 +344,48 @@ CodeProfession=;
           "type": "tsetup",
           "scenario": "Famille=produit journée bancaire;
 Produit=Package;
-Caracteristique_1=Oui;
-Caracteristique_2=Oui;
+Caracteristique_1=VISAC  -  I;
+Caracteristique_2=BANQUE A DISTANCE;
 caracteristique_3=Oui;
-caracteristique_Retrieved\": ;
+Caracteristique_Retrieved=;
 Check_produit1=PACKAGE;
 Check_produit2=Chéquier;
 Check_produit3=carte VISA;
 Check_produit4=compte a vue;
-Check_produit5=Banque a distancee;
+Check_produit5=Banque a distance;
+Check_produit6=compte de l'épargne;
 Code_pointage=Pièce reçue (complète);
 Nombre_de_chequiers=1;
 Periodicite_BAD=Annuel;
 Periodicite_carte=Annuel;
-Periodicite_package=Mensuel;
-Tarif_final_BAD=0,01;
+Periodicite_package=Annuel;
+Tarif_final_BAD=1,33;
 Tarif_final_carte=2,00;
 Tarif_final_package=10,20;
-Tarif_initial_BAD=0,08;
-Tarif_initial_carte=24,00;
+Tarif_initial_BAD=16,00;
+Tarif_initial_carte=52,12;
 Tarif_initial_package=10,20;
 Type_d_envoi=GUI;
 Type_d_utilisation=Achat/Retrai;
 Type_de_formule=25CHQ-25 standard sans talon;
 Type_porteur_carte=Particulier;
-Reglement=N;",
+Reglement=N;
+Check_BAD=checked;
+Versement_initial_Montant=500,00;
+Versement_periodique_Montant=500,00;
+Versement_initial_Devise=EUR;
+Versement_initial_Compte=0000001ATT1EUR;
+Versement_periodique_Type_de_Reglement=REGLEMENT COMPTE A COMPTE;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date30after = @{date=after($NewDate, 30)};
+Dayplus30 = @{date=day($Date30after)};
+MonthPlus30=@{date=month($Date30after)};
+YearPlus30=@{date=year($Date30after)};
+Periodicite=Mensuel;
+Checked=checked;
+Devise=EUR;
+NumCpt_Retrieved=;
+NumCpt_ERE_Retrieved=;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -385,18 +402,26 @@ Reglement=N;",
             "caracteristique_1": "@{var=Caracteristique_1}",
             "caracteristique_2": "@{var=Caracteristique_2}",
             "caracteristique_3": "@{var=caracteristique_3}",
+            "check_BAD": "@{var=Check_BAD}",
             "check_produit1": "@{var=Check_produit1}",
             "check_produit2": "@{var=Check_produit2}",
             "check_produit3": "@{var=Check_produit3}",
             "check_produit4": "@{var=Check_produit4}",
             "check_produit5": "@{var=Check_produit5}",
+            "check_produit6": "@{var=Check_produit6}",
+            "checked": "@{var=Checked}",
+            "code_Pointage": "@{var=Code_pointage}",
+            "dayplus30": "@{var=Dayplus30}",
+            "devise": "@{var=Devise}",
             "famille": "@{var=Famille}",
+            "monthplus30": "@{var=MonthPlus30}",
+            "nombre_de_Chequiers": "@{var=Nombre_de_chequiers}",
             "numCli": "@{var=Identifiant}",
+            "periodicite": "@{var=Periodicite}",
             "periodicite_BAD": "@{var=Periodicite_BAD}",
             "periodicite_Carte": "@{var=Periodicite_carte}",
             "periodicite_Package": "@{var=Periodicite_package}",
             "produit": "@{var=Produit}",
-            "reglement": "@{var=Reglement}",
             "tarif_final_BAD": "@{var=Tarif_final_BAD}",
             "tarif_final_Carte": "@{var=Tarif_final_carte}",
             "tarif_final_Package": "@{var=Tarif_final_package}",
@@ -406,10 +431,18 @@ Reglement=N;",
             "type_d_Envoi": "@{var=Type_d_envoi}",
             "type_d_Utilisation": "@{var=Type_d_utilisation}",
             "type_de_Formule": "@{var=Type_de_formule}",
-            "type_porteur_Carte": "@{var=Type_porteur_carte}"
+            "type_porteur_Carte": "@{var=Type_porteur_carte}",
+            "versement_initial_Compte": "@{var=Versement_initial_Compte}",
+            "versement_initial_Montant": "@{var=Versement_initial_Montant}",
+            "versement_periodique_Compte": "@{var=Versement_initial_Compte}",
+            "versement_periodique_Montant": "@{var=Versement_periodique_Montant}",
+            "versement_periodique_Type_de_Reglement": "@{var=Versement_periodique_Type_de_Reglement}",
+            "yearplus30": "@{var=YearPlus30}"
           },
           "outputs": {
-            "reference_Retrieved": "Reference_retrieved"
+            "reference_Retrieved": "Reference_retrieved",
+            "numCpt_ERE": "NumCpt_ERE_Retrieved",
+            "numCpt": "NumCpt_Retrieved"
           }
         }
       ]
@@ -422,7 +455,7 @@ Reglement=N;",
         {
           "type": "tsetup",
           "scenario": "Action_code=Validation souscription;
-
+CreationSouscription=Validation souscription;
 ",
           "campaign": "",
           "name": "Define the input values",
@@ -437,8 +470,10 @@ Reglement=N;",
           "parentDescription": "This sub-sceanrio is used to process/validates the subscription created for Account.",
           "inputs": {
             "action_Code": "@{var=Action_code}",
+            "creationSouscription": "@{var=CreationSouscription}",
             "famille": "@{var=Famille}",
-            "produit": "@{var=Produit}"
+            "produit": "@{var=Produit}",
+            "reference": "@{var=Reference_retrieved}"
           },
           "outputs": {}
         }
@@ -467,8 +502,11 @@ Reglement=N;",
           "parentDescription": "This sub-sceanrio is used to  chck the Success Notification for the subscription.",
           "inputs": {
             "action_Code": "@{var=Action_code}",
+            "action_Code1": "@{var=Action_code}",
+            "creationSouscription": "@{var=Action_code}",
             "famille": "@{var=Famille}",
-            "produit": "@{var=Produit}"
+            "produit": "@{var=Produit}",
+            "reference": "@{var=Reference_retrieved}"
           },
           "outputs": {}
         }
@@ -482,7 +520,8 @@ Reglement=N;",
         {
           "type": "tsetup",
           "scenario": "Etat=Validée;
-Statut=Dossier Accepté;
+Statut=Accepté;
+Statut1=Dossier Accepté;
 Initiateur=@{var=_userid};",
           "campaign": "",
           "name": "Define the output values",
@@ -498,11 +537,13 @@ Initiateur=@{var=_userid};",
           "inputs": {
             "check_Etat": "@{var=Etat}",
             "check_Initiateur": "@{var=Initiateur}",
-            "check_Statut": "@{var=Statut}",
+            "check_Statut": "@{var=Statut1}",
             "day": "@{var=Day}",
             "month": "@{var=Month}",
             "numCli": "@{var=Identifiant}",
             "produit": "@{var=Produit}",
+            "reference": "@{var=Reference_retrieved}",
+            "statut": "@{var=Statut}",
             "year": "@{var=Year}"
           },
           "outputs": {}
@@ -511,20 +552,13 @@ Initiateur=@{var=_userid};",
     },
     {
       "type": "section",
-      "name": "Consultation Clients Comptes",
+      "name": "Consultation Clients Comptes of CAV Account",
       "description": "Client account enquiry ",
       "groupingSteps": [
         {
           "type": "tsetup",
           "scenario": "--Input Variables
-Comptes=Comptes;
-Plan=
-Rubrique=
-Agence=0001;
-Succession=Oui;
-Codecpt=
-Devise=EUR;
-Compte_Principal=Oui;",
+Comptes=GPC;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -537,20 +571,41 @@ Compte_Principal=Oui;",
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario is used to consult the account created in the package",
           "inputs": {
-            "check_agence": "@{var=Agence}",
-            "check_codecpt": "@{var=Codecpt}",
-            "check_cptprincp": "@{var=Compte_Principal}",
-            "check_devise": "@{var=Devise}",
-            "check_num_cli": "@{var=Num_Cli}",
-            "check_numcpt": "@{var=Numcpt}",
-            "check_plan": "@{var=Plan}",
-            "check_respcpt": "@{var=Respcpt}",
-            "check_rubrique": "@{var=Rubrique}",
-            "check_succession": "@{var=Succession}",
-            "compte": "@{var=Numcpt}",
+            "compte": "@{var=NumCpt_Retrieved}",
             "comptes": "@{var=Comptes}",
             "emptyVar": "@{var=EmptyVar}",
-            "plan": "@{var=Plan}"
+            "numCli": "@{var=Identifiant}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation Clients Comptes of ERE Account",
+      "description": "Client account enquiry ",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+Comptes=GPC;
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Clients_Comptes",
+          "stepName": "ERE account enquiry",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to consult the account created in the package",
+          "inputs": {
+            "compte": "@{var=NumCpt_ERE_Retrieved}",
+            "comptes": "@{var=Comptes}",
+            "emptyVar": "@{var=EmptyVar}",
+            "numCli": "@{var=Identifiant}"
           },
           "outputs": {}
         }
@@ -579,7 +634,7 @@ Etat_de_carte=ENREGISTREE;",
           "inputs": {
             "code_Carte": "@{var=Code_carte}",
             "etat_de_Carte": "@{var=Etat_de_carte}",
-            "numCpt": "@{var=Numcpt}"
+            "numCpt": "@{var=NumCpt_Retrieved}"
           },
           "outputs": {}
         }
@@ -606,7 +661,7 @@ Etat_de_carte=ENREGISTREE;",
           "parentDescription": "This subscenario is used to check the deatils of the cheque.",
           "inputs": {
             "check_Carnet": "@{var=Check_carnet}",
-            "numCpt": "@{var=Numcpt}"
+            "numCpt": "@{var=NumCpt_Retrieved}"
           },
           "outputs": {}
         }
