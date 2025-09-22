@@ -105,6 +105,31 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     },
     {
       "type": "section",
+      "name": "Retrieve Gestion_Norme_Adresses32_38",
+      "description": "This section is used to retrieve the norme.",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Norme_retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Str_Adr_Retrieve_Gestion_Norme_Adresses_32_38",
+          "stepName": "Retrieve Norme",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {
+            "norme_Retrieved": "Norme_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Creation of simple MR type of Client",
       "description": "Creation of simple MR type of Client",
       "groupingSteps": [
@@ -155,6 +180,7 @@ Identifiant_Dirigeant=0000149;
 
 
 --Telephone
+Telephone=0033 1234567890;
 Indicatif_pays=033;
 Coordonnee=1234331111;
 OptIn=OUI;
@@ -175,6 +201,9 @@ Capacite_juridique__retrieved=;
 Sigle_Usuel_retrieved=;
 Langue_de_communication_retrieved=;
 Statut=Client validé;
+
+Structured_Address=Y;
+Norme=@{var=Norme_retrieved};
 
 
 
@@ -218,6 +247,7 @@ Statut=Client validé;
             "naturedesRelation": "@{var=Nature_Des_Relation}",
             "nomDeFamille": "@{var=Nom_de_famille}",
             "nom_de_famille": "@{var=Nom_de_famille}",
+            "norme": "@{var=Norme}",
             "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
             "numeroetNomdelaVoie": "@{var=Numero_et_nom_de_la_voie}",
             "paydeNaissance": "@{var=Pay_de_naissance}",
@@ -227,6 +257,8 @@ Statut=Client validé;
             "profession": "@{var=Profession}",
             "qualiteTiers": "@{var=Qualite_de_tiers}",
             "responsableCommercial": "@{var=Responsable_Commercial}",
+            "structureAddress": "@{var=Structured_Address}",
+            "telephone": "@{var=Telephone}",
             "year": "@{var=Year}"
           },
           "outputs": {
