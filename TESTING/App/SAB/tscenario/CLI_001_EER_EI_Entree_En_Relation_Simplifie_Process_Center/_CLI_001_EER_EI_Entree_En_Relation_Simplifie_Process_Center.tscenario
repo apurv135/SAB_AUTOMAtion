@@ -105,6 +105,31 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     },
     {
       "type": "section",
+      "name": "Retrieve Gestion_Norme_Adresses32_38",
+      "description": "This section is used to retrieve the norme.",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Norme_retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Str_Adr_Retrieve_Gestion_Norme_Adresses_32_38",
+          "stepName": "Retrieve Norme",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {
+            "norme_Retrieved": "Norme_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Creation of EIMR type of simple client",
       "description": "Creation of EIMR type of simple client",
       "groupingSteps": [
@@ -181,7 +206,7 @@ Devise_Entite=EUR;
 Identifiant_Dirigeant=@{var=EmptyVar};
 
 Structure_address=Y;
-Norme=Norme 32;
+Norme=@{var=Norme_retrieved};
 
 --Output Variable
 Identifiant=;
@@ -241,7 +266,7 @@ Identifiant=;
             "naturedesRelation": "@{var=Nature_Des_Relation}",
             "nbre_de_personnes_a_charges": "@{var=Nbre_de_personnes_a_charges}",
             "nomDeRegistre": "@{var=Nom_de_registre}",
-            "norme": "@{var=Norme}",
+            "norme": "@{var=Norme_retrieved}",
             "numerodeRegistre": "@{var=Numero_de_registre}",
             "numeroetNomdelaVoie": "@{var=Numero_et_nom_de_la_voie}",
             "optIn": "@{var=OptIn}",
