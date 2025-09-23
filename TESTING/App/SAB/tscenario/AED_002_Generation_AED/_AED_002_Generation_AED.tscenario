@@ -113,19 +113,16 @@ It will pull the latest date from unix server  and update the same on SAB env.",
       "description": "Generation with OCD1 & OCD1 ",
       "groupingSteps": [
         {
-          "type": "tjython",
-          "name": "To fetch previous year",
-          "description": "",
-          "script": "Previous_year=int(ttool.getVariable('Year'))-1;
-ttool.setVariable('Previous_year',str(Previous_year));
-ttool.print(Previous_year);"
-        },
-        {
           "type": "tsetup",
           "scenario": "Account_report=OECD1 : Données nouvellesType;
 ReportingFI=OECD1 : Données nouvelles;
 Nom_du_ficher=;
-Server_Path=/data/sab/sabcore/SABSTD/fichiers_externes/AED/Validation;",
+Server_Path=/data/sab/sabcore/SABSTD/fichiers_externes/AED/Validation;
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+EndOfYear=@{date=eoy($NewDate)};
+EndYear=@{date=year($EndOfYear)};
+Previous_year=@{number=calculate($EndYear-1)};",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -171,7 +168,7 @@ ReportingFI=OECD1 : Données nouvelles;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Account_report=OECD1 : Données nouvellesType;
+          "scenario": "Account_report=OECD1 : Données nouvelles;
 ReportingFI=OECD0 : Données renvoyées;",
           "campaign": "",
           "name": "Define the input values",
@@ -216,8 +213,8 @@ ReportingFIOECD0: Returned data;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Account_report=OECD2: Corrected data FI Reporting;
-ReportingFI=OECD0: Returned data;",
+          "scenario": "Account_report=OECD2: Données corrigées;
+ReportingFI=OECD0: Données renvoyées;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -261,8 +258,8 @@ ReportingFI=OECD0: Returned data;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Account_report=OECD2: Corrected data FI Reporting;
-ReportingFI=OECD2: Corrected data;",
+          "scenario": "Account_report=OECD2: Données corrigées;
+ReportingFI=OECD2: Données corrigées;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -306,8 +303,8 @@ ReportingFI=OECD2: Corrected data;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Account_report=OECD3: Canceled data FI Reporting declaration;
-ReportingFI=OECD0: Returned data;",
+          "scenario": "Account_report=OECD3: Données annulées;
+ReportingFI=OECD0 : Données renvoyées;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -350,17 +347,9 @@ ReportingFI=OECD0: Returned data;",
       "description": "Generation Account_report=OECD3: Canceled data FI Reporting declaration  and ReportingFI=OECD3: Canceled data ",
       "groupingSteps": [
         {
-          "type": "tjython",
-          "name": "To fetch previous year",
-          "description": "",
-          "script": "Previous_year=int(ttool.getVariable('Year'))-1;
-ttool.setVariable('Previous_year',str(Previous_year));
-ttool.print(Previous_year);"
-        },
-        {
           "type": "tsetup",
-          "scenario": "Account_report=OECD3: Canceled data FI Reporting declaration;
-ReportingFI=OECD3: Canceled data;",
+          "scenario": "Account_report=OECD3:Données annulées;
+ReportingFI=OECD3 : Données annulées;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""

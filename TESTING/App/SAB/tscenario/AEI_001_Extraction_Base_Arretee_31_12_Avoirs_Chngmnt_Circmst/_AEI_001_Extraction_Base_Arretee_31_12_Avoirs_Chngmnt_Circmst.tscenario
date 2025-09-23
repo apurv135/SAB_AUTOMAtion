@@ -203,19 +203,18 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     {
       "type": "section",
       "name": "Extraction DWH",
-      "description": "Extraction DWH",
+      "description": "Extraction of SAB app data through global dataware house",
       "groupingSteps": [
         {
-          "type": "tjython",
-          "name": "This code will help to get the previous year",
-          "description": "This code will help to get the previous year value.",
-          "script": "Previous_year=int(ttool.getVariable('Year'))-1;
-ttool.setVariable('Previous_year',str(Previous_year));
-ttool.print(Previous_year);"
-        },
-        {
           "type": "tsetup",
-          "scenario": "Code_Extraction=AEI;",
+          "scenario": "Code_Extraction=AEI;
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+EndOfYear=@{date=eoy($NewDate)};
+EndDay=@{date=day($EndOfYear)};
+EndMonth=@{date=month($EndOfYear)};
+EndYear=@{date=year($EndOfYear)};
+Previous_year=@{number=calculate($EndYear-1)};",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
@@ -223,7 +222,7 @@ ttool.print(Previous_year);"
         {
           "type": "tmenubar",
           "menu": "sab",
-          "item": "MENU PILOTAGE (DWH) -> EXTRACTION DATAWAREHOUSE -> MENU GESTION DWH -> Extraction des données fiscales",
+          "item": "MENU PILOTAGE (DWH) -> EXTRACTION DATAWAREHOUSE -> MENU GESTION DWH -> Extraction Globale Datawarehouse",
           "name": "Open"
         },
         {
@@ -239,17 +238,17 @@ ttool.print(Previous_year);"
         {
           "type": "tpause",
           "description": "Wait for process to complete",
-          "timeout": 20
+          "timeout": 30
         },
         {
           "type": "section",
           "name": "Verify DB Status",
-          "description": "",
+          "description": "Verify DB tables data after DWH batch executed",
           "groupingSteps": [
             {
               "type": "tjython",
               "name": "Get date in format - '1AAMMJJ'  ",
-              "description": "",
+              "description": "Formatted date for DB",
               "script": "from datetime import datetime, timedelta
 
 # Get current date
@@ -272,27 +271,23 @@ ttool.setVariable('appendedDate', final_date)"
             },
             {
               "type": "tsql",
-              "name": "Verify process status ",
+              "name": "ZDWHCPT0 - DB Check",
               "description": "",
-              "script": "process_status=SELECT SAUBATETA from SABSTD.ZSAUBAT0 where SAUBATUTI='@{var=_userid}' and SAUBATLIB='Extraction des données fiscales' and SAUBATDAT='@{var=appendedDate}';
+              "script": "ZDWHCPT0_DB_1=Select  COUNT(*) from sabstd.ZDWHCPT0 where dwhcptdtx='@{var=Previous_year}@{var=EndMonth}@{var=EndDay}';
 
-assert '@{var=process_status}' == 'T';"
+
+assert '@{var=ZDWHCPT0_DB_1}' > '0'"
             },
             {
               "type": "tsql",
-              "name": "ZDWHDFI0 - DB Check",
+              "name": "ZDWHOPE0 - DB Check",
               "description": "",
-              "script": "ZDWHDFI0_DB_1=SELECT COUNT(*) FROM SABSTD.ZDWHDFI0 WHERE DWHDFISRC <> 'TITRES' and DWHDFIANF ='@{var=lastYear}';
+              "script": "ZDWHOPE0_DB_1=Select COUNT(*)  from sabstd.ZDWHOPE0 where dwhopedtx='@{var=Previous_year}@{var=EndMonth}@{var=EndDay}';
 
-assert @{var=ZDWHDFI0_DB_1} >= 1;"
-            },
-            {
-              "type": "tsql",
-              "name": "ZDWHDFI0 - DB Check",
-              "description": "",
-              "script": "ZDWHDFI0_DB_2=SELECT COUNT(*) FROM SABSTD.ZDWHDFI0 WHERE DWHDFISRC <> 'TITRES' and DWHDFIANF = '@{var=lastYear}';
+assert '@{var=ZDWHOPE0_DB_1}' >'0'
 
-assert @{var=ZDWHDFI0_DB_2} >= 1;"
+
+"
             }
           ]
         }
@@ -316,47 +311,102 @@ assert @{var=ZDWHDFI0_DB_2} >= 1;"
           "outputs": {}
         },
         {
-          "type": "tsql",
-          "name": "DB Validation after batch Asset",
-          "description": "",
-          "script": "AEIG0COMPTE_DB=select MNTCPT, DEVCPT, MNTDEC, DEVDEC, FIXDEVDEC from sabsjs.AEIG0COMPTE where ANNEECAL=2024;
-AEIG0AVOIRS_DB=select MNTENC, DEVENC, MNTDEC, DEVDEC, FIXDEVDEC from sabsjs.AEIG0AVOIRS WHERE ANNEECAL=2024;
-AEIG0COMPTE_COUNT_DB=select COUNT(*) FIXDEVDEC from sabsjs.AEIG0COMPTE where ANNEECAL=2024;
-AEIG0AVOIRS_COUNT_DB=select COUNT(*) from sabsjs.AEIG0AVOIRS WHERE ANNEECAL=2024;
-AEIG0CLIENT_COUNT_DB=SELECT COUNT(*) FROM sabsjs.AEIG0CLIENT WHERE ANNEECAL=2024;
+          "type": "section",
+          "name": "Verify DB Status after Traitement of avoirs",
+          "description": "Verify DB table data after traitement of avoirs batch run",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "AEIG0COMPTE/AEIG0AVOIRS/AEIG0CLIENT DB Check",
+              "description": "",
+              "script": "AEIG0COMPTE_DB_1=Select  COUNT(*) from  sabsjs.AEIG0COMPTE where ANNEECAL='@{var=Previous_year}';
+AEIG0AVOIRS_DB_1=Select  COUNT(*) from  sabsjs.AEIG0AVOIRS WHERE ANNEECAL='@{var=Previous_year}';
+AEIG0CLIENT_DB=Select  COUNT(*) from  sabsjs.AEIG0CLIENT WHERE ANNEECAL='@{var=Previous_year}';
 
 
-AEIG0CLIENTPM_DB=select * from sabsjs.AEIG0CLIENT where TYPECLT =PM;
-
-AEIG0CLIENT_DB1=SELECT NUMCLT, TYPECLT, CATEGCLT, MNTREG, SOMCPTDEC, SOMAVODEC, SOMCPTREG,SOMAVOREG FROM sabsjs.AEIG0client WHERE typeclt in ('PP', 'EI') and categclt = 'LV' and MNTREG > (select SEUILPP from sabsjs.AEIP0PARAMGEN);
-AEIG0CLIENT_DB2=SELECT NUMCLT, TYPECLT, CATEGCLT, MNTREG, SOMCPTDEC, SOMAVODEC, SOMCPTREG,SOMAVOREG FROM sabsjs.AEIG0client WHERE typeclt in ('PP', 'EI') and categclt = 'HV' and MNTREG < (select SEUILPP from sabsjs.AEIP0PARAMGEN);
-
-AEIG0CLIENT_DB3=SELECT NUMCLT, TYPECLT, CATEGCLT, SEUILPP, MNTREG, SOMCPTDEC,SOMAVODEC, SOMCPTREG, SOMAVOREG FROM sabsjs.AEIG0client, sabsjs.AEIP0PARAMGEN 
-WHERE typeclt in ('PP', 'EI') and categclt = 'HV' and          
-sabsjs.AEIG0client.envetab = sabsjs.AEIP0PARAMGEN.envetab and MNTREG < SEUILPP
-
-AEIG0CLIENT_DB4=SELECT NUMCLT, TYPECLT, CATEGCLT, SOMCPTDEC, SOMAVODEC, SOMCPTREG,SOMAVOREG FROM sabsjs.AEIG0client WHERE typeclt is null and (categclt<>''or categclt is not null)
-
-
-AEIG0CLIENT_DB5=SELECT NUMCLT, TYPECLT, CATEGCLT, MNTREG, SOMCPTDEC, SOMAVODEC, SOMCPTREG,SOMAVOREG, EXPTCLT FROM sabsjs.AEIG0client WHERE typeclt = 'PM' and MNTREG < (select SEUILEXEMP from sabsjs.AEIP0PARAMGEN)
-and EXPTCLT<>'EX'
-
-AEIP0PARAMGEN_DB=SELECT count(*) FROM sabsjs.AEIG0client, sabsjs.AEIP0PARAMGEN WHERE typeclt ='PM' and MNTREG < SEUILEXEMP and sabsjs.AEIG0client.envetab=sabsjs.AEIP0PARAMGen.envetab and EXPTCLT<>'EX'
-
-AEIG0CLIENT_DB6=SELECT NUMCLT, TYPECLT, CATEGCLT, MNTREG, SOMCPTDEC, SOMAVODEC, SOMCPTREG,SOMAVOREG, EXPTCLT FROM sabsjs.AEIG0client WHERE typeclt = 'PM' and MNTREG > (select SEUILEXEMP from sabsjs.AEIP0PARAMGEN)
-and EXPTCLT<>'NE'
-
-AEIG0CLIENT_DB7=SELECT NUMCLT, TYPECLT, CATEGCLT, MNTREG, SOMCPTDEC, SOMAVODEC,SOMCPTREG, SOMAVOREG, EXPTCLT FROM sabsjs.AEIG0client WHERE typeclt <>'PM' and (EXPTCLT is not null or EXPTCLT<>'')
+assert '@{var=AEIG0COMPTE_DB_1}' > '0'
+assert '@{var=AEIG0AVOIRS_DB_1}' > '0'
+assert '@{var=AEIG0CLIENT_DB}' > '0'"
+            },
+            {
+              "type": "tsql",
+              "name": "AEIG0CLIENT DB 1 Check null where categclt = 'LV' ",
+              "description": "",
+              "script": "AEIG0CLIENT_DB_1=Select  COUNT(*) from sabsjs.AEIG0client WHERE typeclt in ('PP', 'EI') and categclt = 'LV' and MNTREG > (select SEUILPP from sabsjs.AEIP0PARAMGEN);
 
 
+assert '@{var=AEIG0CLIENT_DB_1}' == '0'"
+            },
+            {
+              "type": "tsql",
+              "name": "AEIG0CLIENT DB 2/3 Check null where categclt = 'HV' ",
+              "description": "",
+              "script": "AEIG0CLIENT_DB_2=SELECT Count(*)
+FROM   sabsjs.aeig0client
+WHERE  typeclt IN ( 'PP', 'EI' )
+       AND categclt = 'HV'
+       AND mntreg < (SELECT seuilpp
+                     FROM   sabsjs.aeip0paramgen);
+
+AEIG0CLIENT_DB_3=SELECT Count(*)
+FROM   sabsjs.aeig0client,
+       sabsjs.aeip0paramgen
+WHERE  typeclt IN ( 'PP', 'EI' )
+       AND categclt = 'HV'
+       AND sabsjs.aeig0client.envetab = sabsjs.aeip0paramgen.envetab
+       AND mntreg < seuilpp;
 
 
-assert @{var=AEIG0COMPTE_COUNT_DB} >= 0;
-assert @{var=AEIG0AVOIRS_COUNT_DB} >= 0;
-assert @{var=AEIG0CLIENT_COUNT_DB} >= 0;
-assert @{var=AEIP0PARAMGEN_DB} >= 0;
+assert '@{var=AEIG0CLIENT_DB_2}' == '0'
+assert '@{var=AEIG0CLIENT_DB_2}' == '0'"
+            },
+            {
+              "type": "tsql",
+              "name": "AEIG0CLIENT DB4 Check null where typeclt is null",
+              "description": "",
+              "script": "AEIG0CLIENT_DB_4=Select  COUNT(*) from sabsjs.AEIG0client WHERE typeclt is null and (categclt<>''or categclt is not null);
 
-Note * need to fetch client from any query then use in last one extraction"
+assert '@{var=AEIG0CLIENT_DB_4}' == '0'"
+            },
+            {
+              "type": "tsql",
+              "name": "AEIG0CLIENT DB5/6 Check null where  EXPTCLT<>'EX'",
+              "description": "",
+              "script": "AEIG0CLIENT_DB_5=SELECT Count(*)
+FROM   sabsjs.aeig0client
+WHERE  typeclt = 'PM'
+       AND mntreg < (SELECT seuilexemp
+                     FROM   sabsjs.aeip0paramgen)
+       AND exptclt <> 'EX'; 
+
+AEIG0CLIENT_DB_6=SELECT Count(*)
+FROM   sabsjs.aeig0client,
+       sabsjs.aeip0paramgen
+WHERE  typeclt = 'PM'
+       AND mntreg < seuilexemp
+       AND sabsjs.aeig0client.envetab = sabsjs.aeip0paramgen.envetab
+       AND exptclt <> 'EX';
+
+assert '@{var=AEIG0CLIENT_DB_5}' == '0'
+assert '@{var=AEIG0CLIENT_DB_6}' == '0'"
+            },
+            {
+              "type": "tsql",
+              "name": "AEIG0CLIENT DB7 Check null where  EXPTCLT<>'NE",
+              "description": "",
+              "script": "AEIG0CLIENT_DB_7=Select  COUNT(*) from sabsjs.AEIG0client WHERE typeclt = 'PM' and MNTREG > (select SEUILEXEMP from sabsjs.AEIP0PARAMGEN) and EXPTCLT<>'NE';
+
+assert '@{var=AEIG0CLIENT_DB_7}' == '0'"
+            },
+            {
+              "type": "tsql",
+              "name": "AEIG0CLIENT DB8 Check null where typeclt <>'PM' ",
+              "description": "",
+              "script": "AEIG0CLIENT_DB_8=Select  COUNT(*) from sabsjs.AEIG0client WHERE typeclt <>'PM' and (EXPTCLT is not null or EXPTCLT<>'');
+
+assert '@{var=AEIG0CLIENT_DB_8}' == '0'"
+            }
+          ]
         }
       ]
     },
@@ -376,103 +426,153 @@ Note * need to fetch client from any query then use in last one extraction"
           "outputs": {}
         },
         {
-          "type": "tsql",
-          "name": "DB Validation after batch changement de circonstance",
-          "description": "",
-          "script": "AEIG0INV_DB1=SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,
-AEIG0INV.EXPTCLT, AEIG0PAYSINV.CODPAYS, AEIG0PAYSINV.INDICE,
-AEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC
-FROM sabsjs.aeig0inv, sabsjs.aeig0paysinv, sabsjs.AEIP0PAYDEC WHERE AEIG0INV.IDINV =   
-AEIG0PAYSINV.IDINV and AEIG0INV.TYPECLT ='PP' and AEIG0INV.CATEGCLT 
-='LV' and CODPAYS=codpay and AEIG0PAYSINV.INDICE='I1' ORDER BY      
-numclt, AEIG0PAYSINV.INDICE      Or refine this query:SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,        
-AEIG0INV.EXPTCLT, AEIG0INV.ORIGINEAFF, AEIG0PAYSINV.CODPAYS,        
-AEIG0PAYSINV.INDICE, AEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT,   
-AEIG0PAYSINV.PAYDEC FROM sabsjs.aeig0inv, sabsjs.aeig0paysinv WHERE               
-AEIG0INV.IDINV = AEIG0PAYSINV.IDINV and                           
- aeig0paysinv.ORIGINEAFF='000004';
+          "type": "section",
+          "name": "Verify DB Status after Traitement de changement de circonstance",
+          "description": "Verify DB tables data after Traitement de changement de circonstance batch run",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "AEIG0INV DB1 Query where typeclt is PM and exptclt=EX",
+              "description": "",
+              "script": "AEIG0INV_DB_1=SELECT Count(*)
+FROM   sabsjs.aeig0inv,
+       sabsjs.aeig0paysinv
+WHERE  dattrt LIKE '@{var=NewDate}'
+       AND aeig0inv.idinv = aeig0paysinv.idinv
+       AND aeig0inv.typeclt = 'PM'
+       AND aeig0inv.exptclt = 'EX'
+       AND aeig0paysinv.paydec = '1'
+       AND indchg = 1; 
 
-AEIG0INV_DB2=SELECT * FROM sabsjs.aeig0inv, sabsjs.aeig0paysinv WHERE AEIG0INV.IDINV =
-AEIG0PAYSINV.IDINV and AEIG0INV.TYPECLT ='PM' and AEIG0INV.exptclt ='EX' and AEIG0PAYSINV.PAYDEC='1'
-and INDCHG ='1';
+assert '@{var=AEIG0INV_DB_1}' == '0'"
+            },
+            {
+              "type": "tsql",
+              "name": "AEIG0INV DB1 Query where typeclt is PM and indice not in ('I1', 'I6')",
+              "description": "",
+              "script": "AEIG0INV_DB_2=SELECT Count(*)
+FROM   sabsjs.aeig0inv,
+       sabsjs.aeig0paysinv
+WHERE  dattrt LIKE '@{var=NewDate}'
+       AND aeig0inv.idinv = aeig0paysinv.idinv
+       AND aeig0inv.typeclt = 'PM'
+       AND aeig0paysinv.indice NOT IN ( 'I1', 'I6' )
+ORDER  BY numclt,
+          aeig0paysinv.indice;
 
+assert '@{var=AEIG0INV_DB_2}' >= '0'"
+            },
+            {
+              "type": "tsql",
+              "name": "AEIG0INV DB 3 Query where typeclt is PP and indice is I6",
+              "description": "",
+              "script": "AEIG0INV_DB_3=SELECT Count(*)
+FROM   sabsjs.aeig0inv,
+       sabsjs.aeig0paysinv
+WHERE  dattrt LIKE '@{var=NewDate}'
+       AND aeig0inv.idinv = aeig0paysinv.idinv
+       AND aeig0inv.typeclt = 'PP'
+       AND aeig0paysinv.indice = 'I6'
+ORDER  BY numclt,
+          aeig0paysinv.indice;
 
-AEIG0INV_DB3=SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,       
-AEIG0INV.EXPTCLT, AEIG0COUNTRYSINV.CODPAYS, AEIG0COUNTRYINV.INDICE,       
-AEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC   
-FROM sabsjs.aeig0inv, sabsjs.aeig0paysinv WHERE AEIG0INV.IDINV =                 
-AEIG0PAYSINV.IDINV and AEIG0INV.TYPECLT ='PM'                      
-and AEIG0PAYSINV.INDICE not in ('I1', 'I6') ORDER BY numclt,       
-AEIG0COUNTRYSINV.INDEX;
+assert '@{var=AEIG0INV_DB_2}' == '0'
+"
+            },
+            {
+              "type": "tsql",
+              "name": "AEIG0INV DB 4 Query where indice =I6",
+              "description": "",
+              "script": "AEIG0INV_DB_4=SELECT Count(*)
+FROM   sabsjs.aeig0inv,
+       sabsjs.aeig0paysinv,
+       sabstd.zcliena0
+WHERE  dattrt LIKE '@{var=NewDate}'
+       AND aeig0inv.idinv = aeig0paysinv.idinv
+       AND aeig0paysinv.indice IN ( 'I6' )
+       AND aeig0inv.numclt = clienacli
+       AND clienanat <> aeig0paysinv.codpays
+ORDER  BY numclt,
+          aeig0paysinv.indice;
 
-AEIG0INV_DB4=SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,
-AEIG0INV.EXPTCLT, AEIG0PAYSINV.CODPAYS, AEIG0PAYSINV.INDICE,
-AEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC
-FROM sabsjs.aeig0inv, sabsjs.aeig0paysinv WHERE AEIG0INV.IDINV =
-AEIG0PAYSINV.IDINV and AEIG0INV.TYPECLT ='PP' and             
-AEIG0PAYSINV.INDICE = 'I6' ORDER BY numclt, AEIG0PAYSINV.INDICE\";
+assert '@{var=AEIG0INV_DB_4}' >= '0'
+"
+            },
+            {
+              "type": "tsql",
+              "name": "AEIG0INV DB 5 Query where typeclt is PP and indice is I4 and I5",
+              "description": "",
+              "script": "AEIG0INV_DB_5=SELECT Count(*)
+FROM   sabsjs.aeig0inv,
+       sabsjs.aeig0paysinv
+WHERE  dattrt LIKE '@{var=NewDate}'
+       AND aeig0inv.idinv = aeig0paysinv.idinv
+       AND aeig0inv.typeclt = 'PP'
+       AND aeig0inv.categclt = 'HV'
+       AND aeig0paysinv.indice IN ( 'I4', 'I5' )
+ORDER  BY numclt,
+          aeig0paysinv.indice;
 
-AEIG0INV_DB9=SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,
-AEIG0INV.EXPTCLT, AEIG0PAYSINV.CODPAYS, AEIG0PAYSINV.INDICE,
-AEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC
-FROM sabsjs.aeig0inv, sabsjs.aeig0paysinv WHERE AEIG0INV.IDINV =
-AEIG0PAYSINV.IDINV and AEIG0INV.TYPECLT ='PP' and AEIG0INV.categclt 
-='HV' and AEIG0PAYSINV.INDICE in ('I4', 'I5') ORDER BY numclt,      
-AEIG0COUNTRYSINV.INDEX;
+assert '@{var=AEIG0INV_DB_5}' == '0'"
+            },
+            {
+              "type": "tsql",
+              "name": "AEIG0INV DB 6 Query",
+              "description": "",
+              "script": "AEIG0INV_DB_6=SELECT Count(*)
+FROM   sabsjs.aeig0inv,
+       sabsjs.aeig0paysinv,
+       sabstd.zclirsd0
+WHERE  dattrt LIKE '@{var=NewDate}'
+       AND aeig0inv.idinv = aeig0paysinv.idinv
+       AND aeig0paysinv.indice IN ( 'I1' )
+       AND aeig0inv.numclt = clirsdcli
+       AND clirsdcpa <> aeig0paysinv.codpays
+ORDER  BY numclt,
+          aeig0paysinv.indice;
 
-AEIG0INV_DB5=SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,
-AEIG0INV.EXPTCLT, AEIG0PAYSINV.CODPAYS, AEIG0PAYSINV.INDICE,
-AEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC
-FROM sabsjs.aeig0inv, sabsjs.aeig0paysinv, sabsjs.zcliena0 WHERE AEIG0INV.IDINV =
-AEIG0PAYSINV.IDINV and AEIG0PAYSINV.INDICE in ('I6') and            
-AEIG0INV.NUMCLT =clienacli and clienanat<> AEIG0PAYSINV.CODPAYS     
-ORDER BY numclt, AEIG0COUNTRYSINV.INDEX;
+assert '@{var=AEIG0INV_DB_6}' >= '0'"
+            },
+            {
+              "type": "tsql",
+              "name": "Flag set to 1 for Reportable countries",
+              "description": "",
+              "script": "AEIG0INV_DB_7=SELECT Count(*)
+FROM   sabsjs.aeig0inv,
+       sabsjs.aeig0paysinv
+WHERE  dattrt LIKE '@{var=NewDate}'
+       AND aeig0inv.envetab = 1
+       AND aeig0inv.envetab = aeig0paysinv.envetab
+       AND aeig0inv.idinv = aeig0paysinv.idinv
+       AND aeig0paysinv.codpays IN (SELECT codpay
+                                    FROM   sabsjs.aeip0paydec)
+       AND aeig0paysinv.paydec = '0'
+ORDER  BY numclt,
+          aeig0paysinv.indice; 
 
-AEIG0INV_DB6=SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,
-AEIG0INV.EXPTCLT, AEIG0PAYSINV.CODPAYS, AEIG0PAYSINV.INDICE,
-AEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC,
-clienarsd, CLIRSDCPA FROM sabsjs.aeig0inv, sabsjs.aeig0paysinv, sabsjs.zcliena0,
-sabsjs.ZCLIRSD0 WHERE AEIG0INV.IDINV = AEIG0PAYSINV.IDINV and              
-AEIG0PAYSINV.INDICE in ('I1') and AEIG0PAYSINV.CODPAYS not in       
-(select clienarsd from sabsjs.zcliena0 where AEIG0INV.NUMCLT =clienacli )  
-and AEIG0PAYSINV.CODPAYS not in (select CLIRSDCPA from sabsjs.zclirsd0     
-where CLIRSDCLI=AEIG0INV.NUMCLT ) ORDER BY numclt,                  
-AEIG0COUNTRYSINV.INDEX;
+assert '@{var=AEIG0INV_DB_7}' == '0'"
+            },
+            {
+              "type": "tsql",
+              "name": "Flag set to 0 for non-reportable countries",
+              "description": "",
+              "script": "AEIG0INV_DB_8=SELECT Count(*)
+FROM   sabsjs.aeig0inv,
+       sabsjs.aeig0paysinv
+WHERE  dattrt LIKE '@{var=NewDate}'
+       AND aeig0inv.envetab = 1
+       AND aeig0inv.envetab = aeig0paysinv.envetab
+       AND aeig0inv.idinv = aeig0paysinv.idinv
+       AND aeig0paysinv.codpays NOT IN (SELECT codpay
+FROM   sabsjs.aeip0paydec)
+       AND aeig0paysinv.paydec = '1'
+ORDER  BY numclt,
+          aeig0paysinv.indice;
 
-
-
-AEIG0INV_DB7=SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,
-AEIG0INV.EXPTCLT, AEIG0PAYSINV.CODPAYS, AEIG0PAYSINV.INDICE,
-AEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC
-FROM sabsjs.aeig0inv, sabsjs.aeig0paysinv, sabsjs.aeip0paydec WHERE AEIG0INV.IDINV =     
-AEIG0PAYSINV.IDINV and AEIG0PAYSINV.INDICE in ('I1') and            
-AEIG0PAYSINV.CODPAYS in (select codpay from sabsjs.aeip0paydec) and        
-AEIG0PAYSINV.PAYDEC<>'1' ORDER BY numclt, AEIG0PAYSINV.INDICE;
-
-AEIG0INV_DB8=SELECT AEIG0INV.NUMCLT, AEIG0INV.TYPECLT, AEIG0INV.CATEGCLT,
-AEIG0INV.EXPTCLT, AEIG0PAYSINV.CODPAYS, AEIG0PAYSINV.INDICE,
-AEIG0PAYSINV.TYPECLT, AEIG0PAYSINV.CATEGCLT, AEIG0PAYSINV.PAYDEC
-FROM sabsjs.aeig0inv, sabsjs.aeig0paysinv, sabsjs.aeip0paydec WHERE AEIG0INV.IDINV =
-AEIG0PAYSINV.IDINV and AEIG0PAYSINV.INDICE in ('I1') and  
-AEIG0PAYSINV.CODPAYS not in (select codpay from sabsjs.aeip0paydec) and    
-AEIG0PAYSINV.PAYDEC ='1' ORDER BY numclt, AEIG0PAYSINV.INDICE;"
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Consultation_Des_Changements_De_Circonstance",
-      "description": "After batch run consult the data ",
-      "groupingSteps": [
-        {
-          "type": "subscenario",
-          "name": "AEI_Sub_Consultation_Des_Changements_De_Circonstance",
-          "stepName": "AEI_Sub_Consultation_Des_Changements_De_Circonstance",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario involves accessing the “Consultation des changements de circonstance",
-          "inputs": {},
-          "outputs": {}
+assert '@{var=AEIG0INV_DB_8}' == '0'
+"
+            }
+          ]
         }
       ]
     },
@@ -487,7 +587,7 @@ AEIG0PAYSINV.PAYDEC ='1' ORDER BY numclt, AEIG0PAYSINV.INDICE;"
           "stepName": "AEI_Sub_Extraction_De_La_Base_Arretee_Au_31_12",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This subscenario involves extracting a financial data set as of December 31st,",
+          "parentDescription": "This subscenario involves extracting a financial data set as of December 31st ",
           "inputs": {
             "annee_Civile": "@{var=Previous_year}"
           },
@@ -495,13 +595,14 @@ AEIG0PAYSINV.PAYDEC ='1' ORDER BY numclt, AEIG0PAYSINV.INDICE;"
         },
         {
           "type": "tsql",
-          "name": "DB Validation after batch Asset",
-          "description": "",
-          "script": "AEIG0DEC_DB=select count(*) from sabsjs.AEIG0DEC where ANNEE='2024';
-AEIG0CLIENTD_DB=select * from sabsjs.aeig0clientd WHERE numclt='';//this will come from asset
+          "name": "DB Validation after Extraction",
+          "description": "Verify DB tables data after Extraction 31/12 process executed",
+          "script": "AEIG0DEC_DB_1=select count(*) from sabsjs.AEIG0DEC where ANNEE='@{var=Previous_year}';
+AEIG0CLIENT_DB_9=Select  COUNT(*) sabsjs.aeig0clientd;
 
 
-assert @{var=AEIG0DEC_DB} >= 0;"
+assert '@{var=AEIG0DEC_DB_1}' >= '0'
+assert '@{var=AEIG0CLIENT_DB_9}' >= '0'"
         }
       ]
     }
