@@ -137,6 +137,8 @@ Capital_Social_Entite=@{var=EmptyVar};
 Devise_Entite=@{var=EmptyVar};
 Identifiant_Dirigeant=@{var=EmptyVar};
 
+Structured_address=Y;
+
 --Output Variable
 Numero_EtNom_De_La_Voie=;
 Identifiant=;
@@ -168,20 +170,64 @@ CodeProfession=;
           "file": ""
         },
         {
-          "type": "tmenubar",
-          "menu": "sab",
-          "item": "Menu Saisie Tiers -> Entrée en relation complète",
-          "name": ""
+          "type": "if",
+          "name": "Structure_Address_Disabled",
+          "condition": "'@{var=Structured_address}' == 'N'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Saisie Tiers -> Entrée en relation complète",
+              "name": ""
+            },
+            {
+              "type": "sab",
+              "name": "When_Client_Type_MR_Structure_Address_Disabled"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
+              "name": ""
+            }
+          ]
         },
         {
-          "type": "sab",
-          "name": "When_Client_Type_MR_And_Nature_Des_Relation_Is_TIERS_CLIENT2"
-        },
-        {
-          "type": "tmenubar",
-          "menu": "sab",
-          "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
-          "name": ""
+          "type": "if",
+          "name": "Structure_Address_Enabled",
+          "condition": "'@{var=Structured_address}' == 'Y'",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Code_pays=FR;
+Nom_de_voie=BELLEVILLE;
+Boite_postale=CS;
+Lieu_dit=BOIS DE BELOGNE;
+Appartment=LOTUS;
+Residence=VILLE PARLE;
+Etage=5TH;
+Ville=L'ABERGEMENT-CLEMENCIAT;",
+              "campaign": "",
+              "name": "Input the variable",
+              "file": ""
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Saisie Tiers -> Entrée en relation complète",
+              "name": "Open Menu"
+            },
+            {
+              "type": "sab",
+              "name": "When_Client_Type_MR_Structure_Address_Enabled"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
+              "name": "Close Menu"
+            }
+          ]
         }
       ]
     },
@@ -200,20 +246,64 @@ CodeProfession=;
           "file": ""
         },
         {
-          "type": "tmenubar",
-          "menu": "sab",
-          "item": "Menu Saisie Tiers -> Mise à jour tiers",
-          "name": "Mise a jour tiers"
+          "type": "if",
+          "name": "Structure Address is Disabled",
+          "condition": "'@{var=Structured_address}' == 'N'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Saisie Tiers -> Mise à jour tiers",
+              "name": "Mise a jour tiers"
+            },
+            {
+              "type": "sab",
+              "name": "Error_Message_Check"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Mise à jour tiers -> Menu Saisie Tiers",
+              "name": ""
+            }
+          ]
         },
         {
-          "type": "sab",
-          "name": "Error_Message_Check"
-        },
-        {
-          "type": "tmenubar",
-          "menu": "sab",
-          "item": "Mise à jour tiers -> Menu Saisie Tiers",
-          "name": ""
+          "type": "if",
+          "name": "Structure Address is Enabled",
+          "condition": "'@{var=Structured_address}' == 'Y'",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Code_pays=FR;
+Nom_de_voie=BELLEVILLE;
+Boite_postale=CS;
+Lieu_dit=BOIS DE BELOGNE;
+Appartment=LOTUS;
+Residence=VILLE PARLE;
+Etage=5TH;
+Ville=L'ABERGEMENT-CLEMENCIAT;",
+              "campaign": "",
+              "name": "",
+              "file": ""
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Saisie Tiers -> Mise à jour tiers",
+              "name": "Mise a jour tiers"
+            },
+            {
+              "type": "sab",
+              "name": "Error_Message_Check1"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Mise à jour tiers -> Menu Saisie Tiers",
+              "name": ""
+            }
+          ]
         }
       ]
     }
