@@ -206,6 +206,15 @@ NumVoie=;
 CodePostal=;
 CodeProfession=;
 
+Structured_Address=Y;
+Norme=@{var=Norme_retrieved};
+
+Nom_de_voie=BELLEVILLE;
+Code_Pays=FR;
+Boite_postale=BP;
+Lieu_dit=BOIS DE BELOGNE;
+Localite=L'ABERGEMENT-CLEMENCIAT;
+
 
 
 
@@ -230,20 +239,66 @@ CodeProfession=;
           "file": ""
         },
         {
-          "type": "tmenubar",
-          "menu": "sab",
-          "item": "Menu Saisie Tiers -> Entrée en relation complète",
-          "name": "Entrée en relation complète"
+          "type": "tjython",
+          "name": "This script is used to set the default values",
+          "description": "",
+          "script": "if ttool.getVariable('Structured_Address') is None:
+\tttool.setVariable('Structured_Address', 'N')"
         },
         {
-          "type": "sab",
-          "name": "When_Civilite_MR_And_Nature_Des_Relation_Is_TIERS_CLIENT_Uns"
+          "type": "if",
+          "name": "Structure address is disabled",
+          "condition": "'@{var=Structured_Address}'=='N'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Saisie Tiers -> Entrée en relation complète",
+              "name": "Entrée en relation complète"
+            },
+            {
+              "type": "sab",
+              "name": "When_Civilite_MR_With_Structured_Address"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
+              "name": ""
+            }
+          ]
         },
         {
-          "type": "tmenubar",
-          "menu": "sab",
-          "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
-          "name": ""
+          "type": "if",
+          "name": "Structure address is enabled",
+          "condition": "'@{var=Structured_Address}'=='Y'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Saisie Tiers -> Entrée en relation complète",
+              "name": "Entrée en relation complète"
+            },
+            {
+              "type": "sab",
+              "name": "When_Civilite_MR_With_Unstructured_Address"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 10
+            },
+            {
+              "type": "sab",
+              "name": "When_Civilite_MR_With_Unstructured_Address1"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
+              "name": ""
+            }
+          ]
         }
       ]
     },
