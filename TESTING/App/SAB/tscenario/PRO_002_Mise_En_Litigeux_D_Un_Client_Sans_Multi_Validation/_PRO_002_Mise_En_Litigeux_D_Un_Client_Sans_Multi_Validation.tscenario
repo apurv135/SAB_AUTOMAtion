@@ -244,44 +244,12 @@ Notification_du_saisisseur =Non;",
     },
     {
       "type": "section",
-      "name": "Prerequisite",
+      "name": "Client and account creation",
       "description": "This section includes 
 1. Consultation_Date_Compatable
 2. Client Creation
 3. Account Creation",
       "groupingSteps": [
-        {
-          "type": "section",
-          "name": "Consultation_Date_Compatable",
-          "description": "Consultation_Date_Compatable",
-          "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "EmptyVar=;",
-              "campaign": "",
-              "name": "Define the input values",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "CLI_Sub_Consultation_Date_Compatable",
-              "stepName": "Consultation_Date_Compatable",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This sub scenario will update the date of the env to the system date. 
-It will pull the latest date from unix server  and update the same on SAB env.",
-              "inputs": {},
-              "outputs": {
-                "day": "Day",
-                "month": "Month",
-                "year": "Year",
-                "": "CurrentDate",
-                "formatted_date": "CurrentDate"
-              }
-            }
-          ],
-          "disabled": true
-        },
         {
           "type": "section",
           "name": "Client Creation",
@@ -719,20 +687,23 @@ Nature du pret: AUT",
       "description": "Set environment date to system date +1 days",
       "groupingSteps": [
         {
-          "type": "tmenubar",
-          "menu": "sab",
-          "item": "Consultation date comptable",
-          "name": "ConsultationDateCompatable"
-        },
-        {
-          "type": "sab",
-          "name": "Consultation_Date_Compatable_1"
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Enviorement date to the system date +1",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Set enviorement date to the system date +1
+",
+          "inputs": {
+            "accountingDate": "@{var=DayPlus1}/@{var=MonthPlus1}/@{var=YearPlus1}"
+          },
+          "outputs": {}
         }
       ]
     },
     {
       "type": "section",
-      "name": "Traitement des échéances/dossier",
+      "name": "Traitement des échéances/dossier 1",
       "description": "Processing of deadlines/files",
       "groupingSteps": [
         {
@@ -795,8 +766,8 @@ Date_echeance=;",
     },
     {
       "type": "section",
-      "name": "Consultation date comptable+36",
-      "description": "Set enviorement date to system date +36 days",
+      "name": "Modify consultation date comptable ",
+      "description": "Set enviorement date to  next accounting date.",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -810,20 +781,23 @@ YearPlus36=@{date=year($NewDateEch)};",
           "file": ""
         },
         {
-          "type": "tmenubar",
-          "menu": "sab",
-          "item": "Consultation date comptable",
-          "name": "ConsultationDateCompatable"
-        },
-        {
-          "type": "sab",
-          "name": "Consultation_Date_Compatable_411"
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Enviorement date to the next accounting date. ",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Set enviorement date to the next accounting date.
+",
+          "inputs": {
+            "accountingDate": "@{var=DayPlus36}/@{var=MonthPlus36}/@{var=YearPlus36}"
+          },
+          "outputs": {}
         }
       ]
     },
     {
       "type": "section",
-      "name": "Traitement des échéances/dossier",
+      "name": "Traitement des échéances/dossier 2",
       "description": "Processing of deadlines/files",
       "groupingSteps": [
         {
@@ -948,6 +922,7 @@ Motifdemiseenlitigieux=Y;",
           "parentDescription": "Subscenario aims to process File Management process where Motif de mise en litigieux is SUREND",
           "inputs": {
             "code_Motif": "@{var=Code_motif}",
+            "date_Echeance": "@{var=Date_echeance}",
             "day": "@{var=DayPlus36}",
             "historiquedesevenements": "@{var=Historiquedesevenements}",
             "identifiant_Retrieved": "@{var=Identifiant}",
