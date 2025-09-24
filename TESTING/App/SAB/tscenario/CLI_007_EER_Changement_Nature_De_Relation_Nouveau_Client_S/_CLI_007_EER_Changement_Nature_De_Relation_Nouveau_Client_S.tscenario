@@ -103,6 +103,31 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     },
     {
       "type": "section",
+      "name": "Retrieve Gestion_Norme_Adresses32_38",
+      "description": "This section is used to retrieve the norme.",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Norme_retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Str_Adr_Retrieve_Gestion_Norme_Adresses_32_38",
+          "stepName": "Retrieve Norme",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {
+            "norme_Retrieved": "Norme_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Creation of MR type of client",
       "description": "Creation of MR type of client",
       "groupingSteps": [
@@ -173,6 +198,9 @@ Capacite_juridique__retrieved=;
 Sigle_Usuel_retrieved=;
 Langue_de_communication_retrieved=;
 
+Structured_Address=Y;
+Norme=@{var=Norme_retrieved};
+
 
 
 
@@ -219,6 +247,7 @@ Langue_de_communication_retrieved=;
             "naturedesRelation": "@{var=Nature_Des_Relation}",
             "nomDeFamille": "@{var=Nom_de_famille}",
             "nomDeRegistre": "@{var=Nom_de_registre}",
+            "norme": "@{var=Norme}",
             "nsecurite_Social": "@{var=Centre_interet}",
             "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
             "numerodeRegistre": "@{var=Nom_de_registre}",
@@ -231,6 +260,7 @@ Langue_de_communication_retrieved=;
             "responsableCommercial": "@{var=Responsable_Commercial}",
             "sigleUsuel": "@{var=Sigle_Usuel}",
             "siren": "@{var=SIREN}",
+            "structureAddress": "@{var=Structured_Address}",
             "suiteRaisonSocial": "@{var=Suite_De_La_Raison_Social}",
             "typeIdentifiant": "@{var=EmptyVar}"
           },
@@ -292,7 +322,7 @@ CustomMode=U;",
           "scenario": "--Input Values
 Suivi_du_tiers=Piste d'audit;
 Evenement=Création du tiers;
-Utilisateur=QA002;
+Utilisateur=@{var=_userid};
 Civilte_Check=Monsieur;
 Categorie_du_tiers_Check=Particulier;
 Statut_check=Client validé;
