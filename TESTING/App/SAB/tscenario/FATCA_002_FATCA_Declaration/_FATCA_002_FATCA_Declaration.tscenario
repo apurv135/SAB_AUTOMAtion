@@ -1,0 +1,670 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "FATCA Declaration 
+These use-cases describe the FATCA declaration processes.
+The user logs into SAB with the same session parameters as for the FATCA data collection process.
+
+Prerequisite
+Step 1 Extraction 
+Step 2 Generation 
+Step 3 Consultation
+Step 4 Validation
+",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login into SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;
+Day=;
+Month=;
+Year=;",
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Paramétrage des codes fiscaux",
+          "description": "Setting up tax codes",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "ZDWHA0640 - DB Check",
+              "description": "Check that the following parameters are filled in. 
+MENU DWH>MENU PARAMETRAGE DWH>Paramétrage des codes fiscaux",
+              "script": "ZDWHA0640_DB=SELECT COUNT(*) from SABSTD.ZDWHA0640 where DWHA064001=1;
+
+assert @{var=ZDWHA0640_DB} > 0;"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Paramétrage des rubriques fiscales (codes analytiques et codes opérations) ",
+          "description": "Setting up tax headings (analytical codes and operation codes)",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "ZDWHA0650 - DB Check",
+              "description": "Check that the following parameters are filled in. 
+MENU DWH>MENU PARAMETRAGE DWH>Paramétrage des rubriques fiscales (codes analytiques et codes opérations)",
+              "script": "ZDWHA0650_DB=SELECT COUNT(*) from SABSTD.ZDWHA0650 where DWHA065001=1;
+
+assert @{var=ZDWHA0650_DB} > 0;
+
+
+
+"
+            },
+            {
+              "type": "tsql",
+              "name": "ZDWHA0660 - DB Check",
+              "description": "Check that the following parameters are filled in. 
+MENU DWH>MENU PARAMETRAGE DWH>Paramétrage des rubriques fiscales (codes analytiques et codes opérations)",
+              "script": "ZDWHA0660_DB=SELECT COUNT(*) from SABSTD.ZDWHA0660 where DWHA066001=1;
+
+assert @{var=ZDWHA0660_DB} > 0;
+
+
+
+"
+            },
+            {
+              "type": "tsql",
+              "name": "ZDWHA0670 - DB Check",
+              "description": "Check that the following parameters are filled in. 
+MENU DWH>MENU PARAMETRAGE DWH>Paramétrage des rubriques fiscales (codes analytiques et codes opérations)",
+              "script": "ZDWHA0670_DB=SELECT COUNT(*) from SABSTD.ZDWHA0670 where DWHA067001=1;
+
+assert @{var=ZDWHA0670_DB} > 0;
+
+
+
+"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Paramétrage des ODs pour FATCA",
+          "description": "Setting up ODs for FATCA
+
+This operation must be done each year.",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU PILOTAGE (DWH) -> EXTRACTION DATAWAREHOUSE -> MENU PARAMETRAGE DWH -> Paramétrage des ODs pour FATCA",
+              "name": "Open"
+            },
+            {
+              "type": "sab",
+              "name": "Parametrage_Des_O_Ds_Pour_FATCA"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU PARAMETRAGE DWH -> EXTRACTION DATAWAREHOUSE -> MENU PILOTAGE (DWH)",
+              "name": "Close"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Paramétrage des Codes extractions",
+          "description": "Setting up extraction codes",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "code_Extraction=FISC24;
+definir=Données fiscales;
+lastYear=@{number=calculate($Year-1)};
+",
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU PILOTAGE (DWH) -> EXTRACTION DATAWAREHOUSE -> MENU PARAMETRAGE DWH -> Paramétrage des Codes extractions",
+              "name": ""
+            },
+            {
+              "type": "sab",
+              "name": "Parametrage_Des_Codes_Extractions"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU PARAMETRAGE DWH -> EXTRACTION DATAWAREHOUSE -> MENU PILOTAGE (DWH)",
+              "name": ""
+            },
+            {
+              "type": "section",
+              "name": "Verify DB Results",
+              "description": "",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "ZDWHA0230 - DB Check",
+                  "description": "",
+                  "script": "ZDWHA0230_DB=SELECT COUNT(*) from SABSTD.ZDWHA0230 where DWHA023007 = 3 and DWHA023045='@{var=lastYear}' ;
+
+assert @{var=ZDWHA0230_DB} ==1;"
+                },
+                {
+                  "type": "tsql",
+                  "name": "ZDWHA0310 - TCN",
+                  "description": "
+",
+                  "script": "TCN_ZDWHA0310=SELECT COUNT(*) from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045=@{var=lastYear} and DWHA031004 in ('TCN') and DWHA031010=1;
+
+TCN_DWHA023045=SELECT DWHA023045 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('TCN') and DWHA031010=1 and DWHA031012='20241231';
+
+TCN_DWHA031003=SELECT DWHA031003 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('TCN') and DWHA031010=1 and DWHA031012='20241231';
+
+TCN_DWHA031011=SELECT DWHA031011 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('TCN') and DWHA031010=1 and DWHA031012='20241231';
+
+TCN_DWHA031012=SELECT DWHA031012 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('TCN') and DWHA031010=1 and DWHA031012='20241231';
+
+
+assert @{var=TCN_ZDWHA0310} <=1;
+assert @{var=TCN_DWHA023045} == @{var=lastYear};
+assert '@{var=TCN_DWHA031003}' == '@{var=code_Extraction}';
+assert @{var=TCN_DWHA031011} == @{var=lastYear}0101;
+assert @{var=TCN_DWHA031012} == @{var=lastYear}1231;"
+                },
+                {
+                  "type": "tsql",
+                  "name": "ZDWHA0310 - DAT",
+                  "description": "",
+                  "script": "DAT_ZDWHA0310=SELECT COUNT(*) from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='@{var=lastYear}' and DWHA031004 in ('DAT') and DWHA031010=1;
+
+DAT_DWHA023045=SELECT DWHA023045 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('DAT') and DWHA031010=1 and DWHA031012='20241231';
+
+DAT_DWHA031003=SELECT DWHA031003 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('DAT') and DWHA031010=1 and DWHA031012='20241231';
+
+DAT_DWHA031011=SELECT DWHA031011 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('DAT') and DWHA031010=1 and DWHA031012='20241231';
+
+DAT_DWHA031012=SELECT DWHA031012 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('DAT') and DWHA031010=1 and DWHA031012='20241231';
+
+assert @{var=DAT_ZDWHA0310} <= 1;
+assert @{var=DAT_DWHA023045} == @{var=lastYear};
+assert '@{var=DAT_DWHA031003}' == '@{var=code_Extraction}';
+assert @{var=DAT_DWHA031011} == @{var=lastYear}0101;
+assert @{var=DAT_DWHA031012} == @{var=lastYear}1231;"
+                },
+                {
+                  "type": "tsql",
+                  "name": "ZDWHA0310 - ECH",
+                  "description": "",
+                  "script": "ECH_ZDWHA0310=SELECT COUNT(*) from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='@{var=lastYear}' and DWHA031004 in ('ECH') and DWHA031010=1;
+
+ECH_DWHA023045=SELECT DWHA023045 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('ECH') and DWHA031010=1 and DWHA031012='20241231';
+
+ECH_DWHA031003=SELECT DWHA031003 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('ECH') and DWHA031010=1 and DWHA031012='20241231';
+
+ECH_DWHA031011=SELECT DWHA031011 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('ECH') and DWHA031010=1 and DWHA031012='20241231';
+
+ECH_DWHA031012=SELECT DWHA031012 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('ECH') and DWHA031010=1 and DWHA031012='20241231';
+
+assert @{var=ECH_ZDWHA0310} <=1;
+assert @{var=ECH_DWHA023045} ==@{var=lastYear};
+assert '@{var=ECH_DWHA031003}' =='@{var=code_Extraction}';
+assert @{var=ECH_DWHA031011} ==@{var=lastYear}0101;
+assert @{var=ECH_DWHA031012} ==@{var=lastYear}1231;"
+                },
+                {
+                  "type": "tsql",
+                  "name": "ZDWHA0310 - OD",
+                  "description": "",
+                  "script": "OD_ZDWHA0310=SELECT COUNT(*) from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='@{var=lastYear}' and DWHA031004 in ('OD') and DWHA031010=1;
+
+OD_DWHA023045=SELECT DWHA023045 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('OD') and DWHA031010=1 and DWHA031012='20241231';
+
+OD_DWHA031003=SELECT DWHA031003 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('OD') and DWHA031010=1 and DWHA031012='20241231';
+
+OD_DWHA031011=SELECT DWHA031011 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('OD') and DWHA031010=1 and DWHA031012='20241231';
+
+OD_DWHA031012=SELECT DWHA031012 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('OD') and DWHA031010=1 and DWHA031012='20241231';
+
+assert @{var=OD_ZDWHA0310} <= 1;
+assert @{var=OD_DWHA023045} == @{var=lastYear};
+assert '@{var=OD_DWHA031003}' =='@{var=code_Extraction}';
+assert @{var=OD_DWHA031011} == @{var=lastYear}0101;
+assert @{var=OD_DWHA031012} == @{var=lastYear}1231;"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Process and controls",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "day=@{var=Day};
+month=@{var=Month};
+year=@{var=Year};",
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU PILOTAGE (DWH) -> EXTRACTION DATAWAREHOUSE -> MENU GESTION DWH -> Extraction des données fiscales",
+              "name": "Open"
+            },
+            {
+              "type": "sab",
+              "name": "Extraction_Des_Donnees_Fiscales"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION DWH -> EXTRACTION DATAWAREHOUSE -> MENU PILOTAGE (DWH)",
+              "name": "Close"
+            },
+            {
+              "type": "tpause",
+              "description": "Wait for process to complete",
+              "timeout": 20
+            },
+            {
+              "type": "section",
+              "name": "Verify DB Status",
+              "description": "",
+              "groupingSteps": [
+                {
+                  "type": "tjython",
+                  "name": "Get date in format - '1AAMMJJ'  ",
+                  "description": "",
+                  "script": "from datetime import datetime, timedelta
+
+# Get current date
+today = datetime.today()
+
+# Format the year as YY
+formatted_year = today.strftime(\"%y\")
+formatted_prev_year = (datetime.today()-timedelta(days=365)).strftime(\"%y\")
+ttool.setVariable('formattedYear', formatted_year)
+ttool.setVariable('formattedPreviousYear', formatted_prev_year)
+
+# Format the date as YYMMDD
+formatted_date = today.strftime(\"%y%m%d\")
+
+# Add '1' at the beginning
+final_date = \"1\" + formatted_date
+
+print(\"final_date\",final_date)
+ttool.setVariable('appendedDate', final_date)"
+                },
+                {
+                  "type": "tsql",
+                  "name": "Verify process status ",
+                  "description": "",
+                  "script": "process_status=SELECT SAUBATETA from SABSTD.ZSAUBAT0 where SAUBATUTI='@{var=_userid}' and SAUBATLIB='Extraction des données fiscales' and SAUBATDAT='@{var=appendedDate}';
+
+assert '@{var=process_status}' == 'T';"
+                },
+                {
+                  "type": "tsql",
+                  "name": "ZDWHDFI0 - DB Check",
+                  "description": "",
+                  "script": "ZDWHDFI0_DB_1=SELECT COUNT(*) FROM SABSTD.ZDWHDFI0 WHERE DWHDFISRC <> 'TITRES' and DWHDFIANF ='@{var=lastYear}';
+
+assert @{var=ZDWHDFI0_DB_1} >= 1;"
+                },
+                {
+                  "type": "tsql",
+                  "name": "ZDWHDFI0 - DB Check",
+                  "description": "",
+                  "script": "ZDWHDFI0_DB_2=SELECT COUNT(*) FROM SABSTD.ZDWHDFI0 WHERE DWHDFISRC <> 'TITRES' and DWHDFIANF = '@{var=lastYear}';
+
+assert @{var=ZDWHDFI0_DB_2} >= 1;"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Extraction",
+      "description": " ",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Prerequisites",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "ZDWHDFI0 - DB Check",
+              "description": "The ZDWHDFI0 file must be filled in.",
+              "script": "ZDWHDFI0_DB=SELECT COUNT(*) from SABSTD.ZDWHDFI0 WHERE DWHDFISRC <> 'TITRES' and DWHDFIANF=@{var=lastYear};
+
+assert @{var=ZDWHDFI0_DB} > 0;"
+            },
+            {
+              "type": "tsql",
+              "name": "FADP0GEN - DB Check",
+              "description": "Check that the following parameters are filled in. 
+MENU DECLARATIF FATCA>MENU PARAMETRAGE DECLARATIF FATCA>Paramétrage général",
+              "script": "FADP0GEN_DB=SELECT COUNT(*) from SABSJS.FADP0GEN where ETAB=1;
+
+assert @{var=FADP0GEN_DB} == 1;"
+            },
+            {
+              "type": "tsql",
+              "name": "FADP0TYPO - DB Check",
+              "description": "Check that the following parameters are filled in. 
+MENU FATCA DECLARATIF>MENU PARAMETRAGE FATCA DECLARATIF>Paramétrage typologie de compte",
+              "script": "FADP0TYPO_DB=SELECT COUNT(*) from SABSJS.FADP0TYPO WHERE ETAB=1;
+
+assert @{var=FADP0TYPO_DB} == 1;"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Process and controls",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "To check ZDWHDFI0 is not empty then perform the extraction process",
+              "description": "Prerequisites 
+The ZDWHDFI0 file must be filled in.  The SQL statement returns at least one line",
+              "condition": "@{var=ZDWHDFI0_DB} > 0 && @{var=FADP0GEN_DB} == 1 && @{var=FADP0TYPO_DB} == 1",
+              "groupingSteps": [
+                {
+                  "type": "tsetup",
+                  "scenario": "anneeCiv=@{var=lastYear};",
+                  "campaign": "",
+                  "name": "Define Input Variables",
+                  "file": ""
+                },
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "MENU DECLARATIF FATCA -> MENU GESTION DECLARATIF FATCA -> Extraction ",
+                  "name": "Open"
+                },
+                {
+                  "type": "sab",
+                  "name": "FATCA_Extraction"
+                },
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "MENU GESTION DECLARATIF FATCA -> MENU DECLARATIF FATCA ",
+                  "name": "Close"
+                },
+                {
+                  "type": "section",
+                  "name": "Check DB Results",
+                  "description": "",
+                  "groupingSteps": [
+                    {
+                      "type": "tsql",
+                      "name": "Get Identifiant ",
+                      "description": "",
+                      "script": "Identifiant=SELECT IDEDEC from SABSJS.FADG0DEC where ANNEE=@{var=lastYear} and IDEDEC like 'FATCA-@{var=year}@{var=month}@{var=day}-1%' and CODUTICRE = '@{var=_userid}' order by DATCRE desc;"
+                    },
+                    {
+                      "type": "tsql",
+                      "name": "ZMNUTRT0 - Check Status",
+                      "description": "",
+                      "script": "ZMNUTRT0_DB=SELECT COUNT(*) from SABSTD.ZMNUTRT0 where MNUTRTUTI='@{var=_userid}' and MNUTRTLIB='Extraite' and MNUTRTDDE='@{var=appendedDate}' and MNUTRTSTA='T' and MNUTRTNUT like'@{var=lastYear}%' order by MNUTRTDDE desc;
+
+assert @{var=ZMNUTRT0_DB} == 1;"
+                    },
+                    {
+                      "type": "tsql",
+                      "name": "FADG0CLT - Check DB",
+                      "description": "Check that the FADG0CLT file is filled in with the FATCA declarable collected clients.",
+                      "script": "FADG0CLT_DB=SELECT COUNT(*) from SABSJS.FADG0CLT where DATSOLDE='31-DEC-@{var=formattedPreviousYear}' and NUMCLT in (SELECT NUMEROCLIENT from SABSJS.FATCLIENTAG0 where DATSOLDE like '31-DEC-@{var=formattedPreviousYear}%' and INDDECLARABLE= '1');
+
+assert @{var=FADG0CLT_DB} == 1;"
+                    },
+                    {
+                      "type": "tsql",
+                      "name": "FADG0CPT - Check DB",
+                      "description": "Check that the FADG0CPT file is filled in with the accounts of the FATCA collected clients which are declarable.",
+                      "script": "FADG0CPT_DB=SELECT COUNT(*) from SABSJS.FADG0CPT where DATSOLDE='31-DEC-@{var=formattedPreviousYear}' and NUMCPT in 
+(SELECT NUMEROCOMPTE from SABSJS.FATCPTCLIAG0 where DATSOLDE like '31-DEC-@{var=formattedPreviousYear}%');
+
+assert @{var=FADG0CPT_DB} == 1;"
+                    },
+                    {
+                      "type": "tsql",
+                      "name": "FADG0PAY - Check DB",
+                      "description": "Check that the FADG0PAY file is filled in with the FATCA clients with revenues and dividends.",
+                      "script": "FADG0PAY_DB=SELECT COUNT(*) from SABSJS.FADG0PAY, SABSTD.ZDWHDFI0 where SUBSTR(DATEVE, 1, 4)='@{var=lastYear}' and SRCINF=DWHDFISRC and CODFIS=DWHDFICDF and SUBSTR(DATEVE, 1, 4)=DWHDFIANF and NUMCLT=DWHDFICLI;
+
+assert @{var=FADG0PAY_DB} == 1;"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Generation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "type_declaration=FATCA 1 : Données Nouvelles;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "section",
+          "name": "Prerequisites",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "FADP0GEN - DB Check",
+              "description": "Check that the following parameters are filled in. 
+MENU FATCA DECLARATIF>MENU PARAMETRAGE FATCA DECLARATIF>Paramétrage général ",
+              "script": "FADP0GEN_DB=SELECT COUNT(*) from SABSJS.FADP0GEN where ETAB=1;
+
+assert @{var=FADP0GEN_DB} == 1;"
+            },
+            {
+              "type": "tsql",
+              "name": "FATSTSTP0 - DB Check",
+              "description": "Check that the following parameters are filled in. 
+MENU FATCA DECLARATIF>MENU PARAMETRAGE FATCA DECLARATIF>Paramétrage type titulaire de compte ",
+              "script": "FATSTSTP0_DB=SELECT COUNT(*) from SABSJS.FATSTATP0 where ENVETAB=1 and INDDECLARABLE=1 and CODSTA not in (SELECT CODSTA from SABSJS.FADP0TYPTC where ETAB=1);
+
+assert @{var=FATSTSTP0_DB} > 0;"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Process and controls",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU DECLARATIF FATCA -> MENU GESTION DECLARATIF FATCA -> Génération ",
+              "name": "Open"
+            },
+            {
+              "type": "sab",
+              "name": "FATCA_Data_Generation"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION DECLARATIF FATCA -> MENU DECLARATIF FATCA ",
+              "name": "Close"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Verify DB Results",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "ZMNUTRT0 - DB Check",
+              "description": "",
+              "script": "ZMNUTRT0_DB=SELECT COUNT(*)  from SABSTD.ZMNUTRT0 where MNUTRTUTI='@{var=_userid}' and MNUTRTLIB='Génération' and MNUTRTDDE='@{var=appendedDate}'  and MNUTRTSTA='T' order by MNUTRTDDE desc;
+
+assert @{var=ZMNUTRT0_DB} == 1;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU DECLARATIF FATCA -> MENU GESTION DECLARATIF FATCA -> Consultation ",
+          "name": "Open"
+        },
+        {
+          "type": "sab",
+          "name": "FATCA_Consultation"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU GESTION DECLARATIF FATCA -> MENU DECLARATIF FATCA ",
+          "name": "Close"
+        },
+        {
+          "type": "tsql",
+          "name": "FADP0GEN - Directory Check from DB",
+          "description": "",
+          "script": "NOMREPDECGEN_DB=SELECT NOMREPDECGEN from SABSJS.FADP0GEN where ETAB=1;
+
+assert @{var=NOMREPDECGEN_DB} == '/data/sab/sabcore/SABSTD/fichiers_externes/FAD';"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Validation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Process and controls",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU DECLARATIF FATCA -> MENU GESTION DECLARATIF FATCA -> Validation ",
+              "name": "Open"
+            },
+            {
+              "type": "sab",
+              "name": "FATCA_Data_Validation"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION DECLARATIF FATCA -> MENU DECLARATIF FATCA ",
+              "name": "Close"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Verify DB Results",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "ZMNUTRT0 - Batch Status Check from DB",
+              "description": "Check in the batch processes screen that the validation process is finished without errors.",
+              "script": "ZMNUTRT0_DB=SELECT COUNT(*) from SABSTD.ZMNUTRT0 where MNUTRTUTI='@{var=_userid}' and MNUTRTLIB='Validation' and MNUTRTDDE='@{var=appendedDate}' and MNUTRTSTA='T' order by MNUTRTDDE desc;
+
+assert @{var=ZMNUTRT0_DB} == 1;"
+            },
+            {
+              "type": "tsql",
+              "name": "FADP0GEN - Directory Check from DB",
+              "description": "Check that the XML declaration file FATCA1 is generated in the directory that is parameterized in the “Répertoire des declarations validées” field of the “Parametrage general” screen.
+
+The name of the XML file is as follows:
+FATCA_AAAA_123456789_000_AAAAMMJJHHMMSS 
+AAAA is the year of declaration (ex.: 2024)
+
+123456789 is the identification number (SIREN/IDSP) of the delivering company (shown in the general parameter screen – SIREN field of the SABSJS.FADP0GEN table)
+
+AAAAMMJJHHMMSS is the date and the time of the generation 
+
+This directory is contained in the NOMREPDECVAL field of the FADP0GEN table.",
+              "script": "NOMREPDECVAL_DB=SELECT NOMREPDECVAL from SABSJS.FADP0GEN where ETAB=1;
+
+assert @{var=NOMREPDECVAL_DB} == '/data/sab/sabcore/SABSTD/fichiers_externes/FAD/Validation';"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

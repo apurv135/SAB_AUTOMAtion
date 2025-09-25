@@ -1,0 +1,199 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "CLI_015_EER PM_Entree en relation complete Client valide
+The aim of the scenario is to create a complete valid client 
+
+the user chooses the browser (CHROME)\t\t
+The user opens theURL : (http://dlnxsabu20xat624.marc.fr.ssg:9087/CCLCom/Welcome.jsp?samewindow=yes) \t\t
+the user logs in with the login (QA002)  and password (QA02002)\t\t
+The user opens the menu and submenu (Menu Saisie Tiers -> Menu Gestion Tiers -> Entrée en relation complète)\t\t
+The user enters the data  :\t| Civilté / Forme | Nature des relation  |\t|ASSO  |TIERS CLIENT|
+The user enters the data  :\t| Agence      | Responsable commercial | Date d'entrée en relation   | Motif d'entrée en relation      |\t| 0001 | D01  | $SystemDate | SPONTANEE |
+The user enters the data  :\t| Raison social | suite de la raison social | SIREN | agence |\t| ASSOCIATION NATIONALE DES DOCTEURS         | ANDES  |  000000000| 0001 |
+The user clicks on the button :\t|  Recherche doublons |\t
+The user clicks on the button :\t|  Creer |\t
+The user enters the data  : \t| Sigle usuel | Code APE | Code juridique | Numéro et nom de la voie | Code postal | LOcalité  | Numéro de registre | Nom de registre | Date effet | Langue de communication |\t| ASSO | 8891A  | 1400 |  12400  | 01001 |  L'ABERGEMENT-CLEMENCIAT  | 123 |  L'ABERGEMENT-CLEMENCIAT  |  01/01/2020 | FRANCAIS |
+The user stores the data in variables  :\t| Numéro et nom de la voie |\t| #numVoie |
+ The user clicks on the button :\t |  Téléphone   |\t
+The user enters the data  :\t|  Indicatif pays  | Coordonnée  | OptIn   | \t|  033 | 1234331111 | OUI |
+The user clicks on the button :\t|  Valider   |\t
+ The user clicks on the button :\t|  Etape suivante   |\t
+The user clicks on the button :\t|  Creer |\t
+The user enters the data  :\t|Qualité de tiers | Pays de résidence | Cotation interne |\t| SNF | FR | G1  |
+The user clicks on the button ENTER (FldPayRes)\t\t
+The user clicks on the button :\t|  Etape suivante   |\t
+The user clicks on the button :\t|  Etape suivante   |\t
+The user enters the data  :\t|Catégorie de tiers | Capital social_Entité|Devise_Entité| Identifiant_Dirigeant|\t| SPR | 1000 | EUR | 0000149 |
+ The user clicks on the button :\t|  Etape suivante   |\t
+The user checks the data  :\t| Statut | Numéro de voie |\t| Statut : Client enregistré |  #numVoie |
+The user stores the data in variables  :\t| Identifiant |\t| #identifiant |
+ The user clicks on the button :\t| Terminer |\t
+The user disconnects from the application\t\t
+The user closes the browser\t\t
+",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "section",
+      "name": "Date_Compatable",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Creation of ASSO type of client complete",
+      "description": "Creation of ASSO type of client complete",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+Civilte=ASSO;
+Nature_Des_Relation=TIERS CLIENT;
+Agence=0001;
+Responsable_Commercial=D01;
+Date_dentree_en_relation=@{var=CurrentDate};
+Motif_dentree_en_relation=SPONTANEE;
+
+Raison_social=ASSOCIATION NATIONALE DES DOCTEURS;
+Suite_De_La_Raison_Social=ANDES;
+SIREN=000000000;
+
+Sigle_Usuel=ASSO;
+Code_APE=8891A;
+Code_juridique=1400;
+Numero_et_nom_de_la_voie=12400;
+Code_postal=01001;
+Localite=L'ABERGEMENT-CLEMENCIAT;
+Numero_de_registre=123;
+Nom_de_registre=L'ABERGEMENT-CLEMENCIAT;
+Langue_de_communication=FRANCIAS;
+
+Qualite_de_tiers=SNF;
+Pays_de_Residence=FR;
+Cotation_interne=G1;
+
+Categorie_De_Tiers=SPR;
+Capital_Social_Entite=1000;
+Devise_Entite=EUR;
+Identifiant_Dirigeant=0000149;
+
+
+
+--Telephone
+Indicatif_pays=033;
+Coordonnee=1234331111;
+OptIn=OUI;
+
+Qualite_de_tiers=SNF;
+Pays_de_residence=FR;
+Cotation_interne=G1;
+
+NumVoie=;
+Statut_Check=Statut : Client enregistré;
+
+
+
+Categorie_de_tiers=SPR;
+Capital_Social_Entite=1000;
+Devise_Entite=EUR;
+Identifiant_Dirigeant=0000149;
+
+--Output Variable
+Numero_EtNom_De_La_Voie=;
+Identifiant=;
+Statut=;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Entree_A_Relation_Complete",
+          "stepName": "Creation of ASSO type of client",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create a new client.",
+          "inputs": {
+            "agence": "@{var=Agence}",
+            "capitalsocialEntite": "@{var=Capital_Social_Entite}",
+            "categorieDeTiers": "@{var=Categorie_De_Tiers}",
+            "categorieTiers": "@{var=Categorie_De_Tiers}",
+            "civilte": "@{var=Civilte}",
+            "codeAPE": "@{var=Code_APE}",
+            "codeJuridique": "@{var=Code_juridique}",
+            "codePostal": "@{var=Code_postal}",
+            "coordonnee": "@{var=Coordonnee}",
+            "cotationInterne": "@{var=Cotation_interne}",
+            "date_dentree_en_relation": "@{var=Date_dentree_en_relation}",
+            "deviseEntite": "@{var=Devise_Entite}",
+            "identifiantDirigeant": "@{var=Identifiant_Dirigeant}",
+            "indicatif_pays": "@{var=Indicatif_pays}",
+            "languedeCommunication": "@{var=Langue_de_communication}",
+            "localite": "@{var=Localite}",
+            "motifdentreeenRelation": "@{var=Motif_dentree_en_relation}",
+            "naturedesRelation": "@{var=Nature_Des_Relation}",
+            "nomDeRegistre": "@{var=Nom_de_registre}",
+            "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
+            "numerodeRegistre": "@{var=Numero_de_registre}",
+            "optIn": "@{var=OptIn}",
+            "paysResidence": "@{var=Pays_de_Residence}",
+            "qualiteTiers": "@{var=Qualite_de_tiers}",
+            "raisonSocial": "@{var=Raison_social}",
+            "responsableCommercial": "@{var=Responsable_Commercial}",
+            "sigleUsuel": "@{var=Sigle_Usuel}",
+            "siren": "@{var=SIREN}",
+            "statut_check": "@{var=Statut_Check}",
+            "suiteRaisonSocial": "@{var=Suite_De_La_Raison_Social}"
+          },
+          "outputs": {
+            "statut": "Statut",
+            "identifiant": "Identifiant",
+            "numVoie": "NumVoie"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "type": "subscenario",
+  "description": "The aim of this subscenario is to generate and upload XML file pain.001.01.09 in the incoming directory i.e. /data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6/ on the server with the name API.PGV11. It is used in SEPA Credit Transfers (SCT) to initiate credit transfers between banks within the SEPA zone. It’s a standard format that ensures uniformity and efficiency in cross-border payments in euros.
+
+It contains details about the debtor (who is sending the money), creditor (who is receiving the money), and the amount to be transferred, along with other relevant transaction details.
+
+VOP condition added for structured address. Set structuredAddress variable to true if address details need to be added to uploaded file.",
+  "versionNumber": 2,
+  "parameters": [
+    "remotePath",
+    "nbOfTxs",
+    "ctrlSum",
+    "anyBIC",
+    "pmtMtd",
+    "btchBookg",
+    "instrPrty",
+    "svcLvlCd",
+    "dbtrNm",
+    "dbtrIBAN",
+    "dbtrCcy",
+    "dbtrBICFI",
+    "chrgBr",
+    "[instdAmt]",
+    "[cdtrIBAN]",
+    "[instrId]",
+    "[cdtrNm]",
+    "[cdtrBICFI]",
+    "[cdtrEndToEndId]",
+    "fileName",
+    "structuredAddress"
+  ],
+  "results": [
+    "fileName"
+  ],
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "currentDate=SELECT TO_CHAR(SYSDATE, 'YYYY-MM-DD') FROM DUAL;
+timeStamp=SELECT TO_CHAR(SYSDATE, 'HH24MISS') FROM DUAL;
+currentDate_TimeStamp=SELECT TO_CHAR(SYSDATE, 'HH24:MI:SS') FROM DUAL;
+formattedCurrentDate=SELECT TO_CHAR(SYSDATE, 'YYYY-DD-MM') FROM DUAL;
+randomNumber=@{number=random(0000,9999)};",
+      "campaign": "",
+      "name": "Define Date Variables",
+      "file": ""
+    },
+    {
+      "type": "tjython",
+      "name": "Set Default Values",
+      "description": "",
+      "script": "if ttool.getVariable('fileName') is None:
+\tttool.setVariable('fileName', 'API.PGV11.xml')
+
+if ttool.getVariable('structuredAddress') is None:
+\tttool.setVariable('structuredAddress', 'false')
+
+cdtrNm1 = []
+for nm in ttool.getArray('[cdtrNm]'):
+\tif(nm == \"SARL JAIMELEFLOUZ\" or nm == \"MR BLACK ADAM\" or nm == \"Creditor Name One\" or nm == \"Creditor Name Two\" or nm == \"Creditor Name Three\" or nm == \"Creditor Name Four\"):
+\t\tcdtrNm1.append(nm)
+\telse:
+\t\tcdtrNm1.append(\"-Cdr-T3\" + nm)
+ttool.setArray('[cdtrNm]', cdtrNm1)
+
+cdtrEndToEndId1 = []
+for e2eid in ttool.getArray('[cdtrEndToEndId]'):
+\tif(e2eid == \"NOTPROVIDED\"):
+\t\tcdtrEndToEndId1.append(e2eid)
+\telse:
+\t\tcdtrEndToEndId1.append(\"EndToEndId-\" + ttool.getVariable('formattedCurrentDate') + \"-T3C\")
+ttool.setArray('[cdtrEndToEndId]', cdtrEndToEndId1)"
+    },
+    {
+      "type": "if",
+      "name": "If structuredAddress is not mandatory",
+      "condition": "'@{var=structuredAddress}'=='false'",
+      "groupingSteps": [
+        {
+          "type": "txmlgen",
+          "xsdFileName": "CustomerCreditTransferInitiationV09.xsd",
+          "header": "",
+          "name": "Customer_Credit_Transfer_Initiation_V09_XSD",
+          "fileName": "@{var=fileName}",
+          "varPath": "path"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If structuredAddress is mandatory",
+      "condition": "'@{var=structuredAddress}'=='true'",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "-- PstlAdr Fields for VOP
+
+dept_Dbtr=Dept-Debtor;
+subDept_Dbtr=SubDept-Debtor;
+strtNm_Dbtr=StrtNm-Debtor;
+bldgNb_Dbtr=BldgNb-Debtor;
+bldgNm_Dbtr=BldgNm-Debtor;
+flr_Dbtr=Flr-Debtor;
+pstBx_Dbtr=PstBx-Debtor;
+room_Dbtr=Room-Debtor;
+pstCd_Dbtr=PstCd-Debtor;
+twnNm_Dbtr=TwnNm-Debtor;
+twnLctnNm_Dbtr=TwnLctnNm-Debtor;
+dstrctNm_Dbtr=DstrctNm-Debtor;
+ctrySubDvsn_Dbtr=CtrySubDvsn-Debtor;
+ctry_Dbtr=FR;
+adrLine_Dbtr=AdrLine-Debtor;
+
+dept_Cdtr=Dept;
+subDept_Cdtr=SubDept;
+strtNm_Cdtr=StrtNm;
+bldgNb_Cdtr=BldgNb;
+bldgNm_Cdtr=BldgNm;
+flr_Cdtr=Flr;
+pstBx_Cdtr=PstBx;
+room_Cdtr=Room;
+pstCd_Cdtr=PstCd;
+twnNm_Cdtr=TwnNm;
+twnLctnNm_Cdtr=TwnLctnNm;
+dstrctNm_Cdtr=DstrctNm-;
+ctrySubDvsn_Cdtr=CtrySubDvsn;
+ctry_Cdtr=FR;
+",
+          "campaign": "",
+          "name": "Define Address Variables",
+          "file": ""
+        },
+        {
+          "type": "txmlgen",
+          "xsdFileName": "CustomerCreditTransferInitiationV09.xsd",
+          "header": "",
+          "name": "Customer_Credit_Transfer_Initiation_V09_XSD_Addr",
+          "fileName": "@{var=fileName}",
+          "varPath": "path"
+        }
+      ]
+    },
+    {
+      "type": "tupfile",
+      "name": "Upload_PAIN9",
+      "server": "bes",
+      "localFilepath": "@{var=path}",
+      "remoteFilePath": "@{var=remotePath}",
+      "variableResult": "UploadPAIN9"
+    }
+  ]
+}

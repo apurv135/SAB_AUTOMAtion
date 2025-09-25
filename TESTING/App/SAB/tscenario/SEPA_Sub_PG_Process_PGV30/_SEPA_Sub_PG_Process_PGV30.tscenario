@@ -1,0 +1,128 @@
+{
+  "type": "subscenario",
+  "description": "The aim of this subscenario is to generate and upload XML file pacs.003.001.08 in the incoming directory i.e. /data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/ISOREOP1/ on the server with the name API.PGV30.xml.
+
+The pacs.003.001.08 message is used to provide the status of a previously sent payment. It typically follows a Payment Initiation message (like pacs.008), and it's used to inform the sender about the result of the payment, whether it was successful, rejected, or needs further action.",
+  "versionNumber": 2,
+  "parameters": [
+    "amount",
+    "dbtrAcct",
+    "dbtrBICFI",
+    "debtorNm",
+    "cdtrAcct",
+    "cdtrBICFI",
+    "cdtrNm",
+    "instdAgt",
+    "instgAgt",
+    "numberOfPayments",
+    "uploadPath",
+    "endtoendId",
+    "txId",
+    "prvtId",
+    "structuredAddress"
+  ],
+  "results": [
+    "fileName"
+  ],
+  "steps": [
+    {
+      "type": "tjython",
+      "name": "Set Default Values",
+      "description": "",
+      "script": "if ttool.getVariable('fileName') is None:
+\tttool.setVariable('fileName', 'API.PGV30.xml')
+
+if ttool.getVariable('structuredAddress') is None:
+\tttool.setVariable('structuredAddress', 'false')"
+    },
+    {
+      "type": "tsetup",
+      "scenario": "--timeHHMMSS = @{string=replace($timeStamp,$businessDate_internal,$blank)};
+fileName=API.PGV30.xml;
+currentDate=SELECT TO_CHAR(SYSDATE, 'YYYY-MM-DD') FROM DUAL;
+timeStamp=SELECT TO_CHAR(SYSDATE, 'HH24MISS') FROM DUAL;
+currentDate_TimeStamp=SELECT TO_CHAR(SYSDATE, 'HH24:MI:SS') FROM DUAL;
+randomNumber=@{number=random(0000,9999)};
+futureDate=@{date=after($currentDate,1)};",
+      "campaign": "",
+      "name": "Input Variables For Date",
+      "file": ""
+    },
+    {
+      "type": "if",
+      "name": "If structuredAddress is not mandatory",
+      "condition": "'@{var=structuredAddress}' == 'false'",
+      "groupingSteps": [
+        {
+          "type": "txmlgen",
+          "xsdFileName": "FIToFICustomerDirectDebitV08.xsd",
+          "header": "",
+          "name": "FI_To_FI_Customer_Direct_Debit_V08_Xsd",
+          "fileName": "@{var=fileName}",
+          "varPath": "path"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If structuredAddress is mandatory",
+      "condition": "'@{var=structuredAddress}' == 'true'",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "-- PstlAdr Fields for VOP
+ 
+dept_Dbtr=Dept-Debtor;
+subDept_Dbtr=SubDept-Debtor;
+strtNm_Dbtr=StrtNm-Debtor;
+bldgNb_Dbtr=BldgNb-Debtor;
+bldgNm_Dbtr=BldgNm-Debtor;
+flr_Dbtr=Flr-Debtor;
+pstBx_Dbtr=PstBx-Debtor;
+room_Dbtr=Room-Debtor;
+pstCd_Dbtr=PstCd-Debtor;
+twnNm_Dbtr=TwnNm-Debtor;
+twnLctnNm_Dbtr=TwnLctnNm-Debtor;
+dstrctNm_Dbtr=DstrctNm-Debtor;
+ctrySubDvsn_Dbtr=CtrySubDvsn-Debtor;
+ctry_Dbtr=FR;
+ 
+ 
+dept_Cdtr=Dept-Creditor;
+subDept_Cdtr=SubDept-Creditor;
+strtNm_Cdtr=StrtNm-Creditor;
+bldgNb_Cdtr=BldgNb-Creditor;
+bldgNm_Cdtr=BldgNm-Creditor;
+flr_Cdtr=Flr-Creditor;
+pstBx_Cdtr=PstBx-Creditor;
+room_Cdtr=Room-Creditor;
+pstCd_Cdtr=PstCd-Creditor;
+twnNm_Cdtr=TwnNm-Creditor;
+twnLctnNm_Cdtr=TwnLctnNm-Creditor;
+dstrctNm_Cdtr=DstrctNm-Creditor;
+ctrySubDvsn_Cdtr=CtrySubDvsn-Creditor;
+ctry_Cdtr=FR;",
+          "campaign": "",
+          "name": "Define the input variables for Address",
+          "file": ""
+        },
+        {
+          "type": "txmlgen",
+          "xsdFileName": "FIToFICustomerDirectDebitV08.xsd",
+          "header": "",
+          "name": "FI_To_FI_Customer_Direct_Debit_V08_Xsd1",
+          "fileName": "@{var=fileName}",
+          "varPath": "path"
+        }
+      ]
+    },
+    {
+      "type": "tupfile",
+      "name": "Upload_Pacs_003_01_08",
+      "server": "bes",
+      "localFilepath": "@{var=path}",
+      "remoteFilePath": "@{var=uploadPath}",
+      "variableResult": ""
+    }
+  ]
+}

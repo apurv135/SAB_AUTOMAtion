@@ -1,0 +1,64 @@
+{
+  "type": "subscenario",
+  "description": "This sub-scenarios set the extraction of tax data
+MENU DWH>MENU GESTION DWH>Extraction des données fiscales 
+Check that the ZDWHDFI0 db table is not empty for the declaration year (Previous Year).",
+  "versionNumber": 2,
+  "parameters": [
+    "code_Extraction",
+    "previous_year",
+    "day",
+    "month",
+    "year"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tjython",
+      "name": "Get date in format - '1AAMMJJ'  ",
+      "description": "",
+      "script": "from datetime import datetime
+
+# Get current date
+today = datetime.today()
+
+# Format the date as YYMMDD
+formatted_date = today.strftime(\"%y%m%d\")
+
+# Add '1' at the beginning
+final_date = \"1\" + formatted_date
+
+print(\"final_date\",final_date)
+ttool.setVariable('appendedDate', final_date)"
+    },
+    {
+      "type": "tpause",
+      "description": "",
+      "timeout": 20
+    },
+    {
+      "type": "tsql",
+      "name": "Verify process status ",
+      "description": "",
+      "script": "process_status=SELECT SAUBATETA from SABSTD.ZSAUBAT0 where SAUBATUTI='@{var=_userid}' and SAUBATLIB='Extraction des données fiscales' and SAUBATDAT='@{var=appendedDate}';
+
+assert '@{var=process_status}' == 'T'"
+    },
+    {
+      "type": "tsql",
+      "name": "ZDWHDFI0 - DB Check",
+      "description": "",
+      "script": "ZDWHDFI0_DB_1=SELECT COUNT(*) FROM SABSTD.ZDWHDFI0 WHERE DWHDFISRC <> 'TITRES' and DWHDFIANF ='@{var=previous_year}';
+
+assert @{var=ZDWHDFI0_DB_1} >= 1;"
+    },
+    {
+      "type": "tsql",
+      "name": "ZDWHDFI0 - DB Check",
+      "description": "",
+      "script": "ZDWHDFI0_DB_2=SELECT COUNT(*) FROM SABSTD.ZDWHDFI0 WHERE DWHDFISRC <> 'TITRES' and DWHDFIANF = '@{var=previous_year}';
+
+assert @{var=ZDWHDFI0_DB_2} >= 1;"
+    }
+  ]
+}

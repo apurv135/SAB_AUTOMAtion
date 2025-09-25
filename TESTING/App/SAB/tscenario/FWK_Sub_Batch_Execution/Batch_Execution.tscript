@@ -1,0 +1,104 @@
+{
+  "screens": [
+    {
+      "screenName": "Batch_Execution_Lancement_D_Une_Option_Exploitation_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMA_TRAIT_R06C033' and @class='x3Text']",
+              "value": "@{var=code_Traitement}"
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF0_Soumettre (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "Batch_Execution_Lancement_D_Une_Option_Exploitation_02",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "select",
+              "locator": "//*[@title='COMB_FMB_PERIO_R11C038' and @class='x3Combo']",
+              "value": "@{var=periodicite_Controler}"
+            },
+            {
+              "type": "select",
+              "locator": "//*[@title='COMB_FMB_BATCH_R14C038' and @class='x3Combo']",
+              "value": "@{var=option_Traiter_En_Batch}"
+            }
+          ]
+        },
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 1",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='NFLD_FMB_NUMER_R08C034' and @class='x3Text']",
+              "value": "@{var=numero_D_Option}++PressEnter"
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF5_Valider (link)"
+          },
+          "closure": {
+            "stores": [
+              {
+                "type": "field",
+                "variableName": "retrieve_Numero_D_Option",
+                "expression": "//*[@title='STAT_FMB_OPTIO_R08C040' and @class='x3Static']"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "Batch_Execution_Lancement_D_Une_Option_Exploitation_03",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "checkMessages": [
+            {
+              "locator": "__GENERAL__MESSAGE__",
+              "errorMessages": [
+                {
+                  "type": "error",
+                  "message": "@{error=BAS9046}"
+                },
+                {
+                  "type": "error",
+                  "message": "@{error=Le travail a été lancé dans la file d'attente des travaux}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 1",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "btn2 (link)"
+          }
+        }
+      ]
+    }
+  ]
+}

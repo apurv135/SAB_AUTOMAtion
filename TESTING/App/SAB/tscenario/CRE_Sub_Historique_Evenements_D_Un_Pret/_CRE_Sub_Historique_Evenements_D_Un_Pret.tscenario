@@ -1,0 +1,183 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is to retrieve loan event history.",
+  "versionNumber": 2,
+  "parameters": [
+    "numero_de_Dossier",
+    "etat",
+    "capital_Initial",
+    "nombre_d_echeances_Echues",
+    "emprunteur",
+    "objet_du_Pret",
+    "nature_du_Credit",
+    "date_Echeance",
+    "capital_Restant",
+    "montant_Disponible",
+    "montant_Reserve",
+    "nature_du_Pret",
+    "synthese_du_Pret",
+    "montant_d_Amortissement",
+    "montant_d_Eheance",
+    "montant_d_Amortissement3",
+    "montant_d_Eheance3",
+    "montant_Amortisse1",
+    "montant_Echeance1",
+    "type_de_Evenement1",
+    "type_de_Evenement2",
+    "type_de_Evenement3",
+    "n_Pret",
+    "type_d_Evenent",
+    "remboursements",
+    "code_Autorisation",
+    "taux",
+    "code_selection_Echelle",
+    "type_d_evenement",
+    "montant_d_Assurance",
+    "montant_de_Commission",
+    "montant_des_Interets",
+    "statut_d_Evenement",
+    "date_d_Evenent",
+    "updation"
+  ],
+  "results": [
+    "date_Echeance",
+    "compteTechnique_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU CREDIT -> MENU GESTION DES CREDITS -> Historique événements d'un prêt",
+      "name": "Open"
+    },
+    {
+      "type": "if",
+      "name": "Nature du Credit is AMO",
+      "condition": "'@{var=nature_du_Credit}' == 'AMO'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Synthese du Pret is true",
+          "condition": "'@{var=synthese_du_Pret}' == 'Y'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Historique_Evenements_D_Un_Pret2"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Synthese du Pret is false",
+          "condition": "'@{var=synthese_du_Pret}' == 'N'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Historique_Evenements_D_Un_Pret21"
+            },
+            {
+              "type": "tpause",
+              "description": "Waiting for table data to load",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Historique_Evenements_D_Un_Pret211"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Updation is true",
+          "condition": "'@{var=updation}' == 'Y'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Historique_Evenements_D_Un_Pret212"
+            },
+            {
+              "type": "tpause",
+              "description": "Waiting for table data to load",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Historique_Evenements_D_Un_Pret2111"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Nature du Credit is BIL",
+      "condition": "'@{var=nature_du_Credit}' == 'BIL'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Historique_Evenements_D_Un_Pret"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Nature du Credit is OUV",
+      "condition": "'@{var=nature_du_Credit}' == 'OUV'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Historique_Evenements_D_Un_Pret_OUV"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Nature du Credit is REV",
+      "condition": "'@{var=nature_du_Credit}' == 'REV'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Synthèse du prêt button is present",
+          "condition": "'@{var=synthese_du_Pret}'=='Y'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Historique_Evenements_D_Un_Pret1"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Utilisations/Remboursements Crédits button is present",
+          "condition": "'@{var=remboursements}'=='Y'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Historique_Evenements_D_Un_Pret11"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Historique_Evenements_D_Un_Pret111"
+            },
+            {
+              "type": "sab",
+              "name": "Historique_Evenements_D_Un_Pret1111",
+              "disabled": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU GESTION DES CREDITS -> MENU CREDIT",
+      "name": "Close"
+    }
+  ]
+}

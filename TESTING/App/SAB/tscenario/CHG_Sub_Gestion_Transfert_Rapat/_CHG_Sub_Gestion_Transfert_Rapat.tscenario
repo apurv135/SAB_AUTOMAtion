@@ -1,0 +1,387 @@
+{
+  "type": "subscenario",
+  "description": "This sub scenario aims to update values for Création Transfert/rapat. enreg screen, Verify and update values for Modification - validation screen and Verify values for Consulation screen flow to create, modify-validate and consult a new transfer/retrieval record based on Order Type and Nature of Operation.
+Transfer/ Retrieval Record can be created for different 
+Order Types
+  Transfert
+  Rapatriement
+Transfert has 2 types of Nature of Operation - TRF or CPT
+For every transfer/rapat record type we have have added sperate if conditions to executed on the basis of Order type and Nature of Operation.
+
+This subscenario has 2 modes full mode, custom mode and three operations
+Create - Creation
+Sign - Modification-Validation
+Retrieve - Consultation
+If the customMode is specified (C,S,R), the customSwitch will be activated and the fullModeSwitch will be forced at \"N\".
+If the customMode is empty, the fullModeSwitch will not be modified.
+
+This subscenario has validationModeSwitch which is used in Custom Mode, based on its value whether Y or N Sign - Modification-Validation will be executed.",
+  "versionNumber": 2,
+  "parameters": [
+    "type_d_ordre",
+    "devise_de_transfert",
+    "montant",
+    "devise_de_change",
+    "ordre",
+    "ordre_compte",
+    "beneficiaire",
+    "beneficiaire_compte",
+    "frais",
+    "vos_references",
+    "code_produit_credit",
+    "compte_credit",
+    "exoneration_credit",
+    "check_montant",
+    "check_compte",
+    "check_frais",
+    "check_nature_d_operation",
+    "check_statut",
+    "check_nature_operation",
+    "customMode",
+    "type_banque_d_o",
+    "banque_d_o",
+    "type_ordre",
+    "operation",
+    "numero_de_operation",
+    "check_devise_de_transfert",
+    "check_ordre",
+    "check_ordre_compte",
+    "check_beneficiaire",
+    "check_beneficiaire_compte",
+    "check_vos_references",
+    "check_code_produit_credit",
+    "check_compte_credit",
+    "check_exoneration_credit",
+    "check_devise_de_change",
+    "check_taux",
+    "check_type_ordre",
+    "check_code_produit_debit",
+    "check_compte_debit",
+    "check_exoneration_debit",
+    "validationModeSwitch",
+    "check_repartition_frais",
+    "check_devise",
+    "check_etat",
+    "check_banque_d_o",
+    "check_code_economique",
+    "check_pays",
+    "code_economique",
+    "pays",
+    "code_produit_debit",
+    "compte_debit",
+    "exoneration_debit",
+    "numOperation",
+    "format_inconnu",
+    "taux",
+    "check_valeur_credit"
+  ],
+  "results": [
+    "numOperation"
+  ],
+  "steps": [
+    {
+      "type": "subscenario",
+      "name": "FWK_Sub_Custom_Mode_Selection",
+      "stepName": "Custom Mode Selection",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "parentDescription": "This subscenario defines the value of customSwitch and fullModeSwitch based on customMode.",
+      "inputs": {
+        "customMode": "@{var=customMode}"
+      },
+      "outputs": {
+        "customSwitch": "customSwitch",
+        "fullModeSwitch": "fullModeSwitch",
+        "validationModeSwtich": "validationModeSwtich"
+      }
+    },
+    {
+      "type": "tjython",
+      "name": "This code will help to get the current month , day and year.",
+      "description": "This code will help to get the current month , day and year.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+    },
+    {
+      "type": "tjython",
+      "name": "This code will help to set the value for variables which are undefined",
+      "description": "",
+      "script": "if ttool.getVariable('check_etat') is None:
+\tttool.setVariable('check_etat', '')"
+    },
+    {
+      "type": "section",
+      "name": "Full Mode",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Custom Mode - Create",
+          "description": "Creation of Transfer/ Retrieval Record",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'C' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU CHANGE/TRANSFERT -> MENU GESTION TRANSFERT/RAPAT. -> Création Transfert/rapat. enreg",
+              "name": "Création Transfert/rapat. enreg"
+            },
+            {
+              "type": "if",
+              "name": "Order Type is Transfer",
+              "description": "When Order type is Transfer",
+              "condition": "'@{var=type_d_ordre}' == 'Transfert'",
+              "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "Nature of Operation is TRF",
+                  "condition": "'@{var=check_nature_d_operation}' == 'TRF'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Creation_Transfer_Rapat_Record_Transfer_TRF_Type"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "Nature of Operation is CPT",
+                  "condition": "'@{var=check_nature_d_operation}' == 'CPT'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Creation_Transfer_Rapat_Record_Transfer_CPT_Type"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Order Type is Repatriation",
+              "description": "When Order type is Repatriation",
+              "condition": "'@{var=type_d_ordre}' == 'Rapatriement'",
+              "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "Nature of Operation is TRF",
+                  "condition": "'@{var=check_nature_d_operation}' == 'TRF'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Creation_Transfer_Rapat_Record_Repatriation_TRF_Type"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "Nature of Operation is CPT",
+                  "condition": "'@{var=check_nature_d_operation}' == 'CPT'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Creation_Transfer_Rapat_Record_Repatriation_CPT"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION TRANSFERT/RAPAT. -> MENU CHANGE/TRANSFERT",
+              "name": "Close"
+            },
+            {
+              "type": "if",
+              "name": "Custom Mode - Sign",
+              "description": "Validation of data during Modification
+If validationModeSwitch is Y then it is executed otherwise not.",
+              "condition": "'@{var=validationModeSwitch}' == 'Y'",
+              "groupingSteps": [
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "MENU CHANGE/TRANSFERT -> MENU GESTION TRANSFERT/RAPAT. -> Modification - validation",
+                  "name": "Modification - validation Transfert/rapat. enreg"
+                },
+                {
+                  "type": "if",
+                  "name": "Order Type is Transfer",
+                  "condition": "'@{var=type_d_ordre}' == 'Transfert'",
+                  "groupingSteps": [
+                    {
+                      "type": "if",
+                      "name": "Nature of Operation is TRF",
+                      "condition": "'@{var=operation}' == 'TRF'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Modification_Validation_Transfer_Rapat_Record_Transfer_TRF"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "if",
+                      "name": "Nature of Operation is CPT",
+                      "condition": "'@{var=operation}' == 'CPT'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Modification_Validation_Transfer_Rapat_Record_Transfer_CPT"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "Order Type is Repatriation",
+                  "description": "When Order type is Repatriation",
+                  "condition": "'@{var=type_d_ordre}' == 'Rapatriement'",
+                  "groupingSteps": [
+                    {
+                      "type": "if",
+                      "name": "Nature of Operation is TRF",
+                      "condition": "'@{var=operation}' == 'TRF'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Modification_Validation_Transfer_Rapat_Repatriation_TRF"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "if",
+                      "name": "Nature of Operation is CPT",
+                      "condition": "'@{var=operation}' == 'CPT'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Modification_Validation_Transfer_Rapat_Repatriation_CPT"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "MENU GESTION TRANSFERT/RAPAT. -> MENU CHANGE/TRANSFERT",
+                  "name": "Close"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Custom Mode - Retrieve",
+          "description": "Consultation",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'R' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU CHANGE/TRANSFERT -> MENU GESTION TRANSFERT/RAPAT. -> Consultation",
+              "name": "Consultation"
+            },
+            {
+              "type": "if",
+              "name": "Order Type is Transfer",
+              "condition": "'@{var=type_d_ordre}' == 'Transfert'",
+              "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "Nature of Operation is TRF",
+                  "condition": "'@{var=operation}' == 'TRF' && '@{var=check_etat}' != 'COMPTABILISE' && '@{var=check_etat}' != 'ANNULE'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Transfer_Rapat_Record_Transfer_TRF"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "Nature of Operation is CPT",
+                  "condition": "'@{var=operation}' == 'CPT' && '@{var=check_etat}' != 'COMPTABILISE' && '@{var=check_etat}' != 'ANNULE'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Transfer_Rapat_Record_Transfer_CPT"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "If State is COMPTABILISE or ANNULE",
+                  "condition": "'@{var=check_etat}' == 'COMPTABILISE' || '@{var=check_etat}' == 'ANNULE'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Transfer_Rapat_Record_Etat_COMPT_ANNULE"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Order Type is Repatriation",
+              "condition": "'@{var=type_d_ordre}' == 'Rapatriement'",
+              "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "Nature of Operation is CPT",
+                  "condition": "'@{var=operation}' == 'CPT' && '@{var=check_etat}' != 'COMPTABILISE' && '@{var=check_etat}' != 'ANNULE'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Transfer_Rapat_Record_Repatriation_CPT"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "If State is COMPTABILISE or ANNULE",
+                  "condition": "'@{var=check_etat}' == 'COMPTABILISE' || '@{var=check_etat}' == 'ANNULE'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Consultation_Transfer_Rapat_Record_Repatriation_TRF"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION TRANSFERT/RAPAT. -> MENU CHANGE/TRANSFERT",
+              "name": "Close"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

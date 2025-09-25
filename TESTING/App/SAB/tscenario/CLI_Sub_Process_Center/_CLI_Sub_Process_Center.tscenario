@@ -1,0 +1,305 @@
+{
+  "type": "subscenario",
+  "description": "Here the user validates the different type of client and verify the same.
+The user chooses the menu (Process Center)
+The user chooses the process code (Création client)
+The user chooses the action code (Validation client)
+The user checks the data.
+",
+  "versionNumber": 2,
+  "parameters": [
+    "identifiant",
+    "sigleUsuel",
+    "paydeNaissance",
+    "paydeNationalite",
+    "lieu_de_Naissance",
+    "language_de_Communication",
+    "forme",
+    "raisionSociale",
+    "situation_de_la_famille",
+    "capacite_juridique",
+    "nbre_personnes_charges",
+    "secteur_geoghraphique",
+    "activite",
+    "ville_de_registre",
+    "codeagence",
+    "responsbaleCommercial",
+    "secteurdActivite",
+    "capitalSocial",
+    "currency",
+    "motif",
+    "categorieDeTiers",
+    "devise",
+    "produitsPrestations",
+    "civilte",
+    "codeAPE",
+    "codePostal",
+    "cotationInterne",
+    "localite",
+    "numero_de_registre",
+    "numeroetNomdelaVoie",
+    "paysResidence",
+    "qualiteTiers",
+    "modificationTiers",
+    "paysdeResidence",
+    "identiteDestinataire",
+    "profession",
+    "note_de_refus",
+    "code",
+    "ape",
+    "donnee",
+    "operation",
+    "modification_Tiers1",
+    "modification_Tiers2",
+    "emptyVar",
+    "modificationTiers2",
+    "numeroTiers",
+    "tauxdeRepartition",
+    "nombredeParts",
+    "donnee_sensible",
+    "code",
+    "etape",
+    "donnee",
+    "ancienne_Valeur",
+    "nouvelle_Valeur",
+    "operation",
+    "code_DEN",
+    "etape_DEN",
+    "ancienne_Valeur_DEN",
+    "donnee_DEN",
+    "nouvelle_Valeur_DEN",
+    "code_PAN",
+    "operation_DEN",
+    "etape_PAN",
+    "donnee_PAN",
+    "nouvelle_Valeur_PAN",
+    "ancienne_Valeur_PAN",
+    "operation_PAN",
+    "checkbox",
+    "retrait_Especes",
+    "motif_de_Refus1",
+    "motif_de_Refus2",
+    "commentaire"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tjython",
+      "name": "This code will help to get the current month , day and year.",
+      "description": "This code will help to get the current month , day and year.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+    },
+    {
+      "type": "tjython",
+      "name": "New",
+      "description": "",
+      "script": "if ttool.getVariable('modification_Tiers2') is None:
+\tttool.setVariable('modification_Tiers2', '')
+
+if ttool.getVariable('modificationTiers') is None:
+\tttool.setVariable('modificationTiers', '')
+
+if ttool.getVariable('retrait_Especes') is None:
+\tttool.setVariable('retrait_Especes', '')
+\t
+
+if ttool.getVariable('motif_de_Refus1') is None:
+\tttool.setVariable('motif_de_Refus1', '')
+
+
+if ttool.getVariable('motif_de_Refus2') is None:
+\tttool.setVariable('motif_de_Refus2', '')
+
+if ttool.getVariable('commentaire') is None:
+\tttool.setVariable('commentaire', '')
+
+\t"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "Process Center",
+      "name": ""
+    },
+    {
+      "type": "if",
+      "name": "When Client Type = MR",
+      "description": "When the Client Type is MR",
+      "condition": "'@{var=civilte}' == 'MR'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "When tested for modificationTiers are 'Validation données sensibles'.",
+          "description": "When tested for modificationTiers are 'Validation données sensibles'.",
+          "condition": "\"@{var=modificationTiers}\" == \"Validation données sensibles\" ",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Client_Type_MR"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Process Center",
+              "name": ""
+            },
+            {
+              "type": "sab",
+              "name": "Process_Center_Client_Type_MR"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When not tested with tested for modificationTiers are 'Validation données sensibles'.",
+          "description": "When not tested with tested for modificationTiers are 'Validation données sensibles'.",
+          "condition": "\"@{var=modificationTiers}\" == \"Validation client\"",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "To_Validate_The_Client_Created"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When tested for modificationTiers is 'Notification d'acceptation'",
+          "condition": "\"@{var=modificationTiers}\" == \"Notification d'acceptation\"",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Validation_De_MAJ_Tiers_And_Notification_D_Acceptation"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When tested for modification tier Validation de MAJ Tiers",
+          "description": "When tested for modification tier Validation de MAJ Tiers",
+          "condition": "\"@{var=modificationTiers}\" == \"Validation de MAJ Tiers\" && \"@{var=modification_Tiers2}\" !=\"Notification de refus\"",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Validation_De_MAJ_Tiers"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When tested for modificationTiers are 'Validation de MAJ Tierss'.",
+          "description": "When tested for modificationTiers are 'Validation de MAJ Tierss' and 'Notification de refus'",
+          "condition": "\"@{var=modificationTiers}\" == \"Validation de MAJ Tiers\"  && \"@{var=modification_Tiers2}\"==\"Notification de refus\"",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Client_Type_MR1"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Process Center",
+              "name": ""
+            },
+            {
+              "type": "sab",
+              "name": "Client_Type_MR11"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When tested for retraitEspeces is 'Validat° dépassement/surveilla'.",
+          "condition": "\"@{var=retrait_Especes}\" == \"Validat° dépassement/surveilla\" ",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Retrait_Especes"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Process Center",
+              "name": ""
+            },
+            {
+              "type": "sab",
+              "name": "Retrait_Especes_1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Client Type = ASSO",
+      "condition": "'@{var=civilte}' == 'ASSO'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Client_Type_Is_ASSO"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Client Type = EIMR",
+      "condition": "'@{var=civilte}' == 'EIMR'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Process_Center_-_Validation_Du_Tiers"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Client Type = TCO",
+      "condition": "'@{var=civilte}' == 'TCO'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "When not tested for modification tier Validation de MAJ Tiers",
+          "description": "When not tested for modification tier Validation de MAJ Tiers",
+          "condition": "\"@{var=modificationTiers}\" != \"Validation de MAJ Tiers\"",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Process_Center_-_Validation_Du_Tiers1"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When tested for modification tier Validation de MAJ Tiers",
+          "description": "When tested for modification tier Validation de MAJ Tiers",
+          "condition": "\"@{var=modificationTiers}\" == \"Validation de MAJ Tiers\"",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Validation_De_MAJ_Tiers_For_TCO"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

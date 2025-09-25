@@ -1,0 +1,133 @@
+{
+  "type": "subscenario",
+  "description": "The aim of this subscenario is to generate and upload XML file API.PGV31 in the incoming directory i.e. /data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6/ on the server. It is used in SEPA Direct Debit (SDD) to initiate direct debit between banks within the SEPA zone. It’s a standard format that ensures uniformity and efficiency in cross-border payments in euros.
+
+It contains details about the debtor (who is sending the money), creditor (who is receiving the money), and the amount to be transferred, along with other relevant transaction details.
+
+VOP condition added for structured address. Set structuredAddress variable to true if address details need to be added to uploaded file.",
+  "versionNumber": 2,
+  "parameters": [
+    "cdtrAgt_BIC",
+    "initgPty_Nm",
+    "nbOfPayments",
+    "currentDate",
+    "cdtrNm",
+    "cdtrAcct_Id",
+    "ctrlSum",
+    "cdtrSchmeId_Id",
+    "cdtrSchmeId_SchmeNm",
+    "[instrId]",
+    "[dbtrAcct]",
+    "[dbtrAgt]",
+    "[ultmtCdtr]",
+    "structuredAddress",
+    "uploadPath",
+    "[instdAmt]",
+    "[dtofSgntr]",
+    "[e2eId]",
+    "[elctrncSgntr]"
+  ],
+  "results": [
+    "fileName"
+  ],
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "fileName=API.PGV31.xml;
+
+currentDate=SELECT TO_CHAR(SYSDATE, 'YYYY-MM-DD') FROM DUAL;
+timeStamp=SELECT TO_CHAR(SYSDATE, 'HH24MISS') FROM DUAL;
+currentDate_TimeStamp=SELECT TO_CHAR(SYSDATE, 'HH24:MI:SS') FROM DUAL;
+randomNumber=@{number=random(1,10)};",
+      "campaign": "",
+      "name": "Input Date Variables",
+      "file": ""
+    },
+    {
+      "type": "tjython",
+      "name": "Set Default Values",
+      "description": "",
+      "script": "if ttool.getVariable('structuredAddress') is None:
+\tttool.setVariable('structuredAddress', 'false')"
+    },
+    {
+      "type": "if",
+      "name": "If structuredAddress is not mandatory",
+      "condition": "@{var=structuredAddress} == false",
+      "groupingSteps": [
+        {
+          "type": "txmlgen",
+          "xsdFileName": "CustomerDirectDebitInitiationV08.xsd",
+          "header": "",
+          "name": "Customer_Direct_Debit_Initaition_V08_Xsd",
+          "description": "This is used to generate the XML file based on the XSD scheme.",
+          "fileName": "@{var=fileName}",
+          "varPath": "path"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If structuredAddress is mandatory",
+      "condition": "@{var=structuredAddress} == true",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "-- PstlAdr Fields for VOP
+
+dept_Cdtr=Dept-Creditor;
+subDept_Cdtr=SubDept-Creditor;
+strtNm_Cdtr=StrtNm-Creditor;
+bldgNb_Cdtr=BldgNb-Creditor;
+bldgNm_Cdtr=BldgNm-Creditor;
+flr_Cdtr=Flr-Creditor;
+pstBx_Cdtr=PstBx-Creditor;
+room_Cdtr=Room-Creditor;
+pstCd_Cdtr=PstCd-Creditor;
+twnNm_Cdtr=TwnNm-Creditor;
+twnLctnNm_Cdtr=TwnLctnNm-Creditor;
+dstrctNm_Cdtr=DstrctNm-Creditor;
+ctrySubDvsn_Cdtr=CtrySubDvsn-Creditor;
+ctry_Cdtr=FR;
+
+dept_Dbtr=Dept-Debtor;
+subDept_Dbtr=SubDept-Debtor;
+strtNm_Dbtr=StrtNm-Debtor;
+bldgNb_Dbtr=BldgNb-Debtor;
+bldgNm_Dbtr=BldgNm-Debtor;
+flr_Dbtr=Flr-Debtor;
+pstBx_Dbtr=PstBx-Debtor;
+room_Dbtr=Room-Debtor;
+pstCd_Dbtr=PstCd-Debtor;
+twnNm_Dbtr=TwnNm-Debtor;
+twnLctnNm_Dbtr=TwnLctnNm-Debtor;
+dstrctNm_Dbtr=DstrctNm-Debtor;
+ctrySubDvsn_Dbtr=CtrySubDvsn-Debtor;
+ctry_Dbtr=FR;
+
+",
+          "campaign": "",
+          "name": "Define Address Variables",
+          "file": ""
+        },
+        {
+          "type": "txmlgen",
+          "xsdFileName": "CustomerDirectDebitInitiationV08.xsd",
+          "header": "",
+          "name": "Customer_Direct_Debit_Initaition_V08_Xsd_Addr",
+          "description": "This is used to generate the XML file based on the XSD scheme.",
+          "fileName": "@{var=fileName}",
+          "varPath": "path"
+        }
+      ]
+    },
+    {
+      "type": "tupfile",
+      "name": "Upload_Pain8",
+      "description": "This is used to upload the XML file on the server.",
+      "server": "bes",
+      "localFilepath": "@{var=path}",
+      "remoteFilePath": "@{var=uploadPath}"
+    }
+  ]
+}

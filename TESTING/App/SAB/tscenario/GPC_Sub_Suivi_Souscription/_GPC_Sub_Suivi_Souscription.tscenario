@@ -1,0 +1,152 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is used to track the Subscription deatils based on the reference.
+We have checked for different type of Product as follows:
+1. Compte Cheques
+2. Compte sur Carnet",
+  "versionNumber": 2,
+  "parameters": [
+    "numCli",
+    "check_Etat",
+    "check_Statut",
+    "check_Initiateur",
+    "devise_Versement",
+    "day",
+    "montant",
+    "versement_initial_Compte",
+    "versement_periodique_Montant",
+    "type_de_Reglement",
+    "reference",
+    "month",
+    "year",
+    "produit",
+    "internal_Transfer"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tjython",
+      "name": "Jython to get the current DATE",
+      "description": "Jython to get the current DATE",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('currentDate', formatted_date)  # Set the variable in your tool"
+    },
+    {
+      "type": "if",
+      "name": "When Produit is Compte Chèques",
+      "condition": "'@{var=produit}' == 'Compte Chèques' && '@{var=internal_Transfer}'==true",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU GESTION DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> GESTION SOCLE DU POSTE COMMERCIAL -> Suivi Souscription",
+          "name": "Suivi Souscription"
+        },
+        {
+          "type": "sab",
+          "name": "Suivi_Souscription1"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Suivi_Souscription12"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "GESTION SOCLE DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> MENU GESTION DU POSTE COMMERCIAL",
+          "name": ""
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Produit is Compte Chèques and Internal Transfer is not selected",
+      "condition": "'@{var=produit}' == 'Compte Chèques' && '@{var=internal_Transfer}'==false",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU GESTION DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> GESTION SOCLE DU POSTE COMMERCIAL -> Suivi Souscription",
+          "name": "Suivi Souscription"
+        },
+        {
+          "type": "sab",
+          "name": "Suivi_Souscription11"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Suivi_Souscription111"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "GESTION SOCLE DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> MENU GESTION DU POSTE COMMERCIAL",
+          "name": ""
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Produit is Compte sur Carnet",
+      "condition": "'@{var=produit}' == 'Compte sur Carnet'",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU GESTION DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> GESTION SOCLE DU POSTE COMMERCIAL -> Suivi Souscription",
+          "name": "Suivi Souscription menu"
+        },
+        {
+          "type": "sab",
+          "name": "Suivi_Souscription"
+        },
+        {
+          "type": "tpause",
+          "description": "Waiting for subscriptions to load based on client id",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Suivi_Souscription2"
+        },
+        {
+          "type": "tpause",
+          "description": "Waiting for details of a particular subscription",
+          "timeout": 10
+        },
+        {
+          "type": "sab",
+          "name": "Suivi_Souscription21"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "GESTION SOCLE DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> MENU GESTION DU POSTE COMMERCIAL",
+          "name": "Close Menu"
+        }
+      ]
+    }
+  ]
+}

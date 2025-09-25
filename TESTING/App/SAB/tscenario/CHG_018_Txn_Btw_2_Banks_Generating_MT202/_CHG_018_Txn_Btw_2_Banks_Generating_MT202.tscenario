@@ -1,0 +1,218 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Transaction between two bank accounts generating a MT202(pacs.009) 
+For this test, there is a  bank customer with its Loro account. The account has to be fed in order to be debited later.
+1. Set the accounting date to the current date.
+2.Select the agency  as 9999/MP/MP|AGENCE BO/MOYENS
+3.Create the transaction.
+a. Code Opreation as TRF and Nature_Operation as CLT.
+b. Provide Sens_De_Operation, Montant , Devise,Counterpartie,Code BDF , Code Pays,
+c. Compte_Reception andswift code
+d.Beneficiaries Bic and bic code
+e.Make commission as 0
+f.Select Type_message=202
+g. finish the operation and fetch the transaction  number .
+4. Validate the DB data with fetched transaction  number 
+",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login into SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Modify accounting date to current date",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "formatted_date": "CurrentDate",
+            "month": "Month",
+            "year": "Year"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Change Agency",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Changement_Agence",
+          "stepName": "Changement Agence",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario will change the agence value",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Create Transaction",
+      "description": "In this section   Create the transaction with  Code Opreation as TRF and Nature_Operation as CLT.",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+Code_Operation=TRF;
+Nature_Operation=CLT;
+Sens_De_Operation=Emis;
+Type_message_selected_count=1;
+
+Devise=EUR;
+Montant=3000;
+Identifiant=0000004;
+Nom=JPMG CHASE;
+CodeBDF=033;
+Code_Pays=FR;
+
+Compte_Reception_C=NOSEUR00007;
+Reglement_Reception_C=SWF;
+
+Beneficiaire_banque=BIC;
+Beneficiaire_bic_code=AAAMFRP1XXX;
+Beneficiaire_client=BIC;
+Beneficiaire_client_bic_code=AAADFRP1XXX;
+Banques_destinataire=BIC;
+Banques_destinataire_bic_code=AAAMFRP1XXX;
+
+Type_message=202;
+Commission_mont = 0;
+
+--Output Variable
+NumOperation=;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Saisie_Operat_Validat_Sans_Compta",
+          "stepName": "Create Transaction",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Transfer money from one account to another when the Code Operation is TRF i.e the money is transferred from one account to another in the same currency.
+
+Code Operation is TRF and nature operation is CLT
+Type_message=202",
+          "inputs": {
+            "banques_destinataire": "@{var=Banques_destinataire}",
+            "banques_destinataire_bic_code": "@{var=Banques_destinataire_bic_code}",
+            "beneficiaire_banque": "@{var=Beneficiaire_banque}",
+            "beneficiaire_bic_code": "@{var=Beneficiaire_bic_code}",
+            "beneficiaire_client": "@{var=Beneficiaire_client}",
+            "beneficiaire_client_bic_code": "@{var=Beneficiaire_client_bic_code}",
+            "codeBDF": "@{var=CodeBDF}",
+            "code_operation": "@{var=Code_Operation}",
+            "code_pays": "@{var=Code_Pays}",
+            "commission_Mont": "@{var=Commission_mont}",
+            "compte_reception_C": "@{var=Compte_Reception_C}",
+            "devise": "@{var=Devise}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "nature_operation": "@{var=Nature_Operation}",
+            "nom": "@{var=Nom}",
+            "puursuivre": "@{var=Puursuivre}",
+            "reglement_reception_C": "@{var=Reglement_Reception_C}",
+            "sens_de_operation": "@{var=Sens_De_Operation}",
+            "type_message": "@{var=Type_message}",
+            "type_message_selected_count": "@{var=Type_message_selected_count}"
+          },
+          "outputs": {
+            "numoperation": "NumOperation"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "DB Validation",
+      "description": "Validate the DB data through transaction number genrated from UI Operations.
+Link between files
+CHGOPE0 and ZCHGMES0
+CHGOPEOPE = CHGMESOPE
+CHGOPEDOS = CHGMESDOS
+ZCHGOPE0 and ZSWICLA0
+CHGOPEOPE = SWICLAOPR 
+CHGOPEDOS = SWICLANUM
+",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "DB Query",
+          "description": "",
+          "script": "DB_ZCHGOPE0 =  SELECT  COUNT(*) FROM SABSTD.ZCHGOPE0 where chgopeope = 'TRF' and chgopedos = @{var=NumOperation};
+DB_ZSWICLA0 =  SELECT  COUNT(*) FROM SABSTD.ZSWICLA0 where SWICLAOPR = 'TRF' and SWICLANUM = @{var=NumOperation} and SWICLATFL = 'P09';
+DB_SWICLAINT =  SELECT  SWICLAINT from SABSTD.ZSWICLA0 where SWICLAOPR = 'TRF' and SWICLANUM = @{var=NumOperation} and SWICLATFL = 'P09';
+DB_ZSWIFTX0 =  SELECT  COUNT(*) from SABSTD.ZSWIFTX0 where SWIFTXNIN = @{var=DB_SWICLAINT};
+
+DB_ZSWIFTY0CRD =  SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'CRD-BIC';
+DB_ZSWIFTY0CRDAGT =  SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'CRDAGT-BIC';
+DB_ZSWIFTY0DEB =  SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'DEB-BIC'; 
+DB_ZSWIXML0 =  SELECT   swixmlbic FROM SABSTD.zswixml0 WHERE SWIXMLRGL = 'CBPR';
+DB_ZSWIFTY0INST =  SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'INSTGAGT-BIC';
+
+DB_CHGOPECON =  SELECT  CHGOPECON from SABSTD.ZCHGOPE0 where chgopeope = 'TRF' and chgopedos = @{var=NumOperation};
+DB_ZADRESS0 =  SELECT   AdressBIC from SABSTD.zadress0 where adressnum = @{var=DB_CHGOPECON}  and adresstyp = '4';
+
+DB_ZSWIFTY0STL =  SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'STLMMTD';
+DB_ZSWIFTY0STTT =  SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'STTLMAMT';
+DB_ZSWIFTY0STTR =  SELECT   SWIFTYVAL FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and SWIFTYBAL = 'STTLMCUR';
+DB_ZSWIFTY0DEB_DB1 = SELECT   COUNT(*) FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and (SWIFTYBAL = 'COV-CRD-CPT-OTHR' or SWIFTYBAL = 'COV-CRDAGT-BIC');
+DB_ZSWIFTY0DEB_DB2 = SELECT   COUNT(*) FROM SABSTD.zswifty0 WHERE SWIFTYNIN = @{var=DB_SWICLAINT} and (SWIFTYBAL = ' INSTGRMB-BIC' or SWIFTYBAL = 'INSTDRMB-BIC');"
+        },
+        {
+          "type": "tsql",
+          "name": "DB query Validation",
+          "description": "",
+          "script": "assert '@{var=DB_ZCHGOPE0}' != '0';
+assert '@{var=DB_ZSWICLA0}' != '0';
+assert '@{var=DB_SWICLAINT}' != '0';
+assert '@{var=DB_ZSWIFTX0}' != '0';
+assert '@{var=DB_ZSWIFTY0CRD}' == '@{var=Beneficiaire_client_bic_code}';
+assert '@{var=DB_ZSWIFTY0CRDAGT}' == '@{var=Beneficiaire_bic_code}';
+assert '@{var=DB_ZSWIFTY0DEB}' == 'CHASUS33XXX';
+assert '@{var=DB_ZSWIXML0}' != '0';
+assert '@{var=DB_ZSWIFTY0INST}' == '@{var=DB_ZSWIXML0}';
+assert '@{var=DB_ZADRESS0}' == 'CHASUS33XXX';
+assert '@{var=DB_ZSWIFTY0STL}' == 'INDA';
+assert '@{var=DB_ZSWIFTY0STTT}' == '3000';
+assert '@{var=DB_ZSWIFTY0STTR}' == 'EUR';
+assert '@{var=DB_ZSWIFTY0DEB_DB1}' == '0';
+assert '@{var=DB_ZSWIFTY0DEB_DB2}' == '0';
+assert '@{var=DB_CHGOPECON}' != '0';"
+        }
+      ]
+    }
+  ]
+}

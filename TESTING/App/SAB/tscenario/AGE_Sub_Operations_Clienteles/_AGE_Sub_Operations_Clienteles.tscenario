@@ -1,0 +1,187 @@
+{
+  "type": "subscenario",
+  "description": "This sub-scenario is used to perform following operations:
+1. Account to account without exchange
+2. Cash deposit without exchange
+3. Cash withdrawl without exchange
+4. Bank cheque
+
+Input data (mainly):
+Numcpt == account number
+Montant == amount to deposit/withdraw
+
+Saved data:
+Net == Montant - Frais
+Frais == Fees charged by bank",
+  "versionNumber": 2,
+  "parameters": [
+    "numcpt",
+    "montant",
+    "type_piece",
+    "numero",
+    "delivree_par",
+    "a",
+    "date_emission_day",
+    "date_emission_month",
+    "date_emission_year",
+    "date_validite_day",
+    "date_validite_month",
+    "date_validite_year",
+    "ligne_1",
+    "ligne_2",
+    "ligne_3",
+    "cash_op",
+    "motif_de_refus",
+    "commentaire_de_refus",
+    "montant_cheque",
+    "compte_correspondent",
+    "devise",
+    "nom",
+    "portee",
+    "description",
+    "refus",
+    "numero_Operation",
+    "numero_Cheque",
+    "a_ordre_De",
+    "numcpt2"
+  ],
+  "results": [
+    "solde",
+    "numero_Operation",
+    "net",
+    "frais",
+    "numero_Client_Retrieved",
+    "emission_Retreived"
+  ],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "POSTE AGENCE -> OPÉRATIONS GUICHET -> Opérations Clientèles",
+      "name": "Operation Cleinteles"
+    },
+    {
+      "type": "if",
+      "name": "When Cash_op = COMPTE A COMPTE SANS CHANGE",
+      "description": "ACCOUNT TO ACCOUNT WITHOUT EXCHANGE",
+      "condition": "'@{var=cash_op}' == 'COMPTE A COMPTE SANS CHANGE'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Enter_Montant_And_Calculate_Deposit"
+        },
+        {
+          "type": "tpause",
+          "description": "Waiting for Calculation",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Additional_Information_And_Deposit_Comments"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Cash_op = VERSEMENT ESPECES SANS CHANGE",
+      "description": "CASH DEPOSIT WITHOUT EXCHANGE",
+      "condition": "'@{var=cash_op}' == 'VERSEMENT ESPECES SANS CHANGE'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Enter_Montant_And_Calculate_Deposit1"
+        },
+        {
+          "type": "tpause",
+          "description": "Waiting for Calculation",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Additional_Information_And_Deposit_Comments1"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Cash_op = RETRAIT ESPECE SANS CHANGE ",
+      "description": "CASH WITHDRAWAL WITHOUT EXCHANGE",
+      "condition": "'@{var=cash_op}' == 'RETRAIT ESPECE SANS CHANGE'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Enter_Montant_And_Calculate_Withdrawl"
+        },
+        {
+          "type": "tpause",
+          "description": "Waiting for Calculation",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Additional_Information_And_Withdrawl_Comments"
+        },
+        {
+          "type": "if",
+          "name": "Refus is true",
+          "condition": "'@{var=refus}' == 'true'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Cash_Withdrawl_With_Refuse"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Refus is false",
+          "condition": "'@{var=refus}' == ''",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Cash_Withdrawl_Without_Refuse"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Cash_op = CHEQUE DE BANQUE",
+      "description": "BANK CHECK",
+      "condition": "'@{var=cash_op}' == 'CHEQUE DE BANQUE'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Enter_Montant_And_Calculate_Check"
+        },
+        {
+          "type": "tpause",
+          "description": "Waiting for Calculation",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Additional_Information_And_Check_Comments"
+        }
+      ]
+    },
+    {
+      "type": "tpause",
+      "description": "Waiting for cash operation to complete",
+      "timeout": 15
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "Close",
+      "name": ""
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "OPÉRATIONS GUICHET -> POSTE AGENCE",
+      "name": "Close menu"
+    }
+  ]
+}

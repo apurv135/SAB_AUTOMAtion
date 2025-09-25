@@ -1,0 +1,215 @@
+{
+  "type": "subscenario",
+  "description": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create a new client.
+Client an be created for different types
+ASSO
+MR
+EIMR
+MR has 2 types of Nature - PROSPECT or TIERS CLIENT
+For every client type we have have added sperate if conditions to executed on the basis of Client type.",
+  "versionNumber": 2,
+  "parameters": [
+    "civilte",
+    "naturedesRelation",
+    "agence",
+    "responsableCommercial",
+    "date_dentree_en_relation",
+    "motifdentreeenRelation",
+    "raisonSocial",
+    "suiteRaisonSocial",
+    "siren",
+    "sigleUsuel",
+    "codeAPE",
+    "codeJuridique",
+    "numeroEtNomDeLaVoie",
+    "codePostal",
+    "localite",
+    "numerodeRegistre",
+    "nomDeRegistre",
+    "languedeCommunication",
+    "qualiteTiers",
+    "cotationInterne",
+    "Civilte",
+    "capitalsocialEntite",
+    "deviseEntite",
+    "identifiantDirigeant",
+    "paysResidence",
+    "nomDeFamille",
+    "prenom",
+    "paydeNationalite",
+    "indicatif_pays",
+    "coordonnee",
+    "optIn",
+    "ville_de_registre",
+    "secteur_geoghraphique",
+    "activite",
+    "portable",
+    "situation_de_la_famille",
+    "capacite_juridique",
+    "nomDeFamille",
+    "commune_de_naissance",
+    "paydeNaissance",
+    "capitalSocial",
+    "categorieDeTiers",
+    "secteur_d_activite",
+    "produitsPrestations",
+    "centre_interet",
+    "profession",
+    "typeIdentifiant",
+    "reference",
+    "nmbr_of_PersonCharge",
+    "statut_check",
+    "lien",
+    "check_statut",
+    "numero_tiers",
+    "taux_de_repartition",
+    "nombre_de_parts",
+    "check_lien",
+    "nsecurite_Social"
+  ],
+  "results": [
+    "statut",
+    "numVoie",
+    "codepostal",
+    "localité",
+    "sigusuel",
+    "identifiant"
+  ],
+  "steps": [
+    {
+      "type": "tjython",
+      "name": "This code will help to get the current month , day and year.",
+      "description": "This code will help to get the current month , day and year.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "Menu Saisie Tiers -> Entrée en relation complète",
+      "name": "Entree a Relation Complete"
+    },
+    {
+      "type": "if",
+      "name": "When Client Type = ASSO",
+      "condition": "'@{var=civilte}' == 'ASSO'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Client_Type_-ASSO"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Client Type = MR and Type Identifiant is not defined",
+      "description": "When Client Type = MR and Type Identifiant is not defined",
+      "condition": "'@{var=civilte}' == 'MR'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "When Client Type = MR and NatureDesRelation is TIERS CLIENT and Type Identifiant values is not defined ",
+          "description": "When Client Type = MR and NatureDesRelation is TIERS CLIENT and Type Identifiant values is not defined ",
+          "condition": "'@{var=naturedesRelation}' == 'TIERS CLIENT'",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "When Client Type = MR and Type Identifiant is defined",
+              "description": "When Client Type = MR and Type Identifiant is defined",
+              "condition": "('@{var=typeIdentifiant}' == 'ID Nat PP' || '@{var=typeIdentifiant}' == 'CONCAT')",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "When_Client_Type_MR_And_Nature_Des_Relation_Is_TIERS_CLIENT1"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "When Client Type = MR and Type Identifiant is not defined",
+              "description": "When Client Type = MR and Type Identifiant is not defined",
+              "condition": "'@{var=typeIdentifiant}' != 'ID Nat PP' && '@{var=typeIdentifiant}' != 'CONCAT' && '@{var=prenom}' != 'OUSSAMA'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "When_Client_Type_MR_And_Nature_Des_Relation_Is_TIERS_CLIENT"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "When Client Type = MR and Type Identifiant is not defined",
+              "description": "When Client Type = MR and Type Identifiant is not defined",
+              "condition": "'@{var=typeIdentifiant}' != 'ID Nat PP' && '@{var=typeIdentifiant}' != 'CONCAT'  && '@{var=prenom}' == 'OUSSAMA'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "When_Client_Type_MR_And_Nature_Des_Relation_Is_TIERS_CLIENT2"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When Client Type = MR and NatureDesRelation is PROSPECT and Type Identifiant values is not defined ",
+          "description": "When Client Type = MR and NatureDesRelation is PROSPECT and Type Identifiant values is not defined ",
+          "condition": "'@{var=naturedesRelation}' == 'PROSPECT'
+",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "When_Client_Type_MR_And_Nature_Des_Relation_Is_PROSPECT"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Client Type = EIMR",
+      "condition": "'@{var=civilte}' == 'EIMR'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "When_Client_Type_EIMR"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Client Type = TCO",
+      "condition": "'@{var=civilte}' == 'TCO'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Client_Type_TCO"
+        }
+      ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
+      "name": ""
+    }
+  ]
+}

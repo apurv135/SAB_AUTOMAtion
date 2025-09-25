@@ -1,0 +1,214 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "In this test case create a Create agreement with GENER1 service  ->Update the agreement -> check the status of agreement
+
+- The user logs in with the valid username and password
+- The user opens the menu and submenu (Consultation date comptable)\t\t
+- The user enters the data :\t| Date traitement |\t| $DATEDUJOUR |
+- The user clicks on the button :\t| Valider |\t| Valider |
+- The user opens the menu and submenu (MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Saisie conventions - Enregistrement)\t\t- The user enters the data :\t| Code convention |\t| 001 |
+- The user stores the data in variables:\t| Code convention |\t| #codeConvention |
+- The user clicks on the button :\t| Soumettre |\t| Soumettre |
+- The user stores the data in variables:\t| Numéro de contrat | Convention | Date d'adhésion |\t| #numeroContrat | #codeConvention | #DATEDUJOUR |
+- The user enters the data :\t| Client |\t| 0001000 |
+- The user stores the data in variables:\t| Client |\t| #numeroClient |
+- The user clicks on the ENTER button\t\t
+- The user stores the data in variables:\t|Compte support de la convention  | Compte de facturation |\t| #numeroComptesupport | #comptefacturation |
+- The user clicks on the button :\t| Ecran suivant|\t| Ecran suivant |
+- The user clicks on the button :\t| Suivant |\t| Suivant |
+- @SAISIE_CONVENTION_ENREGISTREMENT l'utilisateur coche le service (GENER1)\t\t
+- The user clicks on the button :\t| Sélectionner |\t| Sélectionner |
+- @Convention vérifie l'affichage du (GENER1) oui/non (Oui)\t\t
+- @REFEXTERNE le message (La rubrique est obligatoire) s'affiche\t\t
+- The user clicks on the button :\t| Fermer|\t| Fermer |
+- @Convention l'utilisateur saisie les données (GENER1) du date (#DATEDUJOUR)\t\t
+- The user clicks on the button :\t| Enregistrer |\t| Enregistrer |
+- The user opens the menu and submenu (MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Mise à jour des conventions)\t\t- The user enters the data :\t| Numéro de contrat |\t| #numeroContrat |
+- The user clicks on the button :\t| Soumettre |\t| Soumettre |
+- The user checks the data :\t| Numéro de contrat | Code convention | Etat du contrat | Client  | Compte support de la convention | Compte de facturation |\t| #numeroContrat | #codeConvention | ENREGISTRE | #numeroClient | #numeroComptesupport | #comptefacturation |
+- The user enters the data :\t| Compte support de la convention  | Compte de facturation |\t| 010001000CA | 010001000CA |
+- The user stores the data in variables:\t| Compte support de la convention  | Compte de facturation |\t| #numeroComptesupportMAJ | #comptefacturationMAJ |
+- The user clicks on the button :\t| Suivant |\t| Suivant |
+- @SAISIE_CONVENTION_ENREGISTREMENT l'utilisateur coche le service (GENER2)\t\t
+- The user clicks on the button :\t| Sélectionner |\t| Sélectionner |
+- @Convention vérifie l'affichage du (GENER2) oui/non (Oui)\t\t
+- @REFEXTERNE le message (La rubrique est obligatoire) s'affiche\t\t
+- The user clicks on the button :\t| Fermer|\t| Fermer |
+- @Convention l'utilisateur saisie les données (GENER2) du date (#DATEDUJOUR)\t\t
+- The user clicks on the button :\t| Valider |\t| Valider |
+- The user opens the menu and submenu (MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Consultation conventions)\t\t- The user enters the data :\t| Numéro de contrat |\t| #numeroContrat |
+- The user clicks on the button :\t| Soumettre |\t| Soumettre |
+- The user checks the data :\t|Numéro de contrat|Code convention|Etat du contrat|Client |Date d'adhésion|Compte support de la convention |Compte de facturation|\t| #numeroContrat | #codeConvention | ENREGISTRE | #numeroClient | $DATEDUJOUR | #numeroComptesupportMAJ | #comptefacturationMAJ |
+- The user clicks on the button :\t| Quitter |\t| Quitter |",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Creating agreement",
+      "description": "Entering and retrieving agreement of GENER1 type service",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+CustomMode=C;
+Code_convention=001;
+Type_De_Coffre=001;
+Identifiant=0001000;
+Service=GENER1;
+Numero_Contrat_Retrieved=;
+Compte_facturation=010001000CA;
+Compte_destinataire=010001000CA;
+Compte_Convention=;
+Motif_Resiliation=;
+Etat_du_contrat=ENREGISTRE;
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "BAG_Sub_Saisie_And_Consulation_Conventions",
+          "stepName": "Entry of Agreemen of GENER1 type service",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub sceanrio is used to enter agreement of GENER1 type",
+          "inputs": {
+            "code_Convention": "@{var=Code_convention}",
+            "compte_Destinataire": "@{var=Compte_destinataire}",
+            "customMode": "@{var=CustomMode}",
+            "day": "@{var=Day}",
+            "etat_du_Contrat": "@{var=Etat_du_contrat}",
+            "month": "@{var=Month}",
+            "numCli": "@{var=Identifiant}",
+            "numero_Contrat": "@{var=Numero_Contrat_Retrieved}",
+            "service": "@{var=Service}",
+            "type_de_Coffre": "@{var=Type_De_Coffre}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {
+            "numero_Contrat": "Numero_Contrat_Retrieved",
+            "compte_Facturation": "Compte_facturation",
+            "compte_Convention": "Compte_Convention"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "BAG_Sub_Mise_A_Jour_Des_Conventions",
+      "description": "This sub scenrio used for updating of agreement for client when service is GENER1",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variable
+Service1=GENER2;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "BAG_Sub_Mise_A_Jour_Des_Conventions",
+          "stepName": "Agreement Updation",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenrio used for updating of agreement for client when service is GENER1",
+          "inputs": {
+            "convention": "@{var=Code_convention}",
+            "day": "@{var=Day}",
+            "etat_contract": "@{var=Etat_du_contrat}",
+            "identificant": "@{var=Identifiant}",
+            "month": "@{var=Month}",
+            "numcpt": "@{var=Compte_Convention}",
+            "numcpt1": "@{var=Compte_facturation}",
+            "numero_contrat_retrieved": "@{var=Numero_Contrat_Retrieved}",
+            "service": "@{var=Service1}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Retrieving agreement",
+      "description": "Entering and retrieving agreement of GENER1 type service",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+CustomMode=R;
+Service=GENER1;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "BAG_Sub_Saisie_And_Consulation_Conventions",
+          "stepName": "Retrieval of Agreemen of GENER1 type service",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub sceanrio is used to retrieving the details of agreement of when service is GENR1 type",
+          "inputs": {
+            "code_Convention": "@{var=Compte_destinataire}",
+            "compte_Convention": "@{var=Compte_facturation}",
+            "compte_Destinataire": "@{var=Compte_destinataire}",
+            "compte_Facturation": "@{var=Compte_facturation}",
+            "customMode": "@{var=CustomMode}",
+            "day": "@{var=Day}",
+            "etat_du_Contrat": "@{var=Etat_du_contrat}",
+            "month": "@{var=Month}",
+            "numCli": "@{var=Identifiant}",
+            "numero_Contrat": "@{var=Numero_Contrat_Retrieved}",
+            "service": "@{var=Service}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {
+            "numero_Contrat": "Numero_Contrat_Retrieved"
+          }
+        }
+      ]
+    }
+  ]
+}

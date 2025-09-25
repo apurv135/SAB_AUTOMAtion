@@ -1,0 +1,155 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Scenario: Mise en place d’une ligne d’autorisation globale
+
+Scenario Steps:
+1. Login into SAB application
+2. Consultation Compatible Date
+3. Entering customer authorizations
+4. Consulting customer authorizations
+
+Details:
+
+The user opens the menu and submenu (MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Saisie des autorisations clients)\t\t
+The user enters the data :\t| Client |\t| 0000982 |
+The user clicks on the button :\t| Soumettre |\t|  |
+The user clicks on the button :\t| Fermer |\t|  |
+The user clicks on the button :\t| Autorisation globale |\t|  |
+The user enters the data :\t| Code profil | Date d'effet | Echéance interne | Date début | Date fin | Montant | Devise  | Code blocage | Amortissement |\t|  | $DATEDUJOUR | $DATEDUJOUR+60 | $DATEDUJOUR | $DATEDUJOUR+365 | 125000 | EUR  | Message informatif | Oui |
+The user clicks on the button :\t| Valider |\t|  |
+The user clicks on the button :\t| Quitter |\t|  |
+The user opens the menu and submenu (MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Consultation autorisations clients)\t\t
+The user enters the data :\t| Client |\t| 0000982 |
+The user clicks on the button :\t| Soumettre |\t|  |
+The user clicks on the button :\t| Fermer |\t|  |
+The user clicks on the button :\t| Autorisation globale |\t|  |
+l'utilisateur vérifie les données de l'écran :\t| Code profil | Date d'effet | Echéance interne | Date début | Date fin | Montant | Devise  | Code blocage | Amortissement |\t|  | $DATEDUJOUR | $DATEDUJOUR+60 | $DATEDUJOUR | $DATEDUJOUR+365 | 125.000,00 | EUR  | Message | O |
+The user clicks on the button :\t| Quitter |\t|  |
+The user disconnects from the application",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login into SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation Compatible Date",
+      "description": "Updating Date to current date",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "formatted_date": "CurrentDate",
+            "month": "Month",
+            "year": "Year"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Entering customer authorizations",
+      "description": "Entering customer authorizations",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+Identifiant=0000982;
+
+Code_profil=;
+Montant=125.000,00;
+Devise=EUR;
+Code_blocage=Message informatif;
+Amortissement=Oui;
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date60after = @{date=after($NewDate, 60)};
+DatePlus60=@{date=day($Date60after)};
+MonthPlus60=@{date=month($Date60after)};
+YearPlus60=@{date=year($Date60after)};
+
+Date365after = @{date=after($NewDate, 365)};
+DatePlus365=@{date=day($Date365after)};
+MonthPlus365=@{date=month($Date365after)};
+YearPlus365=@{date=year($Date365after)};",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Saisie des autorisations clients",
+          "name": "Opening customer authorizations"
+        },
+        {
+          "type": "sab",
+          "name": "Entering_Customer_Authorizations"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU GESTION AUTORISATIONS CLIENTS -> MENU AUTORISATIONS CLIENTS -> MENU BASE",
+          "name": "Closing after customer authorizations"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consulting customer authorizations",
+      "description": "Consulting customer authorizations",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+
+Code_blocage=Message;
+Amortissement=O;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Consultation autorisations clients",
+          "name": "Opening customer authorizations for consultation"
+        },
+        {
+          "type": "sab",
+          "name": "Consulting_Customer_Authorizations"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU GESTION AUTORISATIONS CLIENTS -> MENU AUTORISATIONS CLIENTS -> MENU BASE",
+          "name": "Closing after consulting customer authorizations"
+        }
+      ]
+    }
+  ]
+}

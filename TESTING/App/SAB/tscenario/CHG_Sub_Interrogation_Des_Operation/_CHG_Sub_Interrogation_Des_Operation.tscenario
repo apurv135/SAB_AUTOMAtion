@@ -1,0 +1,130 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario aims to retreive the operation details.
+There can be 3 following cases:
+1. If Code Operation is TRF and nature operation is CLT.
+2. If Code Operation is TRF and nature operation is BQE.
+3. If Code Operation is CPT. ",
+  "versionNumber": 2,
+  "parameters": [
+    "check_detail_operation",
+    "check_codepays",
+    "check_devise",
+    "check_montant",
+    "check_identifiant",
+    "check_nature_operation",
+    "check_nom",
+    "check_sens_de_operation",
+    "check_nom_Beneficiaire",
+    "check_nos_reference",
+    "check_vos_reference",
+    "check_exonerat",
+    "code_operation",
+    "check_devise2",
+    "check_codeBDF",
+    "check_identifiant_donne_dorder",
+    "check_compte_donne_dorder",
+    "check_type_donne_dorder",
+    "check_type_Bque_donneur_dordre",
+    "check_codepays_BQE",
+    "check_nom_Bque_donneur_dordre",
+    "check_codeBDF_BQE",
+    "check_compte_reception_C",
+    "check_compte_emission_D",
+    "check_reglement_emission_D",
+    "check_reglement_reception_C",
+    "check_beneficiaire",
+    "check_donneur_dordre",
+    "check_Reglement",
+    "numoperation",
+    "check_reglement_C",
+    "check_reglement_D"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU CHANGE/TRANSFERT -> MENU GESTION CHANGE -> Interrogation des opération",
+      "name": ""
+    },
+    {
+      "type": "tjython",
+      "name": "This code will help to get the current month , day and year.",
+      "description": "",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+    },
+    {
+      "type": "tsetup",
+      "scenario": "day1after=@{number=calculate($day+1)};",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "if",
+      "name": "If Code Operation is TRF",
+      "condition": "'@{var=code_operation}'=='TRF'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "If Nature operation is CLT",
+          "condition": "'@{var=check_nature_operation}'=='CLT'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Interrogation_Des_Operation_TRF_CLT"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "If Nature operation is BQE",
+          "condition": "'@{var=check_nature_operation}'=='BQE'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Interrogation_Des_Operation_TRF_BQE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If code operation is CPT",
+      "condition": "'@{var=code_operation}'=='CPT'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Interrogation_Des_Operation_CPT_BRO"
+        }
+      ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU GESTION CHANGE -> MENU CHANGE/TRANSFERT",
+      "name": ""
+    }
+  ]
+}

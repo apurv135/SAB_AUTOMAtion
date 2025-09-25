@@ -1,0 +1,471 @@
+{
+  "subType": "Regression Test",
+  "timeBased": true,
+  "dataDriven": false,
+  "description": "Scenario: Effectuer une operation de versement sans change
+
+Scenario Steps:
+1. Login into SAB application
+2. Pre-requisite:
+       Consultation Date Compatable
+       Creation of Client
+       Creation of Account
+3.  Cash Deposit in Customer Account
+4. Check Balance and Movement
+5. List of Operations
+6. Minute position consultation
+
+
+The user opens the menu and submenu (POSTE AGENCE -> OPÉRATIONS GUICHET -> Opérations Clientèles)\t\t
+The user clicks on the button :\t| Check |\t| Check |
+The user enters the data :\t| Compte |\t| #numcpt |
+The user enters the data :\t| Réference |\t|  |
+The user clicks on the button :\t| Etape suivante |\t| Etape suivante |
+@Caisse l'utilisateur choisit dans l'onglet le menu (OPERATIONS ESPECES) et le sous-menu (VERSEMENT ESPECES SANS CHANGE)\t\t
+The user stores the data in variables:\t| Compte | Nature | Devise | Numero client | Code civilité | Raison sociale | Role | Agence | Responsable |\t| #NuméroCompte | #Nature | #DeviseCompteOperation | #NumeroClient | #CodeCivilité | #RaisonSociale | #Role | #Agence | #Responsable |
+The user enters the data :\t| Montant |\t| 100,00 |
+The user clicks on the ENTER button\t\t
+The user clicks on the button :\t| Calculer |\t| Calculer |
+The user stores the data in variables:\t| Date valeur |\t| #DATEVALEUR |
+The user enters the data :\t| Type pièce | Numéro | Délivrée par | à | Date émission | Date validité |\t| Pièce d'identité | 77645 | ETAB1 | ETAB2 | 05/10/2020 | 28/10/2022 |
+The user stores the data in variables:\t| Opération | Heure operation | Date Opération | Solde | Sens | Montant | Net | Devise | Date valeur | Type pièce | Numéro | Délivrée par | à | Date émission | Date validité |\t| #numéroOpération | #HeureOperation | #DATEOPERATION | #Solde | #SensSolde | #Montant | #MontantNet | #Devise | #DATEVALEUR | #TypePièce | #NuméroPièce | #DélivréePar | #à | #DateEmission | #DateValidité |
+The user clicks on the button :\t| Commentaire |\t| Commentaire |
+The user enters the data :\t| Ligne 1 | Ligne 2 | Ligne 3 |\t| Commentaire 1 | Commentaire 2 | Commentaire 3 |
+The user stores the data in variables:\t| Ligne 1 | Ligne 2 | Ligne 3 |\t| #Commentaire1 | #Commentaire2 | #Commentaire3 |
+The user clicks on the button :\t| OK |\t| OK |
+The user clicks on the button :\t| Valider |\t| Valider |
+l'utilisateur ferme la fenetre\t\t
+The user opens the menu and submenu (MENU COMPTABLE -> MENU GESTION COMPTABLE-> Interrogation soldes et mouvements )\t\t
+The user enters the data :\t| Compte |\t| #numcpt |
+The user clicks on the button :\t| Soumettre|\t| Soumettre |
+The user clicks on the button :\t| Abandonner |\t| Abandonner |
+The user opens the menu and submenu (POSTE AGENCE -> OPÉRATIONS GUICHET -> Liste des opérations)\t\t
+The user enters the data :\t| Numéro opération |\t| #numéroOpération |
+The user clicks on the button :\t| Rechercher |\t| Rechercher |
+@Caisse l'utilisateur vérifie les données du liste des opérations:\t| Opération | Référence | Compte | Date opération | Montant | Devise | Statut |\t| VERSEMENT ESPECES SANS CHANGE | #numéroOpération | #NuméroCompte | #DATEOPERATION | #Montant | #Devise | Comptabilisé |
+@Caisse l'utilisateur clique sur detail.\t\t
+The user checks the data :\t| Opération | Date Opération | Solde | Montant | Devise | Date valeur | Type pièce | Numéro | Délivrée par | à | Date émission | Date validité |\t| #numéroOpération | #DATEOPERATION | #Solde | #Montant | #Devise | #DATEVALEUR | IDENTI | #NuméroPièce | #DélivréePar | #à | #DateEmission | #DateValidité |
+The user checks the data :\t| Compte | Nature | Devise | Numero client | Code civilité | Raison sociale | Role | Agence | Responsable |\t| #NuméroCompte | #Nature | #DeviseCompteOperation | #NumeroClient | #CodeCivilité | #RaisonSociale | #Role | #Agence | #Responsable |
+The user clicks on the button :\t| Commentaire |\t| Commentaire |
+The user checks the data :\t| Ligne 1 | Ligne 2 | Ligne 3 |\t| #Commentaire1 | #Commentaire2 | #Commentaire3 |
+@Post_Agence l'utilisateur ferme le PopUp Commentaires\t\t
+The user clicks on the button :\t| Abandonner |\t| Abandonner |
+The user opens the menu and submenu (MENU COMPTABLE ->  MENU GESTION COMPTABLE -> Consultation position minute)\t\t
+The user enters the data :\t| Compte |\t| #NuméroCompte |
+The user clicks on the button :\t| Soumettre |\t|  |
+@Caisse l'utilisateur stock les détails de solde:\t| Solde |\t| #SoldeCompte |
+@Caisse l'utilisateur vérifie le Solde de l'opération:\t| Solde | Montant |\t| #SoldeCompte | #MontantNet |",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login into SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section includes:
+1. Consultation Date Compatable
+2. Creation of Client
+3. Account Creation",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation Compatible Date",
+          "description": "Updating Date to current date",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "formatted_date": "CurrentDate",
+                "month": "Month",
+                "year": "Year"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Client Creation",
+          "description": "This section is creating account of type MR",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+Civilte=MR;
+Nature_Des_Relation=TIERS CLIENT;
+
+Agence=0001;
+Responsable_Commercial=D01;
+Date_dentree_en_relation=@{var=CurrentDate};
+Motif_dentree_en_relation=SPONTANEE;
+
+Nom_de_famille=MICHEL;
+Prenom=DUPON;
+
+Raison_social=@{var=EmptyVar};
+Suite_De_La_Raison_Social=@{var=EmptyVar};
+SIREN=@{var=EmptyVar};
+Sigle_Usuel=@{var=EmptyVar};
+Code_APE=@{var=EmptyVar};
+Code_juridique=@{var=EmptyVar};
+Numero_et_nom_de_la_voie=1233 lavoizine;
+Code_postal=01001;
+Localite= L'ABERGEMENT-CLEMENCIAT;
+Numero_de_registre=@{var=EmptyVar};
+Nom_de_registre=@{var=EmptyVar};
+Langue_de_communication=@{var=EmptyVar};
+
+
+Pays_de_Residence=FR;
+Qualite_de_tiers=PAR;
+Pay_de_naissance=FR;
+Commune_de_naissance=LANFAINS;
+Portable=@{var=EmptyVar};
+Cotation_interne=@{var=EmptyVar};
+
+
+Categorie_De_Tiers=@{var=EmptyVar};
+Capital_Social_Entite=@{var=EmptyVar};
+Devise_Entite=@{var=EmptyVar};
+Identifiant_Dirigeant=@{var=EmptyVar};
+
+Commune_de_naissance=LANFAINS;
+
+
+
+--Telephone
+Indicatif_pays=@{var=EmptyVar};
+Coordonnee=@{var=EmptyVar};
+OptIn=@{var=EmptyVar};
+
+Pays_de_residence=@{var=EmptyVar};
+Cotation_interne=@{var=EmptyVar};
+
+Centre_interet=1;
+Profession=004;
+
+Categorie_de_tiers=@{var=EmptyVar};
+Capital_Social_Entite=@{var=EmptyVar};
+Devise_Entite=@{var=EmptyVar};
+Identifiant_Dirigeant=@{var=EmptyVar};
+
+--Output Variable
+Numero_EtNom_De_La_Voie=;
+Identifiant=;
+NumVoie=;
+CodePostal=;
+CodeProfession=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Entree_A_Relation_Complete",
+              "stepName": "Creation of MR type of client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create a new client.",
+              "inputs": {
+                "agence": "@{var=Agence}",
+                "capitalsocialEntite": "@{var=Capital_Social_Entite}",
+                "centre_interet": "@{var=Centre_interet}",
+                "civilte": "@{var=Civilte}",
+                "codeAPE": "@{var=Code_APE}",
+                "codeJuridique": "@{var=Code_juridique}",
+                "codePostal": "@{var=Code_postal}",
+                "commune_de_naissance": "@{var=Commune_de_naissance}",
+                "cotationInterne": "@{var=Cotation_interne}",
+                "date_dentree_en_relation": "@{var=Date_dentree_en_relation}",
+                "deviseEntite": "@{var=Devise_Entite}",
+                "identifiantDirigeant": "@{var=Identifiant_Dirigeant}",
+                "languedeCommunication": "@{var=Langue_de_communication}",
+                "localite": "@{var=Localite}",
+                "motifdentreeenRelation": "@{var=Motif_dentree_en_relation}",
+                "naturedesRelation": "@{var=Nature_Des_Relation}",
+                "nomDeFamille": "@{var=Nom_de_famille}",
+                "nomDeRegistre": "@{var=Nom_de_registre}",
+                "nsecurite_Social": "@{var=Centre_interet}",
+                "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
+                "numerodeRegistre": "@{var=Nom_de_registre}",
+                "paydeNaissance": "@{var=Pay_de_naissance}",
+                "paysResidence": "@{var=Pays_de_Residence}",
+                "prenom": "@{var=Prenom}",
+                "profession": "@{var=Profession}",
+                "qualiteTiers": "@{var=Qualite_de_tiers}",
+                "raisonSocial": "@{var=Raison_social}",
+                "responsableCommercial": "@{var=Responsable_Commercial}",
+                "sigleUsuel": "@{var=Sigle_Usuel}",
+                "siren": "@{var=SIREN}",
+                "suiteRaisonSocial": "@{var=Suite_De_La_Raison_Social}",
+                "typeIdentifiant": "@{var=EmptyVar}"
+              },
+              "outputs": {
+                "identifiant": "Identifiant"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Account Creation",
+          "description": "Account Creation",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+Code_Compte=CAV;
+Compte_Principal=Oui;
+
+--Output Variables
+Plan=;
+Numcpt=;
+Titulaire=;
+Codecpt=;
+Rubrique=;
+Agence=;
+Abragence=;
+Devise=;
+Lorinos=;
+Classec=;
+Abrclasse=;
+Succession=;
+Codfonct=;
+CptMultiple=;
+Respcpt=;
+CptPrincp=;
+InterditBanc=;
+Num_Cli=;
+
+--Check Variables
+Check_Compte_Plan=001;
+Check_Rubrique=251190;
+Check_Num_Titulaires=@{var=Identifiant};
+",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Creation_Clients_Comptes",
+              "stepName": "Creation of CAV type Client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario aims to update values on screen for Creation_Clients_Comptes screen flow to create a new account.",
+              "inputs": {
+                "check_compte_plan": "@{var=Check_Compte_Plan}",
+                "check_num_titulaires": "@{var=Check_Num_Titulaires}",
+                "check_rubrique": "@{var=Check_Rubrique}",
+                "client": "@{var=Identifiant}",
+                "code_compte": "@{var=Code_Compte}",
+                "compte_principal": "@{var=Compte_Principal}",
+                "day": "@{var=Day}",
+                "empty_var": "@{var=EmptyVar}",
+                "month": "@{var=Month}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {
+                "abragence": "Abragence",
+                "abrclasse": "Abrclasse",
+                "agence": "Agence",
+                "classec": "Classec",
+                "codecpt": "Codecpt",
+                "codfonct": "Codfonct",
+                "cptmultiple": "CptMultiple",
+                "cptprincp": "CptPrincp",
+                "devise": "Devise",
+                "interditbanc": "InterditBanc",
+                "lorinos": "Lorinos",
+                "num_cli": "Num_Cli",
+                "numcpt": "Numcpt",
+                "plan": "Plan",
+                "respcpt": "Respcpt",
+                "rubrique": "Rubrique",
+                "succession": "Succession",
+                "titulaire": "Titulaire"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": " Cash Deposit in Customer Account",
+      "description": " Cash Deposit  in Customer Account Without Exchange",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+
+Cash_op=VERSEMENT ESPECES SANS CHANGE;
+ 
+Montant=100,00;
+Type_piece=Pièce d'identité;
+Numero=77645;
+Delivree_par=ETAB1;
+A=ETAB2;
+Date_emission_day=5;
+Date_emission_month=10;
+Date_emission_year=2020;
+Date_validite_day=28;
+Date_validite_month=10;
+Date_validite_year=2022;
+
+Ligne_1=Commentaire 1;
+Ligne_2=Commentaire 2;
+Ligne_3=Commentaire 3;
+
+--Output Variables
+Numero_operation=;
+Solde=;
+Frais=;
+Net=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AGE_Sub_Operations_Clienteles",
+          "stepName": "Opérations Clientèles",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "",
+          "inputs": {
+            "a": "@{var=A}",
+            "cash_op": "@{var=Cash_op}",
+            "date_emission_day": "@{var=Date_emission_day}",
+            "date_emission_month": "@{var=Date_emission_month}",
+            "date_emission_year": "@{var=Date_emission_year}",
+            "date_validite_day": "@{var=Date_validite_day}",
+            "date_validite_month": "@{var=Date_validite_month}",
+            "date_validite_year": "@{var=Date_validite_year}",
+            "delivree_par": "@{var=Delivree_par}",
+            "ligne_1": "@{var=Ligne_1}",
+            "ligne_2": "@{var=Ligne_2}",
+            "ligne_3": "@{var=Ligne_3}",
+            "montant": "@{var=Montant}",
+            "numcpt": "@{var=Numcpt}",
+            "numero": "@{var=Numero}",
+            "type_piece": "@{var=Type_piece}"
+          },
+          "outputs": {
+            "solde": "Solde",
+            "numero_operation": "Numero_operation",
+            "net": "Net",
+            "frais": "Frais",
+            "numero_Operation": "Numero_operation"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Check Balance and Movement",
+      "description": "Check Balance and Movement",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
+          "stepName": "Interrogation soldes et mouvements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Check Balance and Movement",
+          "inputs": {
+            "balance": "@{var=Balance}",
+            "check_Montant": "@{var=Net}",
+            "check_Solde": "@{var=Net}",
+            "compte": "@{var=Numcpt}",
+            "numcpt": "@{var=Numcpt}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "List of Operations",
+      "description": "List of Operations",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Statut=Comptabilisé;
+Operation=VERSEMENT ESPECES SANS CHANGE;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AGE_Sub_Liste_Des_Operation",
+          "stepName": "Liste des opérations",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "List of Operations",
+          "inputs": {
+            "a": "@{var=A}",
+            "commentaire1": "@{var=Ligne_1}",
+            "commentaire2": "@{var=Ligne_2}",
+            "commentaire3": "@{var=Ligne_3}",
+            "date_Operation": "@{var=CurrentDate}",
+            "delivree_Par": "@{var=Delivree_par}",
+            "devise": "@{var=Devise}",
+            "frais": "@{var=Frais}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "numcpt": "@{var=Numcpt}",
+            "numero": "@{var=Numero}",
+            "numero_Operation": "@{var=Numero_operation}",
+            "numero_Piece": "@{var=Numero}",
+            "operation": "@{var=Operation}",
+            "statut": "@{var=Statut}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Minute position consultation",
+      "description": "Consultation position minute",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "AGE_Sub_Consultation_Position_Minute",
+          "stepName": "Consultation position minute",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Consultation position minute",
+          "inputs": {
+            "numCpt": "@{var=Numcpt}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}

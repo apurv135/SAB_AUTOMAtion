@@ -1,0 +1,67 @@
+{
+  "description": "Consultation of Transfer Rapat Record of Order Type Transfer and Nature of Operation is TRF or CPT used to check whether data is valida",
+  "screens": [
+    {
+      "screenName": "CHG_Consultation_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_SF1_OPERA_R08C025' and @class='x3Text']",
+              "value": "@{var=operation}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='NFLD_SF1_DOSSI_R08C029' and @class='x3Text']",
+              "value": "@{var=numOperation}"
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF0_Soumettre (link)"
+          }
+        },
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 1",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_TABL_SF1_R09C002_3 (link)"
+          },
+          "controls": [
+            {
+              "type": "field",
+              "locator": "//*[@title='NFLD_SF1_DOSSI_R08C029' and @class='x3Text']",
+              "value": "@{var=numOperation}++CheckTable(@{var=numOperation})"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screenName": "CHG_Consultation_02",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF3_Quitter (link)"
+          },
+          "controls": [
+            {
+              "type": "field",
+              "locator": "//*[@title='STAT_FMA_ETAT_R03C068' and @class='x3Static']",
+              "value": "@{var=check_etat}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

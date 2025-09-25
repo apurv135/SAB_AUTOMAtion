@@ -1,0 +1,317 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Saisie de dossier de crédit",
+      "description": "Credit Report Entry Creation",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Varibales
+EmptyVar=;
+Code_taux=;
+Nature_Du_credit=BIL;
+Montant=12.500,00;
+Devise=EUR;
+Objet=DIVERS;
+Emprunteurs=0000154;
+Reference_Du_Client=Dossier CREAMO;
+Garant=0000154;
+Garanties=GARBAN;
+Taux=2,00;
+Code_autorisation=BIL;
+Nombre_De_billets=3;
+Montant_Du_billet=2,5;
+Periodicite=Mensuelle;
+Interets_Pre_comptes=Oui;
+Taux_fixe=4;
+Marge_commerciale=2;
+Marge=2.5;
+Base_De_calcul=365;
+Compte=010000154CA;
+NumeroDossier_Retrieved=;
+Nature_Du_pret=BIL;
+New_montant=2500;
+Nombre_De_Jours_supplementaires=3;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date7after = @{date=after($NewDate, 7)};
+Dayplus7=@{date=day($Date7after)};
+Monthplus7=@{date=month($Date7after)};
+Date120after = @{date=after($NewDate, 120)};
+Dayplus120=@{date=day($Date120after)};
+Monthplus120=@{date=month($Date120after)};
+Yearplus120=@{date=year($Date120after)};
+Date40after = @{date=after($NewDate, 40)};
+Dayplus40=@{date=day($Date40after)};
+Monthplus40=@{date=month($Date40after)};
+Yearplus40=@{date=year($Date40after)};
+Date70after = @{date=after($NewDate, 70)};
+Dayplus70=@{date=day($Date70after)};
+Monthplus70=@{date=month($Date70after)};
+Yearplus70=@{date=year($Date70after)};
+Date100after = @{date=after($NewDate, 100)};
+Dayplus100=@{date=day($Date100after)};
+Monthplus100=@{date=month($Date100after)};
+Yearplus100=@{date=year($Date100after)};",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Saisie_De_Dossier_De_Credit",
+          "stepName": "Saisie_De_Dossier_De_Credit",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to create an entry for the Credit file based on Credit Type where nature du credit and nature du pret is BILL.",
+          "inputs": {
+            "base_de_Calcul": "@{var=Base_De_calcul}",
+            "code_Taux": "@{var=Code_taux}",
+            "code_autorisation": "@{var=Code_autorisation}",
+            "compte": "@{var=Compte}",
+            "day": "@{var=Day}",
+            "day100": "@{var=Dayplus100}",
+            "day40": "@{var=Dayplus40}",
+            "day70": "@{var=Dayplus70}",
+            "dayplus120": "@{var=Dayplus120}",
+            "dayplus7": "@{var=Dayplus7}",
+            "devise": "@{var=Devise}",
+            "emprunteurs": "@{var=Emprunteurs}",
+            "fixing": "@{var=EmptyVar}",
+            "garant": "@{var=Garant}",
+            "garanties": "@{var=Garanties}",
+            "grant": "@{var=Grant}",
+            "interets_pre_Comptes": "@{var=Interets_Pre_comptes}",
+            "marge": "@{var=Marge}",
+            "marge_Commerciale": "@{var=Marge_commerciale}",
+            "maximum": "@{var=EmptyVar}",
+            "minimum": "@{var=EmptyVar}",
+            "montant": "@{var=Montant}",
+            "montant1": "@{var=New_montant}",
+            "montant2": "@{var=New_montant}",
+            "montant3": "@{var=New_montant}",
+            "montant_du_Billet": "@{var=Montant_Du_billet}",
+            "month": "@{var=Month}",
+            "month100": "@{var=Monthplus100}",
+            "month40": "@{var=Monthplus40}",
+            "month70": "@{var=Monthplus70}",
+            "monthplus120": "@{var=Monthplus120}",
+            "monthplus7": "@{var=Monthplus7}",
+            "nature_du_Credit": "@{var=Nature_Du_credit}",
+            "nature_du_Pret": "@{var=Nature_Du_pret}",
+            "nombre_de_Billets": "@{var=Nombre_De_billets}",
+            "nombre_de_Supplement": "@{var=Nombre_De_Jours_supplementaires}",
+            "objet": "@{var=Objet}",
+            "periodicite": "@{var=Periodicite}",
+            "reference_du_Client": "@{var=Reference_Du_Client}",
+            "taux": "@{var=Taux}",
+            "taux_fixe": "@{var=Taux_fixe}",
+            "year": "@{var=Year}",
+            "year100": "@{var=Yearplus100}",
+            "year40": "@{var=Yearplus40}",
+            "year70": "@{var=Yearplus70}",
+            "yearplus120": "@{var=Yearplus120}"
+          },
+          "outputs": {
+            "numeroDossier_Retrieved": "NumeroDossier_Retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation de Dossier",
+      "description": "File Consultation",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+EmptyVar=;
+Reglement=INT;
+Taux_fixe1=4,000000000;
+Code_Revision_De_taux=;
+CheckPrets=Y;
+Marge_updated=25,000000000;
+Other_condition=N;
+",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Consultation_De_Dossier",
+          "stepName": "Consultation_De_Dossier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to consult file where nature du credit and nature du pret is BILL.",
+          "inputs": {
+            "base_de_Calcul": "@{var=Base_De_calcul}",
+            "checkAssurances": "@{var=Other_condition}",
+            "checkCommissions": "@{var=Other_condition}",
+            "checkCoutsEtTEGInitiaux": "@{var=Other_condition}",
+            "checkPlan": "@{var=Other_condition}",
+            "checkPrets": "@{var=CheckPrets}",
+            "code_Autorisation": "@{var=Code_autorisation}",
+            "code_Taux": "@{var=EmptyVar}",
+            "code_revision_de_Taux": "@{var=Code_Revision_De_taux}",
+            "code_taux": "@{var=EmptyVar}",
+            "compte": "@{var=Compte}",
+            "devise": "@{var=Devise}",
+            "dossier": "@{var=NumeroDossier_Retrieved}",
+            "emprunteurs": "@{var=Emprunteurs}",
+            "fixing": "@{var=EmptyVar}",
+            "garant": "@{var=Garant}",
+            "garanties": "@{var=Garanties}",
+            "interets_pre_Comptes": "@{var=Interets_Pre_comptes}",
+            "marge": "@{var=Marge_updated}",
+            "maximum": "@{var=EmptyVar}",
+            "minimum": "@{var=EmptyVar}",
+            "montant": "@{var=Montant}",
+            "nature_du_Pret": "@{var=Nature_Du_pret}",
+            "nombre_de_Billets": "@{var=Nombre_De_billets}",
+            "nombre_de_jours_Supplementaires": "@{var=Nombre_De_Jours_supplementaires}",
+            "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}",
+            "objet": "@{var=Objet}",
+            "periodicite": "@{var=Periodicite}",
+            "references_du_Client": "@{var=Reference_Du_Client}",
+            "reglement": "@{var=Reglement}",
+            "taux": "@{var=Taux}",
+            "taux_Fixe": "@{var=Taux_fixe1}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation date comptable+41",
+      "description": "Set enviorement date to system date +41 days",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date41after = @{date=after($NewDate, 41)};
+DayPlus41=@{date=day($Date41after)};
+MonthPlus41=@{date=month($Date41after)};
+YearPlus41=@{date=year($Date41after)};",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Consultation date comptable",
+          "name": "ConsultationDateCompatable"
+        },
+        {
+          "type": "sab",
+          "name": "Consultation_Date_Compatable"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Traitement des échéances/dossier",
+      "description": "Processing of deadlines/files",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
+          "stepName": "Traitement des échéances/dossier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario run the batch processes deadlines or files.",
+          "inputs": {
+            "dossier_de_Credit": "@{var=NumeroDossier_Retrieved}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Historique événements d'un prêt",
+      "description": "Loan Event History",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Type_De_evenement1=MAD;
+Type_De_evenement2=INT;
+Type_De_evenement3=CAP;
+Montant_amortisse1=2.500,00;
+Montant_echeance1=2.500,00;
+N_pret=001;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
+          "stepName": "Historique événements d'un prêt",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Retrieve loan event history where nature du credit and nature du pret is BILL.",
+          "inputs": {
+            "montant_Amortisse1": "@{var=Montant_amortisse1}",
+            "montant_Echeance1": "@{var=Montant_echeance1}",
+            "montant_d_Amortissement": "@{var=Montant_amortisse1}",
+            "montant_d_Amortissement3": "@{var=Montant_amortisse1}",
+            "montant_d_Eheance3": "@{var=Montant_echeance1}",
+            "n_Pret": "@{var=N_pret}",
+            "nature_du_Credit": "@{var=Nature_Du_credit}",
+            "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}",
+            "type_de_Evenement1": "@{var=Type_De_evenement1}",
+            "type_de_Evenement2": "@{var=Type_De_evenement2}",
+            "type_de_Evenement3": "@{var=Type_De_evenement3}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}

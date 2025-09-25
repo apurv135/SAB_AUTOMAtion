@@ -1,0 +1,92 @@
+{
+  "type": "subscenario",
+  "description": "The aim of this subscenario is to download file from the server from the specified directory based on fichierPath it can have value IN or OUT i.e. from where you want to download file from IN directory or OUT directory specified in the configuration.
+From the OUT directory the file can downloaded either based on:
+ a) Search criteria: In this we pass the content which needs to be present inside the file and the file name (should contain file name (part) not the complete file name). Based on these specified file is downloaded from the directory.
+ b) File name: In this we pass the complete file name and based on which specified file is downloaded.
+From the IN directory the file is downloaded based on the folder name and complete name of the file. We need to pass both the name of the folder in which file is present and the name of the file.
+
+Configured IN Path: /data/sab/sabcore/SABSTD/fichiers_externes/EUP/ALL/
+Configured OUT Path: /data/sab/sabcore/prints/PRT01",
+  "versionNumber": 2,
+  "parameters": [
+    "file",
+    "fileIdentifier_Name",
+    "outputFileName",
+    "numOperation",
+    "fichierPath",
+    "fichierFolderName"
+  ],
+  "results": [
+    "path"
+  ],
+  "steps": [
+    {
+      "type": "tsql",
+      "name": "Retrieve date in YYMMDD format",
+      "description": "This script retrieves date in YYMMDD format",
+      "script": "date = SELECT CONCAT('1', TO_CHAR(SYSDATE, 'YYMMDD')) AS TODAYDATE FROM DUAL ;"
+    },
+    {
+      "type": "if",
+      "name": "From OUT Folder",
+      "condition": "'@{var=fichierPath}' == 'OUT'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Download file based on search criteria",
+          "description": "Download file based on search criteria",
+          "condition": "'@{var=fileIdentifier_Name}' == 'Y'",
+          "groupingSteps": [
+            {
+              "type": "tdownfile",
+              "name": "Based on search criteria",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{config=server.bes.path.fichier.out}",
+              "variablePath": "path",
+              "criteria": {
+                "fileContent": "@{var=numOperation}",
+                "nameContent": "@{var=file}_@{var=date}*.txt"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Download file based on File Name",
+          "description": "Download file based on File Name",
+          "condition": "'@{var=fileIdentifier_Name}' == 'N'",
+          "groupingSteps": [
+            {
+              "type": "tdownfile",
+              "name": "Based on File Name",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{config=server.bes.path.fichier.out}",
+              "variablePath": "path",
+              "fileName": "@{var=outputFileName}",
+              "isBinaryTransfer": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "From IN Folder",
+      "condition": "'@{var=fichierPath}' == 'IN'",
+      "groupingSteps": [
+        {
+          "type": "tdownfile",
+          "name": "Download XML from Server",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{config=server.bes.path.fichier.in}/@{var=fichierFolderName}",
+          "variablePath": "path",
+          "fileName": "@{var=outputFileName}.xml"
+        }
+      ]
+    }
+  ]
+}
