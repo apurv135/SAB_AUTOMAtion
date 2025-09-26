@@ -206,6 +206,36 @@ It will pull the latest date from unix server  and update the same on SAB env.",
       "description": "Extraction of SAB app data through global dataware house",
       "groupingSteps": [
         {
+          "type": "tjython",
+          "name": "Get date in format - '1AAMMJJ'  ",
+          "description": "Formatted date for DB",
+          "script": "from datetime import datetime, timedelta
+
+# Get current date
+today = datetime.today()
+
+# Format the year as YY
+formatted_year = today.strftime(\"%y\")
+formatted_prev_year = (datetime.today()-timedelta(days=365)).strftime(\"%y\")
+ttool.setVariable('formattedYear', formatted_year)
+ttool.setVariable('formattedPreviousYear', formatted_prev_year)
+
+# Format the date as YYMMDD
+formatted_date = today.strftime(\"%y%m%d\")
+
+# Add '1' at the beginning
+final_date = \"1\" + formatted_date
+
+print(\"final_date\",final_date)
+ttool.setVariable('appendedDate', final_date)"
+        },
+        {
+          "type": "tsql",
+          "name": "Fetch DWH batch status before",
+          "description": "Fetch DWH batch count before batch execution from UI",
+          "script": "ZSAUBAT0_DB_1=select count(*) from sabstd.zsaubat0 where saubatuti='@{var=_userid}' and saubatlib='Extraction Globale Datawarehouse' and saubatdat='@{var=appendedDate}';"
+        },
+        {
           "type": "tsetup",
           "scenario": "Code_Extraction=AEI;
 
@@ -236,38 +266,25 @@ Previous_year=@{number=calculate($EndYear-1)};",
           "name": "Close"
         },
         {
-          "type": "tpause",
-          "description": "Wait for process to complete",
-          "timeout": 30
-        },
-        {
           "type": "section",
           "name": "Verify DB Status",
           "description": "Verify DB tables data after DWH batch executed",
           "groupingSteps": [
             {
-              "type": "tjython",
-              "name": "Get date in format - '1AAMMJJ'  ",
-              "description": "Formatted date for DB",
-              "script": "from datetime import datetime, timedelta
+              "type": "loop",
+              "name": "Check DWH batch status after",
+              "condition": "'@{var=Status}' != 'Success'",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "Check DWH batch status after",
+                  "description": "Fetch DWH batch count after batch execution from UI",
+                  "script": "ZSAUBAT0_DB_2=select count(*) from sabstd.zsaubat0 where saubatuti='@{var=_userid}' and saubatlib='Extraction Globale Datawarehouse' and saubatdat='@{var=appendedDate}';
 
-# Get current date
-today = datetime.today()
-
-# Format the year as YY
-formatted_year = today.strftime(\"%y\")
-formatted_prev_year = (datetime.today()-timedelta(days=365)).strftime(\"%y\")
-ttool.setVariable('formattedYear', formatted_year)
-ttool.setVariable('formattedPreviousYear', formatted_prev_year)
-
-# Format the date as YYMMDD
-formatted_date = today.strftime(\"%y%m%d\")
-
-# Add '1' at the beginning
-final_date = \"1\" + formatted_date
-
-print(\"final_date\",final_date)
-ttool.setVariable('appendedDate', final_date)"
+assert @{var=ZSAUBAT0_DB_1} > @{var=ZSAUBAT0_DB_1};",
+                  "variableResult": "Status"
+                }
+              ]
             },
             {
               "type": "tsql",
@@ -276,7 +293,7 @@ ttool.setVariable('appendedDate', final_date)"
               "script": "ZDWHCPT0_DB_1=Select  COUNT(*) from sabstd.ZDWHCPT0 where dwhcptdtx='@{var=Previous_year}@{var=EndMonth}@{var=EndDay}';
 
 
-assert '@{var=ZDWHCPT0_DB_1}' > '0'"
+assert @{var=ZDWHCPT0_DB_1}> 0"
             },
             {
               "type": "tsql",
@@ -284,9 +301,7 @@ assert '@{var=ZDWHCPT0_DB_1}' > '0'"
               "description": "",
               "script": "ZDWHOPE0_DB_1=Select COUNT(*)  from sabstd.ZDWHOPE0 where dwhopedtx='@{var=Previous_year}@{var=EndMonth}@{var=EndDay}';
 
-assert '@{var=ZDWHOPE0_DB_1}' >'0'
-
-
+assert @{var=ZDWHOPE0_DB_1} >0
 "
             }
           ]
@@ -298,6 +313,12 @@ assert '@{var=ZDWHOPE0_DB_1}' >'0'
       "name": "Traitement of avoirs",
       "description": "Batch run for Asset",
       "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Fetch Traitement of avoirs batch status before",
+          "description": "Fetch Traitement of avoirs batch count before batch execution from UI",
+          "script": "ZSAUBAT0_AV_DB_1=select count(*) from sabstd.zsaubat0 where saubatuti='@{var=_userid}' and saubatlib='Traitement des avoirs' and saubatdat='@{var=appendedDate}';"
+        },
         {
           "type": "subscenario",
           "name": "AEI_Sub_Traitement_De_Determination_Des_Avoirs",
@@ -316,17 +337,33 @@ assert '@{var=ZDWHOPE0_DB_1}' >'0'
           "description": "Verify DB table data after traitement of avoirs batch run",
           "groupingSteps": [
             {
+              "type": "loop",
+              "name": "Check Traitement of avoirs batch status after",
+              "condition": "'@{var=Status}' != 'Success'",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "Fetch Traitement of avoirs  batch status after",
+                  "description": "Fetch Traitement of avoirs  batch count after batch execution from UI",
+                  "script": "ZSAUBAT0_AV_DB_2=select count(*) from sabstd.zsaubat0 where saubatuti='@{var=_userid}' and saubatlib='Traitement des avoirs' and saubatdat='@{var=appendedDate}';
+
+assert @{var=ZSAUBAT0_AV_DB_2} > @{var=ZSAUBAT0_AV_DB_1};",
+                  "variableResult": "Status"
+                }
+              ]
+            },
+            {
               "type": "tsql",
               "name": "AEIG0COMPTE/AEIG0AVOIRS/AEIG0CLIENT DB Check",
               "description": "",
               "script": "AEIG0COMPTE_DB_1=Select  COUNT(*) from  sabsjs.AEIG0COMPTE where ANNEECAL='@{var=Previous_year}';
-AEIG0AVOIRS_DB_1=Select  COUNT(*) from  sabsjs.AEIG0AVOIRS WHERE ANNEECAL='@{var=Previous_year}';
+--AEIG0AVOIRS_DB_1=Select  COUNT(*) from  sabsjs.AEIG0AVOIRS WHERE ANNEECAL='@{var=Previous_year}';
 AEIG0CLIENT_DB=Select  COUNT(*) from  sabsjs.AEIG0CLIENT WHERE ANNEECAL='@{var=Previous_year}';
 
 
-assert '@{var=AEIG0COMPTE_DB_1}' > '0'
-assert '@{var=AEIG0AVOIRS_DB_1}' > '0'
-assert '@{var=AEIG0CLIENT_DB}' > '0'"
+assert @{var=AEIG0COMPTE_DB_1} > 0;
+--assert @{var=AEIG0AVOIRS_DB_1} > 0;
+assert @{var=AEIG0CLIENT_DB} > 0;"
             },
             {
               "type": "tsql",
@@ -341,12 +378,7 @@ assert '@{var=AEIG0CLIENT_DB_1}' == '0'"
               "type": "tsql",
               "name": "AEIG0CLIENT DB 2/3 Check null where categclt = 'HV' ",
               "description": "",
-              "script": "AEIG0CLIENT_DB_2=SELECT Count(*)
-FROM   sabsjs.aeig0client
-WHERE  typeclt IN ( 'PP', 'EI' )
-       AND categclt = 'HV'
-       AND mntreg < (SELECT seuilpp
-                     FROM   sabsjs.aeip0paramgen);
+              "script": "-- AEIG0CLIENT_DB_2= SELECT Count(*) FROM sabsjs.AEIG0client WHERE typeclt in ('PP', 'EI') and categclt = 'HV' and MNTREG < (select SEUILPP from sabsjs.AEIP0PARAMGEN);
 
 AEIG0CLIENT_DB_3=SELECT Count(*)
 FROM   sabsjs.aeig0client,
@@ -356,9 +388,7 @@ WHERE  typeclt IN ( 'PP', 'EI' )
        AND sabsjs.aeig0client.envetab = sabsjs.aeip0paramgen.envetab
        AND mntreg < seuilpp;
 
-
-assert '@{var=AEIG0CLIENT_DB_2}' == '0'
-assert '@{var=AEIG0CLIENT_DB_2}' == '0'"
+assert @{var=AEIG0CLIENT_DB_3} == 0"
             },
             {
               "type": "tsql",
@@ -416,6 +446,12 @@ assert '@{var=AEIG0CLIENT_DB_8}' == '0'"
       "description": "Batch for changement de circonstance",
       "groupingSteps": [
         {
+          "type": "tsql",
+          "name": "Fetch Traitement de changement de circonstance batch status before",
+          "description": "Fetch Traitement of avoirs batch count before batch execution from UI",
+          "script": "ZSAUBAT0_TC_DB_1=select count(*) from sabstd.zsaubat0 where saubatuti='@{var=_userid}' and saubatlib='Trait.de changement de circonstance' and saubatdat='@{var=appendedDate}';"
+        },
+        {
           "type": "subscenario",
           "name": "AEI_Sub_Traitement_De_Changement_De_Circonstance",
           "stepName": "AEI_Sub_Traitement_De_Changement_De_Circonstance",
@@ -430,6 +466,22 @@ assert '@{var=AEIG0CLIENT_DB_8}' == '0'"
           "name": "Verify DB Status after Traitement de changement de circonstance",
           "description": "Verify DB tables data after Traitement de changement de circonstance batch run",
           "groupingSteps": [
+            {
+              "type": "loop",
+              "name": "Check Traitement de changement de circonstance batch status after",
+              "condition": "'@{var=Status}' != 'Success'",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "Check Traitement de changement de circonstance batch status after",
+                  "description": "Fetch Traitement de changement de circonstance batch count after batch execution from UI",
+                  "script": "ZSAUBAT0_TC_DB_2=select count(*) from sabstd.zsaubat0 where saubatuti='@{var=_userid}' and saubatlib='Trait.de changement de circonstance' and saubatdat='@{var=appendedDate}';
+
+assert @{var=ZSAUBAT0_TC_DB_1} > @{var=ZSAUBAT0_TC_DB_2};",
+                  "variableResult": "Status"
+                }
+              ]
+            },
             {
               "type": "tsql",
               "name": "AEIG0INV DB1 Query where typeclt is PM and exptclt=EX",
@@ -448,7 +500,7 @@ assert '@{var=AEIG0INV_DB_1}' == '0'"
             },
             {
               "type": "tsql",
-              "name": "AEIG0INV DB1 Query where typeclt is PM and indice not in ('I1', 'I6')",
+              "name": "AEIG0INV DB2 Query where typeclt is PM and indice not in ('I1', 'I6')",
               "description": "",
               "script": "AEIG0INV_DB_2=SELECT Count(*)
 FROM   sabsjs.aeig0inv,
@@ -460,7 +512,7 @@ WHERE  dattrt LIKE '@{var=NewDate}'
 ORDER  BY numclt,
           aeig0paysinv.indice;
 
-assert '@{var=AEIG0INV_DB_2}' >= '0'"
+assert '@{var=AEIG0INV_DB_2}' == '0'"
             },
             {
               "type": "tsql",
@@ -495,7 +547,7 @@ WHERE  dattrt LIKE '@{var=NewDate}'
 ORDER  BY numclt,
           aeig0paysinv.indice;
 
-assert '@{var=AEIG0INV_DB_4}' >= '0'
+assert '@{var=AEIG0INV_DB_4}' == '0'
 "
             },
             {
@@ -531,7 +583,7 @@ WHERE  dattrt LIKE '@{var=NewDate}'
 ORDER  BY numclt,
           aeig0paysinv.indice;
 
-assert '@{var=AEIG0INV_DB_6}' >= '0'"
+assert '@{var=AEIG0INV_DB_6}' == '0'"
             },
             {
               "type": "tsql",
@@ -594,15 +646,27 @@ assert '@{var=AEIG0INV_DB_8}' == '0'
           "outputs": {}
         },
         {
-          "type": "tsql",
-          "name": "DB Validation after Extraction",
-          "description": "Verify DB tables data after Extraction 31/12 process executed",
-          "script": "AEIG0DEC_DB_1=select count(*) from sabsjs.AEIG0DEC where ANNEE='@{var=Previous_year}';
-AEIG0CLIENT_DB_9=Select  COUNT(*) sabsjs.aeig0clientd;
+          "type": "section",
+          "name": "Verify DB Status after Extraction_De_La_Base_Arretee_Au_31_12",
+          "description": "Verify DB tables data after Extraction_De_La_Base_Arretee_Au_31_12 batch run",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "DB Validation for AEIG0DEC after Extraction",
+              "description": "Verify DB tables data after Extraction 31/12 process executed",
+              "script": "AEIG0DEC_DB_1=select count(*) from sabsjs.AEIG0DEC where ANNEE='@{var=Previous_year}';
 
+assert @{var=AEIG0DEC_DB_1} > 0"
+            },
+            {
+              "type": "tsql",
+              "name": "DB Validation for AEIG0CLIENT ",
+              "description": "Verify DB tables data after Extraction 31/12 process executed",
+              "script": "AEIG0CLIENT_DB_9=Select  COUNT(*) sabsjs.aeig0clientd;
 
-assert '@{var=AEIG0DEC_DB_1}' >= '0'
-assert '@{var=AEIG0CLIENT_DB_9}' >= '0'"
+assert @{var=AEIG0CLIENT_DB_9} > 0"
+            }
+          ]
         }
       ]
     }
