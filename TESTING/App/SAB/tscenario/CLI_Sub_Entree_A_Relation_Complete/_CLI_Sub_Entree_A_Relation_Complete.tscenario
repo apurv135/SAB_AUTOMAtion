@@ -66,8 +66,7 @@ For every client type we have have added sperate if conditions to executed on th
     "check_lien",
     "nsecurite_Social",
     "codepostal",
-    "qualiteTiers",
-    "structureAddress"
+    "qualiteTiers"
   ],
   "results": [
     "statut",
@@ -78,18 +77,6 @@ For every client type we have have added sperate if conditions to executed on th
     "identifiant"
   ],
   "steps": [
-    {
-      "type": "subscenario",
-      "name": "CLI_Str_Adr_Retrieve_Gestion_Norme_Adresses_32_38",
-      "stepName": "Retrieve Norme",
-      "application": "SAB",
-      "technicalGroup": "SAB",
-      "parentDescription": "This subsceanrio is used to retrieve the value of Norme i.e. 32 or 38",
-      "inputs": {},
-      "outputs": {
-        "norme_Retrieved": "norme"
-      }
-    },
     {
       "type": "tjython",
       "name": "This code will help to get the current month , day and year.",
@@ -116,17 +103,10 @@ if __name__ == \"__main__\":
     ttool.setVariable('year', year)  # Set the variable in your tool"
     },
     {
-      "type": "tjython",
-      "name": "This script is used to set the default values",
-      "description": "",
-      "script": "if ttool.getVariable('structureAddress') is None:
-\tttool.setVariable('structureAddress', 'N')"
-    },
-    {
       "type": "if",
       "name": "Structure Address is Disabled",
-      "description": "This part will be executed when the Structured Address value is passed as N in the setup file.",
-      "condition": "'@{var=structureAddress}' == 'N'",
+      "description": "This part will be executed when the Structured Address value is passed as N in the config file.",
+      "condition": "'@{config=StructureAddress}' == 'N'",
       "groupingSteps": [
         {
           "type": "tmenubar",
@@ -243,9 +223,21 @@ if __name__ == \"__main__\":
     {
       "type": "if",
       "name": "Structure Address is Enabled",
-      "description": "This part will be executed when the Structured Address value is passed as Y in the setup file.",
-      "condition": "'@{var=structureAddress}' == 'Y'",
+      "description": "This part will be executed when the Structured Address value is passed as Y in the config file.",
+      "condition": "'@{config=StructureAddress}' == 'Y'",
       "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CLI_Str_Adr_Retrieve_Gestion_Norme_Adresses_32_38",
+          "stepName": "Retrieve Norme",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to retrieve the value of Norme i.e. 32 or 38",
+          "inputs": {},
+          "outputs": {
+            "norme_Retrieved": "norme"
+          }
+        },
         {
           "type": "if",
           "name": "Norme 32",
