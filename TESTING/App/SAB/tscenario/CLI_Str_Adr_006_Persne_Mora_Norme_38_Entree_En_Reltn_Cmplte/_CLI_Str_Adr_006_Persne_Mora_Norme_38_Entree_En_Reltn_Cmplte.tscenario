@@ -1,0 +1,251 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login into SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation Date Compatable",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "tsql",
+      "name": "SQL query to check the status of Structured Address",
+      "description": "This SQL query to check the status of Structured Address",
+      "script": "DB_CLI403ACT=select COUNT(*) from sabstd.zcli4030 where CLI403ACT = 'O';"
+    },
+    {
+      "type": "if",
+      "name": "Check whether Structure Address is enabled",
+      "description": "This condition is used to check if DB_CLI403ACT is 1",
+      "condition": "'@{var=DB_CLI403ACT}'=='1'",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Gestion norme adresses 32/38",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Gestion_des_adresses=Norme 38;",
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Str_Adr_Sub_Gestion_Norme_Adresses_32_38",
+              "stepName": "Gestion_Norme_Adresses_32_38",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "gestion_des_Adresses": "@{var=Gestion_des_adresses}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Entree_En_Relation_Complete",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+Civilte=ASSO;
+Nature_des_relation=TIERS CLIENT;
+
+Agence=0001;
+Responsable_commercial=D01;
+Date_dentree_en_relation=@{var=CurrentDate};
+Motif_dentree_en_relation=SPONTANEE;
+
+Raison_social=ASSOCIATION NATIONALE DES DOCTEURS;
+Suite_de_la_raison_social=ANDES;
+SIREN=000000000;
+
+Suite_identite=;
+Day_dob=04;
+Month_dob=05;
+Year_dob=2000;
+
+Service=SERVICE 38 CHARACTERS LONGGGGGGGGGGGGG;
+Sous_service=SOUS SERVICE 38 CHARACTERS LONGGGGGGGG;
+Appartement_piece=APPARTEMENT PIECE 38 CHARACTERS LONGGG;
+Etage_escalier=ETAGE ESCALIER 38 CHARACTERS LONGGGGGG;
+Nom_immeuble_residence=NOM IMMEUBLE RESIDENCE 35 CHARACTER;
+Numero_de_voie=ALPHANUMERIC STR;
+Region=Region;
+
+Indice_de_repitition=TRE;
+
+Nature_de_voie=BB;
+
+Nom_de_voie=NOM DE VOIE 38 CHARACTERS LONGGGGGGGGG;
+
+Nature_boite_postale=33;
+Boite_postale=BOITE  POSTALE;
+Boite_postale_2=BP;
+
+Lieu_dit=LIEU DIT 35 CHARACTERS LONGGGGGGGGG;
+
+Appartement_piece_2=TESTING123;
+Etage_escalier_2=TESTING456;
+Residence_2=RESIDENCE;
+Numero_de_voie_2=TESTING789;
+Indice_de_repitition_2=QUA;
+Nature_de_voie_2=ARC;
+Nom_de_voie_2=NOM DE VOIE;
+Nature_boite_postale_2=BP;
+Lieu_dit_2=LIEU DIT;
+Code_pays_2=FR;
+Ville=Ville1;
+Code_pays=A;
+Code_Postal=75000;
+Classe_de_securite=INTERNE;
+
+Quality_du_tiers=SNF;
+Cotation_interne=G1;
+
+Categorie_de_tiers=SPR;
+Capital_social=100;
+Devise=EUR;
+Identifiant_dirigeant=0001556;
+
+Sigle_usuel=ASSO;
+Code_APE=7112A;
+Code_juridique=1400;
+Forme_juridique=1400;
+Numero_de_registre=123;
+Nom_de_registre=L'ABERGEMENT-CLEMENCIAT;
+
+
+--Output Variable
+Identifiant=;",
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Str_Adr_Entree_En_Relation_Complete",
+              "stepName": "Entree_En_Relation_Complete",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "agence": "@{var=Agence}",
+                "appartement_Piece": "@{var=Appartement_piece}",
+                "appartement_Piece1": "@{var=Appartement_piece_2}",
+                "appartement_Piece2": "@{var=Appartement_piece_2}",
+                "appartement_Piece_2": "@{var=Appartement_piece_2}",
+                "boite_Postale": "@{var=Boite_postale}",
+                "boite_Postale1": "@{var=Boite_postale_2}",
+                "boite_Postale2": "@{var=Boite_postale_2}",
+                "capital_Social": "@{var=Capital_social}",
+                "categorie_de_Tiers": "@{var=Categorie_de_tiers}",
+                "categorie_de_tiers": "@{var=Categorie_de_tiers}",
+                "civilite": "@{var=Civilte}",
+                "classe_de_Securite": "@{var=Classe_de_securite}",
+                "code_APE": "@{var=Code_APE}",
+                "code_Juridique": "@{var=Code_juridique}",
+                "code_Pays": "@{var=Code_pays}",
+                "code_Pays1": "@{var=Code_pays_2}",
+                "code_Pays_1": "@{var=Code_pays_2}",
+                "code_Postal1": "@{var=Code_Postal}",
+                "cotation_Interne": "@{var=Cotation_interne}",
+                "day": "@{var=Day}",
+                "day_DOB": "@{var=Day_dob}",
+                "devise": "@{var=Devise}",
+                "etage_Escalier": "@{var=Etage_escalier}",
+                "etage_Escalier1": "@{var=Etage_escalier_2}",
+                "forme_Juridique": "@{var=Forme_juridique}",
+                "gestion_des_Adresses": "@{var=Gestion_des_adresses}",
+                "identifiant_Dirigeant": "@{var=Identifiant_dirigeant}",
+                "indice_de_Repetition_2": "@{var=Indice_de_repitition_2}",
+                "indice_de_Repitition": "@{var=Indice_de_repitition}",
+                "indice_de_Repitition1": "@{var=Indice_de_repitition_2}",
+                "indice_de_Repitition2": "@{var=Indice_de_repitition_2}",
+                "indice_de_Repitition_1": "@{var=Indice_de_repitition}",
+                "la_Ville": "@{var=Ville}",
+                "lieu_Dit": "@{var=Lieu_dit}",
+                "lieu_Dit1": "@{var=Lieu_dit_2}",
+                "lieu_dit_2": "@{var=Lieu_dit_2}",
+                "month": "@{var=Month}",
+                "month_DOB": "@{var=Month_dob}",
+                "motif_entree_Relation": "@{var=Motif_dentree_en_relation}",
+                "nature_boite_Postale": "@{var=Nature_boite_postale}",
+                "nature_boite_Postale_2": "@{var=Nature_boite_postale_2}",
+                "nature_de_Relation": "@{var=Nature_des_relation}",
+                "nature_de_Voie": "@{var=Nature_de_voie}",
+                "nature_de_Voie1": "@{var=Nature_de_voie}",
+                "nature_de_Voie2": "@{var=Nature_de_voie_2}",
+                "nature_de_Voie_1": "@{var=Nature_de_voie_2}",
+                "nature_de_Voie_2": "@{var=Nature_de_voie_2}",
+                "nom_de_Registre": "@{var=Nom_de_registre}",
+                "nom_de_Voie": "@{var=Nom_de_voie}",
+                "nom_de_Voie1": "@{var=Nom_de_voie_2}",
+                "nom_immeuble_Residence": "@{var=Nom_immeuble_residence}",
+                "numero_de_Registre": "@{var=Numero_de_registre}",
+                "numero_de_Voie": "@{var=Numero_de_voie}",
+                "numero_de_Voie1": "@{var=Numero_de_voie_2}",
+                "numero_de_Voie_2": "@{var=Numero_de_voie_2}",
+                "quality_du_Tiers": "@{var=Quality_du_tiers}",
+                "raison_Sociale": "@{var=Raison_social}",
+                "region": "@{var=Region}",
+                "residence": "@{var=Nom_immeuble_residence}",
+                "residence1": "@{var=Residence_2}",
+                "responsable_Commercial": "@{var=Responsable_commercial}",
+                "service": "@{var=Service}",
+                "sigle_Usuel": "@{var=Sigle_usuel}",
+                "siren": "@{var=SIREN}",
+                "sous_Service": "@{var=Sous_service}",
+                "suite_Identite": "@{var=Suite_identite}",
+                "suite_raison_Sociale": "@{var=Suite_de_la_raison_social}",
+                "ville": "@{var=Ville}",
+                "ville1": "@{var=Ville}",
+                "year": "@{var=Year}",
+                "year_DOB": "@{var=Year_dob}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

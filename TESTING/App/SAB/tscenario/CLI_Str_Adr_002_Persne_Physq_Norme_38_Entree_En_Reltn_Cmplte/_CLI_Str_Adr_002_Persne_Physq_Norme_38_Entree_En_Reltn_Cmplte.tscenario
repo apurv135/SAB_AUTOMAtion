@@ -1,0 +1,215 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Case_002: Natural person or Personne Physique/Norme 38/ Entrée en relation complète 
+
+In the Appartement, Pièce field: It is not possible to enter a string longer than 38 characters.
+ 
+In the Etage, Escalier field: It is not possible to enter a string longer than 38 characters. 
+
+In the Nom Immeuble, Résidence field: It is not possible to enter a string longer than 35 characters. 
+
+In the Numéro de voie field: It is possible to enter an alphanumeric string. 
+
+In the Indice de répétition field: Enter a repetition index, e.g., PP, that does not exist in the list of repetition indices defined in option \"28429 Paramétrage indices de répétition\" ⇒ A blocking message is displayed. 
+
+In the Nature de voie field: Enter a street type (e.g., BB*) that does not exist in the list of street types defined in option \"28526 Paramétrage nature de voie\" ⇒ A blocking message is  displayed
+
+Leave the following fields empty: Nom de voie, Nature Boite postale, Boite Postale, Lieu-dit ⇒ A blocking message is displayed: \"L’une des données suivantes est obligatoire : nom de voie, lieu-dit, nature boîte postale, boîte postale.\" 
+
+Verify that the Nom de voie field cannot accept more than 38 characters. 
+
+In the Nature boite postale field: Enter a mailbox type (e.g., 33) that does not exist in the list of mailbox types defined in option \"28430 Paramétrage nature boite postale\" ⇒ A blocking message is displayed indicating that the mailbox type is incorrect. 
+
+Verify that the Lieu-dit field cannot accept more than 35 characters. 
+
+The length of the postal code must comply with the length defined for the country in the configuration 10330 BASDIV Gestion codes pays normalisés. Enter a postal code with a length that does not comply—for example, for France, enter 123 ⇒ An error message is displayed. 
+
+Verify that the ville field is mandatory ⇒ A blocking message is displayed if the field is not filled in. 
+
+Verify that the Région field cannot accept more than 35 characters. 
+
+Verify that the Pays field is mandatory ⇒ A blocking message is displayed if the field is not filled in. 
+
+Enter an incorrect code pays ⇒ A blocking message is displayed indicating that the country code is incorrect. 
+
+Verify that the Boite postale field cannot accept more than 14 characters. 
+
+Click on the \"Adresse postale\" button.  > Error message for incorrect address.",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "section",
+      "name": "Date Update",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "tsql",
+      "name": "SQL query to check the status of Structured Address",
+      "description": "This SQL query to check the status of Structured Address",
+      "script": "DB_CLI403ACT=select COUNT(*) from sabstd.zcli4030 where CLI403ACT = 'O';"
+    },
+    {
+      "type": "if",
+      "name": "Check whether Structure Address is enabled",
+      "description": "This condition is used to check if DB_CLI403ACT is 1",
+      "condition": "'@{var=DB_CLI403ACT}'=='1'",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Change Norme to 38",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Gestion_des_adresses=Norme 38;",
+              "campaign": "",
+              "name": "Define the input variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Str_Adr_Sub_Gestion_Norme_Adresses_32_38",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "gestion_des_Adresses": "@{var=Gestion_des_adresses}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Client creation with Structured address",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;
+Agence=0001;
+Appartement_piece=STRUCTURED 123 TESTING FOR SAB NRT AUT;
+Appartement_piece1=TESTING123;
+Boite_postale=STRUCTURED 123 TESTING FOR SAB N;
+Boite_postale1=BP;
+Boite_postale2=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
+Boite_postale3=TEST;
+Civilite=MR;
+Classe_de_securite=INTERNE;
+Code_pays=11;
+Code_pays1=FR;
+Code_postal=123;
+Code_postal1=75000;
+DayNai=04;
+District=DISTRICT TESTS;
+Etage_escalier=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
+Etage_escalier1=TESTING456;
+Indice_de_repitition=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
+Indice_de_repitition1=QUA;
+Indice_de_repitition2=;
+Lieu_dit=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
+Lieu_dit1=TEST;
+MonthNai=10;
+Motif_entree_relation=CONTREPARTIE;
+Nature_de_relation=TIERS CLIENT;
+Nature_de_voie=CLI1146;
+Nature_de_voie1=AUT;
+Nature_de_voie2=AUT;
+Nom_de_famille=MICHEL;
+Nom_de_voie=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
+Nom_de_voie1=TESTING 123;
+numero_de_Voie=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
+numero_de_Voie1=TESTING123;
+Prenom=DUPON;
+Region=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
+Residence=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
+Residence1=TESTING789;
+Responsable_commercial=D01;
+Ville=ASTRUCTURED 123 TESTING FOR SAB N;
+Ville1=TEST;
+YearNai=2000;",
+              "campaign": "",
+              "name": "Define the input variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Str_Adr_Entree_En_Relation_Complete",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subsceanrio is used to create the client with Structured Address of MR type. with Norme 38
+ ",
+              "inputs": {
+                "agence": "@{var=Agence}",
+                "appartement_Piece": "@{var=Appartement_piece}",
+                "appartement_Piece1": "@{var=Appartement_piece1}",
+                "boite_Postale": "@{var=Boite_postale}",
+                "boite_Postale1": "@{var=Boite_postale1}",
+                "boite_Postale2": "@{var=Boite_postale2}",
+                "boite_Postale3": "@{var=Boite_postale3}",
+                "civilite": "@{var=Civilite}",
+                "classe_de_Securite": "@{var=Classe_de_securite}",
+                "code_Pays": "@{var=Code_pays}",
+                "code_Pays1": "@{var=Code_pays1}",
+                "code_Postal": "@{var=Code_postal}",
+                "code_Postal1": "@{var=Code_postal1}",
+                "day_DOB": "@{var=DayNai}",
+                "district": "@{var=District}",
+                "emptyVar": "@{var=EmptyVar}",
+                "etage_Escalier": "@{var=Etage_escalier}",
+                "etage_Escalier1": "@{var=Etage_escalier1}",
+                "gestion_des_Adresses": "@{var=Gestion_des_adresses}",
+                "indice_de_Repitition": "@{var=Indice_de_repitition}",
+                "indice_de_Repitition1": "@{var=Indice_de_repitition1}",
+                "indice_de_Repitition2": "@{var=Indice_de_repitition2}",
+                "lieu_Dit": "@{var=Lieu_dit}",
+                "lieu_Dit1": "@{var=Lieu_dit1}",
+                "monthNai": "@{var=MonthNai}",
+                "month_DOB": "@{var=MonthNai}",
+                "motif_entree_Relation": "@{var=Motif_entree_relation}",
+                "nature_de_Relation": "@{var=Nature_de_relation}",
+                "nature_de_Voie": "@{var=Nature_de_voie}",
+                "nature_de_Voie1": "@{var=Nature_de_voie1}",
+                "nature_de_Voie2": "@{var=Nature_de_voie2}",
+                "nom_de_Famille": "@{var=Nom_de_famille}",
+                "nom_de_Voie": "@{var=Nom_de_voie}",
+                "nom_de_Voie1": "@{var=Nom_de_voie1}",
+                "numero_de_Voie": "@{var=numero_de_Voie}",
+                "numero_de_Voie1": "@{var=numero_de_Voie1}",
+                "prenom": "@{var=Prenom}",
+                "region": "@{var=Region}",
+                "residence": "@{var=Residence}",
+                "residence1": "@{var=Residence1}",
+                "responsable_Commercial": "@{var=Responsable_commercial}",
+                "ville": "@{var=Ville}",
+                "ville1": "@{var=Ville1}",
+                "yearNai": "@{var=YearNai}",
+                "year_DOB": "@{var=YearNai}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

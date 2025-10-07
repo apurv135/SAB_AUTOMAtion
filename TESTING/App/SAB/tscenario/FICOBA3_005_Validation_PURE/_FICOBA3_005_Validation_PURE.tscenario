@@ -1,0 +1,162 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Sceanrio 005: FICOBA3_005_Validation_PURE
+\t
+1. Login to SAB Application
+2. Consultation Date Compatable
+3. Run SQL query to verify that the current period is active and store the start date
+4. Run Intial Deposit and Daily Deposit jobs
+5. Wait till job status is Terminé
+6. Run FICOBA_3 - Valid. Entrées PURE job
+7. Wait till job status is Terminé
+8. Download ART_ACC_INI_600.csv file from Server
+9. Download ART_CPT_INI_600.csv file from server
+10. Run SQL query to to check if the process has been completed ",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "DB_DGI601REX",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "DB Validation for today's date",
+      "description": "DB Validation for today's date",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "SQL query to verify that the current period is active and store the start date",
+          "description": "SQL query to verify that the current period is active and store the start date",
+          "script": "DB_ZDGI6GS0_R = SELECT DGI6GSDT1 FROM SABSTD.ZDGI6GS0 WHERE DGI6GSCDF = 'R';"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "FICOBA_3 - Valid. Entrées PURE",
+      "description": "FICOBA_3 - Valid. Entrées PURE",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FICOBA3_Sub_Valid_Entrees_PURE",
+          "stepName": "FICOBA3_Valid_Entrees_PURE",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to run the FICOBA3_Valid_Entrees_PURE job and retrieve the filenames",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "DB Validation to check if the process has been completed ",
+      "description": "DB Validation to check if the process has been completed ",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Status=Failure;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "tsql",
+          "name": "SQL query to to check if the process has been completed ",
+          "description": "",
+          "script": "DB_ZDGI6GS0_Updated=SELECT COUNT(*) FROM SABSTD.ZDGI6GS0 WHERE DGI6GSCDF = 'D' AND DGI6GSDT1 > @{var=DB_ZDGI6GS0};
+
+assert '@{var=DB_ZDGI6GS0_Updated}' == '1';",
+          "variableResult": "Status"
+        },
+        {
+          "type": "loop",
+          "name": "Loop to check if the processing is completed",
+          "condition": "'@{var=Status}' != 'Success'",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "SQL query to to check if the process has been completed ",
+              "description": "",
+              "script": "DB_ZDGI6GS0_D=SELECT DGI6GSDT1 FROM SABSTD.ZDGI6GS0 WHERE DGI6GSCDF = 'D';
+
+assert @{var=DB_ZDGI6GS0_R} < @{var=DB_ZDGI6GS0_D};
+",
+              "variableResult": "Status"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download File from Server",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "File1=ART_ACC_INI_600.csv;
+File2=ART_CPT_INI_600.csv;
+Server_path=/data/sab/sabcore/SABSTD/fichiers_externes",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "tdownfile",
+          "name": "ART_ACC_INI_600.csv File Download",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=Server_path}",
+          "variablePath": "path",
+          "fileName": "@{var=File1}"
+        },
+        {
+          "type": "tdownfile",
+          "name": "ART_CPT_INI_600.csv File Downaload",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=Server_path}",
+          "variablePath": "path",
+          "fileName": "@{var=File2}"
+        }
+      ]
+    }
+  ]
+}

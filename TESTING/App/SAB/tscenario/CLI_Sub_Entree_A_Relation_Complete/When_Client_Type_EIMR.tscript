@@ -1,7 +1,7 @@
 {
   "screens": [
     {
-      "screenName": "Entree_En_Relation",
+      "screenName": "CLI_Str_Adr_Entree_En_Relation_01",
       "description": "",
       "iterations": [
         {
@@ -10,46 +10,95 @@
           "inputs": [
             {
               "type": "simple",
-              "locator": "//h2[text()='Type de relation ']/following::span[text()='Civilité/Forme :']/following::input[contains(@class,'x3Text')][1]",
-              "value": "@{var=civilte}++PressEnter"
+              "locator": "//*[@title='FldCodEta']",
+              "value": "@{var=civilte}"
             },
             {
               "type": "simple",
-              "locator": "//h2[text()='Entrée en relation ']/following::span[text()='Agence :']/following::input[contains(@class,'x3Text')][1]",
-              "value": "@{var=agence}++PressEnter"
+              "locator": "//*[@title='FldCodAge']",
+              "value": "@{var=agence}"
             },
             {
               "type": "simple",
-              "locator": "//h2[text()='Entrée en relation ']/following::span[text()='Responsable commercial :']/following::input[contains(@class,'x3Text')][1]",
-              "value": "@{var=responsableCommercial}++PressEnter"
+              "locator": "//*[@title='FldCodResCom']",
+              "value": "@{var=responsableCommercial}"
             },
             {
               "type": "select",
-              "locator": "//h2[text()='Type de relation ']/following::span[text()='Nature de relation :']/following::select[contains(@class,'x3Combo')][1]",
+              "locator": "//*[@title='CmbNatRel']",
               "value": "@{var=naturedesRelation}"
             },
             {
               "type": "select",
-              "locator": "//h2[text()='Entrée en relation ']/following::span[contains(text(),'Motif d') and contains(text(),'entrée en relation :')]/following::select[contains(@class,'x3Combo')][1]",
+              "locator": "//*[@title='CmbMotEntRel']",
               "value": "@{var=motifdentreeenRelation}"
             },
             {
               "type": "inputdate",
-              "locator": "//h2[text()='Entrée en relation ']/following::span[contains(text(),'Date d') and contains(text(), 'entrée en relation  :')]//following::input[contains(@class,'x3Date')][1]",
+              "locator": "//*[@title='DatEntRel']",
               "date": {
                 "day": "@{var=day}",
                 "month": "@{var=month}",
                 "year": "@{var=year}"
               }
-            },
+            }
+          ],
+          "beforeControl": {
+            "stores": [
+              {
+                "type": "field",
+                "variableName": "forme",
+                "expression": "//*[@title='StxtLibEta']"
+              },
+              {
+                "type": "field",
+                "variableName": "codeAgence",
+                "expression": "//*[@title='FldCodAge']"
+              },
+              {
+                "type": "field",
+                "variableName": "codeResponsable",
+                "expression": "//*[@title='FldCodResCom']"
+              },
+              {
+                "type": "field",
+                "variableName": "motif",
+                "expression": "//*[@title='CmbMotEntRel']"
+              }
+            ]
+          },
+          "inputPhase": {
+            "sendKeys": [
+              {
+                "locator": "//*[@title='FldCodEta']",
+                "value": "ENTER",
+                "type": "INPUT"
+              },
+              {
+                "locator": "//*[@title='FldCodAge']",
+                "value": "ENTER",
+                "type": "INPUT"
+              },
+              {
+                "locator": "//*[@title='FldCodResCom']",
+                "value": "ENTER",
+                "type": "INPUT"
+              }
+            ]
+          }
+        },
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 1",
+          "inputs": [
             {
               "type": "simple",
-              "locator": "//h2[text()='Caractéristique du tiers']/following::span[text()='Raison sociale  :']/following::input[contains(@class,'x3Text')][1]",
+              "locator": "//*[@title='FldResSoc']",
               "value": "@{var=raisonSocial}"
             },
             {
               "type": "inputdate",
-              "locator": "//h2[text()='Caractéristique du tiers']/following::span[text()='Date de naissance :']/following::input[contains(@class,'x3Date')][1]",
+              "locator": "//*[@title='DateNai']",
               "date": {
                 "day": "1",
                 "month": "1",
@@ -59,29 +108,14 @@
           ],
           "validatePage": {
             "type": "sbflinkbutton",
-            "name": "Rechercher doublons (link)"
+            "name": "BtnRechercherDoublons (link)"
           },
           "beforeControl": {
             "stores": [
               {
                 "type": "field",
-                "variableName": "codeAgence",
-                "expression": "//h2[text()='Entrée en relation ']/following::span[text()='Agence :']/following::input[contains(@class,'x3Text')][1]"
-              },
-              {
-                "type": "field",
-                "variableName": "codeResponsable",
-                "expression": "//h2[text()='Entrée en relation ']/following::span[text()='Responsable commercial :']/following::input[contains(@class,'x3Text')][1]"
-              },
-              {
-                "type": "field",
-                "variableName": "motif",
-                "expression": "//h2[text()='Entrée en relation ']/following::span[contains(text(),'Motif d') and contains(text(),'entrée en relation :')]/following::select[contains(@class,'x3Combo')][1]"
-              },
-              {
-                "type": "field",
                 "variableName": "raissoc",
-                "expression": "//h2[text()='Caractéristique du tiers']/following::span[text()='Raison sociale  :']/following::input[contains(@class,'x3Text')][1]"
+                "expression": "//*[@title='FldResSoc']"
               }
             ]
           }
@@ -89,7 +123,7 @@
       ]
     },
     {
-      "screenName": "Entree_En_Relation",
+      "screenName": "CLI_Str_Adr_Entree_En_Relation_01",
       "description": "",
       "iterations": [
         {
@@ -97,13 +131,13 @@
           "name": "Iteration 0",
           "validatePage": {
             "type": "sbflinkbutton",
-            "name": "Créer le tiers (link)"
+            "name": "BtnCreer (link)"
           }
         }
       ]
     },
     {
-      "screenName": "Entree_En_Relation",
+      "screenName": "CLI_Str_Adr_Entree_En_Realation_Simple_01",
       "description": "",
       "iterations": [
         {
@@ -112,31 +146,12 @@
           "inputs": [
             {
               "type": "simple",
-              "locator": "//h2[text()='Date / Lieu de naissance']/following::span[text()='Pays de nationalité :']/following::input[contains(@class,'x3Text')][1]",
-              "value": "@{var=paydeNationalite}++PressEnter"
-            },
-            {
-              "type": "simple",
-              "locator": "//h2[text()='Date / Lieu de naissance']/following::span[text()='Pays de naissance :']/following::input[contains(@class,'x3Text')][1]",
-              "value": "@{var=paydeNationalite}++PressEnter"
-            },
-            {
-              "type": "simple",
-              "locator": "//span[text()='Sigle usuel :']/following::input[contains(@class,'x3Text')][1]",
+              "locator": "//*[@title='FldSig']",
               "value": "@{var=sigleUsuel}"
             },
             {
-              "type": "select",
-              "locator": "//h2[text()='Données familiales']/following::span[text()='Situation de famille :']/following::select[contains(@class,'x3Combo')][1]",
-              "value": "@{var=situation_de_la_famille}"
-            },
-            {
-              "type": "select",
-              "locator": "//h2[text()='Données familiales']/following::span[text()='Capacité juridique :']/following::select[contains(@class,'x3Combo')][1]",
-              "value": "@{var=capacite_juridique}"
-            },
-            {
               "type": "simple",
+<<<<<<< HEAD
               "locator": "//h2[text()='Données familiales']/following::span[text()='Nombre de personnes à charge :']/following::input[contains(@class,'x3Text')][1]",
               "value": "@{var=nmbr_of_PersonCharge}"
             }
@@ -200,71 +215,88 @@
             {
               "type": "simple",
               "locator": "//h2[text()='Immatriculation']/following::span[text()='Pays de nationalité :']/following::input[contains(@class,'x3Text')][1]",
+=======
+              "locator": "//*[@title='FldPaysNat']",
+>>>>>>> StructuredAdd_Auto
               "value": "@{var=paydeNationalite}"
             },
             {
               "type": "simple",
-              "locator": "//h2[text()='Immatriculation']/following::span[text()='Ville de registre :']/following::input[contains(@class,'x3Text')][1]",
-              "value": "@{var=ville_de_registre}"
-            }
-          ],
-          "validatePage": {
-            "type": "sbflinkbutton",
-            "name": "Etape suivante > (link)"
-          },
-          "controls": [
-            {
-              "type": "field",
-              "locator": "//h2[text()='Dénomination']/following::span[text()='Forme :']/following::span[contains(@class,'x3Static')][1]",
-              "value": "@{var=forme}"
-            },
-            {
-              "type": "field",
-              "locator": "//h2[text()='Adresse legale/fiscale']/following::span[text()='Identité destinataire :']/following::input[contains(@class,'x3Text')][1]",
-              "value": "@{var=raisonSocial}"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "screenName": "Entree_En_Relation",
-      "description": "",
-      "iterations": [
-        {
-          "_iteration": "________ iteration ________",
-          "name": "Iteration 0",
-          "inputs": [
-            {
-              "type": "inputdate",
-              "locator": "//h2[text()='Caractéristiques']/following::span[contains(text(),'Date d') and contains(text(),'entrée dans le pays :')]/following::input[contains(@class,'x3Date')][1]",
-              "date": {
-                "day": "3",
-                "month": "9",
-                "year": "2020"
-              }
+              "locator": "//*[@title='FldpaysNais']",
+              "value": "@{var=paydeNationalite}"
             },
             {
               "type": "simple",
-              "locator": "//h2[text()='Classification']/following::span[text()='Secteur géographique :']/following::input[contains(@class,'x3Text')][1]",
-              "value": "@{var=secteur_geoghraphique}"
+              "locator": "//*[@title='FldPersCharge']",
+              "value": "@{var=nmbr_of_PersonCharge}"
             },
             {
               "type": "select",
-              "locator": "//h2[text()='Cotation Banque de France']/following::span[text()='Activité :']/following::select[contains(@class,'x3Combo')][1]",
-              "value": "@{var=activite}"
+              "locator": "//*[@title='CmbSituatFam']",
+              "value": "@{var=situation_de_la_famille}"
+            },
+            {
+              "type": "select",
+              "locator": "//*[@title='CmbCapJur']",
+              "value": "@{var=capacite_juridique}"
             }
           ],
           "validatePage": {
             "type": "sbflinkbutton",
-            "name": "Etape suivante > (link)"
+            "name": "BtnSui (link)"
           },
           "beforeControl": {
             "stores": [
               {
                 "type": "field",
-                "variableName": "secteurGeoghraphique",
-                "expression": "//h2[text()='Classification']/following::span[text()='Secteur géographique :']/following::input[contains(@class,'x3Text')][1]"
+                "variableName": "paysnat",
+                "expression": "//*[@title='FldPaysNat']"
+              },
+              {
+                "type": "field",
+                "variableName": "paysnais",
+                "expression": "//*[@title='FldpaysNais']"
+              },
+              {
+                "type": "field",
+                "variableName": "sigusuel",
+                "expression": "//*[@title='FldSig']"
+              },
+              {
+                "type": "field",
+                "variableName": "forme",
+                "expression": "//*[@title='STxtCiviliteEI']"
+              },
+              {
+                "type": "field",
+                "variableName": "situatfamil",
+                "expression": "//*[@title='CmbSituatFam']"
+              },
+              {
+                "type": "field",
+                "variableName": "capjur",
+                "expression": "//*[@title='CmbCapJur']"
+              }
+            ]
+          },
+          "controls": [
+            {
+              "type": "field",
+              "locator": "//*[@title='FldRaisSoc']",
+              "value": "@{var=raisonSocial}"
+            }
+          ],
+          "inputPhase": {
+            "sendKeys": [
+              {
+                "locator": "//*[@title='FldPaysNat']",
+                "value": "ENTER",
+                "type": "INPUT"
+              },
+              {
+                "locator": "//*[@title='FldpaysNais']",
+                "value": "ENTER",
+                "type": "INPUT"
               }
             ]
           }
@@ -272,21 +304,7 @@
       ]
     },
     {
-      "screenName": "Entree_En_Relation",
-      "description": "",
-      "iterations": [
-        {
-          "_iteration": "________ iteration ________",
-          "name": "Iteration 0",
-          "validatePage": {
-            "type": "sbflinkbutton",
-            "name": "Etape suivante > (link)"
-          }
-        }
-      ]
-    },
-    {
-      "screenName": "Entree_En_Relation",
+      "screenName": "CLI_Str_Adr_Entree_En_Relation_02",
       "description": "",
       "iterations": [
         {
@@ -295,44 +313,98 @@
           "inputs": [
             {
               "type": "simple",
-              "locator": "//h2[text()='Caractéristiques commerciales']/following::span[text()='Agence :']/following::input[contains(@class,'x3Text')][1]",
-              "value": "@{var=agence}"
+              "locator": "//*[@title='FldPaysNat']",
+              "value": "@{var=paydeNationalite}"
             },
             {
               "type": "simple",
-              "locator": "//h2[text()='Caractéristiques commerciales']/following::span[text()='Catégorie de tiers :']/following::input[contains(@class,'x3Text')][1]",
-              "value": "@{var=categorieDeTiers}++PressEnter"
-            },
-            {
-              "type": "simple",
-              "locator": "//h2[contains(text(),'Caractéristiques de l') and contains(text(),'entité')]/following::span[text()='Capital social/Devise :']/following::input[contains(@class,'x3Text')][1]",
-              "value": "@{var=capitalSocial}"
-            },
-            {
-              "type": "simple",
-              "locator": "//h2[contains(text(),'Caractéristiques de l') and contains(text(),'entité')]/following::span[text()='Capital social/Devise :']/following::input[contains(@class,'x3Text')][2]",
-              "value": "@{var=deviseEntite}"
-            },
-            {
-              "type": "simple",
-              "locator": "//h2[text()='Activités Professionelles ']/following::span[contains(text(),'Secteur d') and contains(text(),'activité :')]/following::input[contains(@class,'x3Text')][1]",
-              "value": "@{var=secteur_d_activite}++PressEnter"
-            },
-            {
-              "type": "select",
-              "locator": "//h2[text()='Caractéristiques commerciales']/following::span[text()='Produits prestations :']/following::select[contains(@class,'x3Combo')][1]",
-              "value": "@{var=produitsPrestations}"
+              "locator": "//*[@title='FldLibVilReg']",
+              "value": "@{var=ville_de_registre}"
             }
           ],
           "validatePage": {
             "type": "sbflinkbutton",
-            "name": "Etape suivante > (link)"
+            "name": "BtnSui (link)"
+          },
+          "controls": [
+            {
+              "type": "field",
+              "locator": "//*[@title='STxtForm']",
+              "value": "@{var=forme}"
+            },
+            {
+              "type": "field",
+              "locator": "//*[@title='StxtIdent']",
+              "value": "@{var=raisonSocial}"
+            }
+          ],
+          "inputPhase": {
+            "sendKeys": [
+              {
+                "locator": "//*[@title='FldPaysNat']",
+                "value": "ENTER",
+                "type": "INPUT"
+              }
+            ]
           }
         }
       ]
     },
     {
-      "screenName": "Entree_En_Relation",
+      "screenName": "CLI_Str_Adr_Entree_En_Relation_03",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldCodSec']",
+              "value": "@{var=secteur_geoghraphique}"
+            },
+            {
+              "type": "inputdate",
+              "locator": "//*[@title='DatEntPay']",
+              "date": {
+                "day": "3",
+                "month": "9",
+                "year": "2020"
+              }
+            },
+            {
+              "type": "select",
+              "locator": "//*[@title='CmbAct']",
+              "value": "@{var=activite}"
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "BtnSui (link)"
+          },
+          "beforeControl": {
+            "stores": [
+              {
+                "type": "field",
+                "variableName": "secteurGeoghraphique",
+                "expression": "//*[@title='FldCodSec']"
+              }
+            ]
+          },
+          "inputPhase": {
+            "sendKeys": [
+              {
+                "locator": "//*[@title='FldCodSec']",
+                "value": "ENTER",
+                "type": "INPUT"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "CLI_Str_Adr_Entree_En_Relation_04",
       "description": "",
       "iterations": [
         {
@@ -340,13 +412,78 @@
           "name": "Iteration 0",
           "validatePage": {
             "type": "sbflinkbutton",
-            "name": "Terminer (link)"
+            "name": "BtnSui (link)"
           }
         }
       ]
     },
     {
-      "screenName": "Entree_En_Relation",
+      "screenName": "CLI_Str_Adr_Entree_En_Relation_03",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldCodAge']",
+              "value": "@{var=agence}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldCatTie']",
+              "value": "@{var=categorieDeTiers}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldCodAct']",
+              "value": "@{var=secteur_d_activite}"
+            },
+            {
+              "type": "select",
+              "locator": "//*[@title='CmbProPre']",
+              "value": "@{var=produitsPrestations}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldCap']",
+              "value": "@{var=capitalSocial}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldDev']",
+              "value": "@{var=deviseEntite}"
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "BtnSui (link)"
+          },
+          "inputPhase": {
+            "sendKeys": [
+              {
+                "locator": "//*[@title='FldCodAge']",
+                "value": "ENTER",
+                "type": "INPUT"
+              },
+              {
+                "locator": "//*[@title='FldCatTie']",
+                "value": "ENTER",
+                "type": "INPUT"
+              },
+              {
+                "locator": "//*[@title='FldCodAct']",
+                "value": "ENTER",
+                "type": "INPUT"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "CLI_Str_Adr_Entree_En_Relation_05",
       "description": "",
       "iterations": [
         {
@@ -354,7 +491,21 @@
           "name": "Iteration 0",
           "validatePage": {
             "type": "sbflinkbutton",
-            "name": "Abandonner (link)"
+            "name": "BtnTer (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "CLI_Str_Adr_Entree_En_Relation_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "BtnAbandonner (link)"
           }
         }
       ]

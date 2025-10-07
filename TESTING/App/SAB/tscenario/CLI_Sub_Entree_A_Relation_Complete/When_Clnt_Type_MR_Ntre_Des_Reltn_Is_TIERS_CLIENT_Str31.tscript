@@ -11,17 +11,17 @@
             {
               "type": "simple",
               "locator": "//h2[text()='Type de relation ']/following::span[text()='Civilité/Forme :']/following::input[contains(@class,'x3Text')][1]",
-              "value": "@{var=civilte}++PressEnter"
+              "value": "@{var=civilte}"
             },
             {
               "type": "simple",
               "locator": "//h2[text()='Entrée en relation ']/following::span[text()='Agence :']/following::input[contains(@class,'x3Text')][1]",
-              "value": "@{var=agence}++PressEnter"
+              "value": "@{var=agence}"
             },
             {
               "type": "simple",
               "locator": "//h2[text()='Entrée en relation ']/following::span[text()='Responsable commercial :']/following::input[contains(@class,'x3Text')][1]",
-              "value": "@{var=responsableCommercial}++PressEnter"
+              "value": "@{var=responsableCommercial}"
             },
             {
               "type": "select",
@@ -60,14 +60,19 @@
                 "month": "10",
                 "year": "2000"
               }
+            },
+            {
+              "type": "select",
+              "locator": "//h2[text()='Caractéristique du tiers']/following::span[text()='Type identifiant: ']/following::select[contains(@class,'x3Combo')][1]",
+              "value": "@{var=typeIdentifiant}"
             }
-          ],
-          "validatePage": {
-            "type": "sbflinkbutton",
-            "name": "Rechercher doublons (link)"
-          }
+          ]
         }
-      ]
+      ],
+      "nextPage": {
+        "type": "sbflinkbutton",
+        "name": "Rechercher doublons (link)"
+      }
     },
     {
       "screenName": "Entree_En_Relation",
@@ -75,10 +80,74 @@
       "iterations": [
         {
           "_iteration": "________ iteration ________",
+          "name": "Iteration 0"
+        }
+      ],
+      "nextPage": {
+        "type": "sbflinkbutton",
+        "name": "Créer le tiers (link)"
+      }
+    },
+    {
+      "screenName": "CLI_Str_Adr_Entree_En_Relation_02",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
           "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldAppEtaEsc']",
+              "value": "@{var=appartement}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldEtaEsc']",
+              "value": "@{var=etage}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldImmBatRes']",
+              "value": "@{var=residence}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldNomVoie']",
+              "value": "@{var=nom_de_Voie}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldNatBoitPost']",
+              "value": "@{var=boite_Postale}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldMent']",
+              "value": "@{var=lieu_Dit}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldLocalite']",
+              "value": "@{var=ville}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldPays']",
+              "value": "@{var=code_Pays}"
+            }
+          ],
           "validatePage": {
             "type": "sbflinkbutton",
-            "name": "Créer le tiers (link)"
+            "name": "LienAdrNonStr (link)"
+          }
+        },
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 1",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "BtnFermer (link)"
           }
         }
       ]
@@ -94,12 +163,12 @@
             {
               "type": "simple",
               "locator": "//h2[text()='Date / Lieu de naissance']/following::span[text()='Pays de nationalité :']/following::input[contains(@class,'x3Text')][1]",
-              "value": "@{var=paydeNationalite}++PressEnter"
+              "value": "@{var=paysResidence}"
             },
             {
               "type": "simple",
               "locator": "//h2[text()='Date / Lieu de naissance']/following::span[text()='Pays de naissance :']/following::input[contains(@class,'x3Text')][1]",
-              "value": "@{var=paydeNaissance}++PressEnter"
+              "value": "@{var=paydeNaissance}"
             },
             {
               "type": "simple",
@@ -109,7 +178,7 @@
             {
               "type": "simple",
               "locator": "//h2[text()='Adresse legale/fiscale']/following::span[text()='Numéro et nom de la voie :']/following::input[contains(@class,'x3Text')][1]",
-              "value": "@{var=numeroetNomdelaVoie}"
+              "value": "@{var=numeroEtNomDeLaVoie}"
             },
             {
               "type": "simple",
@@ -130,54 +199,34 @@
                 "year": "2023"
               }
             }
-          ],
-          "validatePage": {
-            "type": "sbflinkbutton",
-            "name": "Etape suivante > (link)"
-          },
-          "beforeControl": {
-            "stores": [
-              {
-                "type": "field",
-                "variableName": "situatfamil_retrieved",
-                "expression": "//h2[text()='Données familiales']/following::span[text()='Situation de famille :']/following::select[contains(@class,'x3Combo')][1]"
-              },
-              {
-                "type": "field",
-                "variableName": "capaciteJur_retrieved",
-                "expression": "//h2[text()='Données familiales']/following::span[text()='Capacité juridique :']/following::select[contains(@class,'x3Combo')][1]"
-              },
-              {
-                "type": "field",
-                "variableName": "languecom_retrieved",
-                "expression": "//h2[text()='Coordonnées']/following::span[text()='Langue de communication :']/following::select[contains(@class,'x3Combo')][1]"
-              },
-              {
-                "type": "field",
-                "variableName": "identifiant",
-                "expression": "//span[text()='Identifiant :']/following::input[contains(@class,'x3Text')][1]"
-              }
-            ]
-          },
-          "closure": {
-            "stores": [
-              {
-                "type": "field",
-                "variableName": "sigusuel_retrieved",
-                "expression": "//span[text()='Sigle usuel :']/following::input[contains(@class,'x3Text')][1]"
-              },
-              {
-                "type": "field",
-                "variableName": "identiteDest_retrieved",
-                "expression": "//h2[text()='Adresse legale/fiscale']/following::span[text()='Identité destinataire :']/following::input[contains(@class,'x3Text')][1]"
-              },
-              {
-                "type": "field",
-                "variableName": "nbrcharg_retrieved",
-                "expression": "//h2[text()='Données familiales']/following::span[text()='Nombre de personnes à charge :']/following::input[contains(@class,'x3Text')][1]"
-              }
-            ]
-          }
+          ]
+        }
+      ],
+      "nextPage": {
+        "type": "sbflinkbutton",
+        "name": "Etape suivante > (link)"
+      }
+    },
+    {
+      "screenName": "Entree_En_Relation",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0"
+        }
+      ],
+      "nextPage": {
+        "type": "sbflinkbutton",
+        "name": "Fermer (link)"
+      }
+    },
+    {
+      "screenName": "Entree_En_Relation",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________"
         }
       ]
     },
@@ -187,13 +236,13 @@
       "iterations": [
         {
           "_iteration": "________ iteration ________",
-          "name": "Iteration 0",
-          "validatePage": {
-            "type": "sbflinkbutton",
-            "name": "Créer le tiers (link)"
-          }
+          "name": "Iteration 0"
         }
-      ]
+      ],
+      "nextPage": {
+        "type": "sbflinkbutton",
+        "name": "Créer le tiers (link)"
+      }
     },
     {
       "screenName": "Entree_En_Relation",
@@ -211,29 +260,15 @@
             {
               "type": "simple",
               "locator": "//h2[text()='Caractéristiques']/following::span[text()='Pays de résidence :']/following::input[contains(@class,'x3Text')][1]",
-              "value": "@{var=paysResidence}++PressEnter"
+              "value": "@{var=paysResidence}"
             }
-          ],
-          "validatePage": {
-            "type": "sbflinkbutton",
-            "name": "Etape suivante > (link)"
-          },
-          "closure": {
-            "stores": [
-              {
-                "type": "field",
-                "variableName": "qualiteT ",
-                "expression": "//h2[text()='Caractéristiques']/following::span[text()='Qualité du tiers :']/following::input[contains(@class,'x3Text')][1]"
-              },
-              {
-                "type": "field",
-                "variableName": "paysRes",
-                "expression": "//h2[text()='Caractéristiques']/following::span[text()='Pays de résidence :']/following::input[contains(@class,'x3Text')][1]"
-              }
-            ]
-          }
+          ]
         }
-      ]
+      ],
+      "nextPage": {
+        "type": "sbflinkbutton",
+        "name": "Etape suivante > (link)"
+      }
     },
     {
       "screenName": "Entree_En_Relation",
@@ -241,13 +276,13 @@
       "iterations": [
         {
           "_iteration": "________ iteration ________",
-          "name": "Iteration 0",
-          "validatePage": {
-            "type": "sbflinkbutton",
-            "name": "Etape suivante > (link)"
-          }
+          "name": "Iteration 0"
         }
-      ]
+      ],
+      "nextPage": {
+        "type": "sbflinkbutton",
+        "name": "Etape suivante > (link)"
+      }
     },
     {
       "screenName": "Entree_En_Relation",
@@ -262,13 +297,13 @@
               "locator": "//h2[text()='Rubriques en libre service']/following::span[contains(text(),'CENTRES D') and contains(text(),'INTERET :')]/following::input[contains(@class,'x3Text')][1]",
               "value": "@{var=centre_interet}"
             }
-          ],
-          "validatePage": {
-            "type": "sbflinkbutton",
-            "name": "Etape suivante > (link)"
-          }
+          ]
         }
-      ]
+      ],
+      "nextPage": {
+        "type": "sbflinkbutton",
+        "name": "Etape suivante > (link)"
+      }
     },
     {
       "screenName": "Entree_En_Relation",
@@ -283,13 +318,13 @@
               "locator": "//h2[text()='Rubriques en libre service']/following::span[text()='N° SECURITE SOCIALE :']/following::input[contains(@class,'x3Text')][1]",
               "value": "@{var=centre_interet}"
             }
-          ],
-          "validatePage": {
-            "type": "sbflinkbutton",
-            "name": "Etape suivante > (link)"
-          }
+          ]
         }
-      ]
+      ],
+      "nextPage": {
+        "type": "sbflinkbutton",
+        "name": "Etape suivante > (link)"
+      }
     },
     {
       "screenName": "Entree_En_Relation",
@@ -297,13 +332,13 @@
       "iterations": [
         {
           "_iteration": "________ iteration ________",
-          "name": "Iteration 0",
-          "validatePage": {
-            "type": "sbflinkbutton",
-            "name": "Données simples 1 (link)"
-          }
+          "name": "Iteration 0"
         }
-      ]
+      ],
+      "nextPage": {
+        "type": "sbflinkbutton",
+        "name": "Données simples 1 (link)"
+      }
     },
     {
       "screenName": "Entree_En_Relation",
@@ -311,13 +346,13 @@
       "iterations": [
         {
           "_iteration": "________ iteration ________",
-          "name": "Iteration 0",
-          "validatePage": {
-            "type": "sbflinkbutton",
-            "name": "Valider (link)"
-          }
+          "name": "Iteration 0"
         }
-      ]
+      ],
+      "nextPage": {
+        "type": "sbflinkbutton",
+        "name": "Valider (link)"
+      }
     },
     {
       "screenName": "Entree_En_Relation",
@@ -325,13 +360,13 @@
       "iterations": [
         {
           "_iteration": "________ iteration ________",
-          "name": "Iteration 0",
-          "validatePage": {
-            "type": "sbflinkbutton",
-            "name": "Etape suivante > (link)"
-          }
+          "name": "Iteration 0"
         }
-      ]
+      ],
+      "nextPage": {
+        "type": "sbflinkbutton",
+        "name": "Etape suivante > (link)"
+      }
     },
     {
       "screenName": "Entree_En_Relation",
@@ -347,21 +382,21 @@
               "value": "@{var=profession}"
             }
           ],
-          "validatePage": {
-            "type": "sbflinkbutton",
-            "name": "Etape suivante > (link)"
-          },
           "closure": {
             "stores": [
               {
                 "type": "field",
-                "variableName": "",
+                "variableName": "professionelle",
                 "expression": "//h2[text()='Activités professionnelles']/following::span[text()='Profession :']/following::input[contains(@class,'x3Text')][1]"
               }
             ]
           }
         }
-      ]
+      ],
+      "nextPage": {
+        "type": "sbflinkbutton",
+        "name": "Etape suivante > (link)"
+      }
     },
     {
       "screenName": "Entree_En_Relation",
@@ -369,55 +404,13 @@
       "iterations": [
         {
           "_iteration": "________ iteration ________",
-          "name": "Iteration 0",
-          "validatePage": {
-            "type": "sbflinkbutton",
-            "name": "Etape suivante > (link)"
-          }
+          "name": "Iteration 0"
         }
-      ]
-    },
-    {
-      "screenName": "Entree_En_Relation",
-      "description": "",
-      "iterations": [
-        {
-          "_iteration": "________ iteration ________",
-          "name": "Iteration 0",
-          "validatePage": {
-            "type": "sbflinkbutton",
-            "name": "Terminer (link)"
-          }
-        }
-      ]
-    },
-    {
-      "screenName": "Entree_En_Relation",
-      "description": "",
-      "iterations": [
-        {
-          "_iteration": "________ iteration ________",
-          "name": "Iteration 0",
-          "validatePage": {
-            "type": "sbflinkbutton",
-            "name": "Fermer (link)"
-          }
-        }
-      ]
-    },
-    {
-      "screenName": "Entree_En_Relation",
-      "description": "",
-      "iterations": [
-        {
-          "_iteration": "________ iteration ________",
-          "name": "Iteration 0",
-          "validatePage": {
-            "type": "sbflinkbutton",
-            "name": "Abandonner (link)"
-          }
-        }
-      ]
+      ],
+      "nextPage": {
+        "type": "sbflinkbutton",
+        "name": "Etape suivante > (link)"
+      }
     }
   ]
 }
