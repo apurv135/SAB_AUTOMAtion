@@ -67,8 +67,11 @@ For every client type we have have added sperate if conditions to executed on th
     "nsecurite_Social",
     "codepostal",
     "qualiteTiers",
-    "structureAddress",
-    "norme"
+    "type_de_Revenue",
+    "reference_Budget",
+    "existence_des_Revenus",
+    "existence_de_Charges",
+    "montant_du_Revenu"
   ],
   "results": [
     "statut",
@@ -102,19 +105,15 @@ if __name__ == \"__main__\":
     print(\"Year:\", year)      # Print the year
     ttool.setVariable('day', day)  # Set the variable in your tool
     ttool.setVariable('month', month)  # Set the variable in your tool
-    ttool.setVariable('year', year)  # Set the variable in your tool"
-    },
-    {
-      "type": "tjython",
-      "name": "This script is used to set the default values",
-      "description": "",
-      "script": "if ttool.getVariable('structureAddress') is None:
-\tttool.setVariable('structureAddress', 'N')"
+    ttool.setVariable('year', year)  # Set the variable in your tool
+
+    "
     },
     {
       "type": "if",
       "name": "Structure Address is Disabled",
-      "condition": "'@{var=structureAddress}' == 'N'",
+      "description": "This part will be executed when the Structured Address value is passed as N in the config file.",
+      "condition": "'@{config=StructureAddress}' == 'N'",
       "groupingSteps": [
         {
           "type": "tmenubar",
@@ -224,18 +223,37 @@ if __name__ == \"__main__\":
           "type": "tmenubar",
           "menu": "sab",
           "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
-          "name": ""
+          "name": "Close Menu"
         }
       ]
     },
     {
       "type": "if",
       "name": "Structure Address is Enabled",
-      "condition": "'@{var=structureAddress}' == 'Y'",
+      "description": "This part will be executed when the Structured Address value is passed as Y in the config file.",
+      "condition": "'@{config=StructureAddress}' == 'Y'",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "code_Pays=FR;
+          "type": "subscenario",
+          "name": "CLI_Str_Adr_Retrieve_Gestion_Norme_Adresses_32_38",
+          "stepName": "Retrieve Norme",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to retrieve the value of Norme i.e. 32 or 38",
+          "inputs": {},
+          "outputs": {
+            "norme_Retrieved": "norme"
+          }
+        },
+        {
+          "type": "if",
+          "name": "Norme 32",
+          "description": "If by default Norme 32 is getting displayed in the application ",
+          "condition": "'@{var=norme}'=='Norme 32'",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "code_Pays=FR;
 nom_de_Voie=BELLEVILLE;
 boite_Postale=CS;
 lieu_Dit=BOIS DE BELOGNE;
@@ -243,40 +261,9 @@ appartement=LOTUS;
 residence=VILLE PARLE;
 etage=5TH;
 ville=L'ABERGEMENT-CLEMENCIAT;",
-          "campaign": "",
-          "name": "Define the input values for address",
-          "file": ""
-        },
-        {
-          "type": "if",
-          "name": "Norme 32",
-          "condition": "'@{var=norme}'=='Norme 32'",
-          "groupingSteps": [
-            {
-              "type": "section",
-              "name": "Change Norme to 32",
-              "description": "Change Norme to 32",
-              "groupingSteps": [
-                {
-                  "type": "tsetup",
-                  "scenario": "Gestion_des_adresses=Norme 32;",
-                  "campaign": "",
-                  "name": "Define the input variables",
-                  "file": ""
-                },
-                {
-                  "type": "subscenario",
-                  "name": "CLI_Str_Adr_Sub_Gestion_Norme_Adresses_32_38",
-                  "stepName": "Gestion_Norme_Adresses_32",
-                  "application": "SAB",
-                  "technicalGroup": "SAB",
-                  "parentDescription": "This subscenario is used to update the Norme to 32",
-                  "inputs": {
-                    "gestion_des_Adresses": "@{var=Gestion_des_adresses}"
-                  },
-                  "outputs": {}
-                }
-              ]
+              "campaign": "",
+              "name": "Define the input values for address",
+              "file": ""
             },
             {
               "type": "tmenubar",
@@ -393,33 +380,9 @@ ville=L'ABERGEMENT-CLEMENCIAT;",
         {
           "type": "if",
           "name": "Norme 38",
-          "condition": "'@{var=norme}'=='Norme 38'",
+          "description": "If by default Norme 38 is getting displayed in the application ",
+          "condition": "'@{var=norme}'=='Norme 38'",
           "groupingSteps": [
-            {
-              "type": "section",
-              "name": "Change Norme to 38",
-              "description": "",
-              "groupingSteps": [
-                {
-                  "type": "tsetup",
-                  "scenario": "Gestion_des_adresses=Norme 38;",
-                  "campaign": "",
-                  "name": "Define the input variables",
-                  "file": ""
-                },
-                {
-                  "type": "subscenario",
-                  "name": "CLI_Str_Adr_Sub_Gestion_Norme_Adresses_32_38",
-                  "stepName": "Gestion_Norme_Adresses_38",
-                  "application": "SAB",
-                  "technicalGroup": "SAB",
-                  "inputs": {
-                    "gestion_des_Adresses": "@{var=Gestion_des_adresses}"
-                  },
-                  "outputs": {}
-                }
-              ]
-            },
             {
               "type": "tsetup",
               "scenario": "code_Pays=FR;
@@ -523,7 +486,7 @@ ville=L'ABERGEMENT-CLEMENCIAT;",
               "groupingSteps": [
                 {
                   "type": "sab",
-                  "name": "When_Client_Type_EIMR11"
+                  "name": "When_Client_Type_EIMR12"
                 }
               ]
             },
@@ -542,7 +505,7 @@ ville=L'ABERGEMENT-CLEMENCIAT;",
               "type": "tmenubar",
               "menu": "sab",
               "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
-              "name": ""
+              "name": "Close Menu"
             }
           ]
         }

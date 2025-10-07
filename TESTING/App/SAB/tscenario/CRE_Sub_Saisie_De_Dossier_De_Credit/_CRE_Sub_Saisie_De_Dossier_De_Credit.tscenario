@@ -90,7 +90,6 @@ We have four types of Credit:
     "code_TVA",
     "code_TVA2",
     "code_Portefeuille",
-    "commission",
     "correspondant",
     "dayplus35",
     "jours_Reel",
@@ -101,7 +100,6 @@ We have four types of Credit:
     "delai_Recouvrement",
     "delai_recouvrement_Type",
     "differe_Amortissement",
-    "differe_Total",
     "interets_Capitaliser",
     "interets_separes_du_Capital",
     "interets_separes_du_Capital2",
@@ -149,13 +147,19 @@ We have four types of Credit:
     "numbre_de_Periode",
     "code_multi_calendrier",
     "num_simu",
-    "day_Au",
     "month_Au",
     "dayplus3652",
     "monthplus3652",
     "yearplus3652",
     "compte",
-    "check_Montant"
+    "check_Montant",
+    "differe_Total",
+    "commission",
+    "day_Au",
+    "year_Au",
+    "dayplus365",
+    "monthplus365",
+    "yearplus365"
   ],
   "results": [
     "numeroDossier_Retrieved"
@@ -197,7 +201,7 @@ if ttool.getVariable('month_Au') is None:
                   "name": "Apporteurs is present",
                   "description": "This condition is uded in Sc. 01 and 09
 9 dont have Assurances",
-                  "condition": "'@{var=apporteurs}'=='Y'",
+                  "condition": "'@{var=apporteurs}' == 'Y'",
                   "groupingSteps": [
                     {
                       "type": "sab",
@@ -231,6 +235,17 @@ if ttool.getVariable('month_Au') is None:
                 {
                   "type": "sab",
                   "name": "Saisie_De_Dossier_De_Credit_AMO3"
+                },
+                {
+                  "type": "if",
+                  "name": "Apporteurs is present",
+                  "condition": "'@{var=apporteurs}'=='Y'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Saisie_De_Dossier_De_Credit_AMO41"
+                    }
+                  ]
                 },
                 {
                   "type": "if",
