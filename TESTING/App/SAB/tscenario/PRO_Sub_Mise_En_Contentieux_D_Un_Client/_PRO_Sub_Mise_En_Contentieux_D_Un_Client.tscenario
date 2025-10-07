@@ -1,0 +1,71 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is used to perform below operations
+To officially mark a customer account as “in litigation / recovery.”
+Transfer the management of that debt from standard follow-up to the special “contentieux” process.
+Once marked, special accounting rules apply (provisions, write-offs, etc.), and the case can be handled by legal or collections staff.
+",
+  "versionNumber": 2,
+  "parameters": [
+    "num_Cli",
+    "nouveau_Responsable",
+    "redacteur",
+    "statut_Impaye",
+    "code_Motif",
+    "day",
+    "month",
+    "year",
+    "date_du_Jour",
+    "flag",
+    "year",
+    "valid"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU CREANCES DOUTEUSES -> MENU GESTION CREANCES DOUTEUSES -> Mise en contentieux d'un client",
+      "name": "Menu Open"
+    },
+    {
+      "type": "if",
+      "name": "Flag is Y",
+      "condition": "'@{var=flag}'== 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "New1"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flag is N with Enregistrer",
+      "condition": "'@{var=flag}'== 'N' &&'@{var=valid}'== 'N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "New11"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flag is N with Valid",
+      "condition": "'@{var=flag}'== 'N' &&'@{var=valid}'== 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "New111"
+        }
+      ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU GESTION CREANCES DOUTEUSES -> MENU CONTENTIEUX -> MENU CREANCES DOUTEUSES",
+      "name": "Menu Close"
+    }
+  ]
+}

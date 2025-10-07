@@ -13,7 +13,6 @@ Consult the data.",
     "check_classec",
     "check_succession",
     "check_codfonct",
-    "check_cptmultiple",
     "check_interditbanc",
     "check_lorinos",
     "check_mandataire",
@@ -35,7 +34,9 @@ Consult the data.",
     "libelle_Fonctionnement",
     "day",
     "month",
-    "year"
+    "year",
+    "check_cptmultiple",
+    "numCli"
   ],
   "results": [],
   "steps": [
@@ -43,7 +44,7 @@ Consult the data.",
       "type": "tmenubar",
       "menu": "sab",
       "item": "MENU AGENCE -> Consultation Clients - Comptes",
-      "name": ""
+      "name": "Open Menu"
     },
     {
       "type": "if",
@@ -59,7 +60,7 @@ Consult the data.",
     {
       "type": "if",
       "name": "When Agents",
-      "condition": "'@{var=comptes}' != 'Comptes' && '@{var=comptes}'!= 'Cloture'",
+      "condition": "'@{var=comptes}' != 'Comptes' && '@{var=comptes}'!= 'Cloture' && '@{var=comptes}'!= 'GPC'",
       "groupingSteps": [
         {
           "type": "sab",
@@ -75,6 +76,17 @@ Consult the data.",
         {
           "type": "sab",
           "name": "When_Account_Is_Cloture"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When GPC",
+      "condition": "'@{var=comptes}' == 'GPC'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Client_Type_CAV_And_GPC"
         }
       ]
     },

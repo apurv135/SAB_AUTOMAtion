@@ -1,12 +1,13 @@
 {
   "type": "subscenario",
   "description": "This sub scenario aims to create agreement for 'Saisie conventions - Enregistrement' screen, retrieve agreement for 'Consultation conventions' screen based on Code Convention and Service Type.
-Servcie Types
+Service Types
 1. excedent ***
 2. Coffre
 3. decouvert
 4. GENRE1
 5. GCS DEFICIT
+6. BAD PUR GCS
 
 This subscenario has 1 modes full mode, custom mode and three operations
 Entry - Creation
@@ -70,7 +71,8 @@ If the customMode is empty, the fullModeSwitch will not be modified.
     "compte_Emetteurs",
     "monthplus2",
     "etablissement",
-    "monthplus5"
+    "monthplus5",
+    "selectionne"
   ],
   "results": [
     "numero_Contrat",
@@ -351,6 +353,26 @@ ttool.setVariable('numero_Contrat11',numero_Contrat1.lstrip('0'));"
                       "name": "Consultation_Conventions_Coffre1"
                     }
                   ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Service is BAD POUR GCS",
+              "condition": "'@{var=service}'=='BAD POUR GCS'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Consultation_Conventions_BAD"
+                },
+                {
+                  "type": "tpause",
+                  "description": "",
+                  "timeout": 5
+                },
+                {
+                  "type": "sab",
+                  "name": "Consultation_Conventions_BAD1"
                 }
               ]
             },

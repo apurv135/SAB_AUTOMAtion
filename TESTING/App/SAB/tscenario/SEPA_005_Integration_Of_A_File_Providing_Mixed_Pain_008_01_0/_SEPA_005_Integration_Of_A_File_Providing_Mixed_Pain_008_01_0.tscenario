@@ -351,7 +351,7 @@ NumberOperation=00000@{var=DB_NumOperation};
           "groupingSteps": [
             {
               "type": "loop",
-              "name": "My Statement",
+              "name": "Loop used for Mandate Validation 4 times",
               "variableCurrentElement": "Reference_du_Mandat",
               "condition": "true",
               "array": "InstrId",
@@ -382,7 +382,7 @@ NumberOperation=00000@{var=DB_NumOperation};
             {
               "type": "subscenario",
               "name": "SEPA_Sub_Modification_Des_Remises_EUP",
-              "stepName": "New",
+              "stepName": "Modification of the operation",
               "application": "SAB",
               "technicalGroup": "SAB",
               "parentDescription": "This subsceanrio is checking and saving deatils based on Numero d option in EUPED011P1 file",
@@ -395,7 +395,7 @@ NumberOperation=00000@{var=DB_NumOperation};
             {
               "type": "subscenario",
               "name": "SEPA_Sub_Validation_Des_Remises_EUP",
-              "stepName": "New",
+              "stepName": "Validate the operation",
               "application": "SAB",
               "technicalGroup": "SAB",
               "parentDescription": "This is to validated the operation MENU SEPA -> MENU DE GESTION SEPA -> Modification des remises EUP",
@@ -581,7 +581,11 @@ AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = '@{var=Code_operatio
               "type": "tsql",
               "name": "Get the XML File name from Database generated against Num d Operation",
               "description": "Get the XML File name from Database generated against Num d Operation",
-              "script": "XMLFileName= select EUPG3CRF1 from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_operation}' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=DB_NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CETA = 1;
+              "script": "--XMLFileName= select EUPG3CRF1 from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_operation}' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=DB_NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 4 and EUPG3CETA = 4;
+
+
+XMLFileName=SELECT EUPG3CRF1 FROM SABSTD.ZEUPH2A0, SABSTD.ZEUPH3A0, SABSTD.ZEUPG3C0, SABSTD.ZPGFVAE0 WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND ZEUPH3A0.SAB_MBR = 'ZEUPH3A0' AND ZEUPG3C0.SAB_MBR = 'ZEUPG3C0' AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = '@{var=Code_operation}' AND EUPH2ACOP = EUPG3COPE AND EUPH2AEVE = 'ENVOYE' AND EUPH2AEVE = EUPH3AEVE 
+AND EUPH2ACTA = 3 AND EUPG3CREM = EUPH3AREM AND EUPG3CETA = 1 AND EUPH2AETB = EUPH3AETB AND EUPH2ACOP = EUPH3AOPE AND EUPH2ANUM = EUPH3ANUM AND PGFVAERFL = EUPG3CRFP AND EUPH2ANUM = '@{var=DB_NumOperation}';
 "
             },
             {
@@ -607,6 +611,12 @@ AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = '@{var=Code_operatio
               "xmlFile": "@{var=Path}",
               "xsdFile": "@{config=xsd.validation.path}FIToFICustomerDirectDebitV08B2B.xsd",
               "variableResult": "XML_Validation_Status"
+            },
+            {
+              "type": "tsql",
+              "name": "Assert XML Validation Status",
+              "description": "Assert XML Validation Status",
+              "script": "assert '@{var=XML_Validation_Status}' == 'Success'"
             }
           ]
         }

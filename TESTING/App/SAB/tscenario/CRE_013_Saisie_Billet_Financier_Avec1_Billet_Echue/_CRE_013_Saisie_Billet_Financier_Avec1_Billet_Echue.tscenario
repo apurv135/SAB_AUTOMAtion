@@ -7,7 +7,8 @@
     {
       "type": "tswitch",
       "channel": "SAB",
-      "profile": "officer"
+      "profile": "officer",
+      "name": "Login to SAB application"
     },
     {
       "type": "section",
@@ -43,7 +44,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     {
       "type": "section",
       "name": "Saisie de dossier de crédit",
-      "description": "",
+      "description": "Credit Report Entry Creation",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -94,15 +95,16 @@ Dayplus100=@{date=day($Date100after)};
 Monthplus100=@{date=month($Date100after)};
 Yearplus100=@{date=year($Date100after)};",
           "campaign": "",
-          "name": "",
+          "name": "Define the input values",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "CRE_Sub_Saisie_De_Dossier_De_Credit",
-          "stepName": "New",
+          "stepName": "Saisie_De_Dossier_De_Credit",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to create an entry for the Credit file based on Credit Type where nature du credit and nature du pret is BILL.",
           "inputs": {
             "base_de_Calcul": "@{var=Base_De_calcul}",
             "code_Taux": "@{var=Code_taux}",
@@ -160,7 +162,7 @@ Yearplus100=@{date=year($Date100after)};",
     {
       "type": "section",
       "name": "Consultation de Dossier",
-      "description": "",
+      "description": "File Consultation",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -174,15 +176,16 @@ Marge_updated=25,000000000;
 Other_condition=N;
 ",
           "campaign": "",
-          "name": "",
+          "name": "Define the input values",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "CRE_Sub_Consultation_De_Dossier",
-          "stepName": "New",
+          "stepName": "Consultation_De_Dossier",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to consult file where nature du credit and nature du pret is BILL.",
           "inputs": {
             "base_de_Calcul": "@{var=Base_De_calcul}",
             "checkAssurances": "@{var=Other_condition}",
@@ -206,6 +209,7 @@ Other_condition=N;
             "maximum": "@{var=EmptyVar}",
             "minimum": "@{var=EmptyVar}",
             "montant": "@{var=Montant}",
+            "nature_du_Credit": "@{var=Nature_Du_credit}",
             "nature_du_Pret": "@{var=Nature_Du_pret}",
             "nombre_de_Billets": "@{var=Nombre_De_billets}",
             "nombre_de_jours_Supplementaires": "@{var=Nombre_De_Jours_supplementaires}",
@@ -224,7 +228,7 @@ Other_condition=N;
     {
       "type": "section",
       "name": "Consultation date comptable+41",
-      "description": "",
+      "description": "Set enviorement date to system date +41 days",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -239,14 +243,16 @@ YearPlus41=@{date=year($Date41after)};",
           "file": ""
         },
         {
-          "type": "tmenubar",
-          "menu": "sab",
-          "item": "Consultation date comptable",
-          "name": "ConsultationDateCompatable"
-        },
-        {
-          "type": "sab",
-          "name": "Consultation_Date_Compatable"
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Consultation Date Comptable Modification to 41",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Set enviorement date to the system date +41",
+          "inputs": {
+            "accountingDate": "@{var=DayPlus41}/@{var=MonthPlus41}/@{var=YearPlus41}"
+          },
+          "outputs": {}
         }
       ]
     },
@@ -261,6 +267,7 @@ YearPlus41=@{date=year($Date41after)};",
           "stepName": "Traitement des échéances/dossier",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario run the batch processes deadlines or files.",
           "inputs": {
             "dossier_de_Credit": "@{var=NumeroDossier_Retrieved}"
           },
@@ -271,7 +278,7 @@ YearPlus41=@{date=year($Date41after)};",
     {
       "type": "section",
       "name": "Historique événements d'un prêt",
-      "description": "",
+      "description": "Loan Event History",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -280,9 +287,12 @@ Type_De_evenement2=INT;
 Type_De_evenement3=CAP;
 Montant_amortisse1=2.500,00;
 Montant_echeance1=2.500,00;
-N_pret=001;",
+N_pret=001;
+Updation=N;
+Nature_Du_credit=BIL;
+Nature_Du_pret=BIL;",
           "campaign": "",
-          "name": "",
+          "name": "Define the input values",
           "file": ""
         },
         {
@@ -291,7 +301,7 @@ N_pret=001;",
           "stepName": "Historique événements d'un prêt",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "Retrieve loan event history",
+          "parentDescription": "Retrieve loan event history where nature du credit and nature du pret is BILL.",
           "inputs": {
             "montant_Amortisse1": "@{var=Montant_amortisse1}",
             "montant_Echeance1": "@{var=Montant_echeance1}",
@@ -300,10 +310,12 @@ N_pret=001;",
             "montant_d_Eheance3": "@{var=Montant_echeance1}",
             "n_Pret": "@{var=N_pret}",
             "nature_du_Credit": "@{var=Nature_Du_credit}",
+            "nature_du_Pret": "@{var=Nature_Du_pret}",
             "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}",
             "type_de_Evenement1": "@{var=Type_De_evenement1}",
             "type_de_Evenement2": "@{var=Type_De_evenement2}",
-            "type_de_Evenement3": "@{var=Type_De_evenement3}"
+            "type_de_Evenement3": "@{var=Type_De_evenement3}",
+            "updation": "@{var=Updation}"
           },
           "outputs": {}
         }

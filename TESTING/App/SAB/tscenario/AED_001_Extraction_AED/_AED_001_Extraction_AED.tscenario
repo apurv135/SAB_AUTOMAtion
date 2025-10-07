@@ -1,0 +1,358 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "1 Go to MENU DECLARATIF AEI -> MENU GESTION DECLARATIF AEOI -> extraction.
+2 The Extraction screen displays correctly.
+3 In the search box, enter the calendar year ${calendaryear} and then search
+4 The operation proceeds without any blockages.
+5 Check the list of returns to ensure that only returns for the year ${anneecivile} are displayed
+6 Only the declarations for the year ${civilyear} are displayed.
+7 New extraction box, fill in the calendar year field ${anneecivile} and choose the type of form from the listNote that the year inserted must be in the form yyyy
+8 This step should complete without any blockages.
+9 Click on initialiser 
+10 The fields are blank.
+11 check that the calendar year field ${anneecivile} is mandatory, fill in ${anneecivile} and choose from the list the type of formNote that the year inserted must be in the form yy
+12 This step should complete without any blockages.
+13 Click the bouton Exécuter
+14 A row relating to the extracted declaration is added to the table.
+15 Click the bouton informatif (i)  to view the audit trail of the extracted return.
+16 A pop-up appears containing the processing type, the start and end date and time of the extraction, the user, the file name, and the status.
+17 If the processing ends in an anomaly, at the level of the audit trail, Click on the 2nd  bouton informatif (i)  
+18 A Processing Report pop-up appears, containing the date and time, the type of anomaly, and the description.
+19 lancer la requete :select * from AEDG0DEC
+20 check the creation of a new line for the relevant return
+21 lancer la requete :select * from AEDG0CLT where numdec =${numdeclaration}
+22 Verify client information
+23 lancer la requete :select * from AEDG0CPT where numdec =${numdeclaration}
+24 Verify customer account information
+25 lancer la requete :select * from AEDG0PAYS where numdec =${numdeclaration}
+26 Check customer country information
+27 lancer la requete :select * from AEDG0BEN where numdec =${numdeclaration}
+28 lancer la requete :select * from AEDG0BEN where numdec =${numdeclaration}
+29 lancer la requete :select * from AEDG0TRT
+30 check the creation of a new line for the relevant return
+31 In case of extraction anomaly, launch the request :select * from AEDG0ANO
+32 check the creation of a new line for the relevant return
+33 Verify that no rows have been created in the following tables for the relevant return:AEDG0DECRAEDG0TRTRAEDG0ANORAEDG0CLTR
+34 Run the following query :select NUMCLT , TYPEENT ,CLASSIF  from aedg0clt where typper=${typepersonne}  and numdec=${numdeclaration} and CLASSIF=${classification} and TYPEENT=${CRS};\t\t\t
+35 choose a client id =${ClientId} from the list\t
+36 Run the following query :select CLASSIF  from aeig0clientd where numdec=${numdeclaration1} and numclt= ${Idclient} ;
+37 For an Active PM, check that the client classification in aeig0clientd is the same as in aedg0clt
+38 For a Passive PM with UBOs, check that the client classification in aeig0clientd is the same as in aedg0clt
+39 For a Passive PM without UBOs, check that the client classification in aeig0clientd is the same as in aedg0clt
+40 Check that if the PM classification is configured in AED, then the CRS type in AEDG0CLT (TYPEENT column) is the same as the configuration.
+41 Check that if the PM classification is not configured in AED, then the CRS type in AEDG0CLT is the default: CRS101 if passive PM with declarable UBOs, CRS102 if active PM, CRS103 if passive PM without UBOs declarable. 
+42 Run the following query :select *  from aedg0ben where numclt=${Idclient} and numdec=${numdeclaration}
+43 Run the following query :select *  from aeig0bend where numclt=${Idclient} and numdec=${numdeclaration1}
+44 For a Passive PM with UBOs, check that the beneficiary list for the client is the same in aedg0ben as in aeig0bend.
+45 For a Passive PM without UBOs, check that the beneficiary list is empty.
+46 Check that if the configuration is filled in, the CRS type for each client will be calculated according to the existing configuration.",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Extraction of AED",
+      "description": "This section used for extarction process for AED",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "DB",
+          "description": "Fetch the DB value before extraction process",
+          "script": "AEDG0DEC_COUNT1_DB=select  count(*) from sabsjs.AEDG0DEC;
+AEDG0TR_COUNT1_DB=select count(*) from sabsjs.AEDG0TRT;
+AEDG0ANO_COUNT1_DB=select count(*) from sabsjs.AEDG0ANO;
+AEDG0DECR_COUNT1_DB=select count(*) from sabsjs.AEDG0DECR;
+AEDG0TRTR_COUNT1_DB=select count(*) from sabsjs.AEDG0TRTR;
+AEDG0ANOR_COUNT1_DB=select count(*) from sabsjs.AEDG0ANOR;
+AEDG0CLTR_COUNT1_DB=select count(*) from sabsjs.AEDG0CLTR;
+"
+        },
+        {
+          "type": "tsetup",
+          "scenario": "Annee_civile=@{var=Previous_year};
+Annee_Civile_declare=@{var=Previous_year};
+Extraction_Status=;
+TYPEENT_expected=CRS10;
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+EndOfYear=@{date=eoy($NewDate)};
+EndYear=@{date=year($EndOfYear)};
+Previous_year=@{number=calculate($EndYear-1)};",
+          "campaign": "",
+          "name": "Set the input variable",
+          "file": ""
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU DECLARATIF AEI-->MENU GESTION DECLARATIF AEOI-->Extraction",
+          "name": "Open Extraction menu"
+        },
+        {
+          "type": "sab",
+          "name": "Extraction_Of_AED"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU GESTION DECLARATIF AEOI-->MENU DECLARATIF AEI",
+          "name": "Close Extraction menu"
+        },
+        {
+          "type": "loop",
+          "name": "Check Status of extraction of AED ",
+          "condition": "'@{var=Status}' != 'Success'",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "Check Extraction of AED",
+              "description": "Fetch Extraction of AED status",
+              "script": "Idenr_DB_1 =select max(idenr) from sabsjs.AedG0Dec where etab=1 and annee='@{var=Previous_year}';
+
+AEDG0DEC_DB_1=select statut from sabsjs.AEDG0DEC where  idenr='@{var=Idenr_DB_1}';
+
+assert @{var=AEDG0DEC_DB_1} ==31;",
+              "variableResult": "Status"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "DB Validation",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "Check Processing completed successfully",
+              "description": "Query must return the status = 52 \"Processing completed successfully\"",
+              "script": "AEDG0TRT_DB_1=select statut from sabsjs.AEDG0TRT where idenrm ='@{var=Idenrm_DB_1}';
+
+assert @{var=AEDG0TRT_DB_1} ==52;"
+            },
+            {
+              "type": "tsql",
+              "name": "Check AEDG0DEC table",
+              "description": "",
+              "script": "AEDG0DEC_COUNT2_DB=select  count(*) from sabsjs.AEDG0DEC;
+
+assert '@{var=AEDG0DEC_COUNT2_DB}'>'@{var=AEDG0DEC_COUNT1_DB}'"
+            },
+            {
+              "type": "tsql",
+              "name": "Check status of AEDG0TRT",
+              "description": "",
+              "script": "IDENR_DB_1=select max(idenr) from sabsjs.AedG0Dec where etab=1 and annee='@{var=Previous_year}';
+
+STATUS_DB_1=select statut from sabsjs.AEDG0TRT where idenrm ='@{var=IDENR_DB_1}';
+
+
+assert '@{var=IDENR_DB_1B}'>'0'
+assert '@{var=STATUS_DB_1}'=='52'"
+            },
+            {
+              "type": "tsql",
+              "name": "Fetch customer count AEDG0CLT data",
+              "description": "",
+              "script": "AEDG0CLT_DB_1=SELECT Count(*)
+FROM   sabsjs.aedg0clt
+WHERE  numdec =
+       (
+              SELECT Max(numdec)
+              FROM   sabsjs.aedg0dec
+              WHERE  annee='@{var=Previous_year});
+
+assert '@{var=IDENR_DB_1}'>='0'"
+            },
+            {
+              "type": "tsql",
+              "name": "Fetch the AEDG0CPT data",
+              "description": "",
+              "script": "AEDG0CPT_DB_1=SELECT *
+FROM   sabsjs.aedg0cpt
+WHERE  numdec =
+       (
+              SELECT Max(numdec)
+              FROM   sabsjs.aedg0dec
+              WHERE  annee='@{var=Previous_year});
+
+assert '@{var=AEDG0CPT_DB_1}'>='0'"
+            },
+            {
+              "type": "tsql",
+              "name": "Fetch the AEDG0PAYS data",
+              "description": "",
+              "script": "AEDG0PAYS_DB_2=SELECT Count(*)
+FROM   sabsjs.aedg0pays
+WHERE  etab=1
+AND    numdec =
+       (
+              SELECT Max(numdec)
+              FROM   sabsjs.aedg0dec
+              WHERE  annee='@{var=Previous_year});
+
+assert '@{var=AEDG0PAYS_DB_2}'>='0'"
+            },
+            {
+              "type": "tsql",
+              "name": "Fetch the AEDG0BEN data",
+              "description": "",
+              "script": "AEDG0BEN_DB_2=SELECT Count(*)
+FROM   sabsjs.aedg0ben
+WHERE  etab=1
+AND    numdec =
+       (
+              SELECT Max(numdec)
+              FROM   sabsjs.aedg0dec
+              WHERE  annee=''@{var=Previous_year});
+
+assert '@{var=AEDG0BEN_DB_2}'>='0'"
+            },
+            {
+              "type": "tsql",
+              "name": "Validate customer classification in aedg0clt is the same as in aeig0clientd",
+              "description": "This query should not return anything",
+              "script": "AEDG0CLT_DB_2=SELECT Count(*)
+FROM   sabsjs.aeig0clientd,
+       sabsjs.aedg0clt
+WHERE  aeig0clientd.anneecal = '@{var=Previous_year}'
+       AND aeig0clientd.envetab = 1
+       AND aedg0clt.numdec = (SELECT Max(numdec)
+                              FROM   sabsjs.aedg0dec
+                              WHERE  annee = '@{var=Previous_year}')
+       AND aeig0clientd.numclt = aedg0clt.numclt
+       AND aeig0clientd.classif <> aedg0clt.classif;
+
+assert '@{var=AEDG0CLT_DB_2}'=='0'"
+            },
+            {
+              "type": "tsql",
+              "name": "Validate AEDG0CLT /AEDP0CRSPM  table",
+              "description": "Check that if the PM classification is set in AED, then the CRS type in AEDG0CLT (TYPEENT column) is the same as the setting",
+              "script": "AEDG0DEC_DB_2=SELECT Count(*)
+FROM   sabsjs.aedg0clt,
+       sabsjs.aedp0crspm
+WHERE  aedg0clt.etab = 1
+       AND numdec = (SELECT Max(numdec)
+                     FROM   sabsjs.aedg0dec
+                     WHERE  annee = '@{var=Previous_year}')
+       AND typper = '2'
+       AND aedp0crspm.etab = 1
+       AND classif = codclassif
+       AND typeent <> typpmcrs;
+
+
+assert '@{var=AEDG0DEC_DB_2}'=='0'"
+            },
+            {
+              "type": "tsql",
+              "name": "Validate TYPEENT Value",
+              "description": "Returns one of the two values ​​below in TYPEENT CRS102 if PM is active, CRS103 if PM is passive without declarable UBOs",
+              "script": "TYPEENT_DB_1=SELECT typeent
+FROM   sabsjs.aedg0clt
+WHERE  aedg0clt.etab = 1
+       AND numdec = (SELECT Max(numdec)
+                     FROM   sabsjs.aedg0dec
+                     WHERE  annee = '@{var=Previous_year}')
+       AND typper = '2'
+       AND classif NOT IN (SELECT codclassif
+                           FROM   sabsjs.aedp0crspm
+                           WHERE  aedp0crspm.etab = 1)
+       AND aedg0clt.numclt NOT IN (SELECT numclt
+                                   FROM   sabsjs.aedg0ben
+                                   WHERE  aedg0ben.etab = 1
+                                          AND aedg0ben.numdec =
+                                              (SELECT Max(numdec)
+                                               FROM   sabsjs.aedg0dec
+                                               WHERE  annee =
+                                              '@{var=Previous_year}'));
+
+
+assert '@{var=TYPEENT_DB_1}'=='@{var=TYPEENT_expected}'"
+            },
+            {
+              "type": "tsql",
+              "name": "Validate AEIG0BEND Value where TYPEENT='CRS101'",
+              "description": "Validate AEIG0BEND table that requests should not bring anything back",
+              "script": "AEIG0BEND_DB_2=SELECT Count(*)
+FROM   sabsjs.aedg0ben,
+       sabsjs.aeig0bend,
+       sabsjs.aedg0clt
+WHERE  aedg0ben.etab = 1
+       AND aeig0bend.envetab = aedg0ben.etab
+       AND aedg0ben.etab = aedg0clt.etab
+       AND aedg0ben.numdec = (SELECT Max(numdec)
+                              FROM   sabsjs.aedg0dec
+                              WHERE  annee = '@{var=Previous_year}')
+       AND aeig0bend.numdec = (SELECT numdec
+                               FROM   sabsjs.aeig0dec
+                               WHERE  annee = '@{var=Previous_year}'
+                                      AND etab = 1)
+       AND aeig0bend.numdec = aedg0ben.numdec
+       AND aedg0ben.numclt = aeig0bend.numclt
+       AND aedg0ben.numdec = aedg0clt.numdec
+       AND aedg0ben.numclt = aedg0clt.numclt
+       AND typeent = 'CRS101'
+       AND aedg0ben.numcltben <> aeig0bend.numcltben;
+
+assert @{var=AEIG0BEND_DB_2}=='0'"
+            },
+            {
+              "type": "tsql",
+              "name": "Validate AEIG0BEND Value where TYPEENT='CRS103'",
+              "description": "returns one of the two values ​​below in TYPEENT CRS102 if PM is active, CRS103 if PM is passive without declarable UBOs",
+              "script": "AEIG0BEND_DB_2=select count (*)
+from sabsjs.aedg0ben, sabsjs.AEIG0BEND, sabsjs.aedg0clt
+where AEDG0BEN.etab=1 and AEIG0BEND.envetab=AEDG0BEN.etab and AEDG0BEN.etab=aedg0clt.etab and AEDG0BEN.numdec = (select max(numdec) from sabsjs.AedG0Dec where annee='2024')
+and AEIG0BEND.numdec=(select numdec from sabsjs.AEIG0DEC where annee='2024' and etab=1)
+and AEIG0BEND.numdec=AEDG0BEN.numdec
+and AEDG0BEN.numclt=AEIG0BEND.numclt
+and AEDG0BEN.numdec=AEDG0clt.numdec
+and AEDG0BEN.numclt=AEDG0CLT.NUMCLT
+and TYPEENT='CRS103' ;
+
+assert '@{var=AEIG0BEND_DB_2}'=='0'"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

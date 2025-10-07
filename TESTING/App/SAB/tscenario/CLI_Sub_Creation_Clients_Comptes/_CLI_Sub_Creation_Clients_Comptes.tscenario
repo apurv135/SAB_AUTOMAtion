@@ -5,19 +5,19 @@ The user opens the menu and submenu (MENU AGENCE -> MENU CLIENT -> MENU GESTION 
 Modify the data.",
   "versionNumber": 2,
   "parameters": [
-    "code_compte",
     "client",
     "check_compte_plan",
     "check_rubrique",
-    "compte_principal",
     "check_num_titulaires",
     "day",
     "month",
     "year",
-    "empty_var"
+    "empty_var",
+    "succession",
+    "compte_principal",
+    "code_Compte"
   ],
   "results": [
-    "plan",
     "rubrique",
     "agence",
     "devise",
@@ -34,24 +34,68 @@ Modify the data.",
     "abrclasse",
     "num_cli",
     "numcpt",
-    "respcpt"
+    "respcpt",
+    "plan"
   ],
   "steps": [
+    {
+      "type": "tjython",
+      "name": "To set the default value",
+      "description": "This Jython script is used to set the default value of code compte varibable to CAV",
+      "script": "if ttool.getVariable('code_Compte') is None:
+\tttool.setVariable('code_Compte', 'CAV')"
+    },
     {
       "type": "tmenubar",
       "menu": "sab",
       "item": "MENU AGENCE -> Création Clients - Comptes",
-      "name": ""
+      "name": "Open Menu"
     },
     {
-      "type": "sab",
-      "name": "Client_Type_CAV"
+      "type": "if",
+      "name": "Code Compte is CAV",
+      "condition": "'@{var=code_Compte}'=='CAV'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Client_Type_CAV"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Client_Type_CAV1"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Code Compte is CCO",
+      "condition": "'@{var=code_Compte}'=='CCO'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Client_Type_CCO"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Client_Type_CCO1"
+        }
+      ]
     },
     {
       "type": "tmenubar",
       "menu": "sab",
       "item": "Création Clients - Comptes -> MENU AGENCE",
-      "name": ""
+      "name": "Close Menu"
     }
   ]
 }

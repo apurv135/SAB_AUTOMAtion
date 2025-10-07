@@ -201,13 +201,12 @@ The user disconnects from the application\t\t",
     },
     {
       "type": "section",
-      "name": "Consultation date comptable",
+      "name": "Consultation date comptable 1",
       "description": "",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "emptyVar=;
-Day=;
+          "scenario": "Day=;
 Month=;
 Year=;
 CurrentDate=;",
@@ -218,10 +217,10 @@ CurrentDate=;",
         {
           "type": "subscenario",
           "name": "CLI_Sub_Consultation_Date_Compatable",
-          "stepName": "Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable 1",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "Update env date to system date",
+          "parentDescription": "Updating env date to system date. ",
           "inputs": {},
           "outputs": {
             "day": "Day",
@@ -234,7 +233,7 @@ CurrentDate=;",
     },
     {
       "type": "section",
-      "name": "Saisie de dossier de crédit",
+      "name": "Saisie de dossier de crédit 1",
       "description": "",
       "groupingSteps": [
         {
@@ -303,7 +302,7 @@ Code_TVA2=TVA001;
 Montant_assure=;
 Pourcentage_assure=100;
 Montant_d_assurance=;
-Taux2=12;
+Taux4=12;
 Base2=Capital Initial;
 ",
           "campaign": "",
@@ -313,9 +312,16 @@ Base2=Capital Initial;
         {
           "type": "subscenario",
           "name": "CRE_Sub_Saisie_De_Dossier_De_Credit",
-          "stepName": "Saisie de dossier de crédit",
+          "stepName": "Saisie de dossier de crédit 1",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "Creating an entry for the Credit file based on Credit Type and Loan Type
+ 
+Nature du crédit == Credit Type == AMO
+Nature du Prét == Loan Type- == AUT
+
+Also following needs to be added:
+Assurances",
           "inputs": {
             "apporteurs": "@{var=Apporteurs}",
             "assurances": "@{var=Assurances}",
@@ -331,6 +337,7 @@ Base2=Capital Initial;
             "commission": "@{var=Commission}",
             "credit_Achete": "@{var=Credit_achete}",
             "day": "@{var=Day}",
+            "day_Au": "@{var=Dayplus547}",
             "dayplus547": "@{var=Dayplus547}",
             "dayplusX": "@{var=DayPlus14}",
             "devise": "@{var=Devise}",
@@ -348,6 +355,7 @@ Base2=Capital Initial;
             "mode_de_Remboursement": "@{var=Mode_de_remboursement}",
             "montant": "@{var=Montant}",
             "month": "@{var=Month}",
+            "month_Au": "@{var=Monthplus547}",
             "monthplus547": "@{var=Monthplus547}",
             "monthplusX": "@{var=MonthPlus14}",
             "nature_du_Credit": "@{var=Nature_du_credit}",
@@ -365,8 +373,8 @@ Base2=Capital Initial;
             "remboursement_Anticipe": "@{var=Remboursement_anticipe}",
             "simulation": "@{var=Simulation}",
             "taux1": "@{var=Taux1}",
-            "taux2": "@{var=Taux2}",
             "taux3": "@{var=Taux3}",
+            "taux4": "@{var=Taux4}",
             "type_de_Report": "@{var=Type_de_report}",
             "updation": "@{var=Updation}",
             "year": "@{var=Year}",
@@ -396,7 +404,7 @@ Devise_de_reglement=EUR;
 Cours=;
 References_du_reglement=Reglement MAD;
 Avis=Oui;
-Demarrage_du_pret=Oui;
+Demarrage_du_pret=Non;
 
 Mode_d_integration=Aucun intérêt;
 
@@ -411,6 +419,9 @@ Mode_d_integration=Aucun intérêt;
           "stepName": "Saisie des mises à disposition",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "Entring the provisions for
+Nature du credit: AMO
+Nature du pret: AUT",
           "inputs": {
             "avis": "@{var=Avis}",
             "beneficiaire": "@{var=Beneficiaire}",
@@ -434,15 +445,16 @@ Mode_d_integration=Aucun intérêt;
     },
     {
       "type": "section",
-      "name": "Traitement des échéances/dossier",
+      "name": "Traitement des échéances/dossier 1",
       "description": "",
       "groupingSteps": [
         {
           "type": "subscenario",
           "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
-          "stepName": "Traitement des échéances/dossier",
+          "stepName": "Traitement des échéances/dossier 1",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "Processing file based on numero de dossier",
           "inputs": {
             "dossier_de_Credit": "@{var=Numero_de_dossier}"
           },
@@ -452,13 +464,14 @@ Mode_d_integration=Aucun intérêt;
     },
     {
       "type": "section",
-      "name": "Historique événements d'un prêt",
+      "name": "Historique événements d'un prêt 1",
       "description": "",
       "groupingSteps": [
         {
           "type": "tsetup",
           "scenario": "Nature_du_credit=AMO;
 Synthese_du_pret=Y;
+Updation=;
 
 Capital_initial=15.000,00;
 Nombre_d_echeances_echues=000;
@@ -472,9 +485,10 @@ Date_echeance=;",
         {
           "type": "subscenario",
           "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
-          "stepName": "Historique événements d'un prêt",
+          "stepName": "Historique événements d'un prêt 1",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "Retrieving loan event history and verifying data",
           "inputs": {
             "capital_Initial": "@{var=Capital_initial}",
             "emprunteur": "@{var=Emprunteurs}",
@@ -483,7 +497,8 @@ Date_echeance=;",
             "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
             "numero_de_Dossier": "@{var=Numero_de_dossier}",
             "objet_du_Pret": "@{var=Objet_pret}",
-            "synthese_du_Pret": "@{var=Synthese_du_pret}"
+            "synthese_du_Pret": "@{var=Synthese_du_pret}",
+            "updation": "@{var=Updation}"
           },
           "outputs": {
             "date_Echeance": "Date_echeance"
@@ -493,15 +508,17 @@ Date_echeance=;",
     },
     {
       "type": "section",
-      "name": "Consultation date comptable",
+      "name": "Consultation date comptable 2",
       "description": "",
       "groupingSteps": [
         {
           "type": "subscenario",
           "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
-          "stepName": "Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable 2",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "Updating env date to echeance date
+",
           "inputs": {
             "accountingDate": "@{var=Date_echeance}"
           },
@@ -511,15 +528,16 @@ Date_echeance=;",
     },
     {
       "type": "section",
-      "name": "Traitement des échéances/dossier",
+      "name": "Traitement des échéances/dossier 2",
       "description": "",
       "groupingSteps": [
         {
           "type": "subscenario",
           "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
-          "stepName": "Traitement des échéances/dossier",
+          "stepName": "Traitement des échéances/dossier 2",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "Processing file based on numero de dossier",
           "inputs": {
             "dossier_de_Credit": "@{var=Numero_de_dossier}"
           },
@@ -546,7 +564,7 @@ Etat_du_dossier=002;",
           "stepName": "Modification montant d'engagement",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "Change in commitment amount",
+          "parentDescription": "Changing commitment amount",
           "inputs": {
             "etat_du_Dossier": "@{var=Etat_du_dossier}",
             "montant": "@{var=Montant}",
@@ -558,7 +576,7 @@ Etat_du_dossier=002;",
     },
     {
       "type": "section",
-      "name": "Saisie de dossier de crédit",
+      "name": "Saisie de dossier de crédit 2",
       "description": "",
       "groupingSteps": [
         {
@@ -614,9 +632,10 @@ Pourcentage_d_interets=;
         {
           "type": "subscenario",
           "name": "CRE_Sub_Saisie_De_Dossier_De_Credit",
-          "stepName": "Saisie de dossier de crédit",
+          "stepName": "Saisie de dossier de crédit 2",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "Updating credit file created above based on numero de dossier",
           "inputs": {
             "apporteurs": "@{var=Apporteurs}",
             "assurances": "@{var=Assurances}",
@@ -693,7 +712,7 @@ Mode_d_integration=Aucun intérêt;
           "stepName": "Augmentation du CRD",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "Increase in CRD",
+          "parentDescription": "Increasing CRD",
           "inputs": {
             "avis": "@{var=Avis}",
             "beneficiaire": "@{var=Beneficiaire}",
@@ -716,15 +735,17 @@ Mode_d_integration=Aucun intérêt;
     },
     {
       "type": "section",
-      "name": "Consultation date comptable",
+      "name": "Consultation date comptable 3",
       "description": "",
       "groupingSteps": [
         {
           "type": "subscenario",
           "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
-          "stepName": "Consultation date comptable",
+          "stepName": "Consultation date comptable 3",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "Updating env date to echeance date
+",
           "inputs": {
             "accountingDate": "@{var=DayPlus49}/@{var=MonthPlus49}/@{var=YearPlus49}"
           },
@@ -734,15 +755,16 @@ Mode_d_integration=Aucun intérêt;
     },
     {
       "type": "section",
-      "name": "Traitement des échéances/dossier",
+      "name": "Traitement des échéances/dossier 3",
       "description": "",
       "groupingSteps": [
         {
           "type": "subscenario",
           "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
-          "stepName": "Traitement des échéances/dossier",
+          "stepName": "Traitement des échéances/dossier 3",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "Processing file based on numero de dossier",
           "inputs": {
             "dossier_de_Credit": "@{var=Numero_de_dossier}"
           },
@@ -752,13 +774,16 @@ Mode_d_integration=Aucun intérêt;
     },
     {
       "type": "section",
-      "name": "Historique événements d'un prêt",
+      "name": "Historique événements d'un prêt 2",
       "description": "",
       "groupingSteps": [
         {
           "type": "tsetup",
           "scenario": "Nature_du_credit=AMO;
-Synthese_du_pret=N;
+Synthese_du_pret=;
+Updation=Y;
+
+N_pret=002;
 
 Capital_initial=10.000,00;
 Nombre_d_echeances_echues=000;
@@ -772,18 +797,21 @@ Date_echeance=;",
         {
           "type": "subscenario",
           "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
-          "stepName": "Historique événements d'un prêt",
+          "stepName": "Historique événements d'un prêt 2",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "Retrieving loan event history and verifying data",
           "inputs": {
             "capital_Initial": "@{var=Capital_initial}",
             "emprunteur": "@{var=Emprunteurs}",
             "etat": "@{var=Etat}",
+            "n_Pret": "@{var=N_pret}",
             "nature_du_Credit": "@{var=Nature_du_credit}",
             "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
             "numero_de_Dossier": "@{var=Numero_de_dossier}",
             "objet_du_Pret": "@{var=Objet_pret}",
-            "synthese_du_Pret": "@{var=Synthese_du_pret}"
+            "synthese_du_Pret": "@{var=Synthese_du_pret}",
+            "updation": "@{var=Updation}"
           },
           "outputs": {
             "date_Echeance": "Date_echeance"
