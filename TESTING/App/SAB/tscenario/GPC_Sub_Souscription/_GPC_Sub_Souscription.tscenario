@@ -4,7 +4,8 @@
 Here, mainly we are using:
 1. Famille = Epargne and Produit = Compte sure Carnet
 2. Famille = Compte and Produit = Compte Chèques
-3. Famille = Produit Unitaires and Produit = Banque à Distance (Remote Banking)",
+3. Famille = Produit Unitaires and Produit = Banque à Distance (Remote Banking)
+4. Famille = produit journée bancaire and Produit = Package",
   "versionNumber": 2,
   "parameters": [
     "devise",
@@ -23,13 +24,54 @@ Here, mainly we are using:
     "compte",
     "nomDeFamille",
     "prenom",
-    "fullName"
+    "fullName",
+    "caracteristique_1",
+    "check_BAD",
+    "check_produit1",
+    "check_produit2",
+    "check_produit3",
+    "check_produit4",
+    "check_produit5",
+    "checked",
+    "code_Pointage",
+    "comptes_Couverts",
+    "nombre_de_Chequiers",
+    "numCpt",
+    "periodicite_BAD",
+    "periodicite_Carte",
+    "periodicite_Package",
+    "tarif_final_BAD",
+    "tarif_final_Carte",
+    "tarif_final_Package",
+    "tarif_initial_Package",
+    "tarif_initial_BAD",
+    "tarif_initial_Carte",
+    "type_d_Envoi",
+    "type_d_Utilisation",
+    "type_de_Formule",
+    "type_porteur_Carte",
+    "typeProduit",
+    "versement_initial_Compte",
+    "versement_initial_Montant",
+    "versement_periodique_Compte",
+    "versement_periodique_Montant",
+    "versement_periodique_Type_de_Reglement",
+    "day",
+    "month",
+    "periodicite",
+    "year",
+    "check_produit6",
+    "dayplus30",
+    "monthplus30",
+    "yearplus30"
   ],
   "results": [
     "caracteristique_Retrieved",
     "reference_Retrieved",
     "compte_Retrieved",
-    "check_Reference"
+    "check_Reference",
+    "numCpt",
+    "numCpt_ERE"
   ],
   "steps": [
     {
@@ -144,6 +186,63 @@ Here, mainly we are using:
               "name": "Assert the values in the table",
               "description": "",
               "script": "assert '@{var=comptes_Couverts}' == '1';"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Famille is produit journée bancaire",
+      "condition": "'@{var=famille}' == 'produit journée bancaire'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "When Produit is Package",
+          "condition": "'@{var=produit}' == 'Package'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> GESTION SOCLE DU POSTE COMMERCIAL -> Souscription",
+              "name": "Souscription Menu"
+            },
+            {
+              "type": "sab",
+              "name": "Souscription_Package"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Souscription_Package_1"
+            },
+            {
+              "type": "tsetup",
+              "scenario": "check_Reference=@{string=replace($reference_Retrieved,-000, )};
+",
+              "campaign": "",
+              "name": "This setup is used to truncate extra zeros from the refrence retrieved.",
+              "file": ""
+            },
+            {
+              "type": "sab",
+              "name": "Souscription_Package_2"
+            },
+            {
+              "type": "tsql",
+              "name": "Assert the values in the table",
+              "description": "",
+              "script": "assert '@{var=comptes_Couverts}' == '1';"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "GESTION SOCLE DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> MENU GESTION DU POSTE COMMERCIAL",
+              "name": "Close Souscription Menu"
             }
           ]
         }

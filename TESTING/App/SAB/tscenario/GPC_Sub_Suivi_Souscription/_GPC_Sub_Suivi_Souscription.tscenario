@@ -3,7 +3,8 @@
   "description": "This subscenario is used to track the Subscription deatils based on the reference.
 We have checked for different type of Product as follows:
 1. Compte Cheques
-2. Compte sur Carnet",
+2. Compte sur Carnet
+3. Package",
   "versionNumber": 2,
   "parameters": [
     "numCli",
@@ -20,7 +21,8 @@ We have checked for different type of Product as follows:
     "month",
     "year",
     "produit",
-    "internal_Transfer"
+    "internal_Transfer",
+    "statut"
   ],
   "results": [],
   "steps": [
@@ -139,6 +141,56 @@ if __name__ == \"__main__\":
         {
           "type": "sab",
           "name": "Suivi_Souscription21"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "GESTION SOCLE DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> MENU GESTION DU POSTE COMMERCIAL",
+          "name": "Close Menu"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Produit is Package",
+      "condition": "'@{var=produit}' == 'Package'",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU GESTION DU POSTE COMMERCIAL -> MENU SOCLE DU POSTE COMMERCIAL -> GESTION SOCLE DU POSTE COMMERCIAL -> Suivi Souscription",
+          "name": "Suivi Souscription menu"
+        },
+        {
+          "type": "sab",
+          "name": "Suivi_Souscription_Package1"
+        },
+        {
+          "type": "tpause",
+          "description": "Waiting for subscriptions to load based on client id",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Suivi_Souscription_Package2"
+        },
+        {
+          "type": "tpause",
+          "description": "Waiting for details of a particular subscription",
+          "timeout": 10
+        },
+        {
+          "type": "sab",
+          "name": "Suivi_Souscription_Package3"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 10
+        },
+        {
+          "type": "sab",
+          "name": "Suivi_Souscription_Package31"
         },
         {
           "type": "tmenubar",

@@ -3,7 +3,7 @@
   "description": "In this sub-sceanrio, the user validates the subscription created in previous step and requires validation and verify the same.
 The user chooses the menu (Process Center)
 The user chooses the process code (Création souscription)
-The user chooses the action code (Validation souscription)
+The user chooses the action code (Notification Succès)
 The user processes the data depending upon the scenario.",
   "versionNumber": 2,
   "parameters": [
@@ -42,7 +42,9 @@ The user processes the data depending upon the scenario.",
     "caracteristique2",
     "check_Reference",
     "versement_periodique_Montant",
-    "refus_button"
+    "refus_button",
+    "action_Code1",
+    "creationSouscription"
   ],
   "results": [
     "fullName_Retrieved",
@@ -357,6 +359,63 @@ The user processes the data depending upon the scenario.",
                 {
                   "type": "sab",
                   "name": "Process_Center_9th_Second_Part"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Famille is produit journée bancaire",
+      "condition": "'@{var=famille}' == 'produit journée bancaire'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "When Produit is Package",
+          "condition": "'@{var=produit}' == 'Package'",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "When tested for Validation souscription",
+              "condition": "\"@{var=creationSouscription}\" == \"Validation souscription\" ",
+              "groupingSteps": [
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Process Center",
+                  "name": "Process Center"
+                },
+                {
+                  "type": "sab",
+                  "name": "Process_Center_Subscription_Validation_Package_1"
+                },
+                {
+                  "type": "tpause",
+                  "description": "",
+                  "timeout": 10
+                },
+                {
+                  "type": "sab",
+                  "name": "Process_Center_Subscription_Validation_Package_2"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "When tested for Notification Succès",
+              "condition": "\"@{var=creationSouscription}\" == \"Notification Succès\" ",
+              "groupingSteps": [
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Process Center",
+                  "name": "Process Center"
+                },
+                {
+                  "type": "sab",
+                  "name": "Process_Center_Subscription_Validation_Package_11"
                 }
               ]
             }

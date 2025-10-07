@@ -1,0 +1,121 @@
+{
+  "type": "subscenario",
+  "description": "This menu and data allow a bank to monitor problem loans, record every legal or dispute action (entry, rescue, fraud, provisioning), and keep an auditable history of all actions taken on those receivables.
+Entry into contentieux (legal recovery) -Shows when the account was placed in legal recovery and why (e.g., SUREND = surendettement = over-indebtedness; CONTEN = contentieux = dispute).
+Repêchage (rescue / reinstatement) - If the case was later brought back to a healthy state (“repêché sain”), you store the date and reason (e.g., LIQUID = liquidation, settlement).
+Litigious cases - Similar info but for litigation rather than recovery; FRAUDE = fraud.
+Events History - Keeps an audit trail of what happened on the file (who recorded/validated, what amount, accounting status).
+Provisioning Mode - Shows how much exposure remains and how much is provisioned (risk reserve).
+
+",
+  "versionNumber": 2,
+  "parameters": [
+    "motif_de_mise_en_Contentieux",
+    "motif_de_Repechage",
+    "historique_des_Evenements",
+    "mode_de_Provisionnement",
+    "motif_de_mise_en_Litigieux",
+    "code_Motif",
+    "date_Echeance",
+    "des_Provisions",
+    "montant_actuel_des_provisions_Value",
+    "evenement",
+    "montant_de_Levenement",
+    "utilisateur_Enregistreur",
+    "utilisateur_Valideur",
+    "etat",
+    "base_de_Calcul",
+    "montant_de_Lencours",
+    "libelle_base_de_Calcul",
+    "taux_de_Provisions",
+    "pourcentage_Plafond",
+    "reprise_Automatique",
+    "identifiant_Retrieved",
+    "day",
+    "month",
+    "year",
+    "code_Motif1",
+    "date_echeance_Retrieved",
+    "numeroDossier"
+  ],
+  "results": [
+    "motif_de_mise_en_contentieux_Retrieved",
+    "date_dentree_en_contentieux_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU CREANCES DOUTEUSES -> MENU CONTENTIEUX -> MENU GESTION     CREANCES DOUTEUSES -> Gestion des dossiers ",
+      "name": "Open Menu"
+    },
+    {
+      "type": "section",
+      "name": "Gestion des dossiers",
+      "description": "This section is used to test with different different condition.",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Motif_De_Mise_En_Contentieux is Y",
+          "condition": "('@{var=motif_de_mise_en_Contentieux}' == 'Y') && ('@{var=motif_de_Repechage}' == 'N') && ('@{var=historique_des_Evenements}' == 'N') && ('@{var=mode_de_Provisionnement}' == 'N') && ('@{var=motif_de_mise_en_Litigieux}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Motifdemiseencontentieux"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Motif_De_Repechage is Y",
+          "condition": "('@{var=motif_de_mise_en_Contentieux}' == 'N') && ('@{var=motif_de_Repechage}' == 'Y') && ('@{var=historique_des_Evenements}' == 'N') && ('@{var=mode_de_Provisionnement}' == 'N') && ('@{var=motif_de_mise_en_Litigieux}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Motifderepechage"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Historique_Des_Evenements is Y",
+          "condition": "('@{var=motif_de_mise_en_Contentieux}' == 'N') && ('@{var=motif_de_Repechage}' == 'N') && ('@{var=historique_des_Evenements}' == 'Y') && ('@{var=mode_de_Provisionnement}' == 'N') && ('@{var=motif_de_mise_en_Litigieux}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Historiquedesevenements"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Mode_De_Provisionnement is Y",
+          "condition": "('@{var=motif_de_mise_en_Contentieux}' == 'N') && ('@{var=motif_de_Repechage}' == 'N') && ('@{var=historique_des_Evenements}' == 'N') && ('@{var=mode_de_Provisionnement}' == 'Y') && ('@{var=motif_de_mise_en_Litigieux}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Modedeprovisionnement"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Motif_De_Mise_En_Litigieux is Y",
+          "condition": "('@{var=motif_de_mise_en_Contentieux}' == 'N') && ('@{var=motif_de_Repechage}' == 'N') && ('@{var=historique_des_Evenements}' == 'N') && ('@{var=mode_de_Provisionnement}' == 'N') && ('@{var=motif_de_mise_en_Litigieux}' == 'Y')",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Motifdemiseenlitigieux"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU GESTION CREANCES DOUTEUSES -> MENU CONTENTIEUX -> MENU CREANCES DOUTEUSES",
+      "name": "Close Menu"
+    }
+  ]
+}

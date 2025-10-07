@@ -1,0 +1,62 @@
+{
+  "type": "subscenario",
+  "description": "This sub scenario used to register the dispute ,where modif code will be MCH/MJB/NAY",
+  "versionNumber": 2,
+  "parameters": [
+    "identifiant",
+    "statut_Impaye",
+    "nouveau_Res",
+    "code_Redact",
+    "code_Modif",
+    "day",
+    "month",
+    "year",
+    "enregistrer",
+    "valid"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU CREANCES DOUTEUSES -> MENU CONTENTIEUX -> MENU GESTION CREANCES DOUTEUSES -> Enregistrement mise en litigieux",
+      "name": "Menu Open"
+    },
+    {
+      "type": "sab",
+      "name": "Start"
+    },
+    {
+      "type": "if",
+      "name": "Valider at last step present",
+      "condition": "'@{var=valid}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Valid_Screen"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Enregistrer at last step present",
+      "condition": "'@{var=enregistrer}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Enregistrer_Screen"
+        }
+      ]
+    },
+    {
+      "type": "sab",
+      "name": "Quit"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU GESTION CREANCES DOUTEUSES -> MENU CONTENTIEUX -> MENU CREANCES DOUTEUSES",
+      "name": "Menu close"
+    }
+  ]
+}

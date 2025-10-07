@@ -21,10 +21,18 @@ Entry of provisions is based on 'Nature du credit' and 'Nature du pret':
     "nature_du_Pret",
     "numero_de_Dossier",
     "references_du_Reglement",
-    "year"
+    "year",
+    "warning"
   ],
   "results": [],
   "steps": [
+    {
+      "type": "tjython",
+      "name": "This script is used to set the default value",
+      "description": "",
+      "script": "if ttool.getVariable('warning') is None:
+\tttool.setVariable('warning', 'Y')"
+    },
     {
       "type": "tmenubar",
       "menu": "sab",
@@ -55,6 +63,21 @@ Entry of provisions is based on 'Nature du credit' and 'Nature du pret':
             {
               "type": "sab",
               "name": "Saisie_Des_Mises_Disposition1"
+            },
+            {
+              "type": "if",
+              "name": "Warning, APR/TEG higher than wear rate",
+              "condition": "'@{var=warning}'=='Y'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_Des_Mises_Disposition121"
+                }
+              ]
+            },
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Mises_Disposition12"
             }
           ]
         }

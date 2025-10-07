@@ -1,0 +1,517 @@
+{
+  "type": "subscenario",
+  "description": "This subsceanrio is used to create the client with Structured Address using Entree_En_Relation_Complete for Norme 32 and Norm 38.
+This is divided into Personal and Morale conditions
+1. Personal - Civilite is of MR Type
+2. Morale/Associaton - Civilite is of ASSO type
+3. Entrepreneur individuel -  Civilite is of EIMR type ",
+  "versionNumber": 2,
+  "parameters": [
+    "agence",
+    "civilite",
+    "day_DOB",
+    "etage_Escalier",
+    "dayNai",
+    "gestion_des_Adresses",
+    "indice_de_Repitition",
+    "month_DOB",
+    "motif_entree_Relation",
+    "nature_de_Relation",
+    "nature_de_Voie",
+    "nature_de_Voie1",
+    "nom_de_Famille",
+    "numero_de_Voie",
+    "prenom",
+    "responsable_Commercial",
+    "year_DOB",
+    "appartement_Piece",
+    "boite_Postale",
+    "boite_Postale1",
+    "code_Pays",
+    "indice_de_Repitition_1",
+    "indice_de_Repetition_2",
+    "residence_Retrieved",
+    "lieu_Diet",
+    "lieu_Dit",
+    "region",
+    "region_Retrieved",
+    "lieu_Dit_Retrieved",
+    "nature_boite_Postale",
+    "nature_de_Voie_1",
+    "nature_de_Voie_2",
+    "nom_de_Voie",
+    "residence",
+    "month_Depuis",
+    "code_Pays_1",
+    "year_Depuis",
+    "boite_Postale1",
+    "appartement_Piece",
+    "code_Pays",
+    "lieu_Dit",
+    "nom_de_Voie",
+    "region",
+    "residence",
+    "emptyVar",
+    "boite_Postale2",
+    "classe_de_Securite",
+    "code_Pays1",
+    "code_Postal",
+    "code_Postal1",
+    "etage_Escalier1",
+    "indice_de_Repitition1",
+    "indice_de_Repitition2",
+    "lieu_Dit1",
+    "nature_de_Voie2",
+    "nom_de_Voie1",
+    "numero_de_Voie1",
+    "residence1",
+    "ville",
+    "ville1",
+    "district",
+    "appartement_Piece1",
+    "etage_Escalier",
+    "siren",
+    "raison_Sociale",
+    "suite_raison_Sociale",
+    "sous_Service",
+    "service",
+    "suite_Identite",
+    "capital_Social",
+    "categorie_de_tiers",
+    "code_APE",
+    "cotation_Interne",
+    "devise",
+    "forme_Juridique",
+    "sigle_Usuel",
+    "quality_du_Tiers",
+    "ville_de_Registre",
+    "numero_de_Registre",
+    "appartement_Piece2",
+    "code_Juridique",
+    "nom_de_Registre",
+    "identifiant_Dirigeant",
+    "boite_Postale3",
+    "qualite_du_Tiers"
+  ],
+  "results": [
+    "identifiant"
+  ],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "Menu Saisie Tiers -> Entrée en relation complète",
+      "name": ""
+    },
+    {
+      "type": "if",
+      "name": "Gestion des adresses is Norme 32",
+      "condition": "'@{var=gestion_des_Adresses}'=='Norme 32'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Civilite is MR",
+          "condition": "'@{var=civilite}'=='MR'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Str_Adr_Entree_En_Relation_Complete_Norme_32"
+            },
+            {
+              "type": "tjython",
+              "name": "This script is used to check the length of the string is not longer than 32 characters. ",
+              "description": "",
+              "script": "length1=len(ttool.getVariable('appartement_Piece_Retrieved'));
+if length1<=32:
+\tttool.print('Appartement length is 32');
+else:
+\tttool.print('Appartement length exceeds 32');
+
+
+length2=len(ttool.getVariable('etage_Escalier_Retrieved'));
+if length2<=32:
+\tttool.print('Etage Escalier length is 32');
+else:
+\tttool.print('Etage Escalier length exceeds 32');
+\t
+length3=len(ttool.getVariable('lieu_Dit_Retrieved'));
+if length3<=32:
+\tttool.print('Lieu Dit length is 32');
+else:
+\tttool.print('Lieu Dit length exceeds 32');
+
+\t
+length4=len(ttool.getVariable('boite_Postale2_Retrieved'));
+if length4<=14:
+\tttool.print('Boite Postale length is 14');
+else:
+\tttool.print('Boite Postale length exceeds 14');
+\t
+
+length5=len(ttool.getVariable('nom_de_Voie_Retrieved'));
+if length5<=32:
+\tttool.print('Nom De Voie length is 32');
+else:
+\tttool.print('Nom De Voie length exceeds 32');
+\t
+
+length6=len(ttool.getVariable('numero_de_Voie_Retrieved'));
+if length6<=32:
+\tttool.print('Numero De Voie length is 32');
+else:
+\tttool.print('Numero De Voie length exceeds 32');
+
+
+length7=len(ttool.getVariable('region_Retrieved'));
+if length7<=32:
+\tttool.print('Region length is 32');
+else:
+\tttool.print('Region length exceeds 32');"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Civilite is ASSO",
+          "condition": "'@{var=civilite}'=='ASSO'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Entree_En_Relation_Complete_Norme_ASSO_Client"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Entree_En_Relation_Complete_Norme_ASSO_Client1"
+            },
+            {
+              "type": "tjython",
+              "name": "This script is used to check the length of the string is not longer than 32 characters. ",
+              "description": "",
+              "script": "length1=len(ttool.getVariable('appartement_Piece_Retrieved'));
+if length1<=32:
+\tttool.print('Appartement length is 32');
+else:
+\tttool.print('Appartement length exceeds 32');
+
+
+length2=len(ttool.getVariable('etage_Escalier_Retrieved'));
+if length2<=32:
+\tttool.print('Etage Escalier length is 32');
+else:
+\tttool.print('Etage Escalier length exceeds 32');
+\t
+length3=len(ttool.getVariable('lieu_Dit_Retrieved'));
+if length3<=32:
+\tttool.print('Lieu Dit length is 32');
+else:
+\tttool.print('Lieu Dit length exceeds 32');
+
+\t
+length4=len(ttool.getVariable('boite_Postale2_Retrieved'));
+if length4<=14:
+\tttool.print('Boite Postale length is 14');
+else:
+\tttool.print('Boite Postale length exceeds 14');
+\t
+
+length5=len(ttool.getVariable('nom_de_Voie_Retrieved'));
+if length5<=32:
+\tttool.print('Nom De Voie length is 32');
+else:
+\tttool.print('Nom De Voie length exceeds 32');
+\t
+
+length6=len(ttool.getVariable('numero_de_Voie_Retrieved'));
+if length6<=32:
+\tttool.print('Numero De Voie length is 32');
+else:
+\tttool.print('Numero De Voie length exceeds 32');
+
+
+length7=len(ttool.getVariable('region_Retrieved'));
+if length7<=32:
+\tttool.print('Region length is 32');
+else:
+\tttool.print('Region length exceeds 32');
+
+length8=len(ttool.getVariable('service_Retrieved'));
+if length8<=32:
+\tttool.print('Service length is 32');
+else:
+\tttool.print('Service length exceeds 32');
+ 
+ 
+length9=len(ttool.getVariable('sous_Service_Retrieved'));
+if length9<=32:
+\tttool.print('Sous Service length is 32');
+else:
+\tttool.print('Sous Service length exceeds 32');"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Civilite is EIMR",
+          "condition": "'@{var=civilite}'=='EIMR'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Entree_En_Relation_Complete_Norme_EIMR_Norme_32"
+            },
+            {
+              "type": "tjython",
+              "name": "This script is used to check the length of the string is not longer than 32 characters. ",
+              "description": "",
+              "script": "length1=len(ttool.getVariable('appartement_Piece_Retrieved'));
+if length1<=32:
+\tttool.print('Appartement length is 32');
+else:
+\tttool.print('Appartement length exceeds 32');
+
+
+length2=len(ttool.getVariable('etage_Escalier_Retrieved'));
+if length2<=32:
+\tttool.print('Etage Escalier length is 32');
+else:
+\tttool.print('Etage Escalier length exceeds 32');
+\t
+length3=len(ttool.getVariable('lieu_Dit_Retrieved'));
+if length3<=32:
+\tttool.print('Lieu Dit length is 32');
+else:
+\tttool.print('Lieu Dit length exceeds 32');
+
+\t
+length4=len(ttool.getVariable('boite_Postale2_Retrieved'));
+if length4<=14:
+\tttool.print('Boite Postale length is 14');
+else:
+\tttool.print('Boite Postale length exceeds 14');
+\t
+
+length5=len(ttool.getVariable('nom_de_Voie_Retrieved'));
+if length5<=32:
+\tttool.print('Nom De Voie length is 32');
+else:
+\tttool.print('Nom De Voie length exceeds 32');
+\t
+
+length6=len(ttool.getVariable('numero_de_Voie_Retrieved'));
+if length6<=32:
+\tttool.print('Numero De Voie length is 32');
+else:
+\tttool.print('Numero De Voie length exceeds 32');
+
+
+length7=len(ttool.getVariable('region_Retrieved'));
+if length7<=32:
+\tttool.print('Region length is 32');
+else:
+\tttool.print('Region length exceeds 32');"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Gestion des adresses is Norme 38",
+      "condition": "'@{var=gestion_des_Adresses}'=='Norme 38'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Civilite is MR",
+          "condition": "'@{var=civilite}'=='MR'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Entree_En_Relation_Complete_Norme_38"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "New"
+            },
+            {
+              "type": "tjython",
+              "name": "To calculate the length of each field",
+              "description": "",
+              "script": "apparment_length=len(ttool.getVariable('appartement_Piece_Retrieved'));
+if apparment_length<=38:
+\tttool.print('Appartement length is '+str(apparment_length)+' and its within 38 limit range');
+else:
+\tttool.print('Appartement length exceeds 38');
+###########################################
+
+etage_Escalier_length=len(ttool.getVariable('etage_Escalier_Retrieved'));
+if etage_Escalier_length<=38:
+\tttool.print('Etage Escalier length is '+str(etage_Escalier_length)+' and its within 38 limit range');
+else:
+\tttool.print('Etage Escalier length exceeds 38');
+################################################
+
+residence_length=len(ttool.getVariable('residence_Retrieved'));
+if residence_length<=35:
+\tttool.print('Residence length length is '+str(residence_length)+' and its within 35 limit range');
+else:
+\tttool.print('Residence length exceeds 35');
+
+#########################################################
+
+nom_de_voie_length=len(ttool.getVariable('nom_de_Voie_Retrieved'));
+if nom_de_voie_length<=38:
+\tttool.print('Nom de Voie length is '+str(nom_de_voie_length)+' and its within 38 limit range');
+else:
+\tttool.print('Nom de Voie length exceeds 38');
+
+#########################################################
+
+boite_postale_length=len(ttool.getVariable('boite_Postale_Retrieved'));
+if boite_postale_length<=14:
+\tttool.print('Boite Postal is '+str(boite_postale_length)+' and its within 14 limit range');
+else:
+\tttool.print('Boite Postal length exceeds 14');
+
+#######################################################
+
+lieu_dit_length=len(ttool.getVariable('lieu_Dit_Retrieved'));
+if lieu_dit_length<=35:
+\tttool.print('Liue dit length is '+str(lieu_dit_length)+' and its within 35 limit range');
+else:
+\tttool.print('Liue dit length exceeds 35');
+
+########################################################
+
+district_length=len(ttool.getVariable('district_Retrieved'));
+if district_length<=14:
+\tttool.print('District Length is '+str(district_length)+' and its within 14 limit range');
+else:
+\tttool.print('District Length exceeds 14');
+
+################################################################
+
+region_length=len(ttool.getVariable('region_Retrieved'));
+if region_length<=35:
+\tttool.print('Region length is '+str(region_length)+' and its within 35 limit range');
+else:
+\tttool.print('Region length exceeds 35');
+\t
+
+
+
+
+
+
+
+"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Civilite is ASSO",
+          "condition": "'@{var=civilite}'=='ASSO'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "ASSO_Client1"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Entree_En_Relation_Complete_Norme_3212"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Civilite is EIMR",
+          "condition": "'@{var=civilite}'=='EIMR'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Entree_En_Relation_Complete_Norme_EIMR_Norme_38"
+            },
+            {
+              "type": "tjython",
+              "name": "This script is used to check the length of the string is not longer than 32 characters. ",
+              "description": "",
+              "script": "length1=len(ttool.getVariable('appartement_Piece_Retrieved'));
+if length1<=38:
+\tttool.print('Appartement length is 38');
+else:
+\tttool.print('Appartement length exceeds 38');
+
+
+length2=len(ttool.getVariable('etage_Escalier_Retrieved'));
+if length2<=38:
+\tttool.print('Etage Escalier length is 38');
+else:
+\tttool.print('Etage Escalier length exceeds 38');
+\t
+length3=len(ttool.getVariable('lieu_Dit_Retrieved'));
+if length3<=35:
+\tttool.print('Lieu Dit length is 35');
+else:
+\tttool.print('Lieu Dit length exceeds 35');
+
+\t
+length4=len(ttool.getVariable('boite_Postale2_Retrieved'));
+if length4<=14:
+\tttool.print('Boite Postale length is 14');
+else:
+\tttool.print('Boite Postale length exceeds 14');
+\t
+
+length5=len(ttool.getVariable('nom_de_Voie_Retrieved'));
+if length5<=38:
+\tttool.print('Nom De Voie length is 38');
+else:
+\tttool.print('Nom De Voie length exceeds 38');
+\t
+
+length6=len(ttool.getVariable('numero_de_Voie_Retrieved'));
+if length6<=38:
+\tttool.print('Numero De Voie length is 38');
+else:
+\tttool.print('Numero De Voie length exceeds 38');
+
+
+length7=len(ttool.getVariable('region_Retrieved'));
+if length7<=35:
+\tttool.print('Region length is 35');
+else:
+\tttool.print('Region length exceeds 35');
+
+
+length8=len(ttool.getVariable('residence_Retrieved'));
+if length8<=35:
+\tttool.print('Residence length is 35');
+else:
+\tttool.print('Residence length exceeds 35');"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "Entrée en relation complète -> Menu Saisie Tiers",
+      "name": "Close Menu"
+    }
+  ]
+}
