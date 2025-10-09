@@ -221,16 +221,17 @@ Identifiant=;",
     {
       "type": "if",
       "name": "If Structure Address is enabled",
+      "description": "If Structure Address is enabled",
       "condition": "'@{config=StructureAddress}' == 'Y'",
       "groupingSteps": [
         {
           "type": "section",
-          "name": "To update and Create Structure Address through Gestion des Adresses tiers comptes",
+          "name": "To update the Structure Address through Gestion des Adresses tiers comptes",
           "description": "",
           "groupingSteps": [
             {
               "type": "tsetup",
-              "scenario": "Operation=create;
+              "scenario": "Operation=U;
 Type=LEGALE;
 Code_pays_updated=FR;
 Nom_de_voie_updated=BELLEVILLE;
@@ -247,10 +248,56 @@ Ville_updated=L'ABERGEMENT-CLEMENCIAT;
             },
             {
               "type": "subscenario",
-              "name": "CLI_Sub_Gestion_Des_Addreess_Tierrs_Comptes_Update_Str_Adr",
-              "stepName": "Update_Create_Structure_Address",
+              "name": "CLI_Sub_Gestion_Des_Addreess_Tiers_Comptes_Update_Str_Adr",
+              "stepName": "Update_Structure_Address",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to update the Structure Address based upon the option provided in the Setup file through Gestion des Address tiers compte flow.",
+              "inputs": {
+                "appartement_Updated": "@{var=Appartement_updated}",
+                "boite_postale_Updated": "@{var=Boite_postale_updated}",
+                "code_pays_Updated": "@{var=Code_pays_updated}",
+                "etage_Updated": "@{var=Etage_updated}",
+                "identifiant": "@{var=Identifiant}",
+                "lieu_dit_Updated": "@{var=Lieu_dit_updated}",
+                "nom_de_voie_Updated": "@{var=Nom_de_voie_updated}",
+                "operation": "@{var=Operation}",
+                "residence_Updated": "@{var=Residence_updated}",
+                "ville_Updated": "@{var=Ville_updated}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "To create the Structure Address through Gestion des Adresses tiers comptes",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Operation=C;
+Type=LEGALE;
+Code_pays_updated=FR;
+Nom_de_voie_updated=BELLEVILLE;
+Boite_postale_updated=CS;
+Lieu_dit_updated=BOIS DE BELOGNE;
+Appartement_updated=LOTUS;
+Residence_updated=VILLE PARLE;
+Etage_updated=5TH;
+Ville_updated=L'ABERGEMENT-CLEMENCIAT;
+",
+              "campaign": "",
+              "name": "To define input variable",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Gestion_Des_Addreess_Tiers_Comptes_Update_Str_Adr",
+              "stepName": "Create_Structure_Address",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to create the Structure Address based upon the option provided in the Setup file through Gestion des Address tiers compte flow.",
               "inputs": {
                 "appartement_Updated": "@{var=Appartement_updated}",
                 "boite_postale_Updated": "@{var=Boite_postale_updated}",

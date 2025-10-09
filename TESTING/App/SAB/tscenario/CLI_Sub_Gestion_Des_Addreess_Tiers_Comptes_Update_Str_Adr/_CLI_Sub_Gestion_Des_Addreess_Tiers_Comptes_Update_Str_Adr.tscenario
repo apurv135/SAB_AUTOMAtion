@@ -1,6 +1,18 @@
 {
   "type": "subscenario",
-  "description": "This subscenario is used to update and create the Structure Address based upon the option provided in the Setup file.",
+  "description": "This subscenario is used to update or create the Structure Address based upon the option provided in the Setup file through Gestion des address tiers/compte flow.
+Variable Declaration(Create - C , Update - U)
+For updation below mentioned steps are followed:
+Open the menu by navigating to Menu Saisie Tiers-> Menu Gestion Tiers-> Gestion des address tiers/comptes
+Enter the Identifiant number and click on Afficher
+Click on pencil icon displaying on the extreme right of the legale address
+Update the structure address and click on Valider
+
+For creating a new Structure address below mentioned steps are followed:
+Open the menu by navigating to Menu Saisie Tiers-> Menu Gestion Tiers-> Gestion des address tiers/comptes
+Enter the Identifiant number and click on Afficher
+Click on Ajouter button
+Create the structure address by filling all the details and click on Valider",
   "versionNumber": 2,
   "parameters": [
     "identifiant",
@@ -17,25 +29,6 @@
   "results": [],
   "steps": [
     {
-      "type": "tsetup",
-      "scenario": "Operation=create;
-Type=LEGALE;
-Code_pays_updated=FR;
-Nom_de_voie_updated=BELLEVILLE;
-Boite_postale_updated=CS;
-Lieu_dit_updated=BOIS DE BELOGNE;
-Appartement_updated=LOTUS;
-Residence_updated=VILLE PARLE;
-Etage_updated=5TH;
-Ville_updated=L'ABERGEMENT-CLEMENCIAT;
---Identifiant=0010199;
-",
-      "campaign": "",
-      "name": "",
-      "file": "",
-      "disabled": true
-    },
-    {
       "type": "tmenubar",
       "menu": "sab",
       "item": "Menu Saisie Tiers -> Menu Gestion Tiers -> Gestion des adresses tiers/comptes",
@@ -45,7 +38,7 @@ Ville_updated=L'ABERGEMENT-CLEMENCIAT;
       "type": "if",
       "name": "Operation is to update the Structure Address",
       "description": "This condition will run only when user wants to update the Structure Address",
-      "condition": "'@{var=operation}' == 'update'",
+      "condition": "'@{var=operation}' == 'U'  || '@{var=operation}' == 'u' ",
       "groupingSteps": [
         {
           "type": "sab",
@@ -57,7 +50,7 @@ Ville_updated=L'ABERGEMENT-CLEMENCIAT;
       "type": "if",
       "name": "Operation is to create the Structure Address",
       "description": "This condition will run only when user wants to update the Structure Address",
-      "condition": "'@{var=operation}' == 'create'",
+      "condition": "'@{var=operation}' == 'C'  ||  '@{var=operation}' == 'c'",
       "groupingSteps": [
         {
           "type": "sab",
