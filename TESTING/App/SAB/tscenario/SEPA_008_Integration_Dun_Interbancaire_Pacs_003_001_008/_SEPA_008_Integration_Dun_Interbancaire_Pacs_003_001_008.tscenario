@@ -364,6 +364,52 @@ assert '@{var=ZEUPG1C0_EU1_DB}' == '1';"
       "description": "Accounting of the operation - EU2",
       "groupingSteps": [
         {
+          "type": "section",
+          "name": "Modification of environment date with the next value date of the operation.",
+          "description": "Modification of environment date with the next value date of the operation.",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "Retrieve the next value date of the operation",
+              "description": "This SQL queru is used to retrieve the next value date of operation",
+              "script": "EUPG2AEXE_DB = SELECT EUPG3CSEA FROM SABSTD.ZEUPH2A0, SABSTD.ZEUPG3C0
+WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = 'A1P' AND EUPH2ACOP = EUPG3COPE AND EUPH2ANUM = '@{var=DB_Reject_Operation}' AND EUPH2AEVE = 'ENVOYE' AND EUPH2ACTA = 3 
+AND EUPG3CREM = EUPH2AREM AND EUPG3CETA = 2 ;
+"
+            },
+            {
+              "type": "tjython",
+              "name": "Jython script to convert the date retieved from DB into day month and year format",
+              "description": "This script is used to convert next value date retrieved from database into day month and year.",
+              "script": "EUPG2AEXE_DB=ttool.getVariable('EUPG2AEXE_DB');
+Day2=EUPG2AEXE_DB[5]+EUPG2AEXE_DB[6];
+ttool.setVariable('Day2', Day2);
+Month2=EUPG2AEXE_DB[3]+EUPG2AEXE_DB[4];
+ttool.setVariable('Month2', Month2);
+Year2='20'+EUPG2AEXE_DB[1]+EUPG2AEXE_DB[2];
+ttool.setVariable('Year2', Year2);
+NextDate=Day2+'/'+Month2+'/'+Year2;
+ttool.setVariable('NextDate', NextDate);
+ttool.print(Day2);
+ttool.print(Month2);
+ttool.print(Year2);
+"
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+              "stepName": "Consultation_Date_Comptable_Modification",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sunsceanrio is used to update the accounting date to the new date retrieved from SQL query.",
+              "inputs": {
+                "accountingDate": "@{var=NextDate}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
           "type": "tsetup",
           "scenario": "Code_Traitement=JOURB1;
 Numero_d_option=8530;
@@ -445,6 +491,37 @@ EUPED006P1 message serves as an error notification for direct debits, ensuring t
                 "outputFileName": "@{var=Accounting_File}"
               },
               "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define Input Values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
             }
           ]
         }
