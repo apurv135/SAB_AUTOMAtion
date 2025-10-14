@@ -30,8 +30,47 @@
       "name": "Open the menu"
     },
     {
-      "type": "sab",
-      "name": "Create_The_Loan_File_Through_Simulation"
+      "type": "if",
+      "name": "Produit is Prêt Personnel",
+      "condition": "'@{var=produit}' == 'Prêt Personnel'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Create_The_Loan_File_Through_Simulation1"
+        },
+        {
+          "type": "tsql",
+          "name": "New",
+          "description": "",
+          "script": "derniere_Echeance1=@{date=convertfromto($derniere_Echeance,dd/MM/yyyy,output)};
+test = @{date=after(derniere_Echeance1, 30)};
+DayPlus36=@{date=day($test)};
+MonthPlus36=@{date=month($test)};
+YearPlus36=@{date=year($test)};"
+        },
+        {
+          "type": "tjython",
+          "name": "Calculate 2nd payment flow 1 due date",
+          "description": "",
+          "script": "second_Echeance=ttool.setVariable('derniere_Echeance', '19-10-2025');
+"
+        },
+        {
+          "type": "sab",
+          "name": "Create_The_Loan_File_Through_Simulation12"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Produit is Prêt Habitat",
+      "condition": "'@{var=produit}' == 'Prêt Habitat'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Create_The_Loan_File_Through_Simulation21"
+        }
+      ]
     },
     {
       "type": "tmenubar",
