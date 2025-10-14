@@ -12,6 +12,37 @@
     },
     {
       "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Simu",
       "description": "",
       "groupingSteps": [
@@ -21,7 +52,19 @@
 Devise=EUR;
 Identifiant=0011939;
 --Bareme=BARCS1;
-Montant_souhaite=20000;",
+Montant_souhaite=20000;
+Nombre_de_periodes=48;
+Nombre_de_periodes1=30;
+
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date1monthafter = @{date=after($NewDate, 30)};
+DayPlus30=@{date=day($Date1monthafter)};
+MonthPlus30=@{date=month($Date1monthafter)};
+YearPlus30=@{date=year($Date1monthafter)};
+Date1monthafter = @{date=after($Date1monthafter, 2)};
+DayPlus38=@{date=day($Date1monthafter)};
+",
           "campaign": "",
           "name": "",
           "file": ""
@@ -39,12 +82,6 @@ Montant_souhaite=20000;",
           "outputs": {}
         }
       ]
-    },
-    {
-      "type": "section",
-      "name": "Consultation de dossier",
-      "description": "",
-      "groupingSteps": []
     }
   ]
 }
