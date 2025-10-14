@@ -19,7 +19,8 @@
     "monthplus30",
     "yearplus30",
     "dayplus38",
-    "yearplu1095"
+    "yearplu1095",
+    "produit"
   ],
   "results": [],
   "steps": [
@@ -42,18 +43,15 @@
           "type": "tsql",
           "name": "New",
           "description": "",
-          "script": "derniere_Echeance1=@{date=convertfromto($derniere_Echeance,dd/MM/yyyy,output)};
-test = @{date=after(derniere_Echeance1, 30)};
-DayPlus36=@{date=day($test)};
-MonthPlus36=@{date=month($test)};
-YearPlus36=@{date=year($test)};"
-        },
-        {
-          "type": "tjython",
-          "name": "Calculate 2nd payment flow 1 due date",
-          "description": "",
-          "script": "second_Echeance=ttool.setVariable('derniere_Echeance', '19-10-2025');
-"
+          "script": "newDate1=@{date=convertfromto($derniere_Echeance,dd/MM/yyyy,output)};
+date = @{date=after($newDate1, 30)};
+dayPlus=@{date=day($Date)};
+monthPlus=@{date=month($Date)};
+yearPlus=@{date=year($Date)};
+
+
+newdate2 = @{date=after($date, 2)};
+dayPlus2=@{date=day($newdate2)};"
         },
         {
           "type": "sab",
@@ -68,7 +66,7 @@ YearPlus36=@{date=year($test)};"
       "groupingSteps": [
         {
           "type": "sab",
-          "name": "Create_The_Loan_File_Through_Simulation21"
+          "name": "New"
         }
       ]
     },
