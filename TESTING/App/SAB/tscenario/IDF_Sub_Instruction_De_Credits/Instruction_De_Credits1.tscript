@@ -172,6 +172,90 @@
         {
           "_iteration": "________ iteration ________",
           "name": "Iteration 0",
+          "init": {
+            "jythonScript": {
+              "name": "",
+              "script": "if __name__ == \"__main__\":
+    import time
+ 
+    # Configuration
+    row_number = \"00000\"
+ 
+    result = ttool.executeJavaScript(\"\"\"
+        var rowNumber = '\"\"\" + row_number + \"\"\"';
+ 
+        function doubleClickRow(doc) {
+            var tables = doc.querySelectorAll('table[id^=\"table_\"]');
+ 
+            for (var i = 0; i < tables.length; i++) {
+                var rowId = tables[i].id + 'rp_' + rowNumber;
+                var row = doc.getElementById(rowId);
+ 
+                if (row) {
+                    var cell = row.querySelector('td');
+                    if (!cell) return 'ERROR: No cell found';
+ 
+                    var win = doc.defaultView || doc.parentWindow;
+                    cell.focus();
+ 
+                    [1, 2].forEach(function(detail) {
+                        ['mousedown', 'mouseup', 'click'].forEach(function(type) {
+                            cell.dispatchEvent(new win.MouseEvent(type, {
+                                bubbles: true,
+                                cancelable: true,
+                                view: win,
+                                button: 0,
+                                detail: detail
+                            }));
+                        });
+ 
+                        if (detail === 2) {
+                            cell.dispatchEvent(new win.MouseEvent('dblclick', {
+                                bubbles: true,
+                                cancelable: true,
+                                view: win,
+                                button: 0,
+                                detail: 2
+                            }));
+                        }
+                    });
+ 
+                    return 'SUCCESS';
+                }
+            }
+            return null;
+        }
+ 
+        // Try main document first
+        var result = doubleClickRow(document);
+        if (result === 'SUCCESS') return result;
+ 
+        // Try iframes
+        var iframes = document.getElementsByTagName('iframe');
+        for (var i = 0; i < iframes.length; i++) {
+            try {
+                result = doubleClickRow(iframes[i].contentDocument || iframes[i].contentWindow.document);
+                if (result === 'SUCCESS') return result;
+            } catch(e) {}
+        }
+ 
+        return 'ERROR: element not found';
+    \"\"\")
+ 
+    ttool.setVariable('target_row_number', row_number)
+    ttool.setVariable('doubleclick_result', result)"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "IDF_Instruction_De_Credits_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
           "inputs": [
             {
               "type": "simple",
