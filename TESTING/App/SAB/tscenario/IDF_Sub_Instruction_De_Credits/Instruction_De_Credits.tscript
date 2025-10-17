@@ -26,72 +26,133 @@
               "name": "",
               "script": "if __name__ == \"__main__\":
     import time
- 
-    # Configuration
-    row_number = \"00001\"
- 
+
+    column_name = \"Produit/Opération\" 
+    row_value = \"Prêt Personnel\"     
+    
     result = ttool.executeJavaScript(\"\"\"
-        var rowNumber = '\"\"\" + row_number + \"\"\"';
- 
-        function doubleClickRow(doc) {
-            var tables = doc.querySelectorAll('table[id^=\"table_\"]');
- 
-            for (var i = 0; i < tables.length; i++) {
-                var rowId = tables[i].id + 'rp_' + rowNumber;
-                var row = doc.getElementById(rowId);
- 
-                if (row) {
-                    var cell = row.querySelector('td');
-                    if (!cell) return 'ERROR: No cell found';
- 
-                    var win = doc.defaultView || doc.parentWindow;
-                    cell.focus();
- 
-                    [1, 2].forEach(function(detail) {
-                        ['mousedown', 'mouseup', 'click'].forEach(function(type) {
-                            cell.dispatchEvent(new win.MouseEvent(type, {
-                                bubbles: true,
-                                cancelable: true,
-                                view: win,
-                                button: 0,
-                                detail: detail
-                            }));
-                        });
- 
-                        if (detail === 2) {
-                            cell.dispatchEvent(new win.MouseEvent('dblclick', {
-                                bubbles: true,
-                                cancelable: true,
-                                view: win,
-                                button: 0,
-                                detail: 2
-                            }));
+        var columnName = '\"\"\" + column_name + \"\"\"';
+        var rowValue = '\"\"\" + row_value + \"\"\"';
+        
+        function isVisible(element, doc) {
+            if (!element || element.offsetParent === null) return false;
+            var style = doc.defaultView.getComputedStyle(element);
+            if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) === 0) return false;
+            var rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+        }
+        
+        function getEffectiveZIndex(element, doc) {
+            var zIndex = 0;
+            var current = element;
+            while (current && current !== doc.body) {
+                var style = doc.defaultView.getComputedStyle(current);
+                var z = parseInt(style.zIndex);
+                if (!isNaN(z) && z > zIndex) zIndex = z;
+                var className = current.className || '';
+                var id = current.id || '';
+                if (className.match(/modal|dialog|popup|overlay/) || id.match(/modal|dialog|popup|overlay/)) {
+                    zIndex += 100000;
+                }
+                current = current.parentElement;
+            }
+            return zIndex;
+        }
+        
+        function findColumnIndex(table, columnName, doc) {
+            var columnIndex = -1;
+
+            var headers = table.querySelectorAll('thead th span');
+            if (headers.length > 0) {
+                for (var j = 0; j < headers.length; j++) {
+                    if (headers[j].textContent.trim() === columnName) {
+                        return j;
+                    }
+                }
+            }
+            
+            var tableId = table.id;
+            if (tableId) {
+                var tableNumber = tableId.split('_')[1];
+                var headerTable = doc.getElementById('x3TabularHeaderTable_' + tableNumber);
+                
+                if (headerTable) {
+                    var headerSpans = headerTable.querySelectorAll('thead th span');
+                    for (var k = 0; k < headerSpans.length; k++) {
+                        if (headerSpans[k].textContent.trim() === columnName) {
+                            return k;
                         }
-                    });
- 
-                    return 'SUCCESS';
+                    }
+                }
+            }
+            
+            return -1;
+        }
+        
+        function click(doc) {
+            var tables = doc.querySelectorAll('table[id^=\"table_\"]');
+            var candidates = [];
+            
+            for (var i = 0; i < tables.length; i++) {
+                if (isVisible(tables[i], doc)) {
+                    candidates.push({table: tables[i], zIndex: getEffectiveZIndex(tables[i], doc)});
+                }
+            }
+            
+            candidates.sort(function(a, b) { return b.zIndex - a.zIndex; });
+            
+            for (var i = 0; i < candidates.length; i++) {
+                var table = candidates[i].table;
+                var columnIndex = findColumnIndex(table, columnName, doc);
+                
+                if (columnIndex === -1) continue;
+                
+                var tbody = table.querySelector('tbody');
+                if (!tbody) continue;
+                
+                var rows = tbody.querySelectorAll('tr');
+                
+                for (var k = 0; k < rows.length; k++) {
+                    var cells = rows[k].querySelectorAll('td');
+                    
+                    if (cells[columnIndex]) {
+                        var cellValue = cells[columnIndex].textContent.trim().replace(/\\\\s+/g, ' ');
+                        var searchValue = rowValue.replace(/\\\\s+/g, ' ');
+                        
+                        if (cellValue === searchValue) {
+                            var firstCell = rows[k].querySelector('td');
+                            var w = doc.defaultView;
+                            
+                            firstCell.focus();
+                            [1,2].forEach(function(d) {
+                                ['mousedown','mouseup','click'].forEach(function(t) {
+                                    firstCell.dispatchEvent(new w.MouseEvent(t, {bubbles:true, cancelable:true, view:w, button:0, detail:d}));
+                                });
+                                if(d===2) firstCell.dispatchEvent(new w.MouseEvent('dblclick', {bubbles:true, cancelable:true, view:w, button:0, detail:2}));
+                            });
+                            
+                            return 'SUCCESS';
+                        }
+                    }
                 }
             }
             return null;
         }
- 
-        // Try main document first
-        var result = doubleClickRow(document);
-        if (result === 'SUCCESS') return result;
- 
-        // Try iframes
-        var iframes = document.getElementsByTagName('iframe');
-        for (var i = 0; i < iframes.length; i++) {
+        
+        var r = click(document);
+        if (r) return r;
+        
+        for (var i = 0; i < document.getElementsByTagName('iframe').length; i++) {
             try {
-                result = doubleClickRow(iframes[i].contentDocument || iframes[i].contentWindow.document);
-                if (result === 'SUCCESS') return result;
+                r = click(document.getElementsByTagName('iframe')[i].contentDocument);
+                if (r) return r;
             } catch(e) {}
         }
- 
-        return 'ERROR: element not found';
+        return 'ERROR: element not found in table';
     \"\"\")
- 
-    ttool.setVariable('target_row_number', row_number)
+    
+    ttool.setVariable('search_column', column_name)
+    ttool.setVariable('search_value', row_value)
     ttool.setVariable('doubleclick_result', result)"
             }
           }
@@ -151,6 +212,17 @@
         {
           "_iteration": "________ iteration ________",
           "name": "Iteration 0",
+          "checkMessages": [
+            {
+              "locator": "__GENERAL__MESSAGE__",
+              "errorMessages": [
+                {
+                  "type": "error",
+                  "message": "@{error=IDF2211}"
+                }
+              ]
+            }
+          ],
           "validatePage": {
             "type": "sbflinkbutton",
             "name": "OK (link)"
@@ -253,6 +325,141 @@
         {
           "_iteration": "________ iteration ________",
           "name": "Iteration 0",
+          "init": {
+            "jythonScript": {
+              "name": "",
+              "script": "if __name__ == \"__main__\":
+    import time
+
+    column_name = \"Barème\" 
+    row_value = \"BARCS1\"     
+    
+    result = ttool.executeJavaScript(\"\"\"
+        var columnName = '\"\"\" + column_name + \"\"\"';
+        var rowValue = '\"\"\" + row_value + \"\"\"';
+        
+        function isVisible(element, doc) {
+            if (!element || element.offsetParent === null) return false;
+            var style = doc.defaultView.getComputedStyle(element);
+            if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) === 0) return false;
+            var rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+        }
+        
+        function getEffectiveZIndex(element, doc) {
+            var zIndex = 0;
+            var current = element;
+            while (current && current !== doc.body) {
+                var style = doc.defaultView.getComputedStyle(current);
+                var z = parseInt(style.zIndex);
+                if (!isNaN(z) && z > zIndex) zIndex = z;
+                var className = current.className || '';
+                var id = current.id || '';
+                if (className.match(/modal|dialog|popup|overlay/) || id.match(/modal|dialog|popup|overlay/)) {
+                    zIndex += 100000;
+                }
+                current = current.parentElement;
+            }
+            return zIndex;
+        }
+        
+        function findColumnIndex(table, columnName, doc) {
+            var columnIndex = -1;
+
+            var headers = table.querySelectorAll('thead th span');
+            if (headers.length > 0) {
+                for (var j = 0; j < headers.length; j++) {
+                    if (headers[j].textContent.trim() === columnName) {
+                        return j;
+                    }
+                }
+            }
+            
+            var tableId = table.id;
+            if (tableId) {
+                var tableNumber = tableId.split('_')[1];
+                var headerTable = doc.getElementById('x3TabularHeaderTable_' + tableNumber);
+                
+                if (headerTable) {
+                    var headerSpans = headerTable.querySelectorAll('thead th span');
+                    for (var k = 0; k < headerSpans.length; k++) {
+                        if (headerSpans[k].textContent.trim() === columnName) {
+                            return k;
+                        }
+                    }
+                }
+            }
+            
+            return -1;
+        }
+        
+        function click(doc) {
+            var tables = doc.querySelectorAll('table[id^=\"table_\"]');
+            var candidates = [];
+            
+            for (var i = 0; i < tables.length; i++) {
+                if (isVisible(tables[i], doc)) {
+                    candidates.push({table: tables[i], zIndex: getEffectiveZIndex(tables[i], doc)});
+                }
+            }
+            
+            candidates.sort(function(a, b) { return b.zIndex - a.zIndex; });
+            
+            for (var i = 0; i < candidates.length; i++) {
+                var table = candidates[i].table;
+                var columnIndex = findColumnIndex(table, columnName, doc);
+                
+                if (columnIndex === -1) continue;
+                
+                var tbody = table.querySelector('tbody');
+                if (!tbody) continue;
+                
+                var rows = tbody.querySelectorAll('tr');
+                
+                for (var k = 0; k < rows.length; k++) {
+                    var cells = rows[k].querySelectorAll('td');
+                    
+                    if (cells[columnIndex]) {
+                        var cellValue = cells[columnIndex].textContent.trim().replace(/\\\\s+/g, ' ');
+                        var searchValue = rowValue.replace(/\\\\s+/g, ' ');
+                        
+                        if (cellValue === searchValue) {
+                            var firstCell = rows[k].querySelector('td');
+                            var w = doc.defaultView;
+                            
+                            firstCell.focus();
+                            [1,2].forEach(function(d) {
+                                ['mousedown','mouseup','click'].forEach(function(t) {
+                                    firstCell.dispatchEvent(new w.MouseEvent(t, {bubbles:true, cancelable:true, view:w, button:0, detail:d}));
+                                });
+                                if(d===2) firstCell.dispatchEvent(new w.MouseEvent('dblclick', {bubbles:true, cancelable:true, view:w, button:0, detail:2}));
+                            });
+                            
+                            return 'SUCCESS';
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+        
+        var r = click(document);
+        if (r) return r;
+        
+        for (var i = 0; i < document.getElementsByTagName('iframe').length; i++) {
+            try {
+                r = click(document.getElementsByTagName('iframe')[i].contentDocument);
+                if (r) return r;
+            } catch(e) {}
+        }
+        return 'ERROR: element not found in table';
+    \"\"\")
+    
+    ttool.setVariable('search_column', column_name)
+    ttool.setVariable('search_value', row_value)
+    ttool.setVariable('doubleclick_result', result)"
+            }
+          },
           "inputs": [
             {
               "type": "simple",
@@ -284,7 +491,142 @@
       "iterations": [
         {
           "_iteration": "________ iteration ________",
-          "name": "Iteration 0"
+          "name": "Iteration 0",
+          "init": {
+            "jythonScript": {
+              "name": "",
+              "script": "if __name__ == \"__main__\":
+    import time
+
+    column_name = \"Barème\" 
+    row_value = \"BARCS1\"     
+    
+    result = ttool.executeJavaScript(\"\"\"
+        var columnName = '\"\"\" + column_name + \"\"\"';
+        var rowValue = '\"\"\" + row_value + \"\"\"';
+        
+        function isVisible(element, doc) {
+            if (!element || element.offsetParent === null) return false;
+            var style = doc.defaultView.getComputedStyle(element);
+            if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) === 0) return false;
+            var rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+        }
+        
+        function getEffectiveZIndex(element, doc) {
+            var zIndex = 0;
+            var current = element;
+            while (current && current !== doc.body) {
+                var style = doc.defaultView.getComputedStyle(current);
+                var z = parseInt(style.zIndex);
+                if (!isNaN(z) && z > zIndex) zIndex = z;
+                var className = current.className || '';
+                var id = current.id || '';
+                if (className.match(/modal|dialog|popup|overlay/) || id.match(/modal|dialog|popup|overlay/)) {
+                    zIndex += 100000;
+                }
+                current = current.parentElement;
+            }
+            return zIndex;
+        }
+        
+        function findColumnIndex(table, columnName, doc) {
+            var columnIndex = -1;
+
+            var headers = table.querySelectorAll('thead th span');
+            if (headers.length > 0) {
+                for (var j = 0; j < headers.length; j++) {
+                    if (headers[j].textContent.trim() === columnName) {
+                        return j;
+                    }
+                }
+            }
+            
+            var tableId = table.id;
+            if (tableId) {
+                var tableNumber = tableId.split('_')[1];
+                var headerTable = doc.getElementById('x3TabularHeaderTable_' + tableNumber);
+                
+                if (headerTable) {
+                    var headerSpans = headerTable.querySelectorAll('thead th span');
+                    for (var k = 0; k < headerSpans.length; k++) {
+                        if (headerSpans[k].textContent.trim() === columnName) {
+                            return k;
+                        }
+                    }
+                }
+            }
+            
+            return -1;
+        }
+        
+        function click(doc) {
+            var tables = doc.querySelectorAll('table[id^=\"table_\"]');
+            var candidates = [];
+            
+            for (var i = 0; i < tables.length; i++) {
+                if (isVisible(tables[i], doc)) {
+                    candidates.push({table: tables[i], zIndex: getEffectiveZIndex(tables[i], doc)});
+                }
+            }
+            
+            candidates.sort(function(a, b) { return b.zIndex - a.zIndex; });
+            
+            for (var i = 0; i < candidates.length; i++) {
+                var table = candidates[i].table;
+                var columnIndex = findColumnIndex(table, columnName, doc);
+                
+                if (columnIndex === -1) continue;
+                
+                var tbody = table.querySelector('tbody');
+                if (!tbody) continue;
+                
+                var rows = tbody.querySelectorAll('tr');
+                
+                for (var k = 0; k < rows.length; k++) {
+                    var cells = rows[k].querySelectorAll('td');
+                    
+                    if (cells[columnIndex]) {
+                        var cellValue = cells[columnIndex].textContent.trim().replace(/\\\\s+/g, ' ');
+                        var searchValue = rowValue.replace(/\\\\s+/g, ' ');
+                        
+                        if (cellValue === searchValue) {
+                            var firstCell = rows[k].querySelector('td');
+                            var w = doc.defaultView;
+                            
+                            firstCell.focus();
+                            [1,2].forEach(function(d) {
+                                ['mousedown','mouseup','click'].forEach(function(t) {
+                                    firstCell.dispatchEvent(new w.MouseEvent(t, {bubbles:true, cancelable:true, view:w, button:0, detail:d}));
+                                });
+                                if(d===2) firstCell.dispatchEvent(new w.MouseEvent('dblclick', {bubbles:true, cancelable:true, view:w, button:0, detail:2}));
+                            });
+                            
+                            return 'SUCCESS';
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+        
+        var r = click(document);
+        if (r) return r;
+        
+        for (var i = 0; i < document.getElementsByTagName('iframe').length; i++) {
+            try {
+                r = click(document.getElementsByTagName('iframe')[i].contentDocument);
+                if (r) return r;
+            } catch(e) {}
+        }
+        return 'ERROR: element not found in table';
+    \"\"\")
+    
+    ttool.setVariable('search_column', column_name)
+    ttool.setVariable('search_value', row_value)
+    ttool.setVariable('doubleclick_result', result)"
+            }
+          }
         },
         {
           "_iteration": "________ iteration ________",
@@ -333,16 +675,167 @@
         {
           "_iteration": "________ iteration ________",
           "name": "Iteration 0",
+          "init": {
+            "jythonScript": {
+              "name": "",
+              "script": "if __name__ == \"__main__\":
+    import time
+
+    column_name = \"Libellé\" 
+    row_value = \"Frais de dossier\"     
+    
+    result = ttool.executeJavaScript(\"\"\"
+        var columnName = '\"\"\" + column_name + \"\"\"';
+        var rowValue = '\"\"\" + row_value + \"\"\"';
+        
+        function isVisible(element, doc) {
+            if (!element || element.offsetParent === null) return false;
+            var style = doc.defaultView.getComputedStyle(element);
+            if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) === 0) return false;
+            var rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+        }
+        
+        function getEffectiveZIndex(element, doc) {
+            var zIndex = 0;
+            var current = element;
+            while (current && current !== doc.body) {
+                var style = doc.defaultView.getComputedStyle(current);
+                var z = parseInt(style.zIndex);
+                if (!isNaN(z) && z > zIndex) zIndex = z;
+                var className = current.className || '';
+                var id = current.id || '';
+                if (className.match(/modal|dialog|popup|overlay/) || id.match(/modal|dialog|popup|overlay/)) {
+                    zIndex += 100000;
+                }
+                current = current.parentElement;
+            }
+            return zIndex;
+        }
+        
+        function findColumnIndex(table, columnName, doc) {
+            var columnIndex = -1;
+
+            var headers = table.querySelectorAll('thead th span');
+            if (headers.length > 0) {
+                for (var j = 0; j < headers.length; j++) {
+                    if (headers[j].textContent.trim() === columnName) {
+                        return j;
+                    }
+                }
+            }
+            
+            var tableId = table.id;
+            if (tableId) {
+                var tableNumber = tableId.split('_')[1];
+                var headerTable = doc.getElementById('x3TabularHeaderTable_' + tableNumber);
+                
+                if (headerTable) {
+                    var headerSpans = headerTable.querySelectorAll('thead th span');
+                    for (var k = 0; k < headerSpans.length; k++) {
+                        if (headerSpans[k].textContent.trim() === columnName) {
+                            return k;
+                        }
+                    }
+                }
+            }
+            
+            return -1;
+        }
+        
+        function click(doc) {
+            var tables = doc.querySelectorAll('table[id^=\"table_\"]');
+            var candidates = [];
+            
+            for (var i = 0; i < tables.length; i++) {
+                if (isVisible(tables[i], doc)) {
+                    candidates.push({table: tables[i], zIndex: getEffectiveZIndex(tables[i], doc)});
+                }
+            }
+            
+            candidates.sort(function(a, b) { return b.zIndex - a.zIndex; });
+            
+            for (var i = 0; i < candidates.length; i++) {
+                var table = candidates[i].table;
+                var columnIndex = findColumnIndex(table, columnName, doc);
+                
+                if (columnIndex === -1) continue;
+                
+                var tbody = table.querySelector('tbody');
+                if (!tbody) continue;
+                
+                var rows = tbody.querySelectorAll('tr');
+                
+                for (var k = 0; k < rows.length; k++) {
+                    var cells = rows[k].querySelectorAll('td');
+                    
+                    if (cells[columnIndex]) {
+                        var cellValue = cells[columnIndex].textContent.trim().replace(/\\\\s+/g, ' ');
+                        var searchValue = rowValue.replace(/\\\\s+/g, ' ');
+                        
+                        if (cellValue === searchValue) {
+                            var firstCell = rows[k].querySelector('td');
+                            var w = doc.defaultView;
+                            
+                            firstCell.focus();
+                            [1,2].forEach(function(d) {
+                                ['mousedown','mouseup','click'].forEach(function(t) {
+                                    firstCell.dispatchEvent(new w.MouseEvent(t, {bubbles:true, cancelable:true, view:w, button:0, detail:d}));
+                                });
+                                if(d===2) firstCell.dispatchEvent(new w.MouseEvent('dblclick', {bubbles:true, cancelable:true, view:w, button:0, detail:2}));
+                            });
+                            
+                            return 'SUCCESS';
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+        
+        var r = click(document);
+        if (r) return r;
+        
+        for (var i = 0; i < document.getElementsByTagName('iframe').length; i++) {
+            try {
+                r = click(document.getElementsByTagName('iframe')[i].contentDocument);
+                if (r) return r;
+            } catch(e) {}
+        }
+        return 'ERROR: element not found in table';
+    \"\"\")
+    
+    ttool.setVariable('search_column', column_name)
+    ttool.setVariable('search_value', row_value)
+    ttool.setVariable('doubleclick_result', result)"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "IDF_Instruction_De_Credits_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "select",
+              "locator": "//*[@title='cmbMoR']",
+              "value": "@{var=mode_de_Reglement}"
+            }
+          ]
+        },
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 1",
           "inputs": [
             {
               "type": "simple",
               "locator": "//*[@title='fldNuC']",
               "value": "@{var=numCpt}"
-            },
-            {
-              "type": "select",
-              "locator": "//*[@title='cmbMoR']",
-              "value": "@{var=mode_de_Reglement}"
             }
           ],
           "validatePage": {
@@ -372,7 +865,142 @@
       "iterations": [
         {
           "_iteration": "________ iteration ________",
-          "name": "Iteration 0"
+          "name": "Iteration 0",
+          "init": {
+            "jythonScript": {
+              "name": "",
+              "script": "if __name__ == \"__main__\":
+    import time
+
+    column_name = \"Libellé\" 
+    row_value = \"Assurance VIE\"     
+    
+    result = ttool.executeJavaScript(\"\"\"
+        var columnName = '\"\"\" + column_name + \"\"\"';
+        var rowValue = '\"\"\" + row_value + \"\"\"';
+        
+        function isVisible(element, doc) {
+            if (!element || element.offsetParent === null) return false;
+            var style = doc.defaultView.getComputedStyle(element);
+            if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) === 0) return false;
+            var rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+        }
+        
+        function getEffectiveZIndex(element, doc) {
+            var zIndex = 0;
+            var current = element;
+            while (current && current !== doc.body) {
+                var style = doc.defaultView.getComputedStyle(current);
+                var z = parseInt(style.zIndex);
+                if (!isNaN(z) && z > zIndex) zIndex = z;
+                var className = current.className || '';
+                var id = current.id || '';
+                if (className.match(/modal|dialog|popup|overlay/) || id.match(/modal|dialog|popup|overlay/)) {
+                    zIndex += 100000;
+                }
+                current = current.parentElement;
+            }
+            return zIndex;
+        }
+        
+        function findColumnIndex(table, columnName, doc) {
+            var columnIndex = -1;
+
+            var headers = table.querySelectorAll('thead th span');
+            if (headers.length > 0) {
+                for (var j = 0; j < headers.length; j++) {
+                    if (headers[j].textContent.trim() === columnName) {
+                        return j;
+                    }
+                }
+            }
+            
+            var tableId = table.id;
+            if (tableId) {
+                var tableNumber = tableId.split('_')[1];
+                var headerTable = doc.getElementById('x3TabularHeaderTable_' + tableNumber);
+                
+                if (headerTable) {
+                    var headerSpans = headerTable.querySelectorAll('thead th span');
+                    for (var k = 0; k < headerSpans.length; k++) {
+                        if (headerSpans[k].textContent.trim() === columnName) {
+                            return k;
+                        }
+                    }
+                }
+            }
+            
+            return -1;
+        }
+        
+        function click(doc) {
+            var tables = doc.querySelectorAll('table[id^=\"table_\"]');
+            var candidates = [];
+            
+            for (var i = 0; i < tables.length; i++) {
+                if (isVisible(tables[i], doc)) {
+                    candidates.push({table: tables[i], zIndex: getEffectiveZIndex(tables[i], doc)});
+                }
+            }
+            
+            candidates.sort(function(a, b) { return b.zIndex - a.zIndex; });
+            
+            for (var i = 0; i < candidates.length; i++) {
+                var table = candidates[i].table;
+                var columnIndex = findColumnIndex(table, columnName, doc);
+                
+                if (columnIndex === -1) continue;
+                
+                var tbody = table.querySelector('tbody');
+                if (!tbody) continue;
+                
+                var rows = tbody.querySelectorAll('tr');
+                
+                for (var k = 0; k < rows.length; k++) {
+                    var cells = rows[k].querySelectorAll('td');
+                    
+                    if (cells[columnIndex]) {
+                        var cellValue = cells[columnIndex].textContent.trim().replace(/\\\\s+/g, ' ');
+                        var searchValue = rowValue.replace(/\\\\s+/g, ' ');
+                        
+                        if (cellValue === searchValue) {
+                            var firstCell = rows[k].querySelector('td');
+                            var w = doc.defaultView;
+                            
+                            firstCell.focus();
+                            [1,2].forEach(function(d) {
+                                ['mousedown','mouseup','click'].forEach(function(t) {
+                                    firstCell.dispatchEvent(new w.MouseEvent(t, {bubbles:true, cancelable:true, view:w, button:0, detail:d}));
+                                });
+                                if(d===2) firstCell.dispatchEvent(new w.MouseEvent('dblclick', {bubbles:true, cancelable:true, view:w, button:0, detail:2}));
+                            });
+                            
+                            return 'SUCCESS';
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+        
+        var r = click(document);
+        if (r) return r;
+        
+        for (var i = 0; i < document.getElementsByTagName('iframe').length; i++) {
+            try {
+                r = click(document.getElementsByTagName('iframe')[i].contentDocument);
+                if (r) return r;
+            } catch(e) {}
+        }
+        return 'ERROR: element not found in table';
+    \"\"\")
+    
+    ttool.setVariable('search_column', column_name)
+    ttool.setVariable('search_value', row_value)
+    ttool.setVariable('doubleclick_result', result)"
+            }
+          }
         }
       ]
     },
@@ -415,7 +1043,7 @@
             {
               "type": "select",
               "locator": "//*[@title='cmbMod']",
-              "value": "@{var=mode_de_Reglement}"
+              "value": "@{var=mode_de_Reglement1}"
             }
           ]
         },
@@ -461,7 +1089,7 @@
             {
               "type": "select",
               "locator": "//*[@title='CmbMod']",
-              "value": "@{var=mode_de_Reglement}"
+              "value": "@{var=mode_de_Reglement1}"
             }
           ],
           "validatePage": {
