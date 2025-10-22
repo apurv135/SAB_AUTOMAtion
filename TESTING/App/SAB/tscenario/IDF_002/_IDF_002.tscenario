@@ -12,37 +12,6 @@
     },
     {
       "type": "section",
-      "name": "Consultation_Date_Compatable",
-      "description": "Consultation_Date_Compatable",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "EmptyVar=;",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CLI_Sub_Consultation_Date_Compatable",
-          "stepName": "Consultation_Date_Compatable",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario will update the date of the env to the system date. 
-It will pull the latest date from unix server  and update the same on SAB env.",
-          "inputs": {},
-          "outputs": {
-            "day": "Day",
-            "month": "Month",
-            "year": "Year",
-            "": "CurrentDate",
-            "formatted_date": "CurrentDate"
-          }
-        }
-      ]
-    },
-    {
-      "type": "section",
       "name": "Prerequisite",
       "description": "This section includes 
 1. Consultation_Date_Compatable
@@ -304,18 +273,6 @@ Check_Num_Titulaires=@{var=Identifiant};
               }
             }
           ]
-        },
-        {
-          "type": "subscenario",
-          "name": "IDF_Sub_Instruction_De_Credits",
-          "stepName": "New",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {
-            "identifiant": "@{var=Identifiant}",
-            "numCpt": "@{var=Numcpt}"
-          },
-          "outputs": {}
         }
       ]
     },
@@ -326,21 +283,51 @@ Check_Num_Titulaires=@{var=Identifiant};
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "--Product=Prêt Personnel;
+          "scenario": "---------Prêt Personnel
 Devise=EUR;
 Identifiant=0011939;
 --Bareme=BARCS1;
+Bareme1=Barème Personnel 24 mois;
 Montant_souhaite=20000;
 Nombre_de_periodes=48;
 Nombre_de_periodes1=30;
 Produit=Prêt Personnel;
-
 NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
 Date1monthafter = @{date=after($NewDate, 30)};
 DayPlus30=@{date=day($Date1monthafter)};
 MonthPlus30=@{date=month($Date1monthafter)};
 YearPlus30=@{date=year($Date1monthafter)};
-",
+
+
+---Prêt Habitat;
+Product=Prêt Habitat;
+montant_du_Credit=20000;
+montant_Pret_1=10000;
+nombre_de_Periodes=240;
+montant_Pret_2=10000;
+nombre_de_Periodes=240;
+nombre_de_pieces_Principales=5;
+Adresseline1=Add line1;
+Adresseline2=Add line2;
+Adresseline3=Add line3;
+Adresseline4=Add line4;
+Adresseline5=Add line5;
+certification_hqe=O;
+Adresseline11=Add line11;
+Adresseline21=Add line21;
+Adresseline31=Add line31;
+Adresseline41=Add line41;
+Adresseline51=Add line51;
+Superficie =400;
+montant_du_Credit2=175000;
+Apport personnel=25000;
+montant_pret=75000;
+
+--Apporteur
+Apporteur_principal=0000001;
+Apporteur=0000002;
+Correspondant=0000001
+Canal=B2B;",
           "campaign": "",
           "name": "",
           "file": ""
@@ -355,6 +342,53 @@ YearPlus30=@{date=year($Date1monthafter)};
             "devise": "@{var=Devise}",
             "identifinat": "@{var=Identifiant}"
           },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation de dossier",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "IDF_Sub_Consultation_De_Dossier",
+          "stepName": "IDF_Sub_Consultation_De_Dossier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Gestion des Intervenants",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "IDF_Sub_Annulation_De_Dossier",
+          "stepName": "IDF_Sub_Annulation_De_Dossier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "New Section",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "IDF_Sub_Gestion_Des_Intervenants",
+          "stepName": "IDF_Sub_Gestion_Des_Intervenants",
+          "application": "sab",
+          "inputs": {},
           "outputs": {}
         }
       ]
