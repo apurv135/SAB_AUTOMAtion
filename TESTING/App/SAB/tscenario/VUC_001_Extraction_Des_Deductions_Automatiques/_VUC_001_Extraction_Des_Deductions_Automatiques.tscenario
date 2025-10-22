@@ -1,0 +1,182 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Scénario_001\tExtraction des déductions automatiques\t\t
+Sr. No. \tSteps\t\t
+1\tThe user chooses the browser (CHROME)\t\t
+2\tThe user opens theURL : (http://dlnxsabu21xat624.marc.fr.ssg:9087/CCLCom/Welcome.jsp?samewindow=yes)\t\t
+3\tThe user logs in with the login (QA002) et and password (QA02002)\t\t
+4\tThe user opens the menu and submenu (Menu Loi Eckert->Menu Gestion Loi Eckert->Changement de contexte)\t\t
+5\tThe user clicks on the button\t| Exécuter |\t| Exécuter |
+6\tThe user checks the Status of new added row\tEn cours \t
+7\tThe user clicks on the button\tGreeen Refresh Button\tGreeen Refresh Button
+8\tThe user checks the Status of new added row\tSucces\t
+9\tThe user clicks on the button\t| Fermer |\t
+10\tThe user opens the menu and submenu (Menu Déclaration Réglementaires ==>Menu Vue Unique Client ==>Menu Gestion Vuc==>Extraction des déductions automatiques)\t\t
+11\tThe user clicks on the button\t| Exécuter |\t| Exécuter |
+12\tThe user checks the Status of new added row\t Extraction en cours \t
+13\tThe user clicks on the button\tGreeen Refresh Button\tGreeen Refresh Button
+14\tThe user checks the Status of new added row\tExtraite\t
+15\tThe user clicks on the button\t| Fermer |\t
+16\tThe user open fileZila in the local system\t\t
+17\t\"The user navigates to the following Path in UNIX:
+/data/sab/sabcore/SABSTD/fichiers_externes/VUC/Stockage\"\t\t
+18\tThe user checks the files generated using search criteria based on date format.\t\"FLX_<DEDCLI>_CC_<extraction date>.xml
+FLX_<DEDCPT>_CC_<extraction date>.xml
+FLX_<DEDDAT>_CC_<extraction date>.xml\"\t
+19\tThe user opens all the files that are generated and download them\t\"FLX_<DEDCLI>_CC_<extraction date>.xml
+FLX_<DEDCPT>_CC_<extraction date>.xml
+FLX_<DEDDAT>_CC_<extraction date>.xml\"\t",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Launch the Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "This subsceanrio is used to update the date of the env to the system date. ",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "DB_DGI601REX",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Changement de contexte",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Status=En cours;",
+          "campaign": "",
+          "name": "Define the inpur variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Changement_De_Contexte",
+          "stepName": "Changement_De_Contexte",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "The menu Menu Loi Eckert -> Menu Gestion Loi Eckert -> Changement de contexte lets bank users switch between different data views or account groups to manage dormant accounts under the Eckert Law efficiently.",
+          "inputs": {
+            "status": "@{var=Status}"
+          },
+          "outputs": {
+            "status": "Status"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Extraction des déductions automatiques",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Status_check=Extraction en cours;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Extraction_Des_Deductions_Automatiques",
+          "stepName": "Extraction_Des_Deductions_Automatiques",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "The menu Menu Déclaration Réglementaires -> Menu Vue Unique Client -> Menu Gestion Vuc -> Extraction des déductions automatiques allows bank staff to automatically extract client deductions—such as fees or taxes—from consolidated client data to ensure accurate regulatory reporting and compliance.",
+          "inputs": {
+            "status_Check": "@{var=Status_check}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download File",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "FileZila_path=/data/sab/sabcore/SABSTD/fichiers_externes/VUC/Stockage;
+DEDCLI_filename=FLX_DEDCLI_00_;
+DEDCPT_filename=FLX_DEDCPT_00_;
+DEDDAT_filename=FLX_DEDDPT_00_;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "tsql",
+          "name": "To get the current date in YYYYMMDD format",
+          "description": "",
+          "script": "Current_date=SELECT TO_CHAR(SYSDATE, 'YYYYMMDD') AS CurrentDateYYMMDD FROM DUAL;"
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download the DEDCLI file ",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=FileZila_path}",
+          "variablePath": "path",
+          "criteria": {
+            "nameContent": "@{var=DEDCLI_filename}@{var=Current_date}_%.xml"
+          }
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download the DEDCPT file",
+          "description": "",
+          "server": "bas",
+          "remoteFilePath": "@{var=FileZila_path}",
+          "variablePath": "path",
+          "criteria": {
+            "nameContent": "@{var=DEDCPT_filename}@{var=Current_date}_%.xml"
+          }
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download the DEDDAT file",
+          "description": "",
+          "server": "bas",
+          "remoteFilePath": "@{var=FileZila_path}",
+          "variablePath": "path",
+          "criteria": {
+            "nameContent": "@{var=DEDDAT_filename}@{var=Current_date}_%.xml"
+          }
+        }
+      ]
+    }
+  ]
+}
