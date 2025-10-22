@@ -11,23 +11,14 @@
             {
               "type": "select",
               "locator": "//span[contains(text(),'Instruction') and contains(text(),'Crédit')]/preceding-sibling::a",
-              "value": "@{var=action_Code}"
+              "value": "@{var=action_Code1}"
             }
-          ],
-          "validatePage": {
-            "type": "sbflinkbutton",
-            "name": "Afficher / Rafraichir (link)"
-          }
+          ]
         },
         {
           "_iteration": "________ iteration ________",
           "name": "Iteration 1",
           "inputs": [
-            {
-              "type": "select",
-              "locator": "//span[contains(text(),'Instruction') and contains(text(),'Crédit')]/preceding-sibling::a",
-              "value": "@{var=action_Code1}"
-            },
             {
               "type": "simple",
               "locator": "//h2[text()='Critères de filtrage']/following::span[text()='Référence :']/following::input[contains(@class,'x3Text')][1]",
@@ -50,7 +41,54 @@
       ]
     },
     {
-      "screenName": "IDF_Instruction_De_Credits_01",
+      "screenName": "IDF_Pointage_Des_Pieces",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='tblListePiece' and @class='x3Tabular x3BothGridLine']//tr[2]//td[11]//a//img",
+              "value": "//*[@title='tblListePiece' and @class='x3Tabular x3BothGridLine']//tr[2]//td[11]//a//img"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screenName": "IDF_Pointage_Des_Pieces",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "select",
+              "locator": "//*[@title='cmbCodePointage']",
+              "value": "@{var=code_Pointage}"
+            },
+            {
+              "type": "inputdate",
+              "locator": "//*[@title='dtDateFinValidite']",
+              "date": {
+                "day": "@{var=day}",
+                "month": "@{var=month}",
+                "year": "@{var=year}"
+              }
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "btnModifier (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "IDF_Pointage_Des_Pieces",
       "description": "",
       "iterations": [
         {
@@ -58,7 +96,7 @@
           "name": "Iteration 0",
           "validatePage": {
             "type": "sbflinkbutton",
-            "name": "btnValidMisEtude (link)"
+            "name": "btnAbandon (link)"
           }
         }
       ]
@@ -73,6 +111,14 @@
           "validatePage": {
             "type": "sbflinkbutton",
             "name": "Rafraîchir (link)"
+          }
+        },
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 1",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "Quitter (link)"
           }
         }
       ]
