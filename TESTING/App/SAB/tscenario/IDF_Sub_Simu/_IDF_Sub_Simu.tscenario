@@ -1,0 +1,101 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "devise",
+    "identifinat",
+    "bareme1",
+    "description",
+    "duree_Max",
+    "libelle",
+    "montant_Echeance",
+    "montant_Souhaite",
+    "derniere_Echeance",
+    "nombre_de_Periodes",
+    "nombre_de_Periodes1",
+    "reference",
+    "prid_d_Achat",
+    "dayplus30",
+    "monthplus30",
+    "yearplus30",
+    "dayplus38",
+    "yearplu1095",
+    "produit"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU INSTRUCTION DE DOSSIER -> GESTION INSTRUCTION DE CREDIT -> Simulation Instruction Crédit",
+      "name": "Open the menu"
+    },
+    {
+      "type": "if",
+      "name": "Produit is Prêt Personnel",
+      "condition": "'@{var=produit}' == 'Prêt Personnel'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Create_The_Loan_File_Through_Simulation1"
+        },
+        {
+          "type": "tsql",
+          "name": "New",
+          "description": "",
+          "script": "newdate1=@{date=convertfromto($derniere_Echeance,dd/MM/yyyy,output)};
+date = @{date=after($newdate1, 30)};
+dayPlus=@{date=day($date)};
+monthPlus=@{date=month($date)};
+yearPlus=@{date=year($date)};
+
+
+newdate2 = @{date=after($date, 2)};
+dayPlus2=@{date=day($newdate2)};"
+        },
+        {
+          "type": "sab",
+          "name": "Create_The_Loan_File_Through_Simulation12"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Produit is Prêt Habitat",
+      "condition": "'@{var=produit}' == 'Prêt Habitat'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow"
+        },
+        {
+          "type": "if",
+          "name": " Apporteur/Vendeur Required",
+          "condition": "true",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Multiple_Payment_Flow_Apporteur_Vendeur"
+            }
+          ]
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow2"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Close",
+          "name": ""
+        }
+      ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "GESTION INSTRUCTION DE CREDIT -> MENU INSTRUCTION DE DOSSIER",
+      "name": "Close the menu"
+    }
+  ]
+}
