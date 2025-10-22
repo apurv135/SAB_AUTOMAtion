@@ -277,16 +277,31 @@ Check_Num_Titulaires=@{var=Identifiant};
       ]
     },
     {
-      "type": "subscenario",
-      "name": "IDF_Sub_Instruction_De_Credits",
-      "stepName": "Instruction_De_Credits",
-      "application": "SAB",
-      "technicalGroup": "SAB",
-      "inputs": {
-        "identifiant": "@{var=Identifiant}",
-        "numCpt": "@{var=Numcpt}"
-      },
-      "outputs": {}
+      "type": "section",
+      "name": "Instruction_De_Credits",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "IDF_Sub_Instruction_De_Credits",
+          "stepName": "Instruction_De_Credits",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "identifiant": "@{var=Identifiant}",
+            "numCpt": "@{var=Numcpt}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "tsetup",
+      "scenario": "Action_code=Instruction Crédit;
+Action_code1=Instruction de crédit;",
+      "campaign": "",
+      "name": "Define the input variables",
+      "file": ""
     },
     {
       "type": "subscenario",
@@ -294,7 +309,11 @@ Check_Num_Titulaires=@{var=Identifiant};
       "stepName": "New",
       "application": "SAB",
       "technicalGroup": "SAB",
-      "inputs": {},
+      "inputs": {
+        "action_Code": "@{var=Action_code}",
+        "action_Code1": "@{var=Action_code1}",
+        "reference": "0001414"
+      },
       "outputs": {}
     }
   ]
