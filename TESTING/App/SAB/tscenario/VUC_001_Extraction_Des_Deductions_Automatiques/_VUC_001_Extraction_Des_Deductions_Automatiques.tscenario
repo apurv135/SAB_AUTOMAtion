@@ -75,7 +75,10 @@ It will pull the latest date from unix server  and update the same on SAB env.",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Status=En cours;",
+          "scenario": "Input_Status=En cours;
+
+--OutputVariable
+OutputStatus=;",
           "campaign": "",
           "name": "Define the inpur variable",
           "file": ""
@@ -88,10 +91,10 @@ It will pull the latest date from unix server  and update the same on SAB env.",
           "technicalGroup": "SAB",
           "parentDescription": "The menu Menu Loi Eckert -> Menu Gestion Loi Eckert -> Changement de contexte lets bank users switch between different data views or account groups to manage dormant accounts under the Eckert Law efficiently.",
           "inputs": {
-            "status": "@{var=Status}"
+            "status": "@{var=InputStatus}"
           },
           "outputs": {
-            "status": "Status"
+            "status": "OutputStatus"
           }
         }
       ]
@@ -128,52 +131,53 @@ It will pull the latest date from unix server  and update the same on SAB env.",
       "description": "",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "FileZila_path=/data/sab/sabcore/SABSTD/fichiers_externes/VUC/Stockage;
-DEDCLI_filename=FLX_DEDCLI_00_;
-DEDCPT_filename=FLX_DEDCPT_00_;
-DEDDAT_filename=FLX_DEDDPT_00_;",
-          "campaign": "",
-          "name": "Define the input variable",
-          "file": ""
-        },
-        {
           "type": "tsql",
           "name": "To get the current date in YYYYMMDD format",
           "description": "",
-          "script": "Current_date=SELECT TO_CHAR(SYSDATE, 'YYYYMMDD') AS CurrentDateYYMMDD FROM DUAL;"
+          "script": "Current_Date=SELECT TO_CHAR(SYSDATE, 'YYYYMMDD') AS CurrentDateYYMMDD FROM DUAL;"
+        },
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path= /data/sab/sabcore/SABSTD/fichiers_externes/VUC/Stockage;
+--Name of the download files with current date
+FLX_DEDCLI=FLX_DEDCLI_00_@{var=Current_Date};
+FLX_DEDCPT=FLX_DEDCPT_00_@{var=Current_Date};
+FLX_DEDDAT=FLX_DEDDAT_00_@{var=Current_Date};",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
         },
         {
           "type": "tdownfile",
           "name": "Download the DEDCLI file ",
           "description": "",
           "server": "bes",
-          "remoteFilePath": "@{var=FileZila_path}",
+          "remoteFilePath": "@{var=Download_Path}",
           "variablePath": "path",
           "criteria": {
-            "nameContent": "@{var=DEDCLI_filename}@{var=Current_date}_%.xml"
+            "nameContent": "@{var=FLX_DEDCLI}"
           }
         },
         {
           "type": "tdownfile",
           "name": "Download the DEDCPT file",
           "description": "",
-          "server": "bas",
-          "remoteFilePath": "@{var=FileZila_path}",
+          "server": "bes",
+          "remoteFilePath": "@{var=Download_Path}",
           "variablePath": "path",
           "criteria": {
-            "nameContent": "@{var=DEDCPT_filename}@{var=Current_date}_%.xml"
+            "nameContent": "@{var=FLX_DEDCPT}"
           }
         },
         {
           "type": "tdownfile",
           "name": "Download the DEDDAT file",
           "description": "",
-          "server": "bas",
-          "remoteFilePath": "@{var=FileZila_path}",
+          "server": "bes",
+          "remoteFilePath": "@{var=Download_Path}",
           "variablePath": "path",
           "criteria": {
-            "nameContent": "@{var=DEDDAT_filename}@{var=Current_date}_%.xml"
+            "nameContent": "@{var=FLX_DEDDAT}"
           }
         }
       ]
