@@ -1,10 +1,36 @@
 {
   "type": "subscenario",
+  "description": "In this subsceanrio, the user validates/updates the different type of actions on the loan file and verify the same.
+
+The user chooses the menu (Process Center)
+The user chooses the process code (Instruction Crédit)
+And then diffrent actions in a flow.
+
+Different actions that are performed on the loan file are as follow:
+1. Instruction de crédit
+2. Décision manuelle
+3. Pointage de pièces (Documents checking)
+4. Signature client
+5. MEP crédit
+
+",
   "versionNumber": 2,
   "parameters": [
     "reference",
     "action_Code",
-    "action_Code1"
+    "action_Code1",
+    "apport_Personnel",
+    "code_Pointage",
+    "complement_d_Information",
+    "complement_Information",
+    "day",
+    "decision",
+    "demande_d_Information",
+    "montant_mise_a_Disposition",
+    "month",
+    "motif_de_Decision",
+    "updated_montant_Emprunte",
+    "year"
   ],
   "results": [],
   "steps": [
@@ -23,7 +49,8 @@
         {
           "type": "if",
           "name": "Demande d'information is not present",
-          "condition": "true",
+          "description": "Demande d'information is not present",
+          "condition": "'@{var=demande_d_Information}'=='N'",
           "groupingSteps": [
             {
               "type": "sab",
@@ -34,7 +61,8 @@
         {
           "type": "if",
           "name": "Demande d'information is present",
-          "condition": "true",
+          "description": "Demande d'information is present",
+          "condition": "'@{var=demande_d_Information}'=='Y'",
           "groupingSteps": [
             {
               "type": "sab",
@@ -52,8 +80,9 @@
       "groupingSteps": [
         {
           "type": "if",
-          "name": "Update is not present",
-          "condition": "true",
+          "name": "Complément d'information is not present",
+          "description": "Complément d'information is not present",
+          "condition": "'@{var=complement_d_Information}'=='N'",
           "groupingSteps": [
             {
               "type": "sab",
@@ -63,8 +92,9 @@
         },
         {
           "type": "if",
-          "name": "Update is present",
-          "condition": "true",
+          "name": "Complément d'information is present",
+          "description": "Complément d'information is present",
+          "condition": "'@{var=complement_d_Information}'=='Y'",
           "groupingSteps": [
             {
               "type": "sab",
