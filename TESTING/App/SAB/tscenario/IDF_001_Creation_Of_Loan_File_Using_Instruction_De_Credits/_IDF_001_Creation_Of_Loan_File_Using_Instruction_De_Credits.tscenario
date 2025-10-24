@@ -278,12 +278,27 @@ Check_Num_Titulaires=@{var=Identifiant};
     },
     {
       "type": "section",
-      "name": "Instruction_De_Credits",
-      "description": "",
+      "name": "Creation of Loan File",
+      "description": "Creation of Loan File using Instruction De Credits menu",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "Description=TEST;
+Libelle=TEST;
+Mode_de_reglement=CCO-CPTE COURANT;
+Mode_de_reglement1=CCO - CPTE COURANT;
+Montant_emprunte=15000;
+Montant_pret=;
+Nombre_de_periodes=48;
+Prid_d_achat=15000;
+Produit=Prêt Personnel;
+Reference=TEST;
+Check_decision_automatique=DOSSIER MIS A L'ETUDE;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date30after = @{date=after($NewDate, 30)};
+DayPlus30=@{date=day($Date30after)};
+MonthPlus30=@{date=month($Date30after)};
+YearPlus30=@{date=year($Date30after)};",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -295,26 +310,147 @@ Check_Num_Titulaires=@{var=Identifiant};
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
+            "day": "@{var=Day}",
+            "dayplusX": "@{var=DayPlus30}",
+            "description": "@{var=Description}",
             "identifiant": "@{var=Identifiant}",
-            "numCpt": "@{var=Numcpt}"
+            "libelle": "@{var=Libelle}",
+            "montant_Emprunte": "@{var=Montant_emprunte}",
+            "month": "@{var=Month}",
+            "monthplusX": "@{var=MonthPlus30}",
+            "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
+            "numCpt": "@{var=Numcpt}",
+            "prid_d_Achat": "@{var=Prid_d_achat}",
+            "produit": "@{var=Produit}",
+            "reference": "@{var=Reference}",
+            "year": "@{var=Year}",
+            "yearplusX": "@{var=YearPlus30}"
           },
           "outputs": {}
         }
       ]
     },
     {
-      "type": "tsetup",
-      "scenario": "Action_code=Instruction Crédit;
+      "type": "section",
+      "name": "Process Center - Credit Administration",
+      "description": "Process Center - Credit Administration",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action_code=Instruction Crédit;
 Action_code1=Instruction de crédit;",
-      "campaign": "",
-      "name": "Define the input variables",
-      "file": ""
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IDF_Sub_Process_Center",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "action_Code": "@{var=Action_code}",
+            "action_Code1": "@{var=Action_code1}"
+          },
+          "outputs": {}
+        }
+      ]
     },
     {
       "type": "section",
-      "name": "Process Center",
-      "description": "Process Center",
+      "name": "Process Center - Manual Decision",
+      "description": "Process Center - Manual Decision",
       "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action_code=Instruction Crédit;
+Action_code1=Instruction de crédit;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IDF_Sub_Process_Center",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "action_Code": "@{var=Action_code}",
+            "action_Code1": "@{var=Action_code1}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Process Center - Documents checking",
+      "description": "Process Center - Documents checking",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action_code=Instruction Crédit;
+Action_code1=Instruction de crédit;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IDF_Sub_Process_Center",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "action_Code": "@{var=Action_code}",
+            "action_Code1": "@{var=Action_code1}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Process Center - Client signature",
+      "description": "Process Center - Client signature",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action_code=Instruction Crédit;
+Action_code1=Instruction de crédit;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IDF_Sub_Process_Center",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "action_Code": "@{var=Action_code}",
+            "action_Code1": "@{var=Action_code1}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Process Center - Credit installation",
+      "description": "Process Center - Credit installation",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action_code=Instruction Crédit;
+Action_code1=Instruction de crédit;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
         {
           "type": "subscenario",
           "name": "IDF_Sub_Process_Center",
