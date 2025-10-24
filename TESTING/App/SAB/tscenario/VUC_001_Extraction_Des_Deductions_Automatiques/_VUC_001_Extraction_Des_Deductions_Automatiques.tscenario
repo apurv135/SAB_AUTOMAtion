@@ -75,7 +75,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Input_Status=En cours;
+          "scenario": "InputStatus=En cours;
 
 --OutputVariable
 OutputStatus=;",
@@ -148,15 +148,50 @@ FLX_DEDDAT=FLX_DEDDAT_00_@{var=Current_Date};",
           "file": ""
         },
         {
+          "type": "tshell",
+          "name": "New",
+          "description": "",
+          "command": "find /data/sab/sabcore/SABSTD/fichiers_externes/VUC/Stockage -type f -name \"FLX_DEDCLI_00_*.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "variableResult": "",
+          "serverName": "bes",
+          "stdOutVariable": "Amit",
+          "disabled": true
+        },
+        {
+          "type": "tshell",
+          "name": "Process to find the latest file generatedx for FLX_DEDCLI",
+          "description": "Process to find the latest file generatedx for FLX_DEDCLI",
+          "command": "find @{var=Download_Path} -type f -name \"@{var=FLX_DEDCLI}*.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "variableResult": "",
+          "serverName": "bes",
+          "stdOutVariable": "FLX_DEDCLI"
+        },
+        {
+          "type": "tshell",
+          "name": "Process to find the latest file generatedx for FLX_DEDCPT",
+          "description": "Process to find the latest file generatedx for FLX_DEDCPT",
+          "command": "find @{var=Download_Path} -type f -name \"@{var=FLX_DEDCPT}*.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "variableResult": "",
+          "serverName": "bes",
+          "stdOutVariable": "FLX_DEDCPT"
+        },
+        {
+          "type": "tshell",
+          "name": "Process to find the latest file generatedx for FLX_DEDDAT",
+          "description": "Process to find the latest file generatedx for FLX_DEDDAT",
+          "command": "find @{var=Download_Path} -type f -name \"@{var=FLX_DEDDAT}*.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "variableResult": "",
+          "serverName": "bes",
+          "stdOutVariable": "FLX_DEDDAT"
+        },
+        {
           "type": "tdownfile",
           "name": "Download the DEDCLI file ",
           "description": "",
           "server": "bes",
           "remoteFilePath": "@{var=Download_Path}",
           "variablePath": "path",
-          "criteria": {
-            "nameContent": "@{var=FLX_DEDCLI}"
-          }
+          "fileName": "@{var=FLX_DEDCLI}"
         },
         {
           "type": "tdownfile",
@@ -165,9 +200,7 @@ FLX_DEDDAT=FLX_DEDDAT_00_@{var=Current_Date};",
           "server": "bes",
           "remoteFilePath": "@{var=Download_Path}",
           "variablePath": "path",
-          "criteria": {
-            "nameContent": "@{var=FLX_DEDCPT}"
-          }
+          "fileName": "@{var=FLX_DEDCPT}"
         },
         {
           "type": "tdownfile",
@@ -176,9 +209,7 @@ FLX_DEDDAT=FLX_DEDDAT_00_@{var=Current_Date};",
           "server": "bes",
           "remoteFilePath": "@{var=Download_Path}",
           "variablePath": "path",
-          "criteria": {
-            "nameContent": "@{var=FLX_DEDDAT}"
-          }
+          "fileName": "@{var=FLX_DEDDAT}"
         }
       ]
     }
