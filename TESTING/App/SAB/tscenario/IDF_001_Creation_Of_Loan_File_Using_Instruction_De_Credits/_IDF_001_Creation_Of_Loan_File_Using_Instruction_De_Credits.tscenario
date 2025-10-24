@@ -300,7 +300,8 @@ DayPlus30=@{date=day($Date30after)};
 MonthPlus30=@{date=month($Date30after)};
 YearPlus30=@{date=year($Date30after)};
 Annulation=N;
-Cas_particulers=N;",
+Cas_particulers=N;
+N_dossier_retrieved=;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -332,7 +333,9 @@ Cas_particulers=N;",
             "year": "@{var=Year}",
             "yearplusX": "@{var=YearPlus30}"
           },
-          "outputs": {}
+          "outputs": {
+            "n_dossier_Retrieved": "N_dossier_retrieved"
+          }
         }
       ]
     },
@@ -343,8 +346,8 @@ Cas_particulers=N;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Action_code=Instruction Crédit;
-Action_code1=Instruction de crédit;",
+          "scenario": "Action_code=Instruction de crédit;
+Demande_d_information=N;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -352,12 +355,13 @@ Action_code1=Instruction de crédit;",
         {
           "type": "subscenario",
           "name": "IDF_Sub_Process_Center",
-          "stepName": "New",
+          "stepName": "Instruction de crédit - Process Center",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
             "action_Code": "@{var=Action_code}",
-            "action_Code1": "@{var=Action_code1}"
+            "demande_d_Information": "@{var=Demande_d_information}",
+            "reference": "@{var=N_dossier_retrieved}"
           },
           "outputs": {}
         }
@@ -370,8 +374,11 @@ Action_code1=Instruction de crédit;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Action_code=Instruction Crédit;
-Action_code1=Instruction de crédit;",
+          "scenario": "Action_code=Décision manuelle;
+Complement_d_information=N;
+Decision=ACCORD;
+Motif_de_decision=ACCORD;
+",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -379,12 +386,15 @@ Action_code1=Instruction de crédit;",
         {
           "type": "subscenario",
           "name": "IDF_Sub_Process_Center",
-          "stepName": "New",
+          "stepName": "Manual Decision - Process Center",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
             "action_Code": "@{var=Action_code}",
-            "action_Code1": "@{var=Action_code1}"
+            "complement_d_Information": "@{var=Complement_d_information}",
+            "decision": "@{var=Decision}",
+            "motif_de_Decision": "@{var=Motif_de_decision}",
+            "reference": "@{var=N_dossier_retrieved}"
           },
           "outputs": {}
         }
