@@ -1,5 +1,16 @@
 {
   "type": "subscenario",
+  "description": "This sub-scenario illustrates the process of creating a Loan File through the menu option: Simulation_Instruction_Credit.
+Before initiating the loan creation, a clientmust be created — including an account number and a defined budget. 
+Once the client setup is complete, the loan file is created in two key phases:
+Simulation Phase (Simulation_Instruction_Credit) & Instruction Phase (Instruction_De_Credits)
+In this scenario, defined two distinct product types for loan file creation:
+1.Prêt Personnel (Personal Loan) – Designed for individual financing needs, such as personal expenses or small projects.
+2.Prêt Habitat (Housing Loan) – Tailored for property-related financing, further categorized into two specific purposes to accommodate varied housing requirements.
+
+Condition Covered : 
+1. Prêt Personnel with single payment plan ,another with multiple payment flow 
+2. Prêt Habitat with Apporteur/Vendeur Required ,another Apporteur/Vendeur not Required",
   "versionNumber": 2,
   "parameters": [
     "devise",
@@ -22,7 +33,9 @@
     "yearplu1095",
     "produit"
   ],
-  "results": [],
+  "results": [
+    "dossier_Retrieved"
+  ],
   "steps": [
     {
       "type": "tmenubar",
@@ -33,6 +46,7 @@
     {
       "type": "if",
       "name": "Produit is Prêt Personnel",
+      "description": "Create_The_Loan_File_Through_Simulation when Produit is Prêt Personnel",
       "condition": "'@{var=produit}' == 'Prêt Personnel'",
       "groupingSteps": [
         {
@@ -62,6 +76,7 @@ dayPlus2=@{date=day($newdate2)};"
     {
       "type": "if",
       "name": "Produit is Prêt Habitat",
+      "description": "Create_The_Loan_File_Through_Simulation when Produit is Prêt Habitat",
       "condition": "'@{var=produit}' == 'Prêt Habitat'",
       "groupingSteps": [
         {
@@ -71,7 +86,8 @@ dayPlus2=@{date=day($newdate2)};"
         {
           "type": "if",
           "name": " Apporteur/Vendeur Required",
-          "condition": "true",
+          "description": "Apporteur/Vendeur Required",
+          "condition": "'@{var=Apporteur}' == 'Y'",
           "groupingSteps": [
             {
               "type": "sab",
