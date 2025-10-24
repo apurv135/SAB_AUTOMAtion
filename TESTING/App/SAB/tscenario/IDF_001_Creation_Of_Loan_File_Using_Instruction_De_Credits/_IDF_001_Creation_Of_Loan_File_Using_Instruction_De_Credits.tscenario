@@ -289,16 +289,19 @@ Mode_de_reglement=CCO-CPTE COURANT;
 Mode_de_reglement1=CCO - CPTE COURANT;
 Montant_emprunte=15000;
 Montant_pret=;
-Nombre_de_periodes=48;
+Nombre_de_periodes=24;
 Prid_d_achat=15000;
 Produit=Prêt Personnel;
 Reference=TEST;
-Check_decision_automatique=DOSSIER MIS A L'ETUDE;
+Check_decision_automatique=ETUDE;
 NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
 Date30after = @{date=after($NewDate, 30)};
 DayPlus30=@{date=day($Date30after)};
 MonthPlus30=@{date=month($Date30after)};
-YearPlus30=@{date=year($Date30after)};",
+YearPlus30=@{date=year($Date30after)};
+Annulation=N;
+Cas_particulers=N;
+N_dossier_retrieved=;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -310,11 +313,15 @@ YearPlus30=@{date=year($Date30after)};",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
+            "annulation": "@{var=Annulation}",
+            "cas_Particulers": "@{var=Cas_particulers}",
             "day": "@{var=Day}",
             "dayplusX": "@{var=DayPlus30}",
             "description": "@{var=Description}",
             "identifiant": "@{var=Identifiant}",
             "libelle": "@{var=Libelle}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "mode_de_Reglement1": "@{var=Mode_de_reglement1}",
             "montant_Emprunte": "@{var=Montant_emprunte}",
             "month": "@{var=Month}",
             "monthplusX": "@{var=MonthPlus30}",
@@ -326,7 +333,9 @@ YearPlus30=@{date=year($Date30after)};",
             "year": "@{var=Year}",
             "yearplusX": "@{var=YearPlus30}"
           },
-          "outputs": {}
+          "outputs": {
+            "n_dossier_Retrieved": "N_dossier_retrieved"
+          }
         }
       ]
     },
@@ -337,8 +346,8 @@ YearPlus30=@{date=year($Date30after)};",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Action_code=Instruction Crédit;
-Action_code1=Instruction de crédit;",
+          "scenario": "Action_code=Instruction de crédit;
+Demande_d_information=N;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -346,12 +355,13 @@ Action_code1=Instruction de crédit;",
         {
           "type": "subscenario",
           "name": "IDF_Sub_Process_Center",
-          "stepName": "New",
+          "stepName": "Instruction de crédit - Process Center",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
             "action_Code": "@{var=Action_code}",
-            "action_Code1": "@{var=Action_code1}"
+            "demande_d_Information": "@{var=Demande_d_information}",
+            "reference": "@{var=N_dossier_retrieved}"
           },
           "outputs": {}
         }
@@ -364,8 +374,11 @@ Action_code1=Instruction de crédit;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Action_code=Instruction Crédit;
-Action_code1=Instruction de crédit;",
+          "scenario": "Action_code=Décision manuelle;
+Complement_d_information=N;
+Decision=ACCORD;
+Motif_de_decision=ACCORD;
+",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -373,12 +386,15 @@ Action_code1=Instruction de crédit;",
         {
           "type": "subscenario",
           "name": "IDF_Sub_Process_Center",
-          "stepName": "New",
+          "stepName": "Manual Decision - Process Center",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
             "action_Code": "@{var=Action_code}",
-            "action_Code1": "@{var=Action_code1}"
+            "complement_d_Information": "@{var=Complement_d_information}",
+            "decision": "@{var=Decision}",
+            "motif_de_Decision": "@{var=Motif_de_decision}",
+            "reference": "@{var=N_dossier_retrieved}"
           },
           "outputs": {}
         }
