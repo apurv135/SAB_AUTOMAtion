@@ -2,8 +2,10 @@
   "type": "subscenario",
   "description": "This subscenario is used to create the Loan file using the menu: Instruction_De_Credits. A client is required to be created to create the loan file.
 Here, we created 2 types of products to create the loan file:
-1. Prêt Personnel (Personal Loan)
-2. Prêt Habitat (House Loan) - This Loan file is divided into two different purposes ",
+1. Prêt Personnel (Personal Loan) 
+2. Prêt Habitat (House Loan) - This Loan file is divided into two different purposes 
+
+Also, we are using dayplusX, monthplusY and yearplus30 in the flow which is 30 days in future w.r.t. accouting date.",
   "versionNumber": 2,
   "parameters": [
     "description",
@@ -18,7 +20,6 @@ Here, we created 2 types of products to create the loan file:
     "monthplusX",
     "yearplusX",
     "mode_de_Reglement",
-    "n_dossier_Retrieved",
     "nombre_de_Periodes",
     "numCpt",
     "address1",
@@ -49,25 +50,58 @@ Here, we created 2 types of products to create the loan file:
       "name": "Open Menu"
     },
     {
-      "type": "tjython",
-      "name": "New",
+      "type": "tpause",
       "description": "",
-      "script": ""
+      "timeout": 5
     },
     {
       "type": "if",
       "name": "Produit is Prêt Personnel",
+      "description": "Produit is Prêt Personnel",
       "condition": "'@{var=produit}' == 'Prêt Personnel'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Instruction_De_Credits"
+          "type": "if",
+          "name": "Cas particulers and Annulation is not present",
+          "condition": "'@{var=cas_Particulers}' =='N' && '@{var=annulation}'=='N'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Instruction_De_Credits_Pret_Personnel"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Instruction_De_Credits_Pret_Personnel1"
+            },
+            {
+              "type": "sab",
+              "name": "Instruction_De_Credits_Pret_Personnel2",
+              "disabled": true
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Close",
+              "name": "Close screen"
+            }
+          ]
         },
         {
-          "type": "tmenubar",
-          "menu": "sab",
-          "item": "Close",
-          "name": "Close screen"
+          "type": "if",
+          "name": "Cas particulers is present",
+          "condition": "'@{var=cas_Particulers}'=='Y'",
+          "groupingSteps": []
+        },
+        {
+          "type": "if",
+          "name": "Annulation is present",
+          "condition": "'@{var=annulation}'=='Y'",
+          "groupingSteps": []
         }
       ]
     },
