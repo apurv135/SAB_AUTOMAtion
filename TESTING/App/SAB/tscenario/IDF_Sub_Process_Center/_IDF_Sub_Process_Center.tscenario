@@ -1,10 +1,35 @@
 {
   "type": "subscenario",
+  "description": "In this subsceanrio, the user validates/updates the different type of actions on the loan file and verify the same.
+
+The user chooses the menu (Process Center)
+The user chooses the process code (Instruction Crédit)
+And then diffrent actions in a flow.
+
+Different actions that are performed on the loan file are as follow:
+1. Instruction de crédit
+2. Décision manuelle
+3. Pointage de pièces (Documents checking)
+4. Signature client
+5. MEP crédit
+
+",
   "versionNumber": 2,
   "parameters": [
     "reference",
     "action_Code",
-    "action_Code1"
+    "apport_Personnel",
+    "code_Pointage",
+    "complement_d_Information",
+    "complement_Information",
+    "day",
+    "decision",
+    "demande_d_Information",
+    "montant_mise_a_Disposition",
+    "month",
+    "motif_de_Decision",
+    "updated_montant_Emprunte",
+    "year"
   ],
   "results": [],
   "steps": [
@@ -17,55 +42,110 @@
     {
       "type": "if",
       "name": "Action code is Instruction de crédit",
+      "description": "Action code is Instruction de crédit",
       "condition": "'@{var=action_Code1}'=='Instruction de crédit'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Process_Center_Instruction_De_Credit"
+          "type": "if",
+          "name": "Demande d'information is not present",
+          "description": "Demande d'information is not present",
+          "condition": "'@{var=demande_d_Information}'=='N'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Process_Center_Instruction_De_Credit"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Demande d'information is present",
+          "description": "Demande d'information is present",
+          "condition": "'@{var=demande_d_Information}'=='Y'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Process_Center_Instruction_De_Credit1"
+            }
+          ]
         }
       ]
     },
     {
       "type": "if",
       "name": "Action code is Décision manuelle",
+      "description": "Action code is Décision manuelle",
       "condition": "'@{var=action_Code1}'=='Décision manuelle'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Process_Center_Instruction_De_Credit1"
+          "type": "if",
+          "name": "Complément d'information is not present",
+          "description": "Complément d'information is not present",
+          "condition": "'@{var=complement_d_Information}'=='N'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Process_Center_Decision_Manuelle"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Complément d'information is present",
+          "description": "Complément d'information is present",
+          "condition": "'@{var=complement_d_Information}'=='Y'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Process_Center_Decision_Manuelle1"
+            }
+          ]
         }
       ]
     },
     {
       "type": "if",
       "name": "Action code is Pointage de pièces",
+      "description": "Action code is Pointage de pièces",
       "condition": "'@{var=action_Code1}'=='Pointage de pièces'",
       "groupingSteps": [
         {
           "type": "sab",
-          "name": "Process_Center_Instruction_De_Credit11"
+          "name": "Process_Center_Pointage_De_Pieces"
         }
       ]
     },
     {
       "type": "if",
       "name": "Action code is Signature Client",
+      "description": "Action code is Signature Client",
       "condition": "'@{var=action_Code1}'=='Signature Client'",
       "groupingSteps": [
         {
           "type": "sab",
-          "name": "Process_Center_Instruction_De_Credit111"
+          "name": "Process_Center_Signature_Client"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Close",
+          "name": ""
+        },
+        {
+          "type": "sab",
+          "name": "Process_Center_Signature_Client1"
         }
       ]
     },
     {
       "type": "if",
       "name": "Action code is MEP crédit",
+      "description": "Action code is MEP crédit",
       "condition": "'@{var=action_Code1}'=='MEP crédit'",
       "groupingSteps": [
         {
           "type": "sab",
-          "name": "Process_Center_Instruction_De_Credit11111"
+          "name": "Process_Center_MEP_Credit"
         }
       ]
     }
