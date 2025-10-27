@@ -283,7 +283,8 @@ Check_Num_Titulaires=@{var=Identifiant};
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Produit=Prêt Personnel;
+          "scenario": "--Input Variable
+Produit=Prêt Personnel;
 Payment_plan=Single;
 Devise=EUR;
 --Identifiant=0011939;
@@ -294,7 +295,9 @@ Libelle=Buying housing stuff;
 Prid_d_achat=20000;
 Description=Buying housing stuff;
 Etat_dossier=DOSSIER A L'ETUDE;
-Dossier_retrieved;",
+
+--Output Variable
+Dossier_retrieved=;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -308,6 +311,7 @@ Dossier_retrieved;",
           "inputs": {
             "description": "@{var=Description}",
             "devise": "@{var=Devise}",
+            "etat_Dossier": "@{var=Etat_dossier}",
             "identifinat": "@{var=Identifiant}",
             "libelle": "@{var=Libelle}",
             "montant_Souhaite": "@{var=Montant_souhaite}",
@@ -344,6 +348,7 @@ Demande_d_information=N;",
           "technicalGroup": "SAB",
           "inputs": {
             "action_Code": "@{var=Action_code}",
+            "action_Code1": "@{var=Action_code1}",
             "demande_d_Information": "@{var=Demande_d_information}",
             "reference": "@{var=Dossier_retrieved}"
           },
@@ -391,8 +396,9 @@ Motif_de_decision=ACCORD;
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Action_code=Instruction Crédit;
-Action_code1=Pointage de pièces;",
+          "scenario": "Action_code=Pointage de pièces;
+Code_pointage=Pièce reçue (complète);
+",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -400,13 +406,17 @@ Action_code1=Pointage de pièces;",
         {
           "type": "subscenario",
           "name": "IDF_Sub_Process_Center",
-          "stepName": "IDF_Sub_Process_Center",
+          "stepName": "Pointage de pièces",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
             "action_Code": "@{var=Action_code}",
             "action_Code1": "@{var=Action_code1}",
-            "reference": "@{var=Dossier_retrieved}"
+            "code_Pointage": "@{var=Code_pointage}",
+            "day": "@{var=Day}",
+            "month": "@{var=Month}",
+            "reference": "@{var=Dossier_retrieved}",
+            "year": "@{var=Year}"
           },
           "outputs": {}
         }
@@ -434,7 +444,10 @@ Action_code1=Signature Client;",
           "inputs": {
             "action_Code": "@{var=Action_code}",
             "action_Code1": "@{var=Action_code1}",
-            "reference": "@{var=Dossier_retrieved}"
+            "day": "@{var=Day}",
+            "month": "@{var=Month}",
+            "reference": "@{var=Dossier_retrieved}",
+            "year": "@{var=Year}"
           },
           "outputs": {}
         }
@@ -447,8 +460,7 @@ Action_code1=Signature Client;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "--Action_code=Instruction Crédit;
-Action_code=MEP crédit;",
+          "scenario": "Action_code=MEP crédit;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -462,6 +474,7 @@ Action_code=MEP crédit;",
           "inputs": {
             "action_Code": "@{var=Action_code}",
             "action_Code1": "@{var=Action_code1}",
+            "montant_mise_a_Disposition": "@{var=Montant_souhaite}",
             "reference": "@{var=Dossier_retrieved}"
           },
           "outputs": {}
