@@ -43,7 +43,7 @@ Different actions that are performed on the loan file are as follow:
       "type": "if",
       "name": "Action code is Instruction de crédit",
       "description": "Action code is Instruction de crédit",
-      "condition": "'@{var=action_Code1}'=='Instruction de crédit'",
+      "condition": "'@{var=action_Code}'=='Instruction de crédit'",
       "groupingSteps": [
         {
           "type": "if",
@@ -75,7 +75,7 @@ Different actions that are performed on the loan file are as follow:
       "type": "if",
       "name": "Action code is Décision manuelle",
       "description": "Action code is Décision manuelle",
-      "condition": "'@{var=action_Code1}'=='Décision manuelle'",
+      "condition": "'@{var=action_Code}'=='Décision manuelle'",
       "groupingSteps": [
         {
           "type": "if",
@@ -107,20 +107,38 @@ Different actions that are performed on the loan file are as follow:
       "type": "if",
       "name": "Action code is Pointage de pièces",
       "description": "Action code is Pointage de pièces",
-      "condition": "'@{var=action_Code1}'=='Pointage de pièces'",
+      "condition": "'@{var=action_Code}'=='Pointage de pièces'",
       "groupingSteps": [
         {
           "type": "sab",
           "name": "Process_Center_Pointage_De_Pieces"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 8
+        },
+        {
+          "type": "sab",
+          "name": "Process_Center_Pointage_De_Pieces1"
         }
       ]
     },
     {
       "type": "if",
-      "name": "Action code is Signature Client",
-      "description": "Action code is Signature Client",
-      "condition": "'@{var=action_Code1}'=='Signature Client'",
+      "name": "Action code is Signature client",
+      "description": "Action code is Signature client",
+      "condition": "'@{var=action_Code}'=='Signature client'",
       "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Process_Center_Signature_Client1"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
         {
           "type": "sab",
           "name": "Process_Center_Signature_Client"
@@ -133,7 +151,7 @@ Different actions that are performed on the loan file are as follow:
         },
         {
           "type": "sab",
-          "name": "Process_Center_Signature_Client1"
+          "name": "Process_Center_Signature_Client2"
         }
       ]
     },
@@ -141,7 +159,7 @@ Different actions that are performed on the loan file are as follow:
       "type": "if",
       "name": "Action code is MEP crédit",
       "description": "Action code is MEP crédit",
-      "condition": "'@{var=action_Code1}'=='MEP crédit'",
+      "condition": "'@{var=action_Code}'=='MEP crédit'",
       "groupingSteps": [
         {
           "type": "sab",
