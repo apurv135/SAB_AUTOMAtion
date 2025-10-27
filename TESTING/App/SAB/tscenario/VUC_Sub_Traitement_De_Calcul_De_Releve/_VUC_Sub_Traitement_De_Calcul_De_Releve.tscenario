@@ -1,0 +1,58 @@
+{
+  "type": "subscenario",
+  "description": "“Traitement de Calcul de Relevé” refers to the process that automatically calculates and generates client summary data—often called relevés—within the Vue Unique Client (VUC) system for regulatory reporting. This treatment consolidates information from various sources (accounts, loans, deposits, exposures, etc.) and performs the necessary calculations to produce an accurate, aggregated view of each client’s financial position.",
+  "versionNumber": 2,
+  "parameters": [
+    "dayplus2",
+    "monthplus2",
+    "yearplus2",
+    "day",
+    "month",
+    "year",
+    "status"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU DECLARATIONS REGLEMENTAIRES-->MENU VUE UNIQUE CLIENT -->MENU GESTION VUC -->Traitement de calcul de relevé",
+      "name": "Open Menu"
+    },
+    {
+      "type": "sab",
+      "name": "Traitement_De_Calcul_De_Releve"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU GESTION VUC --> MENU VUE UNIQUE CLIENT --> MENU DECLARATIONS REGLEMENTAIRES",
+      "name": "Close Menu"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU DECLARATIONS REGLEMENTAIRES-->MENU VUE UNIQUE CLIENT -->MENU GESTION VUC -->Traitement de calcul de relevé",
+      "name": "Open Menu"
+    },
+    {
+      "type": "sab",
+      "name": "Traitement_De_Calcul_De_Releve1"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU GESTION VUC --> MENU VUE UNIQUE CLIENT --> MENU DECLARATIONS REGLEMENTAIRES",
+      "name": "Close Menu"
+    },
+    {
+      "type": "tsql",
+      "name": "To check VUCRELCST status  code",
+      "description": "",
+      "script": "Date_format=SELECT '1' || TO_CHAR(SYSDATE, 'YYMMDD') AS DateCode FROM DUAL;
+VUCRELCST_Code=SELECT VUCRELCST FROM SABSTD.zvucrel0 WHERE VUCRELDAG =@{var=Date_format};
+
+assert '@{var=VUCRELCST_Code}'=='02'"
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Scénario_002\tIntégration des déductions automatiques\t\t
+Sr. No. \tSteps\t\t
+1\tThe user chooses the browser (CHROME)\t\t
+2\tThe user opens theURL : (http://dlnxsabu21xat624.marc.fr.ssg:9087/CCLCom/Welcome.jsp?samewindow=yes)\t\t
+3\tThe user logs in with the login (QA002) et and password (QA02002)\t\t
+4\tThe user opens the menu and submenu (Menu Déclaration Réglementaires ->Menu Vue Unique Client ->Menu Gestion Vuc->Intégration des déductions automatiques)\t\t
+5\tThe user select the  VUC checkbox with status \t Extraite \t
+6\tThe user clicks on the button\t| Exécuter |\t| Exécuter |
+7\tThe user clicks on the button until status gets changed\tGreeen Refresh Button\tGreeen Refresh Button
+8\tThe user checks the status of new added row\tIntegrated\t
+9\tThe user clicks on the button\t| Fermer |\t
+10\tCheck the WinSCP, go to the server that hosts the archive directory of the automatic deduction pivot streams generated, see Archive directory parameter of the general configuration \t\t
+11\tRun the queries in the database\t\"select * from VUCP0CPTCP
+select * from VUCP0CLTSS 
+select * from VUCP0OPECP\"\tEach of the tables (accounts, clients, operations) is populated based on data coming from automated deduction flows (DEDCPT, DEDCLI, DEDDAT).",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Launch the Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "This subsceanrio is used to update the date of the env to the system date. ",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "DB_DGI601REX",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Integration_Des_Deductions_Automatiques",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Integration_status=Extraite;
+Integration_initial_status=Intégration en cours;",
+          "campaign": "",
+          "name": "Define the Input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Integration_Des_Deductions_Automatiques",
+          "stepName": "Integration_Des_Deductions_Automatiques",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario deals with the automated integration of data adjustments or corrections made by the system to ensure the accuracy and consistency of client data before it is included in regulatory declarations.",
+          "inputs": {
+            "integration_Status": "@{var=Integration_status}",
+            "integration_initial_Status": "@{var=Integration_initial_status}"
+          },
+          "outputs": {
+            "integration_initial_Status": "Integration_initial_status"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Check in the database",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "To check the data in the database",
+          "description": "",
+          "script": "Current_Date_formatted=SELECT TO_CHAR(SYSDATE, 'DD-MM-YY') AS today_date FROM dual;
+Row_Count_VUCP0CPTCP=SELECT COUNT(*) AS ROW_COUNT FROM SABSJS.VUCP0CPTCP WHERE DATCRE LIKE '%@{var=Current_Date_formatted}%' ;
+Row_Count_VUCP0CLTSS=SELECT COUNT(*) AS ROW_COUNT FROM SABSJS.VUCP0CLTSS WHERE DATCRE LIKE '%@{var=Current_Date_formatted}%';
+Row_Count_VUCP0OPECP=SELECT COUNT(*) AS ROW_COUNT FROM SABSJS.VUCP0OPECP WHERE DATCRE LIKE '%@{var=Current_Date_formatted}%';
+
+assert @{var=Row_Count_VUCP0CLTSS} > 0;
+assert @{var=Row_Count_VUCP0CPTCP} > 0;
+assert @{var=Row_Count_VUCP0OPECP} > 0;"
+        },
+        {
+          "type": "tsql",
+          "name": "New",
+          "description": "",
+          "script": "SELECT COUNT(*) AS ROW_COUNT FROM SABSJS.VUCP0CPTCP WHERE DATCRE LIKE '%@{var=Current_Date_formatted}%' ;"
+        }
+      ]
+    }
+  ]
+}

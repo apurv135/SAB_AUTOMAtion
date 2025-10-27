@@ -1,0 +1,100 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Scénario\tVUC_003_Traitement_De_Calcul_De_Releve\t\t
+Sr. No. \tSteps\t\t
+1\tThe user chooses the browser (CHROME)\t\t
+2\tThe user opens theURL : (http://dlnxsabu21xat624.marc.fr.ssg:9087/CCLCom/Welcome.jsp?samewindow=yes)\t\t
+3\tThe user logs in with the login (QA002) et and password (QA02002)\t\t
+4\tThe user opens the menu and submenu (Menu Déclaration Réglementaires ==>Menu Vue Unique Client ==>Menu Gestion Vuc==>Calcul de Relevé)\t\t
+5\tThe user check the column present\tDate d'agrégation, Statut\t
+6\tThe user enters the data\t|Date d'agrégation|\t|DATEDOJOUR+2|
+7\tThe user click on the button\t|Valider|\t|Valider|
+8\tThe user checks the message\t\"La date agrégation doit être inférieure ou égale à la date comptable\"\tVUC0010
+9\tThe user click on the button\t|Fermer|\t|Fermer|
+10\tThe user click on the button\t|Quitter|\t|Quitter|
+11\tThe user opens the menu and submenu (Menu Déclaration Réglementaires ==>Menu Vue Unique Client ==>Menu Gestion Vuc==>Calcul de Relevé)\t\t
+12\tThe user enters the data\t|Date d'agrégation|\t|DATEDOJOUR|
+13\tThe user click on the button\t|Valider|\t|Valider|
+14\tThe user checks the status of newly added row\tCalcul de relevé en cours\t
+15\tRun the query in the database\tSELECT * FROM SABSTD.zvucrel0 WHERE VUCRELDAG =1AAMMDD \t
+16\tCheck the column value in the database\t|VUCRELCST|\t|02|",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "This subsceanrio is used to update the date of the env to the system date. ",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "DB_DGI601REX",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Traitement_De_Calcul_De_Relevé",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "NewDate=@{date=convertfromto($CurrentDate,input,output)};
+Date2after = @{date=after($NewDate, 2)};
+DayPlus2=@{date=day($Date2after)};
+MonthPlus2=@{date=month($Date2after)};
+YearPlus2=@{date=year($Date2after)};
+Status=Calcul de relevé en cours;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Traitement_De_Calcul_De_Releve",
+          "stepName": "Traitement_De_Calcul_De_Releve",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "“Traitement de Calcul de Relevé” is the process that automatically calculates and consolidates client financial data—like balances and exposures—within the Vue Unique Client (VUC) system to prepare accurate information for regulatory reports sent",
+          "inputs": {
+            "day": "@{var=Day}",
+            "dayplus2": "@{var=DayPlus2}",
+            "month": "@{var=Month}",
+            "monthplus2": "@{var=MonthPlus2}",
+            "status": "@{var=Status}",
+            "year": "@{var=Year}",
+            "yearplus2": "@{var=YearPlus2}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}
