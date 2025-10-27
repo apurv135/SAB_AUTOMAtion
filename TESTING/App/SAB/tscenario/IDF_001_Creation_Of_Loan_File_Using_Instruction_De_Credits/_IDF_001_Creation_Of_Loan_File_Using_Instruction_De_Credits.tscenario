@@ -2,6 +2,19 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario: IDF_001_Creation_Of_Loan_File_Using_Instruction_De_Credits (Personal Loan)
+Description: In this scenario, the loan file is created for a new client to take the Personal Loan and then processing it through workflow.
+
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation
+4. Creation of Loan File
+5. Process Center - Credit Administration
+6. Process Center - Manual Decision
+7. Process Center - Documents Checking
+8. Process Center - Client Signature
+9. Process Center - Credit Installation
+10. Consultation of Loan file",
   "versionNumber": 2,
   "steps": [
     {
@@ -301,7 +314,7 @@ MonthPlus30=@{date=month($Date30after)};
 YearPlus30=@{date=year($Date30after)};
 Annulation=N;
 Cas_particulers=N;
-N_dossier_retrieved=;",
+N_Dossier_Retrieved=;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -312,6 +325,7 @@ N_dossier_retrieved=;",
           "stepName": "Instruction_De_Credits",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to create the Loan file of Prêt Personnel type for a client using the menu Instruction De Credits.",
           "inputs": {
             "annulation": "@{var=Annulation}",
             "cas_Particulers": "@{var=Cas_particulers}",
@@ -335,7 +349,7 @@ N_dossier_retrieved=;",
             "yearplusX": "@{var=YearPlus30}"
           },
           "outputs": {
-            "n_dossier_Retrieved": "N_dossier_retrieved"
+            "n_dossier_Retrieved": "N_Dossier_Retrieved"
           }
         }
       ]
@@ -359,11 +373,11 @@ Demande_d_information=N;",
           "stepName": "Instruction de crédit",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This Process Center is used for Credit Administration",
+          "parentDescription": "This Process Center is used for Credit Administration when Demande d'information is not present",
           "inputs": {
             "action_Code": "@{var=Action_code}",
             "demande_d_Information": "@{var=Demande_d_information}",
-            "reference": "@{var=N_dossier_retrieved}"
+            "reference": "@{var=N_Dossier_Retrieved}"
           },
           "outputs": {}
         }
@@ -391,13 +405,13 @@ Motif_de_decision=ACCORD;
           "stepName": "Manual Decision",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This Process Center is used for Manual Decision",
+          "parentDescription": "This Process Center is used for Manual Decision on the Loan file when Complément d'information is not present",
           "inputs": {
             "action_Code": "@{var=Action_code}",
             "complement_d_Information": "@{var=Complement_d_information}",
             "decision": "@{var=Decision}",
             "motif_de_Decision": "@{var=Motif_de_decision}",
-            "reference": "@{var=N_dossier_retrieved}"
+            "reference": "@{var=N_Dossier_Retrieved}"
           },
           "outputs": {}
         }
@@ -423,14 +437,13 @@ Code_pointage=Pièce reçue (complète);
           "stepName": "Pointage de pièces",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This Process Center is used for documents checking",
+          "parentDescription": "This Process Center is used for documents checking required for the loan",
           "inputs": {
             "action_Code": "@{var=Action_code}",
-            "action_Code1": "@{var=Action_code1}",
             "code_Pointage": "@{var=Code_pointage}",
             "day": "@{var=Day}",
             "month": "@{var=Month}",
-            "reference": "@{var=N_dossier_retrieved}",
+            "reference": "@{var=N_Dossier_Retrieved}",
             "year": "@{var=Year}"
           },
           "outputs": {}
@@ -455,13 +468,13 @@ Code_pointage=Pièce reçue (complète);
           "stepName": "Signature Client",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This Process Center is used for client signature",
+          "parentDescription": "This Process Center is used for client signature on the loan file",
           "inputs": {
             "action_Code": "@{var=Action_code}",
             "action_Code1": "@{var=Action_code1}",
             "day": "@{var=Day}",
             "month": "@{var=Month}",
-            "reference": "@{var=N_dossier_retrieved}",
+            "reference": "@{var=N_Dossier_Retrieved}",
             "year": "@{var=Year}"
           },
           "outputs": {}
@@ -487,12 +500,12 @@ Montant_mise_a_disposition=15000;",
           "stepName": "MEP crédit",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This Process Center is used for credit installation",
+          "parentDescription": "This Process Center is used for credit installation on the production",
           "inputs": {
             "action_Code": "@{var=Action_code}",
             "action_Code1": "@{var=Action_code1}",
             "montant_mise_a_Disposition": "@{var=Montant_mise_a_disposition}",
-            "reference": "@{var=N_dossier_retrieved}"
+            "reference": "@{var=N_Dossier_Retrieved}"
           },
           "outputs": {}
         }
@@ -500,12 +513,12 @@ Montant_mise_a_disposition=15000;",
     },
     {
       "type": "section",
-      "name": "Consultation de dossier",
-      "description": "",
+      "name": "Consultation of Loan file",
+      "description": "Consultation of Loan file",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Etat_dossier=EN GESTION;",
+          "scenario": "Etat_Dossier=EN GESTION;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -518,8 +531,8 @@ Montant_mise_a_disposition=15000;",
           "technicalGroup": "SAB",
           "parentDescription": "This Process Center is used for loan file consultation",
           "inputs": {
-            "etat_Dossier": "@{var=Etat_dossier}",
-            "n_Dossier": "@{var=N_dossier_retrieved}"
+            "etat_Dossier": "@{var=Etat_Dossier}",
+            "n_Dossier": "@{var=N_Dossier_Retrieved}"
           },
           "outputs": {}
         }
