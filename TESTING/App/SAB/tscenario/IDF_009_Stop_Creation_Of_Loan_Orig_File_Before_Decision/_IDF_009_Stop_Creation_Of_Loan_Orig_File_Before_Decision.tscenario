@@ -2,6 +2,21 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Test Case : Stop the Creation of Loan origination File
+Description : Creation of loan origination File type of Prêt Personnel stop by Client before manual decision.
+
+1. Login to SAB application \t \t 
+2. Set environment date to current date through(Consultation date comptable)\t \t 
+3. Navigate : MENU INSTRUCTION DE DOSSIER > GESTION INSTRUCTION DE CREDIT > Instruction de Crédits)\t\t
+4. Create a loan Prêt Personnel type
+5. For client 0001464 amount of 5000
+6. Provide Commission ,Assurance and Beneficiare details 
+7. Click on Enregister
+8 .Navigate : MENU INSTRUCTION DE DOSSIER > GESTION INSTRUCTION DE CREDIT > Annulation de dossier
+9. Provide reason for cancelling dossier SANS SUITE CLIENT
+10. Navigate : MENU INSTRUCTION DE DOSSIER > GESTION INSTRUCTION DE CREDIT > Consultation de dossier)\t \t 
+11. Check loan file status should be ANNULE
+",
   "versionNumber": 2,
   "steps": [
     {
@@ -79,6 +94,8 @@ Numcpt=010001464CA;",
           "stepName": "Instruction_De_Credits",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to create the Loan file using the menu: Instruction_De_Credits. 
+Here, we created  Prêt Personnel type loan before decision with amount of 5000",
           "inputs": {
             "annulation": "@{var=Annulation}",
             "cas_Particulers": "@{var=Cas_particulers}",
@@ -109,7 +126,7 @@ Numcpt=010001464CA;",
     {
       "type": "section",
       "name": "Annulation de dossier",
-      "description": "",
+      "description": "Cancel de dossier",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -125,6 +142,9 @@ Numcpt=010001464CA;",
           "stepName": "IDF_Sub_Annulation_De_Dossier",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for cancel customer's credit file upon request or due to specific conditions.
+Cancelling dossier reason is SANS SUITE CLIENT
+",
           "inputs": {
             "motif": "@{var=Motif}",
             "n_Dossier": "@{var=Dossier}"
@@ -136,7 +156,7 @@ Numcpt=010001464CA;",
     {
       "type": "section",
       "name": "Consultation de dossier",
-      "description": "",
+      "description": "Consultation de dossier",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -151,6 +171,7 @@ Numcpt=010001464CA;",
           "stepName": "IDF_Sub_Consultation_De_Dossier",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "In this  sub-scenario checking dossier status as  ANNULE (Cancel)",
           "inputs": {
             "etat_Dossier": "@{var=Etat_dossier}",
             "n_Dossier": "@{var=Dossier}"

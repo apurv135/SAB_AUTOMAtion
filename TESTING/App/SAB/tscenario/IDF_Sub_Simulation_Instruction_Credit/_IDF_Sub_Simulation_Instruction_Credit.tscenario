@@ -5,6 +5,7 @@ Before initiating the loan creation, a clientmust be created — including an ac
 Once the client setup is complete, the loan file is created in two key phases:
 Simulation Phase (Simulation_Instruction_Credit) & Instruction Phase (Instruction_De_Credits)
 In this scenario, defined two distinct product types for loan file creation:
+
 1.Prêt Personnel (Personal Loan) – Designed for individual financing needs, such as personal expenses or small projects.
 2.Prêt Habitat (Housing Loan) – Tailored for property-related financing, further categorized into two specific purposes to accommodate varied housing requirements.
 
@@ -31,7 +32,9 @@ Condition Covered :
     "yearplus30",
     "dayplus38",
     "yearplu1095",
-    "produit"
+    "produit",
+    "payment_Plan",
+    "etat_Dossier"
   ],
   "results": [
     "dossier_Retrieved"
@@ -50,14 +53,20 @@ Condition Covered :
       "condition": "'@{var=produit}' == 'Prêt Personnel'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Create_The_Loan_File_Through_Simulation1"
-        },
-        {
-          "type": "tsql",
-          "name": "New",
-          "description": "",
-          "script": "newdate1=@{date=convertfromto($derniere_Echeance,dd/MM/yyyy,output)};
+          "type": "if",
+          "name": "Multiple Payment Plan",
+          "description": "Multiple Payment Plan",
+          "condition": "'@{var=payment_Plan}' == 'Multiple'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Create_The_Loan_File_Through_Simulation11"
+            },
+            {
+              "type": "tsql",
+              "name": "New",
+              "description": "",
+              "script": "newdate1=@{date=convertfromto($derniere_Echeance,dd/MM/yyyy,output)};
 date = @{date=after($newdate1, 30)};
 dayPlus=@{date=day($date)};
 monthPlus=@{date=month($date)};
@@ -66,10 +75,33 @@ yearPlus=@{date=year($date)};
 
 newdate2 = @{date=after($date, 2)};
 dayPlus2=@{date=day($newdate2)};"
+            },
+            {
+              "type": "sab",
+              "name": "Create_The_Loan_File_Through_Simulation121"
+            }
+          ]
         },
         {
-          "type": "sab",
-          "name": "Create_The_Loan_File_Through_Simulation12"
+          "type": "if",
+          "name": "Single Payment Plan",
+          "description": "Single Payment Plan",
+          "condition": "'@{var=payment_Plan}' == 'Single'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Create_The_Loan_File_Through_Simulation13"
+            },
+            {
+              "type": "tpause",
+              "description": "required for next double click",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Create_The_Loan_File_Through_Simulation131"
+            }
+          ]
         }
       ]
     },
@@ -98,14 +130,19 @@ dayPlus2=@{date=day($newdate2)};"
         {
           "type": "sab",
           "name": "Multiple_Payment_Flow2"
-        },
-        {
-          "type": "tmenubar",
-          "menu": "sab",
-          "item": "Close",
-          "name": ""
         }
       ]
+    },
+    {
+      "type": "tpause",
+      "description": "",
+      "timeout": 10
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "Close",
+      "name": "Close the window"
     },
     {
       "type": "tmenubar",
