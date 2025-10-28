@@ -278,6 +278,40 @@ Check_Num_Titulaires=@{var=Identifiant};
     },
     {
       "type": "section",
+      "name": "Disabling the Apporteur",
+      "description": "Disabling the Apporteur",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Nature_de_pret=HAB;
+Type_d_instruction=1;
+Afficher=Non;
+Obligatoire=Non;
+
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IDF_Sub_Gestion_Des_Intervenants",
+          "stepName": "Gestion Des Intervenants",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario is used to diable the Apporteur under Stakeholder management",
+          "inputs": {
+            "afficher": "@{var=Afficher}",
+            "nature_de_Pret": "@{var=Nature_de_pret}",
+            "obligatoire": "@{var=Obligatoire}",
+            "type_d_Instruction": "@{var=Type_d_instruction}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Creation of Loan File",
       "description": "Creation of Loan File using Instruction De Credits menu",
       "groupingSteps": [
@@ -288,15 +322,15 @@ Address_1=TEST;
 Address_2=FRA;
 Address_3=L'ABERGEMENT-DE-VAREY;
 Cout_total_d_acquisition=100000;
-Type_de_terrain=;
+Type_de_terrain=Terrain en lotissement;
 Superficie=400;
 Prix_acquisition_du_terrain=100000;
-Montant_du_credit=75000;
+Montant_du_credit=175000;
 Apport_personnel=25000;
 Montant_pret=100000;
 Montant_pret1=75000;
 Nombre_de_periodes=240;
-Check_decision_automatique=ETUDE;
+Check_decision_automatique=Absence de garantie;
 N_Dossier_Retrieved=;
 Bareme=Barème Habitat Fixe;",
           "campaign": "",
@@ -325,7 +359,6 @@ Bareme=Barème Habitat Fixe;",
             "montant_du_Credit": "@{var=Montant_du_credit}",
             "month": "@{var=Month}",
             "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
-            "numCpt": "@{var=Numcpt}",
             "prix_acquisition_du_Terrain": "@{var=Prix_acquisition_du_terrain}",
             "produit": "@{var=Produit}",
             "superficie": "@{var=Superficie}",
@@ -333,7 +366,7 @@ Bareme=Barème Habitat Fixe;",
             "year": "@{var=Year}"
           },
           "outputs": {
-            "n_dossier_Retrieved": "N_dossier_retrieved"
+            "n_dossier_Retrieved": "N_Dossier_Retrieved"
           }
         }
       ]
@@ -357,11 +390,11 @@ Demande_d_information=N;",
           "stepName": "Instruction de crédit",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This Process Center is used for Credit Administration",
+          "parentDescription": "This Process Center is used for Credit Administration when Demande d'information is not present",
           "inputs": {
             "action_Code": "@{var=Action_code}",
             "demande_d_Information": "@{var=Demande_d_information}",
-            "reference": "@{var=N_dossier_retrieved}"
+            "reference": "@{var=N_Dossier_Retrieved}"
           },
           "outputs": {}
         }
@@ -389,13 +422,13 @@ Motif_de_decision=ACCORD;
           "stepName": "Manual Decision",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This Process Center is used for Manual Decision",
+          "parentDescription": "This Process Center is used for Manual Decision on the Loan file when Complément d'information is not present",
           "inputs": {
             "action_Code": "@{var=Action_code}",
             "complement_d_Information": "@{var=Complement_d_information}",
             "decision": "@{var=Decision}",
             "motif_de_Decision": "@{var=Motif_de_decision}",
-            "reference": "@{var=N_dossier_retrieved}"
+            "reference": "@{var=N_Dossier_Retrieved}"
           },
           "outputs": {}
         }
@@ -421,13 +454,14 @@ Code_pointage=Pièce reçue (complète);
           "stepName": "Pointage de pièces",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This Process Center is used for documents checking",
+          "parentDescription": "This Process Center is used for documents checking required for the loan",
           "inputs": {
             "action_Code": "@{var=Action_code}",
             "code_Pointage": "@{var=Code_pointage}",
             "day": "@{var=Day}",
             "month": "@{var=Month}",
-            "reference": "@{var=N_dossier_retrieved}",
+            "produit": "@{var=Produit}",
+            "reference": "@{var=N_Dossier_Retrieved}",
             "year": "@{var=Year}"
           },
           "outputs": {}
@@ -452,13 +486,13 @@ Code_pointage=Pièce reçue (complète);
           "stepName": "Signature Client",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This Process Center is used for client signature",
+          "parentDescription": "This Process Center is used for client signature on the loan file",
           "inputs": {
             "action_Code": "@{var=Action_code}",
             "action_Code1": "@{var=Action_code1}",
             "day": "@{var=Day}",
             "month": "@{var=Month}",
-            "reference": "@{var=N_dossier_retrieved}",
+            "reference": "@{var=N_Dossier_Retrieved}",
             "year": "@{var=Year}"
           },
           "outputs": {}
@@ -484,12 +518,12 @@ Montant_mise_a_disposition=15000;",
           "stepName": "MEP crédit",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This Process Center is used for credit installation",
+          "parentDescription": "This Process Center is used for credit installation on the production",
           "inputs": {
             "action_Code": "@{var=Action_code}",
             "action_Code1": "@{var=Action_code1}",
             "montant_mise_a_Disposition": "@{var=Montant_mise_a_disposition}",
-            "reference": "@{var=N_dossier_retrieved}"
+            "reference": "@{var=N_Dossier_Retrieved}"
           },
           "outputs": {}
         }
@@ -497,12 +531,12 @@ Montant_mise_a_disposition=15000;",
     },
     {
       "type": "section",
-      "name": "Consultation de dossier",
-      "description": "",
+      "name": "Consultation of Loan file",
+      "description": "Consultation of Loan file",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Etat_dossier=EN GESTION;",
+          "scenario": "Etat_Dossier=EN GESTION;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -515,8 +549,8 @@ Montant_mise_a_disposition=15000;",
           "technicalGroup": "SAB",
           "parentDescription": "This Process Center is used for loan file consultation",
           "inputs": {
-            "etat_Dossier": "@{var=Etat_dossier}",
-            "n_Dossier": "@{var=N_dossier_retrieved}"
+            "etat_Dossier": "@{var=Etat_Dossier}",
+            "n_Dossier": "@{var=N_Dossier_Retrieved}"
           },
           "outputs": {}
         }
