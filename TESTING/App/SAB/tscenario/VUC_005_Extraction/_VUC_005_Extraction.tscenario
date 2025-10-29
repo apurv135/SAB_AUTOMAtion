@@ -1,0 +1,270 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "This subsceanrio is used to update the date of the env to the system date. ",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "DB_DGI601REX",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Extraction",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Extraction_InitialStatus=Extraction en cours;
+",
+          "campaign": "",
+          "name": "To define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Extraction",
+          "stepName": "Extraction",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "day": "@{var=Day}",
+            "extraction_InitialStatus": "@{var=Extraction_InitialStatus}",
+            "month": "@{var=Month}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Database check",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "To check in the database",
+          "description": "",
+          "script": "CurrentDate_Formatted=SELECT TO_CHAR(SYSDATE, 'DD-MM-YY') AS today_date FROM dual;
+ROW_COUNT=SELECT COUNT(*) FROM SABSJS.VUCG0VUC WHERE datagr like 'Date_of_Aggregation%';"
+        },
+        {
+          "type": "tsql",
+          "name": "Assert to check row count greater than 0",
+          "description": "",
+          "script": "assert @{var=ROW_COUNT} > 0;
+"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download File",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "To get the current date in YYYYMMDD format",
+          "description": "",
+          "script": "--Current_Date=SELECT TO_CHAR(SYSDATE, 'YYYYMMDD') AS CurrentDateYYMMDD FROM DUAL;
+Current_Date=20251024;"
+        },
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path= /data/sab/sabcore/SABSTD/fichiers_externes/VUC/Stockage;
+--Name of the download files with current date
+FLXSAI=FLX_1_SAI_00_@{var=Current_Date}_0000;
+FLXDAT=FLX_1_DAT_00_@{var=Current_Date}_0000;
+FLXCLI=FLX_1_CLI_00_@{var=Current_Date}_0000;
+FLXOPE=FLX_1_OPE_00_@{var=Current_Date}_0000;
+FLXCPT=FLX_1_CPT_00_@{var=Current_Date}_0000;
+FLXMND=FLX_1_MND_00_@{var=Current_Date}_0000;
+FLXCAR=FLX_1_CAR_00_@{var=Current_Date}_0000;
+FLXDEV=FLX_1_DEV_00_@{var=Current_Date}_0000;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "tshell",
+          "name": "Process to find the latest file generatedx for FLX_SAI",
+          "description": "Process to find the latest file generatedx for FLX_SAI",
+          "command": "find @{var=Download_Path} -type f -name \"@{var=FLXSAI}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "serverName": "bes",
+          "stdOutVariable": "FLXSAI"
+        },
+        {
+          "type": "tshell",
+          "name": "Process to find the latest file generatedx for FLX_DAT",
+          "description": "Process to find the latest file generatedx for FLX_DAT",
+          "command": "find @{var=Download_Path} -type f -name \"@{var=FLXDAT}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "serverName": "bes",
+          "stdOutVariable": "FLXDAT"
+        },
+        {
+          "type": "tshell",
+          "name": "Process to find the latest file generatedx for FLX_CLI",
+          "description": "Process to find the latest file generatedx for FLX_CLI",
+          "command": "find @{var=Download_Path} -type f -name \"@{var=FLXCLI}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "serverName": "bes",
+          "stdOutVariable": "FLXCLI"
+        },
+        {
+          "type": "tshell",
+          "name": "New",
+          "description": "",
+          "command": "grep -oP  '(?<=<IdNational>).*?(?=</IdNational>)'@{var=FLXCLI}.xml",
+          "serverName": "bes",
+          "stdOutVariable": "",
+          "disabled": true
+        },
+        {
+          "type": "tshell",
+          "name": "Process to find the latest file generatedx for FLX_CPT",
+          "description": "Process to find the latest file generatedx for FLX_CPT",
+          "command": "find @{var=Download_Path} -type f -name \"@{var=FLXCPT}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "serverName": "bes",
+          "stdOutVariable": "FLXCPT"
+        },
+        {
+          "type": "tshell",
+          "name": "Process to find the latest file generatedx for FLX_OPE",
+          "description": "Process to find the latest file generatedx for FLX_OPE",
+          "command": "find @{var=Download_Path} -type f -name \"@{var=FLXOPE}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "serverName": "bes",
+          "stdOutVariable": "FLXOPE"
+        },
+        {
+          "type": "tshell",
+          "name": "Process to find the latest file generatedx for FLX_MND",
+          "description": "Process to find the latest file generatedx for FLX_MND",
+          "command": "find @{var=Download_Path} -type f -name \"@{var=FLXMND}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "serverName": "bes",
+          "stdOutVariable": "FLXMND"
+        },
+        {
+          "type": "tshell",
+          "name": "Process to find the latest file generatedx for FLX_DEV",
+          "description": "Process to find the latest file generatedx for FLX_DEV",
+          "command": "find @{var=Download_Path} -type f -name \"@{var=FLXDEV}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "serverName": "bes",
+          "stdOutVariable": "FLXDEV"
+        },
+        {
+          "type": "tshell",
+          "name": "Process to find the latest file generatedx for FLX_CAR",
+          "description": "Process to find the latest file generatedx for FLX_CAR",
+          "command": "find @{var=Download_Path} -type f -name \"@{var=FLXCAR}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "serverName": "bes",
+          "stdOutVariable": "FLXCAR"
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download the FLXSAI file ",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=Download_Path}",
+          "variablePath": "path",
+          "fileName": "@{var=FLXSAI}"
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download the FLXDAT file",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=Download_Path}",
+          "variablePath": "path",
+          "fileName": "@{var=FLXDAT}"
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download the FLXCLI file",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=Download_Path}",
+          "variablePath": "path",
+          "fileName": "@{var=FLXCLI}"
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download the FLXOPE file",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=Download_Path}",
+          "variablePath": "path",
+          "fileName": "@{var=FLXOPE}"
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download the FLXCPT file",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=Download_Path}",
+          "variablePath": "path",
+          "fileName": "@{var=FLXCPT}"
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download the FLXMND file",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=Download_Path}",
+          "variablePath": "path",
+          "fileName": "@{var=FLXMND}"
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download the FLXCAR file",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=Download_Path}",
+          "variablePath": "path",
+          "fileName": "@{var=FLXCAR}"
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download the FLXDEV file",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=Download_Path}",
+          "variablePath": "path",
+          "fileName": "@{var=FLXDEV}"
+        }
+      ]
+    }
+  ]
+}
