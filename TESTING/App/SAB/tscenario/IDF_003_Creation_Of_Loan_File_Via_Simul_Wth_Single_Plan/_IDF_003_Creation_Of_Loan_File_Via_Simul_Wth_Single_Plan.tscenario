@@ -2,6 +2,17 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario: IDF_003_Creation_Of_Loan_File_Via_Simul_Wth_Single_Plan (Personal Loan)
+Description: In this scenario, the loan file is created through simulatotion for a new client to take the Personal Loan and then processing it through workflow in single payment plan
+
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation
+4. Creation of Loan File through simulation
+6. Process Center - Manual Decision
+7. Process Center - Documents Checking
+8. Process Center - Client Signature
+9. Process Center - Credit Installation",
   "versionNumber": 2,
   "steps": [
     {
@@ -298,7 +309,7 @@ Description=Buying housing stuff;
 Etat_dossier=ETUDE;
 
 --Output Variable
-Dossier_retrieved=;",
+Dossier=;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -325,7 +336,7 @@ Loan type is Prêt Personnel",
             "reference": "@{var=Reference}"
           },
           "outputs": {
-            "dossier_Retrieved": "Dossier_retrieved"
+            "dossier_Retrieved": "Dossier"
           }
         }
       ]
@@ -357,7 +368,7 @@ Motif_de_decision=ACCORD;
             "complement_d_Information": "@{var=Complement_d_information}",
             "decision": "@{var=Decision}",
             "motif_de_Decision": "@{var=Motif_de_decision}",
-            "reference": "@{var=Dossier_retrieved}"
+            "reference": "@{var=Dossier}"
           },
           "outputs": {}
         }
@@ -371,8 +382,7 @@ Motif_de_decision=ACCORD;
         {
           "type": "tsetup",
           "scenario": "Action_code=Pointage de pièces;
-Code_pointage=Pièce reçue (complète);
-",
+Code_pointage=Pièce reçue (complète);",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -389,7 +399,7 @@ Code_pointage=Pièce reçue (complète);
             "code_Pointage": "@{var=Code_pointage}",
             "day": "@{var=Day}",
             "month": "@{var=Month}",
-            "reference": "@{var=Dossier_retrieved}",
+            "reference": "@{var=Dossier}",
             "year": "@{var=Year}"
           },
           "outputs": {}
@@ -403,8 +413,7 @@ Code_pointage=Pièce reçue (complète);
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Action_code=Instruction Crédit;
-Action_code1=Signature Client;",
+          "scenario": "Action_code=Signature client;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -412,15 +421,16 @@ Action_code1=Signature Client;",
         {
           "type": "subscenario",
           "name": "IDF_Sub_Process_Center",
-          "stepName": "New",
+          "stepName": "Signature Client",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This Process Center is used for client signature on the loan file",
           "inputs": {
             "action_Code": "@{var=Action_code}",
             "action_Code1": "@{var=Action_code1}",
             "day": "@{var=Day}",
             "month": "@{var=Month}",
-            "reference": "@{var=Dossier_retrieved}",
+            "reference": "@{var=Dossier}",
             "year": "@{var=Year}"
           },
           "outputs": {}
@@ -435,7 +445,7 @@ Action_code1=Signature Client;",
         {
           "type": "tsetup",
           "scenario": "Action_code=MEP crédit;
-Montant_mise_a_disposition=15000;",
+Montant_mise_a_disposition=20000;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -451,7 +461,7 @@ Montant_mise_a_disposition=15000;",
             "action_Code": "@{var=Action_code}",
             "action_Code1": "@{var=Action_code1}",
             "montant_mise_a_Disposition": "@{var=Montant_mise_a_disposition}",
-            "reference": "@{var=Dossier_retrieved}"
+            "reference": "@{var=Dossier}"
           },
           "outputs": {}
         }
