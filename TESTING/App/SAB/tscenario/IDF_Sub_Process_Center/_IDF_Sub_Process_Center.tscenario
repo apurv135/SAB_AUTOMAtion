@@ -30,7 +30,8 @@ Different actions that are performed on the loan file are as follow:
     "motif_de_Decision",
     "updated_montant_Emprunte",
     "year",
-    "produit"
+    "produit",
+    "montant_mise_a_Disposition1"
   ],
   "results": [],
   "steps": [
@@ -67,6 +68,15 @@ Different actions that are performed on the loan file are as follow:
             {
               "type": "sab",
               "name": "Process_Center_Instruction_De_Credit1"
+            },
+            {
+              "type": "tpause",
+              "description": "Wait for 15 seconds",
+              "timeout": 15
+            },
+            {
+              "type": "sab",
+              "name": "Process_Center_Instruction_De_Credit11"
             }
           ]
         }
@@ -124,6 +134,11 @@ Different actions that are performed on the loan file are as follow:
           "name": "Process_Center_Pointage_De_Pieces1"
         },
         {
+          "type": "tpause",
+          "description": "Pause for 8 seconds",
+          "timeout": 8
+        },
+        {
           "type": "if",
           "name": "Produit is Prêt Habitat",
           "condition": "'@{var=produit}' == 'Prêt Habitat'",
@@ -133,6 +148,10 @@ Different actions that are performed on the loan file are as follow:
               "name": "Process_Center_Pointage_De_Pieces11"
             }
           ]
+        },
+        {
+          "type": "sab",
+          "name": "Process_Center_Pointage_De_Pieces111"
         }
       ]
     },
@@ -143,17 +162,44 @@ Different actions that are performed on the loan file are as follow:
       "condition": "'@{var=action_Code}'=='Signature client'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Process_Center_Signature_Client1"
+          "type": "if",
+          "name": "Produit is Prêt Personnel",
+          "condition": "'@{var=produit}'=='Prêt Personnel'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Process_Center_Signature_Client11"
+            },
+            {
+              "type": "tpause",
+              "description": "Pause for 5 seconds",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Process_Center_Signature_Client3"
+            }
+          ]
         },
         {
-          "type": "tpause",
-          "description": "Pause for 5 seconds",
-          "timeout": 5
-        },
-        {
-          "type": "sab",
-          "name": "Process_Center_Signature_Client"
+          "type": "if",
+          "name": "Produit is Prêt Habitat",
+          "condition": "'@{var=produit}'=='Prêt Habitat'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Process_Center_Signature_Client1"
+            },
+            {
+              "type": "tpause",
+              "description": "Pause for 5 seconds",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Process_Center_Signature_Client"
+            }
+          ]
         },
         {
           "type": "tmenubar",
@@ -174,8 +220,35 @@ Different actions that are performed on the loan file are as follow:
       "condition": "'@{var=action_Code}'=='MEP crédit'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Process_Center_MEP_Credit"
+          "type": "if",
+          "name": "Produit is Prêt Personnel",
+          "condition": "'@{var=produit}'=='Prêt Personnel'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Process_Center_MEP_Credit"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Produit is Prêt Habitat",
+          "condition": "'@{var=produit}'=='Prêt Habitat'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Process_Center_MEP_Credit1"
+            },
+            {
+              "type": "tpause",
+              "description": "Pause for 10 seconds",
+              "timeout": 10
+            },
+            {
+              "type": "sab",
+              "name": "Process_Center_MEP_Credit11"
+            }
+          ]
         }
       ]
     }
