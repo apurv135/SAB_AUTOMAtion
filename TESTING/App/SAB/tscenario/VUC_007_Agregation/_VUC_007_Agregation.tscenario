@@ -1,0 +1,71 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to the Application"
+    },
+    {
+      "type": "section",
+      "name": "Agregation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Agregation_InitialStatus=Intégration en cours;
+",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Agregation",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "": "@"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "To fetch Date of Aggregation",
+          "description": "",
+          "script": "Date_of_Agregation=SELECT TO_CHAR(TRUNC(SYSDATE), 'DD/MM/YYYY') || ' 00:00:00'  FROM DUAL;"
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Consultation",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "date_of_Aggregation": "@{var=Date_of_Aggregation}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}
