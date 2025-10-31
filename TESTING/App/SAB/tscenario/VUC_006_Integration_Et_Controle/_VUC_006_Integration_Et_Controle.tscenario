@@ -100,14 +100,6 @@ FLXDEV=FLX_1_DEV_00_@{var=Current_Date}_0000;",
         },
         {
           "type": "tshell",
-          "name": "Process to find the latest file generatedx for FLX_OPE",
-          "description": "Process to find the latest file generatedx for FLX_OPE",
-          "command": "find @{var=Download_Path} -type f -name \"@{var=FLXOPE}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
-          "serverName": "bes",
-          "stdOutVariable": "FLXOPE"
-        },
-        {
-          "type": "tshell",
           "name": "Process to find the latest file generatedx for FLX_MND",
           "description": "Process to find the latest file generatedx for FLX_MND",
           "command": "find @{var=Download_Path} -type f -name \"@{var=FLXMND}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
@@ -124,57 +116,12 @@ FLXDEV=FLX_1_DEV_00_@{var=Current_Date}_0000;",
         },
         {
           "type": "tdownfile",
-          "name": "Download the FLXSAI file ",
-          "description": "",
-          "server": "bes",
-          "remoteFilePath": "@{var=Download_Path}",
-          "variablePath": "path",
-          "fileName": "@{var=FLXSAI}"
-        },
-        {
-          "type": "tdownfile",
-          "name": "Download the FLXCLI file",
-          "description": "",
-          "server": "bes",
-          "remoteFilePath": "@{var=Download_Path}",
-          "variablePath": "path",
-          "fileName": "@{var=FLXCLI}"
-        },
-        {
-          "type": "tdownfile",
-          "name": "Download the FLXOPE file",
-          "description": "",
-          "server": "bes",
-          "remoteFilePath": "@{var=Download_Path}",
-          "variablePath": "path",
-          "fileName": "@{var=FLXOPE}"
-        },
-        {
-          "type": "tdownfile",
-          "name": "Download the FLXCPT file",
-          "description": "",
-          "server": "bes",
-          "remoteFilePath": "@{var=Download_Path}",
-          "variablePath": "path",
-          "fileName": "@{var=FLXCPT}"
-        },
-        {
-          "type": "tdownfile",
           "name": "Download the FLXMND file",
           "description": "",
           "server": "bes",
           "remoteFilePath": "@{var=Download_Path}",
           "variablePath": "path",
           "fileName": "@{var=FLXMND}"
-        },
-        {
-          "type": "tdownfile",
-          "name": "Download the FLXCAR file",
-          "description": "",
-          "server": "bes",
-          "remoteFilePath": "@{var=Download_Path}",
-          "variablePath": "path",
-          "fileName": "@{var=FLXCAR}"
         },
         {
           "type": "tdownfile",
@@ -232,6 +179,15 @@ Result_Numcpt=SELECT COUNT(*) FROM SABSJS.VUCG0CPT where NUMVUC=(select NUMVUC f
               "name": "To check number of row greater than 0",
               "description": "",
               "script": "assert '@{var=Result_Numcpt}' > '0'"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXCPT file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXCPT}"
             }
           ]
         },
@@ -267,6 +223,15 @@ Result_Numcpt=SELECT COUNT(*) FROM SABSJS.VUCG0CPT where NUMVUC=(select NUMVUC f
               "name": "To check number of row greater than 0",
               "description": "",
               "script": "assert '@{var=Result_Numcli}' > '0'"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXCLI file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXCLI}"
             }
           ]
         },
@@ -302,6 +267,15 @@ Result_Numcpt=SELECT COUNT(*) FROM SABSJS.VUCG0CPT where NUMVUC=(select NUMVUC f
               "name": "To check number of row greater than 0",
               "description": "",
               "script": "assert '@{var=Result_Numclt}' > '0'"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXSAI file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXSAI}"
             }
           ]
         },
@@ -337,12 +311,21 @@ Result_Numcpt=SELECT COUNT(*) FROM SABSJS.VUCG0CPT where NUMVUC=(select NUMVUC f
               "name": "To eheck greater than 0",
               "description": "",
               "script": "assert '@{var=Result_Numcar}' > '0'"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXCAR file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXCAR}"
             }
           ]
         },
         {
           "type": "section",
-          "name": "New Section",
+          "name": "FLX_DAT file validation",
           "description": "",
           "groupingSteps": [
             {
@@ -361,6 +344,30 @@ Result_Numcpt=SELECT COUNT(*) FROM SABSJS.VUCG0CPT where NUMVUC=(select NUMVUC f
               "remoteFilePath": "@{var=Download_Path}",
               "variablePath": "path",
               "fileName": "@{var=FLXDAT}"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "FLX_OPE file validation",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FLX_OPE",
+              "description": "Process to find the latest file generatedx for FLX_OPE",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXOPE}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "serverName": "bes",
+              "stdOutVariable": "FLXOPE"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXOPE file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXOPE}"
             }
           ]
         }
