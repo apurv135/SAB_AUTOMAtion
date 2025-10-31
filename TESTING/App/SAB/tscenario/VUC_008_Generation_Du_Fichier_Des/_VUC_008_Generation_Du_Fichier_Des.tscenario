@@ -1,0 +1,94 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "section",
+      "name": "New Section",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "New",
+          "description": "",
+          "script": "Extraction_VUC=SELECT TO_CHAR(TRUNC(SYSDATE), 'DD/MM/YYYY') || ' 00:00:00' FROM DUAL;"
+        },
+        {
+          "type": "tsetup",
+          "scenario": "Status=Disponible;
+Extraction_status=En cours;
+NomdefichierRCD_filename=;
+Nomdefichier_filename=;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Generation_Du_Fichier_Des",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {
+            "nomdefichier_Filename": "Nomdefichier_filename",
+            "nomdefichierRCD_Filename": "NomdefichierRCD_filename"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Check File",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path=/data/sab/sabcore/SABSTD/fichiers_externes/VUC/FGD;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "section",
+          "name": "File Download",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tdownfile",
+              "name": "Download the nomdefichierRCD file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=NomdefichierRCD_filename}"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the nomdefichier file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=Nomdefichier_filename}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
