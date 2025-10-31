@@ -1,0 +1,125 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "In this scenario, we first change the accounting date through the Consultation Date Comptable menu to define the reporting period. Next, we run the menu Déclarations Réglementaires → Vue Unique Client → Gestion VUC → Génération du fichiers des VUC, which is used to generate the official VUC (Vue Unique Client) files. This process takes the consolidated client data produced by previous steps like aggregation and extraction, formats it according to regulatory or internal standards, and creates output files for submission or analysis. After the generation is complete, we fetch the produced file from the application and verify that it is correctly stored in the directory /data/sab/sabcore/SABSTD/fichiers_externes/VUC/FGD. Finally, we download the file to ensure it exists and can be opened, confirming that the VUC file generation process was successful.",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "This subsceanrio is used to update the date of the env to the system date. ",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "DB_DGI601REX",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Generation_Du_Fichier_Des",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "To extract Extraction_VUC date",
+          "description": "",
+          "script": "Extraction_VUC=SELECT TO_CHAR(TRUNC(SYSDATE), 'DD/MM/YYYY') || ' 00:00:00' FROM DUAL;"
+        },
+        {
+          "type": "tsetup",
+          "scenario": "Status=Disponible;
+Extraction_status=En cours;
+NomdefichierRCD_filename=;
+Nomdefichier_filename=;",
+          "campaign": "",
+          "name": "Define Input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Generation_Du_Fichier_Des",
+          "stepName": "Generation_Du_Fichier_Des",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "The Génération du fichiers des VUC menu is used to create the final VUC (Vue Unique Client) files containing consolidated client information. It compiles validated data into a structured format required for regulatory or internal reporting. The generated files are then stored in a predefined folder for further verification or submission.",
+          "inputs": {
+            "extraction_Status": "@{var=Extraction_status}",
+            "extraction_VUC": "@{var=Extraction_VUC}"
+          },
+          "outputs": {
+            "nomdefichier_Filename": "Nomdefichier_filename",
+            "nomdefichierRCD_Filename": "NomdefichierRCD_filename"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Check File",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path=/data/sab/sabcore/SABSTD/fichiers_externes/VUC/FGD;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "section",
+          "name": "File Download",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tdownfile",
+              "name": "Download the nomdefichierRCD file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=NomdefichierRCD_filename}"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the nomdefichier file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=Nomdefichier_filename}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "In this scenario, after changing the accounting date through the Consultation Date Comptable menu to define the processing period, the user runs the Agrégation menu. The Agrégation menu is responsible for collecting and consolidating client and related data from various internal systems into a unified structure under the Vue Unique Client (VUC) framework. This process ensures that all client information, including accounts, relationships, and beneficiaries, is grouped accurately based on the aggregation date, preparing it for consultation and reporting.Next, the user runs the Consultation menu, which is used to view and verify the results of the aggregation process. Through this menu, the user checks whether the beneficiaries table contains data corresponding to the aggregation date provided. This verification ensures that the aggregation process executed successfully and that the consolidated client and beneficiary information is correctly available in the system.",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to the Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "This subsceanrio is used to update the date of the env to the system date. ",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "DB_DGI601REX",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Agregation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Agregation_InitialStatus=Intégration en cours;
+",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Agregation",
+          "stepName": "Agregation",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "The Agrégation menu under Menu Déclarations Réglementaires → Vue Unique Client → Gestion VUC is used to perform the aggregation of client data. This process consolidates information from various systems or accounts belonging to the same client into a single, unified profile (Vue Unique Client). It ensures data consistency, eliminates duplicates, and prepares the data for extraction and regulatory reporting.",
+          "inputs": {
+            "": "@"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "To fetch Date of Aggregation",
+          "description": "",
+          "script": "Date_of_Agregation=SELECT TO_CHAR(TRUNC(SYSDATE), 'DD/MM/YYYY') || ' 00:00:00'  FROM DUAL;"
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Consultation",
+          "stepName": "Consultation",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "The Consultation menu under the same path allows users to view and verify the aggregated VUC data. Through this option, users can check client information, validate extraction or aggregation results, and ensure data accuracy before submission. It acts as a monitoring and review tool for the VUC data stored in the system.",
+          "inputs": {
+            "date_of_Aggregation": "@{var=Date_of_Aggregation}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}
