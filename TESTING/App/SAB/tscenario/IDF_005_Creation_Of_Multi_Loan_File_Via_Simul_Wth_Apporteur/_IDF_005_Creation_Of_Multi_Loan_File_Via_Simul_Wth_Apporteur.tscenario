@@ -1,0 +1,561 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to application"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Client Creation",
+          "description": "Client Creation of MR type",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+Civilte=MR;
+Nature_Des_Relation=TIERS CLIENT;
+
+Agence=0001;
+Responsable_Commercial=D01;
+Date_dentree_en_relation=@{var=CurrentDate};
+Motif_dentree_en_relation=SPONTANEE;
+
+Nom_de_famille=MICHEL;
+Prenom=DUPON;
+
+Raison_social=@{var=EmptyVar};
+Suite_De_La_Raison_Social=@{var=EmptyVar};
+SIREN=@{var=EmptyVar};
+Sigle_Usuel=@{var=EmptyVar};
+Code_APE=@{var=EmptyVar};
+Code_juridique=@{var=EmptyVar};
+Numero_et_nom_de_la_voie=1233 lavoizine;
+Code_postal=01001;
+Localite= L'ABERGEMENT-CLEMENCIAT;
+Numero_de_registre=@{var=EmptyVar};
+Nom_de_registre=@{var=EmptyVar};
+Langue_de_communication=@{var=EmptyVar};
+
+
+Pays_de_Residence=FR;
+Qualite_de_tiers=PAR;
+Pay_de_naissance=FR;
+Commune_de_naissance=LANFAINS;
+Portable=@{var=EmptyVar};
+Cotation_interne=@{var=EmptyVar};
+
+
+Categorie_De_Tiers=@{var=EmptyVar};
+Capital_Social_Entite=@{var=EmptyVar};
+Devise_Entite=@{var=EmptyVar};
+Identifiant_Dirigeant=@{var=EmptyVar};
+
+Commune_de_naissance=LANFAINS;
+
+
+
+--Telephone
+Indicatif_pays=@{var=EmptyVar};
+Coordonnee=@{var=EmptyVar};
+OptIn=@{var=EmptyVar};
+
+Pays_de_residence=@{var=EmptyVar};
+Cotation_interne=@{var=EmptyVar};
+
+Centre_interet=1;
+Profession=004;
+
+Categorie_de_tiers=@{var=EmptyVar};
+Capital_Social_Entite=@{var=EmptyVar};
+Devise_Entite=@{var=EmptyVar};
+Identifiant_Dirigeant=@{var=EmptyVar};
+
+--Output Variable
+Numero_EtNom_De_La_Voie=;
+Identifiant=;
+NumVoie=;
+CodePostal=;
+CodeProfession=;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Entree_A_Relation_Complete",
+              "stepName": "Creation of MR type of client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create MR type of client.
+with buget 5000.",
+              "inputs": {
+                "agence": "@{var=Agence}",
+                "capitalsocialEntite": "@{var=Capital_Social_Entite}",
+                "centre_interet": "@{var=Centre_interet}",
+                "civilte": "@{var=Civilte}",
+                "codeAPE": "@{var=Code_APE}",
+                "codeJuridique": "@{var=Code_juridique}",
+                "codePostal": "@{var=Code_postal}",
+                "commune_de_naissance": "@{var=Commune_de_naissance}",
+                "cotationInterne": "@{var=Cotation_interne}",
+                "date_dentree_en_relation": "@{var=Date_dentree_en_relation}",
+                "deviseEntite": "@{var=Devise_Entite}",
+                "identifiantDirigeant": "@{var=Identifiant_Dirigeant}",
+                "languedeCommunication": "@{var=Langue_de_communication}",
+                "localite": "@{var=Localite}",
+                "motifdentreeenRelation": "@{var=Motif_dentree_en_relation}",
+                "naturedesRelation": "@{var=Nature_Des_Relation}",
+                "nomDeFamille": "@{var=Nom_de_famille}",
+                "nomDeRegistre": "@{var=Nom_de_registre}",
+                "nsecurite_Social": "@{var=Centre_interet}",
+                "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
+                "numerodeRegistre": "@{var=Nom_de_registre}",
+                "paydeNaissance": "@{var=Pay_de_naissance}",
+                "paysResidence": "@{var=Pays_de_Residence}",
+                "prenom": "@{var=Prenom}",
+                "profession": "@{var=Profession}",
+                "qualiteTiers": "@{var=Qualite_de_tiers}",
+                "raisonSocial": "@{var=Raison_social}",
+                "responsableCommercial": "@{var=Responsable_Commercial}",
+                "sigleUsuel": "@{var=Sigle_Usuel}",
+                "siren": "@{var=SIREN}",
+                "suiteRaisonSocial": "@{var=Suite_De_La_Raison_Social}",
+                "typeIdentifiant": "@{var=EmptyVar}"
+              },
+              "outputs": {
+                "identifiant": "Identifiant"
+              }
+            }
+          ],
+          "disabled": true
+        },
+        {
+          "type": "section",
+          "name": "Account Creation",
+          "description": "Account Creation",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+Code_Compte=CAV;
+Compte_Principal=Oui;
+
+--Output Variables
+Plan=;
+Numcpt=;
+Titulaire=;
+Codecpt=;
+Rubrique=;
+Agence=;
+Abragence=;
+Devise=;
+Lorinos=;
+Classec=;
+Abrclasse=;
+Succession=;
+Codfonct=;
+CptMultiple=;
+Respcpt=;
+CptPrincp=;
+InterditBanc=;
+Num_Cli=;
+
+--Check Variables
+Check_Compte_Plan=001;
+Check_Rubrique=251190;
+Check_Num_Titulaires=@{var=Identifiant};
+",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Creation_Clients_Comptes",
+              "stepName": "Creation of CAV type Client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario aims to update values on screen for Creation_Clients_Comptes screen flow to create a new account.",
+              "inputs": {
+                "check_compte_plan": "@{var=Check_Compte_Plan}",
+                "check_num_titulaires": "@{var=Check_Num_Titulaires}",
+                "check_rubrique": "@{var=Check_Rubrique}",
+                "client": "@{var=Identifiant}",
+                "code_compte": "@{var=Code_Compte}",
+                "compte_principal": "@{var=Compte_Principal}",
+                "day": "@{var=Day}",
+                "empty_var": "@{var=EmptyVar}",
+                "month": "@{var=Month}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {
+                "rubrique": "Rubrique",
+                "agence": "Agence",
+                "classec": "Classec",
+                "codfonct": "Codfonct",
+                "interditbanc": "InterditBanc",
+                "titulaire": "Titulaire",
+                "codecpt": "Codecpt",
+                "abragence": "Abragence",
+                "devise": "Devise",
+                "abrclasse": "Abrclasse",
+                "num_cli": "Num_Cli",
+                "cptmultiple": "CptMultiple",
+                "plan": "Plan",
+                "cptprincp": "CptPrincp",
+                "lorinos": "Lorinos",
+                "respcpt": "Respcpt",
+                "numcpt": "Numcpt",
+                "succession": "Succession"
+              }
+            }
+          ],
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Set parameters for Apporteur",
+      "description": "Make Apporteur conditions to true",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Obligatoire=Oui;
+Nature_de_pret=HAB;
+Type_d_instruction=1;
+Afficher=Oui;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IDF_Sub_Gestion_Des_Intervenants",
+          "stepName": "Gestion_Des_Intervenants",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "afficher": "@{var=Afficher}",
+            "nature_de_Pret": "@{var=Nature_de_pret}",
+            "obligatoire": "@{var=Obligatoire}",
+            "type_d_Instruction": "@{var=Type_d_instruction}"
+          },
+          "outputs": {}
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "type": "section",
+      "name": "Creation Loan file through Simulation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "---Prêt Habitat;
+Produit=Prêt Habitat;
+Montant_du_credit=200000;
+Reference=Refrence;
+Libelle=Buying house stuff;
+Description=Buying house stuff;
+Prid_d_achat=200000;
+Montant_pret_1=100000;
+Nombre_de_periodes=240;
+Montant_pret_2=100000;
+Montant_pret_3=75000;
+Nombre_de_pieces_principales=5;
+Mode_d_integration=Payés à la 1° échéance;
+Adresseline1=Add line1;
+Adresseline2=Add line2;
+Adresseline3=Add line3;
+Adresseline4=Add line4;
+Adresseline5=Add line5;
+Certification_hqe=O;
+Adresseline1=adress 1;
+Adresseline11=adress 11;
+Adresseline2=adress 2;
+Adresseline21=adress 21;
+Adresseline3=adress 3;
+Adresseline31=adress 31;
+Adresseline4=adress 4;
+Adresseline41=adress 41;
+Adresseline5=adress 5;
+Adresseline51=adress 51;
+Adresseline6=adress 6;
+Superficie =400;
+Montant_du_credit2=175000;
+Apport_personnel=25000;
+Montant_pret=75000;
+Devise=EUR;
+Duree_max=24;
+Automatic_dession=PRE-DECISION;
+Type_de_terrain=Terrain en lotissement;
+Identifiant=0012512;
+Numcpt=010012512CA;
+Etat_dossier=PRE-DECISION;
+
+--Apporteur
+Apporteur_required=Y;
+Apporteur_principal=0000001;
+Apporteur=0000002;
+Correspondant=0000001;
+Canal=B2B;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IDF_Sub_Simulation_Instruction_Credit",
+          "stepName": "Simulation Instruction Credit",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used to create loan file through simulation with one payment plan .
+Loan type is Prêt Personnel",
+          "inputs": {
+            "adresseline1": "@{var=Adresseline1}",
+            "adresseline11": "@{var=Adresseline11}",
+            "adresseline2": "@{var=Adresseline2}",
+            "adresseline21": "@{var=Adresseline21}",
+            "adresseline3": "@{var=Adresseline3}",
+            "adresseline31": "@{var=Adresseline31}",
+            "adresseline4": "@{var=Adresseline4}",
+            "adresseline41": "@{var=Adresseline41}",
+            "adresseline5": "@{var=Adresseline5}",
+            "adresseline51": "@{var=Adresseline51}",
+            "adresseline6": "@{var=Adresseline6}",
+            "apport_Personnel": "@{var=Apport_personnel}",
+            "apporteur": "@{var=Apporteur}",
+            "apporteur_Principal": "@{var=Apporteur_principal}",
+            "apporteur_Required": "@{var=Apporteur_required}",
+            "canal": "@{var=Canal}",
+            "certification_hqe": "@{var=Certification_hqe}",
+            "correspondant": "@{var=Correspondant}",
+            "date": "@{var=Day}",
+            "day": "@{var=Day}",
+            "description": "@{var=Description}",
+            "devise": "@{var=Devise}",
+            "duree_Max": "@{var=Nombre_de_periodes}",
+            "etat_Dossier": "@{var=Etat_dossier}",
+            "identifinat": "@{var=Identifiant}",
+            "libelle": "@{var=Libelle}",
+            "mode_d_Integration": "@{var=Mode_d_integration}",
+            "montant_Pret_1": "@{var=Montant_pret_1}",
+            "montant_Pret_2": "@{var=Montant_pret_2}",
+            "montant_Pret_3": "@{var=Montant_pret_3}",
+            "montant_du_Credit": "@{var=Montant_du_credit}",
+            "montant_du_Credit2": "@{var=Montant_du_credit2}",
+            "month": "@{var=Month}",
+            "monthPlus": "@{var=Month}",
+            "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
+            "nombre_de_Periodes1": "@{var=Nombre_de_periodes}",
+            "nombre_de_Periodes2": "@{var=Nombre_de_periodes}",
+            "nombre_de_pieces_Principales": "@{var=Nombre_de_pieces_principales}",
+            "prid_d_Achat": "@{var=Prid_d_achat}",
+            "produit": "@{var=Produit}",
+            "reference": "@{var=Reference}",
+            "superficie": "@{var=Superficie}",
+            "type_de_Terrain": "@{var=Type_de_terrain}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {
+            "dossier_Retrieved": "Dossier"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Process Center - Manual Decision",
+      "description": "Process Center - Manual Decision",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action_code=Décision manuelle;
+Complement_d_information=N;
+Decision=ACCORD;
+Motif_de_decision=ACCORD;
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IDF_Sub_Process_Center",
+          "stepName": "Manual Decision - Process Center",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "action_Code": "@{var=Action_code}",
+            "complement_d_Information": "@{var=Complement_d_information}",
+            "decision": "@{var=Decision}",
+            "motif_de_Decision": "@{var=Motif_de_decision}",
+            "reference": "@{var=Dossier}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Process Center - Documents checking",
+      "description": "Process Center - Documents checking",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action_code=Pointage de pièces;
+Code_pointage=Pièce reçue (complète);",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IDF_Sub_Process_Center",
+          "stepName": "Pointage de pièces",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "action_Code": "@{var=Action_code}",
+            "action_Code1": "@{var=Action_code1}",
+            "code_Pointage": "@{var=Code_pointage}",
+            "day": "@{var=Day}",
+            "month": "@{var=Month}",
+            "produit": "@{var=Produit}",
+            "reference": "@{var=Dossier}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Process Center - Client signature",
+      "description": "Process Center - Client signature",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action_code=Signature client;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IDF_Sub_Process_Center",
+          "stepName": "Signature Client",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This Process Center is used for client signature on the loan file",
+          "inputs": {
+            "action_Code": "@{var=Action_code}",
+            "action_Code1": "@{var=Action_code1}",
+            "day": "@{var=Day}",
+            "month": "@{var=Month}",
+            "reference": "@{var=Dossier}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Process Center - Credit installation",
+      "description": "Process Center - Credit installation",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action_code=MEP crédit;
+Montant_mise_a_disposition=20000;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IDF_Sub_Process_Center",
+          "stepName": "MEP crédit",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This Process Center is used for credit installation",
+          "inputs": {
+            "action_Code": "@{var=Action_code}",
+            "action_Code1": "@{var=Action_code1}",
+            "montant_mise_a_Disposition": "@{var=Montant_mise_a_disposition}",
+            "reference": "@{var=Dossier}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}
