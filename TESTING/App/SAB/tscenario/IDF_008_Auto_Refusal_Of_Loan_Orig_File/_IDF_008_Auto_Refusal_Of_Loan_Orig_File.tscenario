@@ -77,12 +77,17 @@ Nombre_de_periodes=24;
 Prid_d_achat=5000;
 Produit=Prêt Personnel;
 Reference=TEST;
-Check_decision_automatique=DOSSIER MIS A L'ETUDE;
+Check_decision_automatique=Endett. > 33 % => A L'ETUDE;
 Annulation=N;
 Cas_particulers=Y;
 Dossier=;
 Identifiant=0001450;
-Numcpt=010001450CA;",
+Numcpt=010001450CA;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date30after = @{date=after($NewDate, 30)};
+DayPlus30=@{date=day($Date30after)};
+MonthPlus30=@{date=month($Date30after)};
+YearPlus30=@{date=year($Date30after)};",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -100,16 +105,18 @@ This is Cas particuler(special case) of refusal",
             "annulation": "@{var=Annulation}",
             "cas_Particulers": "@{var=Cas_particulers}",
             "check_decision_Automatique": "@{var=Check_decision_automatique}",
-            "day": "@{var=Day}",
+            "day": "@{var=DayPlus30}",
             "description": "@{var=Description}",
             "identifiant": "@{var=Identifiant}",
             "libelle": "@{var=Libelle}",
             "montant_Emprunte": "@{var=Montant_emprunte}",
+            "month": "@{var=MonthPlus30}",
             "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
             "numCpt": "@{var=Numcpt}",
             "prid_d_Achat": "@{var=Prid_d_achat}",
             "produit": "@{var=Produit}",
-            "reference": "@{var=Reference}"
+            "reference": "@{var=Reference}",
+            "year": "@{var=YearPlus30}"
           },
           "outputs": {
             "dossier": "Dossier"
