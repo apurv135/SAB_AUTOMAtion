@@ -71,7 +71,8 @@ Condition Covered :
     "dayPlus2",
     "month",
     "monthPlus",
-    "apporteur_Required"
+    "apporteur_Required",
+    "decision"
   ],
   "results": [
     "dossier_Retrieved"
@@ -92,7 +93,7 @@ Condition Covered :
       "type": "if",
       "name": "Produit is Prêt Personnel",
       "description": "Create_The_Loan_File_Through_Simulation when Produit is Prêt Personnel",
-      "condition": "'@{var=produit}' == 'Prêt Personnel'",
+      "condition": "'@{var=decision}' == 'Y'",
       "groupingSteps": [
         {
           "type": "if",
@@ -183,7 +184,7 @@ dayPlus2=@{date=day($newdate2)};"
       "type": "if",
       "name": "Produit is Prêt Habitat",
       "description": "Create_The_Loan_File_Through_Simulation when Produit is Prêt Habitat",
-      "condition": "'@{var=produit}' == 'Prêt Habitat'",
+      "condition": "'@{var=produit}'=='Prêt Habitat'",
       "groupingSteps": [
         {
           "type": "sab",
@@ -483,6 +484,28 @@ dayPlus2=@{date=day($newdate2)};"
         {
           "type": "sab",
           "name": "Multiple_Pay4"
+        },
+        {
+          "type": "if",
+          "name": "Decision is Y",
+          "condition": "true",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Multiple_Pay41"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Decision is N",
+          "condition": "'@{var=decision}' == 'N'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Multiple_Pay411"
+            }
+          ]
         }
       ]
     },
