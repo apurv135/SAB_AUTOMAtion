@@ -79,6 +79,43 @@ Status= Calcul de relevé terminé;",
           "outputs": {}
         }
       ]
+    },
+    {
+      "type": "section",
+      "name": "Database query",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "To check VUCRELCST status  code",
+          "description": "",
+          "script": "Date_format=SELECT '1' || TO_CHAR(SYSDATE, 'YYMMDD') AS DateCode FROM DUAL;
+VUCRELCST_Code=SELECT VUCRELCST FROM SABSTD.zvucrel0 WHERE VUCRELDAG =@{var=Date_format};
+
+assert '@{var=VUCRELCST_Code}'=='02'"
+        },
+        {
+          "type": "tsql",
+          "name": "To check the database",
+          "description": "",
+          "script": "VUCCPTDAG_RowCount=SELECT COUNT(*) FROM SABSTD.ZVUCCPT0 WHERE VUCCPTDAG = @{var=Date_format} AND VUCCPTETA = 1;
+
+ZVUCMOU0_RowCount=SELECT COUNT(*) FROM SABSTD.ZVUCMOU0 WHERE VUCMOUDAG = @{var=Date_format} AND VUCMOUETA = 1 ORDER BY VUCMOUCPT, VUCMOUOPE, VUCMOUNOP, VUCMOUPIE, VUCMOUECR, VUCMOUDOP;
+
+ZVUCSOL_RowCount=SELECT COUNT(*) FROM SABSTD.ZVUCSOL0 WHERE VUCSOLDAG = @{var=Date_format} AND VUCSOLETA = 1;
+
+ZRELEVE0_RowCount=SELECT COUNT(*) FROM SABSTD.ZRELEVE0, SABSTD.ZVUCCPT0 WHERE VUCCPTETA = 1 AND VUCCPTPLA = 1 AND VUCCPTDAG = @{var=Date_format}  AND RELEVECOM = VUCCPTCOM AND RELEVEETA = VUCCPTETA  AND RELEVEPLA = VUCCPTPLA  AND VUCCPTREL = RELEVEREL  AND VUCCPTDER <> RELEVEDER  ORDER BY RELEVECOM;"
+        },
+        {
+          "type": "tsql",
+          "name": "New",
+          "description": "",
+          "script": "assert @{var=VUCCPTDAG_RowCount} > 0 ;
+assert @{var=ZVUCMOU0_RowCount} > 0 ;
+assert @{var=ZVUCSOL_RowCount} > 0 ;
+assert @{var=ZRELEVE0_RowCount} == 0 ;"
+        }
+      ]
     }
   ]
 }
