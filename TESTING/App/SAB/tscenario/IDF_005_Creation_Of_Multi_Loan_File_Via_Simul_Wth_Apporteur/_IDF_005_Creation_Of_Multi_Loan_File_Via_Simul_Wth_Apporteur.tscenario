@@ -2,6 +2,19 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario: IDF_005_Creation of Multiple loans Loan origination File using Simulation with Apporteur
+Description: In this scenario, the loan file is created for a new client to take the  Multiple loans using simulation and then processing it through workflow.
+
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation
+4. Set parameter for Apporteur
+5. Creation of Multiple loans File 
+6. Process Center - Manual Decision
+7. Process Center - Documents Checking
+8. Process Center - Client Signature
+9. Process Center - Credit Installation
+10. Consultation of Loan file",
   "versionNumber": 2,
   "steps": [
     {
@@ -191,8 +204,7 @@ with buget 5000.",
                 "identifiant": "Identifiant"
               }
             }
-          ],
-          "disabled": true
+          ]
         },
         {
           "type": "section",
@@ -274,8 +286,7 @@ Check_Num_Titulaires=@{var=Identifiant};
                 "succession": "Succession"
               }
             }
-          ],
-          "disabled": true
+          ]
         }
       ]
     },
@@ -308,8 +319,7 @@ Afficher=Oui;",
           },
           "outputs": {}
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
@@ -356,8 +366,8 @@ Devise=EUR;
 Duree_max=24;
 Automatic_dession=PRE-DECISION;
 Type_de_terrain=Terrain en lotissement;
-Identifiant=0012512;
-Numcpt=010012512CA;
+--Identifiant=0012512;
+--Numcpt=010012512CA;
 Etat_dossier=PRE-DECISION;
 
 --Apporteur
@@ -471,7 +481,10 @@ Motif_de_decision=ACCORD;
         {
           "type": "tsetup",
           "scenario": "Action_code=Pointage de pièces;
-Code_pointage=Pièce reçue (complète);",
+Code_pointage=Pièce reçue (complète);
+--Dossier=0001667;
+--Produit=Prêt Habitat;
+",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -482,9 +495,9 @@ Code_pointage=Pièce reçue (complète);",
           "stepName": "Pointage de pièces",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This Process Center is used for documents checking required for the loan",
           "inputs": {
             "action_Code": "@{var=Action_code}",
-            "action_Code1": "@{var=Action_code1}",
             "code_Pointage": "@{var=Code_pointage}",
             "day": "@{var=Day}",
             "month": "@{var=Month}",
@@ -503,7 +516,9 @@ Code_pointage=Pièce reçue (complète);",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Action_code=Signature client;",
+          "scenario": "Action_code=Signature client;
+--Dossier=0001668;
+--Produit=Prêt Habitat;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -520,6 +535,7 @@ Code_pointage=Pièce reçue (complète);",
             "action_Code1": "@{var=Action_code1}",
             "day": "@{var=Day}",
             "month": "@{var=Month}",
+            "produit": "@{var=Produit}",
             "reference": "@{var=Dossier}",
             "year": "@{var=Year}"
           },
@@ -535,7 +551,10 @@ Code_pointage=Pièce reçue (complète);",
         {
           "type": "tsetup",
           "scenario": "Action_code=MEP crédit;
-Montant_mise_a_disposition=20000;",
+Montant_mise_a_disposition=100000;
+Montant_mise_a_disposition1=75000;
+--Dossier=0001668;
+Produit=Prêt Habitat;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -546,12 +565,43 @@ Montant_mise_a_disposition=20000;",
           "stepName": "MEP crédit",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This Process Center is used for credit installation",
+          "parentDescription": "This Process Center is used for credit installation on the production",
           "inputs": {
             "action_Code": "@{var=Action_code}",
             "action_Code1": "@{var=Action_code1}",
             "montant_mise_a_Disposition": "@{var=Montant_mise_a_disposition}",
+            "montant_mise_a_Disposition1": "@{var=Montant_mise_a_disposition}",
+            "produit": "@{var=Produit}",
             "reference": "@{var=Dossier}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation of Loan file",
+      "description": "Consultation of Loan file",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Etat_Dossier=EN GESTION;
+--Dossier=0001668;
+--Produit=Prêt Habitat;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IDF_Sub_Consultation_De_Dossier",
+          "stepName": "IDF_Sub_Consultation_De_Dossier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This Process Center is used for loan file consultation",
+          "inputs": {
+            "etat_Dossier": "@{var=Etat_Dossier}",
+            "n_Dossier": "@{var=Dossier}"
           },
           "outputs": {}
         }
