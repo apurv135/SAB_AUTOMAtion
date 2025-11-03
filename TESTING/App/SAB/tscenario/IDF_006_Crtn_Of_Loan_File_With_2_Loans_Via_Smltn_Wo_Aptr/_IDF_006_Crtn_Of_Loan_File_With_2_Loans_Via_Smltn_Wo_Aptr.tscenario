@@ -2,6 +2,19 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario: IDF_006_Crtn_Of_Loan_File_With_2_Loans_Via_Smltn_Wo_Aptr (House Loan)
+Description: In this scenario, the loan file is created for a new client to take the House Loan and then some more info is added and then processing it through workflow.
+
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation
+4. Disable the Apporteur
+5. Creation of Loan File using Simulation
+6. Process Center - Credit Administration
+7. Process Center - Manual Decision
+8. Process Center - Documents Checking
+9. Process Center - Client Signature
+10. Process Center - Credit Installation",
   "versionNumber": 2,
   "steps": [
     {
@@ -279,8 +292,8 @@ Check_Num_Titulaires=@{var=Identifiant};
     },
     {
       "type": "section",
-      "name": "Set parameters for Apporteur",
-      "description": "Make Apporteur conditions to true",
+      "name": "Disable the Apporteur",
+      "description": "Make Apporteur conditions to false",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -298,6 +311,7 @@ Afficher=Non;",
           "stepName": "Gestion_Des_Intervenants",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario is used to disable the Apporteur under Stakeholder management",
           "inputs": {
             "afficher": "@{var=Afficher}",
             "nature_de_Pret": "@{var=Nature_de_pret}",
@@ -310,8 +324,8 @@ Afficher=Non;",
     },
     {
       "type": "section",
-      "name": "Creation Loan file through Simulation",
-      "description": "",
+      "name": "Creation of  Loan file through Simulation",
+      "description": "Creation of Loan file through Simulation",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -373,8 +387,8 @@ Canal=B2B;",
           "stepName": "Simulation Instruction Credit",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario used to create loan file through simulation with one payment plan .
-Loan type is Prêt Personnel",
+          "parentDescription": "This sub scenario used to create loan file through simulation with 2 payment plan .
+Loan type is Prêt Habitat",
           "inputs": {
             "adresseline1": "@{var=Adresseline1}",
             "adresseline11": "@{var=Adresseline11}",
@@ -479,6 +493,7 @@ Motif_de_decision=ACCORD;
           "stepName": "Manual Decision - Process Center",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This Process Center is used to take the manual decision on the loan file",
           "inputs": {
             "action_Code": "@{var=Action_code}",
             "complement_d_Information": "@{var=Complement_d_information}",
@@ -509,6 +524,7 @@ Code_pointage=Pièce reçue (complète);",
           "stepName": "Pointage de pièces",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This Process Center is used for documents checking required for the loan",
           "inputs": {
             "action_Code": "@{var=Action_code}",
             "action_Code1": "@{var=Action_code1}",
