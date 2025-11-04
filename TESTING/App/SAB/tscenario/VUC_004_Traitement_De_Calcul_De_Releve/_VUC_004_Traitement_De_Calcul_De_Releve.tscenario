@@ -9,7 +9,8 @@ Here, we first run the date compatible function to update the accounting date. T
     {
       "type": "tswitch",
       "channel": "SAB",
-      "profile": "officer"
+      "profile": "officer",
+      "name": "Launch the Application"
     },
     {
       "type": "section",
@@ -90,7 +91,7 @@ Status= Calcul de relevé terminé;",
           "name": "To check VUCRELCST status  code",
           "description": "",
           "script": "Date_format=SELECT '1' || TO_CHAR(SYSDATE, 'YYMMDD') AS DateCode FROM DUAL;
-VUCRELCST_Code=SELECT VUCRELCST FROM SABSTD.zvucrel0 WHERE VUCRELDAG =@{var=Date_format};
+VUCRELCST_Code=SELECT VUCRELCST FROM SABSTD.ZVUCREL0 WHERE VUCRELDAG =@{var=Date_format};
 
 assert '@{var=VUCRELCST_Code}'=='02'"
         },
@@ -108,7 +109,7 @@ ZRELEVE0_RowCount=SELECT COUNT(*) FROM SABSTD.ZRELEVE0, SABSTD.ZVUCCPT0 WHERE VU
         },
         {
           "type": "tsql",
-          "name": "New",
+          "name": "To check row count greater than 0",
           "description": "",
           "script": "assert @{var=VUCCPTDAG_RowCount} > 0 ;
 assert @{var=ZVUCMOU0_RowCount} > 0 ;
