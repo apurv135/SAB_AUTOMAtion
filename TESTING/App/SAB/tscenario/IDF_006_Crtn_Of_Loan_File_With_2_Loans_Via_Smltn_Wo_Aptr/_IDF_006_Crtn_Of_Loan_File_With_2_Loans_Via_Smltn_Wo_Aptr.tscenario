@@ -2,6 +2,19 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario: IDF_006_Crtn_Of_Loan_File_With_2_Loans_Via_Smltn_Wo_Aptr (House Loan)
+Description: In this scenario, the loan file is created for a new client to take the House Loan and then some more info is added and then processing it through workflow.
+
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation
+4. Disable the Apporteur
+5. Creation of Loan File using Simulation
+6. Process Center - Credit Administration
+7. Process Center - Manual Decision
+8. Process Center - Documents Checking
+9. Process Center - Client Signature
+10. Process Center - Credit Installation",
   "versionNumber": 2,
   "steps": [
     {
@@ -279,8 +292,8 @@ Check_Num_Titulaires=@{var=Identifiant};
     },
     {
       "type": "section",
-      "name": "Set parameters for Apporteur",
-      "description": "Make Apporteur conditions to true",
+      "name": "Disable the Apporteur",
+      "description": "Make Apporteur conditions to false",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -298,6 +311,7 @@ Afficher=Non;",
           "stepName": "Gestion_Des_Intervenants",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario is used to disable the Apporteur under Stakeholder management",
           "inputs": {
             "afficher": "@{var=Afficher}",
             "nature_de_Pret": "@{var=Nature_de_pret}",
@@ -305,6 +319,126 @@ Afficher=Non;",
             "type_d_Instruction": "@{var=Type_d_instruction}"
           },
           "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Creation of  Loan file through Simulation",
+      "description": "Creation of Loan file through Simulation",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Produit=Prêt Habitat;
+Decision=N;
+Montant_du_credit=200000;
+Reference=Refrence;
+Libelle=Buying house stuff;
+Description=Buying house stuff;
+Prid_d_achat=200000;
+Montant_pret_1=100000;
+Nombre_de_periodes=240;
+Montant_pret_2=100000;
+Montant_pret_3=75000;
+Nombre_de_pieces_principales=5;
+Mode_d_integration=Payés à la 1° échéance;
+Adresseline1=Add line1;
+Adresseline2=Add line2;
+Adresseline3=Add line3;
+Adresseline4=Add line4;
+Adresseline5=Add line5;
+Certification_hqe=O;
+Adresseline1=adress 1;
+Adresseline11=adress 11;
+Adresseline2=adress 2;
+Adresseline21=adress 21;
+Adresseline3=adress 3;
+Adresseline31=adress 31;
+Adresseline4=adress 4;
+Adresseline41=adress 41;
+Adresseline5=adress 5;
+Adresseline51=adress 51;
+Adresseline6=adress 6;
+Superficie =400;
+Montant_du_credit2=175000;
+Apport_personnel=25000;
+Montant_pret=75000;
+Devise=EUR;
+Duree_max=24;
+Automatic_dession=PRE-DECISION;
+Type_de_terrain=Terrain en lotissement;
+--Identifiant=0012512;
+--Numcpt=010012512CA;
+Etat_dossier=PRE-DECISION;
+
+--Apporteur
+Apporteur_required=Y;
+Apporteur_principal=0000001;
+Apporteur=0000002;
+Correspondant=0000001;
+Canal=B2B;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IDF_Sub_Simulation_Instruction_Credit",
+          "stepName": "Simulation Instruction Credit",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used to create loan file through simulation with 2 payment plan .
+Loan type is Prêt Habitat",
+          "inputs": {
+            "adresseline1": "@{var=Adresseline1}",
+            "adresseline11": "@{var=Adresseline11}",
+            "adresseline2": "@{var=Adresseline2}",
+            "adresseline21": "@{var=Adresseline21}",
+            "adresseline3": "@{var=Adresseline3}",
+            "adresseline31": "@{var=Adresseline31}",
+            "adresseline4": "@{var=Adresseline4}",
+            "adresseline41": "@{var=Adresseline41}",
+            "adresseline5": "@{var=Adresseline5}",
+            "adresseline51": "@{var=Adresseline51}",
+            "adresseline6": "@{var=Adresseline6}",
+            "apport_Personnel": "@{var=Apport_personnel}",
+            "apporteur": "@{var=Apporteur}",
+            "apporteur_Principal": "@{var=Apporteur_principal}",
+            "apporteur_Required": "@{var=Apporteur_required}",
+            "canal": "@{var=Canal}",
+            "certification_hqe": "@{var=Certification_hqe}",
+            "correspondant": "@{var=Correspondant}",
+            "date": "@{var=Day}",
+            "day": "@{var=Day}",
+            "decision": "@{var=Decision}",
+            "description": "@{var=Description}",
+            "devise": "@{var=Devise}",
+            "duree_Max": "@{var=Nombre_de_periodes}",
+            "etat_Dossier": "@{var=Etat_dossier}",
+            "identifinat": "@{var=Identifiant}",
+            "libelle": "@{var=Libelle}",
+            "mode_d_Integration": "@{var=Mode_d_integration}",
+            "montant_Pret_1": "@{var=Montant_pret_1}",
+            "montant_Pret_2": "@{var=Montant_pret_2}",
+            "montant_Pret_3": "@{var=Montant_pret_3}",
+            "montant_du_Credit": "@{var=Montant_du_credit}",
+            "montant_du_Credit2": "@{var=Montant_du_credit2}",
+            "month": "@{var=Month}",
+            "monthPlus": "@{var=Month}",
+            "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
+            "nombre_de_Periodes1": "@{var=Nombre_de_periodes}",
+            "nombre_de_Periodes2": "@{var=Nombre_de_periodes}",
+            "nombre_de_pieces_Principales": "@{var=Nombre_de_pieces_principales}",
+            "prid_d_Achat": "@{var=Prid_d_achat}",
+            "produit": "@{var=Produit}",
+            "reference": "@{var=Reference}",
+            "superficie": "@{var=Superficie}",
+            "type_de_Terrain": "@{var=Type_de_terrain}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {
+            "dossier_Retrieved": "Dossier"
+          }
         }
       ]
     },
@@ -359,6 +493,7 @@ Motif_de_decision=ACCORD;
           "stepName": "Manual Decision - Process Center",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This Process Center is used to take the manual decision on the loan file",
           "inputs": {
             "action_Code": "@{var=Action_code}",
             "complement_d_Information": "@{var=Complement_d_information}",
@@ -389,6 +524,7 @@ Code_pointage=Pièce reçue (complète);",
           "stepName": "Pointage de pièces",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This Process Center is used for documents checking required for the loan",
           "inputs": {
             "action_Code": "@{var=Action_code}",
             "action_Code1": "@{var=Action_code1}",
