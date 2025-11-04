@@ -82,9 +82,8 @@ It will pull the latest date from unix server  and update the same on SAB env.",
         },
         {
           "type": "tsetup",
-          "scenario": "--Archive_DownlaodPath=/data/sab/sabcore/SABSTD/fichiers_externes/VUC/Archivage;
---Download_Path=@{var=Archive_DownlaodPath}/@{var=Current_Date}_0001;
-Download_Path= /data/sab/sabcore/SABSTD/fichiers_externes/VUC/Stockage;
+          "scenario": "Archive_DownlaodPath=/data/sab/sabcore/SABSTD/fichiers_externes/VUC/Archivage;
+Download_Path=@{var=Archive_DownlaodPath}/@{var=Current_Date}_0000;
 --Name of the download files with current date
 FLXSAI=FLX_1_SAI_00_@{var=Current_Date}_0000;
 FLXDAT=FLX_1_DAT_00_@{var=Current_Date}_0000;
@@ -99,40 +98,6 @@ FLXDEV=FLX_1_DEV_00_@{var=Current_Date}_0000;",
           "file": ""
         },
         {
-          "type": "tshell",
-          "name": "Process to find the latest file generatedx for FLX_MND",
-          "description": "Process to find the latest file generatedx for FLX_MND",
-          "command": "find @{var=Download_Path} -type f -name \"@{var=FLXMND}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
-          "serverName": "bes",
-          "stdOutVariable": "FLXMND"
-        },
-        {
-          "type": "tshell",
-          "name": "Process to find the latest file generatedx for FLX_DEV",
-          "description": "Process to find the latest file generatedx for FLX_DEV",
-          "command": "find @{var=Download_Path} -type f -name \"@{var=FLXDEV}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
-          "serverName": "bes",
-          "stdOutVariable": "FLXDEV"
-        },
-        {
-          "type": "tdownfile",
-          "name": "Download the FLXMND file",
-          "description": "",
-          "server": "bes",
-          "remoteFilePath": "@{var=Download_Path}",
-          "variablePath": "path",
-          "fileName": "@{var=FLXMND}"
-        },
-        {
-          "type": "tdownfile",
-          "name": "Download the FLXDEV file",
-          "description": "",
-          "server": "bes",
-          "remoteFilePath": "@{var=Download_Path}",
-          "variablePath": "path",
-          "fileName": "@{var=FLXDEV}"
-        },
-        {
           "type": "section",
           "name": "FLX_CPT file validation",
           "description": "",
@@ -141,7 +106,7 @@ FLXDEV=FLX_1_DEV_00_@{var=Current_Date}_0000;",
               "type": "tshell",
               "name": "Process to find the latest file generatedx for FLX_CPT",
               "description": "Process to find the latest file generatedx for FLX_CPT",
-              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXCPT}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXCPT}\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
               "serverName": "bes",
               "stdOutVariable": "FLXCPT"
             },
@@ -169,16 +134,16 @@ ttool.setVariable(\"Numcpt\", First_Numcpt);
               "type": "tsql",
               "name": "Running the database query",
               "description": "",
-              "script": "Formatted_Date=SELECT TO_CHAR(SYSDATE, 'DD-MM-YY') AS CurrentDateYYMMDD FROM DUAL;
+              "script": "CPT_FormattedDate=SELECT TO_CHAR(SYSDATE, 'DD-MM-YY') AS CurrentDateYYMMDD FROM DUAL;
 
-Result_Numcpt=SELECT COUNT(*) FROM SABSJS.VUCG0CPT where NUMVUC=(select NUMVUC from SABSJS.VUCG0VUC where datagr like '%@{var=CPT_FormattedDate}%') and NUMCPT= '@{var=NumCPT}' ;
+Result_Numcpt=SELECT COUNT(*) FROM SABSJS.VUCG0CPT where NUMVUC=(select NUMVUC from SABSJS.VUCG0VUC where datagr like '%@{var=CPT_FormattedDate}%') and NUMCPT= '@{var=Numcpt}' ;
 "
             },
             {
               "type": "tsql",
               "name": "To check number of row greater than 0",
               "description": "",
-              "script": "assert '@{var=Result_Numcpt}' > '0'"
+              "script": "assert @{var=Result_Numcpt} > 0"
             },
             {
               "type": "tdownfile",
@@ -200,13 +165,13 @@ Result_Numcpt=SELECT COUNT(*) FROM SABSJS.VUCG0CPT where NUMVUC=(select NUMVUC f
               "type": "tshell",
               "name": "Process to find the latest file generatedx for FLX_CLI",
               "description": "Process to find the latest file generatedx for FLX_CLI",
-              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXCLI}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXCLI}\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
               "serverName": "bes",
               "stdOutVariable": "FLXCLI"
             },
             {
               "type": "tshell",
-              "name": "New",
+              "name": "To fetch the Numcli value",
               "description": "",
               "command": "awk '/<NuCli>/ { gsub(/.*<NuCli>|<\\/NuCli>.*/, \"\"); print; exit }' \"@{var=Download_Path}/@{var=FLXCLI}\"",
               "serverName": "bes",
@@ -222,7 +187,7 @@ Result_Numcpt=SELECT COUNT(*) FROM SABSJS.VUCG0CPT where NUMVUC=(select NUMVUC f
               "type": "tsql",
               "name": "To check number of row greater than 0",
               "description": "",
-              "script": "assert '@{var=Result_Numcli}' > '0'"
+              "script": "assert @{var=Result_Numcli} > 0"
             },
             {
               "type": "tdownfile",
@@ -244,13 +209,13 @@ Result_Numcpt=SELECT COUNT(*) FROM SABSJS.VUCG0CPT where NUMVUC=(select NUMVUC f
               "type": "tshell",
               "name": "Process to find the latest file generatedx for FLX_SAI",
               "description": "Process to find the latest file generatedx for FLX_SAI",
-              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXSAI}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXSAI}\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
               "serverName": "bes",
               "stdOutVariable": "FLXSAI"
             },
             {
               "type": "tshell",
-              "name": "New",
+              "name": "To fetch the NumClt value",
               "description": "",
               "command": "awk '/<NumClt>/ { gsub(/.*<NumClt>|<\\/NumClt>.*/, \"\"); print; exit }' \"@{var=Download_Path}/@{var=FLXSAI}\"",
               "serverName": "bes",
@@ -266,7 +231,7 @@ Result_Numcpt=SELECT COUNT(*) FROM SABSJS.VUCG0CPT where NUMVUC=(select NUMVUC f
               "type": "tsql",
               "name": "To check number of row greater than 0",
               "description": "",
-              "script": "assert '@{var=Result_Numclt}' > '0'"
+              "script": "assert @{var=Result_Numclt} > 0"
             },
             {
               "type": "tdownfile",
@@ -288,15 +253,15 @@ Result_Numcpt=SELECT COUNT(*) FROM SABSJS.VUCG0CPT where NUMVUC=(select NUMVUC f
               "type": "tshell",
               "name": "Process to find the latest file generatedx for FLX_CAR",
               "description": "Process to find the latest file generatedx for FLX_CAR",
-              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXCAR}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXCAR}\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
               "serverName": "bes",
               "stdOutVariable": "FLXCAR"
             },
             {
               "type": "tshell",
-              "name": "New",
+              "name": "To fetch the CptSup value which has does'nt have NumCar value as empty ",
               "description": "",
-              "command": "awk '/<CptSup>/ { gsub(/.*<CptSup>|<\\/CptSup>.*/, \"\"); print; exit }' \"@{var=Download_Path}/@{var=FLXCAR}\"",
+              "command": "awk '/<NumCar>/ { if (match($0, /<NumCar>([^<]*)<\\/NumCar>/, nc) && nc[1] != \"\") hasNumCar=1; else hasNumCar=0 } hasNumCar && /<CptSup>/ { if (match($0, /<CptSup>([^<]*)<\\/CptSup>/, a)) { print a[1]; exit } }' \"@{var=Download_Path}/@{var=FLXCAR}\" ",
               "serverName": "bes",
               "stdOutVariable": "FLXCAR_CptSup"
             },
@@ -304,13 +269,13 @@ Result_Numcpt=SELECT COUNT(*) FROM SABSJS.VUCG0CPT where NUMVUC=(select NUMVUC f
               "type": "tsql",
               "name": "Running the database query",
               "description": "",
-              "script": "Result_Numcar=SELECT COUNT(*) FROM SABSJS.VUCG0CAR where NUMVUC=(select numvuc from SABSJS.VUCG0VUC where datagr like '%@{var=Formatted_Date}%') and NUMCPT= '@{var=FLXCAR_CptSup}' ;"
+              "script": "Result_Numcar=SELECT COUNT(*) FROM SABSJS.VUCG0CAR where NUMVUC=(select numvuc from SABSJS.VUCG0VUC where datagr like '%@{var=Formatted_Date}%' ) and NUMCPT= '@{var=FLXCAR_CptSup}' ;"
             },
             {
               "type": "tsql",
               "name": "To eheck greater than 0",
               "description": "",
-              "script": "assert '@{var=Result_Numcar}' > '0'"
+              "script": "assert @{var=Result_Numcar} > 0"
             },
             {
               "type": "tdownfile",
@@ -332,7 +297,7 @@ Result_Numcpt=SELECT COUNT(*) FROM SABSJS.VUCG0CPT where NUMVUC=(select NUMVUC f
               "type": "tshell",
               "name": "Process to find the latest file generatedx for FLX_DAT",
               "description": "Process to find the latest file generatedx for FLX_DAT",
-              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXDAT}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXDAT}\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
               "serverName": "bes",
               "stdOutVariable": "FLXDAT"
             },
@@ -356,7 +321,7 @@ Result_Numcpt=SELECT COUNT(*) FROM SABSJS.VUCG0CPT where NUMVUC=(select NUMVUC f
               "type": "tshell",
               "name": "Process to find the latest file generatedx for FLX_OPE",
               "description": "Process to find the latest file generatedx for FLX_OPE",
-              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXOPE}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXOPE}\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
               "serverName": "bes",
               "stdOutVariable": "FLXOPE"
             },
@@ -368,6 +333,54 @@ Result_Numcpt=SELECT COUNT(*) FROM SABSJS.VUCG0CPT where NUMVUC=(select NUMVUC f
               "remoteFilePath": "@{var=Download_Path}",
               "variablePath": "path",
               "fileName": "@{var=FLXOPE}"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "FLX_MND file validation",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FLX_MND",
+              "description": "Process to find the latest file generatedx for FLX_MND",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXMND}\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "serverName": "bes",
+              "stdOutVariable": "FLXMND"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXMND file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXMND}"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "FLX_DEV file validation",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FLX_DEV",
+              "description": "Process to find the latest file generatedx for FLX_DEV",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXDEV}\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "serverName": "bes",
+              "stdOutVariable": "FLXDEV"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXDEV file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXDEV}"
             }
           ]
         }
