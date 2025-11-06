@@ -122,8 +122,28 @@ assert '@{var=ZMDTG2A0_DB}' == '1';"
           "condition": "'@{var=nature_D_Operation}' == 'PEX'",
           "groupingSteps": [
             {
-              "type": "sab",
-              "name": "Saisie_Des_Ordres_EUP_A0P_011"
+              "type": "if",
+              "name": "Tested when StructureAddress is not active in env",
+              "description": "Tested when StructureAddress is not active in env",
+              "condition": "@{config=StructureAddress} =='N'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_Des_Ordres_EUP_A0P_011"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Tested when StructureAddress is active in env",
+              "description": "Tested when StructureAddress is active in env",
+              "condition": "@{config=StructureAddress} =='Y'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_Des_Ordres_EUP_A0P_0111"
+                }
+              ]
             },
             {
               "type": "tpause",
