@@ -122,8 +122,48 @@ assert '@{var=ZMDTG2A0_DB}' == '1';"
           "condition": "'@{var=nature_D_Operation}' == 'PEX'",
           "groupingSteps": [
             {
-              "type": "sab",
-              "name": "Saisie_Des_Ordres_EUP_A0P_011"
+              "type": "if",
+              "name": "Tested when StructureAddress is not active in env",
+              "description": "Tested when StructureAddress is not active in env",
+              "condition": "'@{config=StructureAddress}' =='N'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_Des_Ordres_EUP_A0P_011"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Tested when StructureAddress is active in env",
+              "description": "Tested when StructureAddress is active in env",
+              "condition": "'@{config=StructureAddress}' =='Y'",
+              "groupingSteps": [
+                {
+                  "type": "tsetup",
+                  "scenario": "departement = Alpes-Maritimes;
+sousDepartement = Nice_Cote_dAzur;
+rue = Avenue_Jean_Medecin;
+noAppartement = 25;
+batiment = Batiment_A;
+etage = 3eme_etage;
+boitePostale = BP_456;
+chambre = Chambre_12;
+codePostal = 06000;
+ville = Nice;
+lieuDit = Les_Baumettes;
+district = Provence_Alpes_Cote_dAzur;
+paysduDistrict = France;
+pays = FR;",
+                  "campaign": "",
+                  "name": "Define the values",
+                  "file": ""
+                },
+                {
+                  "type": "sab",
+                  "name": "Saisie_Des_Ordres_EUP_A0P_0111"
+                }
+              ]
             },
             {
               "type": "tpause",
