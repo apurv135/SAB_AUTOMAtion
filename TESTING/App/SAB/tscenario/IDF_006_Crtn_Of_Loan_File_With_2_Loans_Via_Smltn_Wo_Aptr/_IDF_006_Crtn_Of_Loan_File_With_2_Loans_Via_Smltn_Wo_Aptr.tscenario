@@ -14,7 +14,8 @@ Description: In this scenario, the loan file is created for a new client to take
 7. Process Center - Manual Decision
 8. Process Center - Documents Checking
 9. Process Center - Client Signature
-10. Process Center - Credit Installation",
+10. Process Center - Credit Installation
+11. Consultation of Loan file",
   "versionNumber": 2,
   "steps": [
     {
@@ -204,7 +205,8 @@ with buget 5000.",
                 "identifiant": "Identifiant"
               }
             }
-          ]
+          ],
+          "disabled": true
         },
         {
           "type": "section",
@@ -216,6 +218,7 @@ with buget 5000.",
               "scenario": "--Input Variables
 Code_Compte=CAV;
 Compte_Principal=Oui;
+--Identifiant=0010308;
 
 --Output Variables
 Plan=;
@@ -286,7 +289,8 @@ Check_Num_Titulaires=@{var=Identifiant};
                 "succession": "Succession"
               }
             }
-          ]
+          ],
+          "disabled": true
         }
       ]
     },
@@ -324,8 +328,8 @@ Afficher=Non;",
     },
     {
       "type": "section",
-      "name": "Creation of  Loan file through Simulation",
-      "description": "Creation of Loan file through Simulation",
+      "name": "Creation of  Loan file  through Simulation without apportur",
+      "description": "Creation of Loan file through Simulation without apportur",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -367,11 +371,9 @@ Devise=EUR;
 Duree_max=24;
 Automatic_dession=PRE-DECISION;
 Type_de_terrain=Terrain en lotissement;
---Identifiant=0012512;
---Numcpt=010012512CA;
+Identifiant=0012655;
+Numcpt=010012655CA;
 Etat_dossier=PRE-DECISION;
-
---Apporteur
 Apporteur_required=N;
 ",
           "campaign": "",
@@ -401,7 +403,6 @@ Loan type is Prêt Habitat",
             "apport_Personnel": "@{var=Apport_personnel}",
             "apporteur_Required": "@{var=Apporteur_required}",
             "certification_hqe": "@{var=Certification_hqe}",
-            "correspondant": "@{var=Correspondant}",
             "date": "@{var=Day}",
             "day": "@{var=Day}",
             "decision": "@{var=Decision}",
@@ -459,7 +460,7 @@ Demande_d_information=N;",
           "inputs": {
             "action_Code": "@{var=Action_code}",
             "demande_d_Information": "@{var=Demande_d_information}",
-            "reference": "@{var=N_Dossier_Retrieved}"
+            "reference": "@{var=Dossier}"
           },
           "outputs": {}
         }
@@ -507,7 +508,9 @@ Motif_de_decision=ACCORD;
         {
           "type": "tsetup",
           "scenario": "Action_code=Pointage de pièces;
-Code_pointage=Pièce reçue (complète);",
+Code_pointage=Pièce reçue (complète);
+--Produit=Prêt Habitat;
+--Dossier=0001684;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -540,7 +543,9 @@ Code_pointage=Pièce reçue (complète);",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Action_code=Signature client;",
+          "scenario": "Action_code=Signature client;
+--Produit=Prêt Habitat;
+--Dossier=0001684;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -557,6 +562,7 @@ Code_pointage=Pièce reçue (complète);",
             "action_Code1": "@{var=Action_code1}",
             "day": "@{var=Day}",
             "month": "@{var=Month}",
+            "produit": "@{var=Produit}",
             "reference": "@{var=Dossier}",
             "year": "@{var=Year}"
           },
@@ -572,7 +578,10 @@ Code_pointage=Pièce reçue (complète);",
         {
           "type": "tsetup",
           "scenario": "Action_code=MEP crédit;
-Montant_mise_a_disposition=20000;",
+Montant_mise_a_disposition=100000;
+Montant_mise_a_disposition1=75000;
+--Produit=Prêt Habitat;
+--Dossier=0001684;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -588,7 +597,37 @@ Montant_mise_a_disposition=20000;",
             "action_Code": "@{var=Action_code}",
             "action_Code1": "@{var=Action_code1}",
             "montant_mise_a_Disposition": "@{var=Montant_mise_a_disposition}",
+            "montant_mise_a_Disposition1": "@{var=Montant_mise_a_disposition1}",
+            "produit": "@{var=Produit}",
             "reference": "@{var=Dossier}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation of Loan file",
+      "description": "Consultation of Loan file",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Etat_Dossier=EN GESTION;
+--Dossier=0001684;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IDF_Sub_Consultation_De_Dossier",
+          "stepName": "IDF_Sub_Consultation_De_Dossier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This Process Center is used for loan file consultation",
+          "inputs": {
+            "etat_Dossier": "@{var=Etat_Dossier}",
+            "n_Dossier": "@{var=Dossier}"
           },
           "outputs": {}
         }
