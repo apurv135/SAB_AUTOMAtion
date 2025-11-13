@@ -6,6 +6,38 @@
   "steps": [
     {
       "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "This subsceanrio is used to update the date of the env to the system date. ",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "DB_DGI601REX",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Client Creation",
       "description": "",
       "groupingSteps": [
@@ -914,38 +946,114 @@ Return_code=;",
     },
     {
       "type": "section",
-      "name": "Create SEPA SCT",
-      "description": "",
+      "name": "Create SEPA Credit Transfer",
+      "description": "Create SEPA Credit Transfer",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "CurrentDate=2025-11-13;
+EmptyVar=;
+
+---Header Section
+Lang=1;
+User=@{var=_userid};
+Etab=0001;
+
+---Transaction Metadata
+TransactionNumber = 000003656;
+CreationDate = 2024-04-25;
+TypeCode = EXT;
+Branch=9999;
+Department=MP;
+Section=MP;
+InwardFlow=;
+
+---Transfer Detail
+OrderingReferenceCode=;
+OrderingAccount = 000001EUR01;
+OrderingClient = 0000068;
+OrderingIBAN = FR531558956941000001EUR0161;
+OrderingBIC = BOCEFRPPXXX;
+ReceiverReferenceCode = EX;
+ReceiverAccount = ;
+ReceiverClient = ;
+ReceiverIBAN = FR7611425002002599999993501;
+ReceiverBIC = CEPAFRPP142;
+TransactionAmount = 23;
+Currency = EUR;
+ExecutionDate =@{var=CurrentDate};
+StatusCode = 001;
+Description1 = TEST A0V WS;
+
+---Control Key
+Report=S;
+CustomisedCommission=0;
+AuthorisationControl=1;
+TopExemption=1;
+OutwardForcedFlow=0;
+OutwardFlow=;
+OrderingName=SALHI NEDRA;
+ReceiverName=ABID MIRAL;
+ReceivingDepartment=1;
+TopTransactionControl=4;
+TopBIC=0;
+AuthorisationControlFlag=2;
+
+---Reference
+ReferenceCode = ENDID;
+ReferenceDescription = REF;
+ReferenceShortName = ER2;
+Reference = 122;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
         },
         {
-          "type": "tsoap",
-          "name": "New",
-          "connexionData": {
-            "channelSwitch": {
-              "channel": "SAB",
-              "profile": "officer",
-              "name": "",
-              "isActivated": true
-            },
-            "isChannelSwitch": true
+          "type": "subscenario",
+          "name": "SEPAWS_Sub_Create_Sepa_Credit_Transfer",
+          "stepName": "SEPA Credit Transfer",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to create the SEPA Credit Transfer.",
+          "inputs": {
+            "authorisationControl": "@{var=AuthorisationControl}",
+            "authorisationControlFlag": "@{var=AuthorisationControlFlag}",
+            "branch": "@{var=Branch}",
+            "currency": "@{var=Currency}",
+            "currentDate": "@{var=CurrentDate}",
+            "customisedCommission": "@{var=CustomisedCommission}",
+            "department": "@{var=Department}",
+            "description1": "@{var=Description1}",
+            "emptyVar": "@{var=EmptyVar}",
+            "etab": "@{var=Etab}",
+            "lang": "@{var=Lang}",
+            "orderingAccount": "@{var=OrderingAccount}",
+            "orderingBIC": "@{var=OrderingBIC}",
+            "orderingClient": "@{var=OrderingClient}",
+            "orderingIBAN": "@{var=OrderingIBAN}",
+            "orderingName": "@{var=OrderingName}",
+            "outwardFlow": "@{var=OutwardFlow}",
+            "outwardForcedFlow": "@{var=OutwardForcedFlow}",
+            "receiverBIC": "@{var=ReceiverBIC}",
+            "receiverIBAN": "@{var=ReceiverIBAN}",
+            "receiverName": "@{var=ReceiverName}",
+            "receiverReferenceCode": "@{var=ReceiverReferenceCode}",
+            "receivingDepartment": "@{var=ReceivingDepartment}",
+            "reference": "@{var=Reference}",
+            "referenceCode": "@{var=ReferenceCode}",
+            "referenceDescription": "@{var=ReferenceDescription}",
+            "referenceShortName": "@{var=ReferenceShortName}",
+            "report": "@{var=Report}",
+            "section": "@{var=Section}",
+            "statusCode": "@{var=StatusCode}",
+            "topBIC": "@{var=TopBIC}",
+            "topExemption": "@{var=TopExemption}",
+            "topTransactionControl": "@{var=TopTransactionControl}",
+            "transactionAmount": "@{var=TransactionAmount}",
+            "transactionNumber": "@{var=TransactionNumber}",
+            "typeCode": "@{var=TypeCode}"
           },
-          "wsdl": {
-            "application": "trans",
-            "name": "EuropeanPayment"
-          },
-          "binding": {
-            "binding": "EuropeanPaymentPortTypeSoapBinding"
-          },
-          "action": {
-            "operation": "createSepaCreditTransfer"
-          }
+          "outputs": {}
         }
       ]
     }
