@@ -885,7 +885,8 @@ Return_code=;",
           "type": "subscenario",
           "name": "CLIWS_Sub_Address_Request_Creation",
           "stepName": "New",
-          "application": "sab",
+          "application": "SAB",
+          "technicalGroup": "SAB",
           "inputs": {
             "address_Code": "@{var=Address_code}",
             "address_Line1": "@{var=Address_line1}",
@@ -907,6 +908,43 @@ Return_code=;",
           },
           "outputs": {
             "return_Code": "Return_code"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Create SEPA SCT",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "tsoap",
+          "name": "New",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "EuropeanPayment"
+          },
+          "binding": {
+            "binding": "EuropeanPaymentPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "createSepaCreditTransfer"
           }
         }
       ]
