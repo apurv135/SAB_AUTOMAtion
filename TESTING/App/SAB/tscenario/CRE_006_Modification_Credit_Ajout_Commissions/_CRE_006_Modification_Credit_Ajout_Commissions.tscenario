@@ -136,35 +136,54 @@ The user disconnects from the application\t\t",
     {
       "type": "section",
       "name": "Consultation date comptable",
-      "description": "",
+      "description": "Set enviorement date to system date-1",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "CurrentDate=SELECT TO_CHAR(sysdate,'dd/mm/yyyy') FROM dual;
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Day=@{date=day($NewDate)};
-Month=@{date=month($NewDate)};
-Year=@{date=year($NewDate)};
-Date1before = @{date=before($NewDate, 1)};
-DayMinus1=@{date=day($Date1before)};
-MonthMinus1=@{date=month($Date1before)};
-YearMinus1=@{date=year($Date1before)};",
+          "scenario": "EmptyVar=;
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
           "campaign": "",
           "name": "Define Input Variables",
           "file": ""
         },
         {
           "type": "subscenario",
-          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
           "stepName": "Consultation date comptable",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "Updating env date to,current date minus 1
-",
-          "inputs": {
-            "accountingDate": "@{var=DayMinus1}/@{var=MonthMinus1}/@{var=YearMinus1}"
-          },
-          "outputs": {}
+          "parentDescription": "Update env date to system date. ",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "formatted_date": "CurrentDate"
+          }
+        },
+        {
+          "type": "tsetup",
+          "scenario": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date1Minus = @{date=after($NewDate, -1)};
+DayMinus1=@{date=day($Date1Minus)};
+MonthMinus1=@{date=month($Date1Minus)};
+YearMinus1=@{date=year($Date1Minus)};",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Consultation date comptable",
+          "name": "ConsultationDateCompatable"
+        },
+        {
+          "type": "sab",
+          "name": "Consultation_Date_Compatable-1"
         }
       ]
     },
