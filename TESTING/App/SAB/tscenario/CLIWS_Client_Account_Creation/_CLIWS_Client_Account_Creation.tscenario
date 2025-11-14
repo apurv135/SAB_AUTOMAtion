@@ -5,25 +5,34 @@
   "versionNumber": 2,
   "steps": [
     {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
       "type": "section",
       "name": "Client Creation",
       "description": "",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "--Input variable
+          "scenario": "Current_date=@{date=_today};
+Date=@{date=before($Current_date, 2 , 1,25)};
+
+--Input variable
 --<soapenv:Header>--;
 Lang=1;
 User=QA008;
 Etab=0001;
-
+ 
 --<ns:preliminaryDetail>--;
 Sequence_number=00;
 Establishment_number=0001;
 Flow_name=POC-DATA;
-Reference_date=2018-01-01;
+Reference_date=@{var=Date};
 Work_sequence=00000001;
-
+ 
 --<ns:descriptiveAttribute>--;
 Sequence_number01=01;
 Civil_code=001;
@@ -36,7 +45,7 @@ First_name=FARID;
 Other_first_name=;
 Maiden_name=;
 Spouse_full_name=;
-Birth_date=1987-11-20;
+Birth_date=@{var=Date};
 Name_extension=;
 Reference_third_party=;
 Modification_code=;
@@ -45,15 +54,15 @@ Sole_trader_first_name=;
 Client_status=3;
 Address_form=;
 Pseudonym=;
-
+ 
 --<ns:regulatoryAttributes>--;
 Sequence_number02=02;
 Economic_agent=PAR;
 Nationality_code=FR;
 Country_code1=FR;
 Territory_code=;
-Entering_country_date=2014-01-01;
-Leaving_country_date=2018-01-01;
+Entering_country_date=@{var=Date};
+Leaving_country_date=@{var=Date};
 Birth_country_code=FR;
 Birth_state_number=;
 Birth_state_description=;
@@ -61,7 +70,7 @@ Birth_district=;
 Birth_place_code=1;
 Family_situation=CE;
 Matrimonial_regime=;
-Situation_date=2016-11-22;
+Situation_date=@{var=Date};
 Children_number=0;
 Dependent_number=1;
 Identity_card=;
@@ -71,15 +80,15 @@ Siren_number=;
 Siret_number=0000;
 Regulatory_activity_sector=;
 Chequebook_barring=;
-Barring_limit_date=2017-03-04;
+Barring_limit_date=@{var=Date};
 Chequebook_barring_source=;
 Register_number=;
 Commercial_register_city=;
 Principal_amount=75000;
 Principal_currency=EUR;
-Principal_modification_date=2018-01-01;
-Company_creation_date=2016-01-01;
-Existence_end_date=2016-01-01;
+Principal_modification_date=@{var=Date};
+Company_creation_date=@{var=Date};
+Existence_end_date=@{var=Date};
 Insee_birth_code=;
 Tax_identification=;
 Legal_form=;
@@ -90,8 +99,8 @@ District_continuation=;
 Auto_declared_pep=;
 Internal_pep=;
 Pep_pattern=;
-Pep_date=2017-03-01;
-
+Pep_date=@{var=Date};
+ 
 --<ns:commercialAttribute>--;
 Sequence_number03=03;
 Officer_code=D02;
@@ -107,19 +116,19 @@ Communication_language=fr-FR;
 Business_phone_number=;
 Legal_capacity=;
 Housing_method=;
-Occupation_date=2014-01-01;
+Occupation_date=@{var=Date};
 Profession_code=016;
-Employment_start_date=2014-01-01;
+Employment_start_date=@{var=Date};
 Employment_duration=5;
 Employer_identifier=0001980;
 Night_worker_salary=;
 Contact_number=;
 Activity_code=;
 Credit_code=;
-Rating_date=2017-12-31;
+Rating_date=@{var=Date};
 Last_balance_sheet_year=117;
 Last_balance_sheet_month=12;
-Next_balance_sheet_date=2019-10-01;
+Next_balance_sheet_date=@{var=Date};
 Effective=125;
 Turnover1=1;
 Turnover2=0;
@@ -134,18 +143,18 @@ Relationship_type1=CLI;
 Turnover_currency1=EUR;
 Turnover_currency2=EUR;
 Turnover_currency3=EUR;
-Change_date=2017-10-23;
+Change_date=@{var=Date};
 Commercial_name=;
 Commercial_name_continuation=;
 Activity=180020;
 Activity_continuation=FABRICATION;
-Registration_date=2017-06-01;
-
+Registration_date=@{var=Date};
+ 
 --<ns:address>--;
 Sequence_number04=04;
 Address_code=01;
-Validity_limit_date=2018-10-30;
-Validity_start_date=2016-01-01;
+Validity_limit_date=@{var=Date};
+Validity_start_date=@{var=Date};
 Client_surname=;
 Client_first_name=;
 Address1=25 RUE DE LA FORET;
@@ -159,8 +168,8 @@ Country=FRANCE;
 Bank_code=;
 Counter_code=;
 Bic_code=;
-At_this_address_since=2016-01-01;
-
+At_this_address_since=@{var=Date};
+ 
 --<ns:endorsementLink>--;
 Sequence_number05=05;
 Linked_client_number=0000149;
@@ -170,15 +179,15 @@ Group_authorisation=1;
 Authorisation_link=1;
 Share_ratio=100;
 Shares_number=1;
-Start_date=2024-01-01;
-End_date=2025-01-01;
+Start_date=@{var=Date};
+End_date=@{var=Date};
 Sign=;
-
+ 
 --<ns:externalReference>--;
 Sequence_number06=06;
 Reference_code=CI;
 Client_reference1=REFCI1;
-
+ 
 --<ns:telephoneNumber>--;
 Sequence_number10=10;
 Number_type=DOMIC.;
@@ -188,13 +197,13 @@ Top_murcef=1;
 Favorite_contact=1;
 Country_code=33;
 Area_code=;
-
+ 
 --<ns:freeDetail>--;
 Sequence_number11=11;
-Date1=2024-01-01;
-Date2=2024-02-01;
-Date3=2024-03-01;
-Date4=2024-04-01;
+Date1=@{var=Date};
+Date2=@{var=Date};
+Date3=@{var=Date};
+Date4=@{var=Date};
 Amount1=100;
 Amount2=150;
 Amount3=200;
@@ -221,45 +230,45 @@ Free_field15=;
 Free_field16=;
 Free_field17=;
 Free_field18=;
-
+ 
 --<ns:clientProfileCharacteristic>--;
 Sequence_number12=12;
 Client_profile1=PR1;
 Client_profile2=PR2;
 Client_profile3=;
-
+ 
 --<ns:relationshipStartDetail>--;
 Sequence_number20=20;
-Relationship_start_date=2024-10-11;
+Relationship_start_date=@{var=Date};
 Start_relationship_reason=SPONTA;
-
+ 
 --<ns:internationalIdentifier>--;
 Sequence_number29=29;
 International_identifier_code=IDN;
 Client_reference=10203;
-
+ 
 --<ns:documentDetail>--;
 Sequence_number31=31;
 Complete_document=1;
 Transaction_code=CLI;
 Document_code=CI;
 Reference=REFCI;
-Issuance_date=2024-10-11;
-Validity_date=2024-10-11;
+Issuance_date=@{var=Date};
+Validity_date=@{var=Date};
 Checking_code=OK;
 Internal_document=;
 Document_type=;
 Issuance_country=;
-
+ 
 --<ns:fileEnd>--;
 Sequence_number99=99;
 Occurrence_number=1;
-
+ 
 --Output variable
 Identifiant=;
 User=;",
           "campaign": "",
-          "name": "Define the input variable for Client",
+          "name": "Define the input variable for Client creation",
           "file": ""
         },
         {
@@ -496,21 +505,23 @@ User=;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Lang=1;
+          "scenario": "AccountNumber=;
+
+Lang=1;
 Session=;
 Token=;
 User=QA008;
 Etab=0001;
-
+ 
 Connector_version=005;
 Account_number=;
-
+ 
 Sequence_number00=00;
 Establishment_number=0001;
 Flow_name=FLXCPT;
 Reference_date=2024-11-08;
 Integration_sequence=00000001;
-
+ 
 Sequence_number01=01;
 Account_code=CAV;
 Account_chart_number=001;
@@ -523,22 +534,22 @@ Lori_nostri_other=;
 Estate_account=0;
 Security_class=01;
 Function_code=1;
-Blocking_limit_date=2024-12-31;
-Blocking_reason=BLOQUE AU DEBIT;
+Blocking_limit_date=;
+Blocking_reason=;
 Multiple_account=0;
 Closure_reason=;
 Modification_code=;
 Source_branch=;
-Blocking_reason_code=1;
-
+Blocking_reason_code=;
+ 
 Sequence_number02=02;
-Holder_number=0009998;
-Main_account=1;
+Holder_number=0010192;
+Main_account=0;
 Main_holder=1;
 Officer=1;
-
+ 
 Sequence_number03=03;
-Client_number=0009998;
+Client_number=0010192;
 Comment1=TEST;
 Comment2=;
 Mandate_maturity_date=2024-11-30;
@@ -551,7 +562,7 @@ Relationship_code=MAN;
 Issuance_date=2024-11-15;
 Proxy_reference=REF01;
 Internal_proxy_reference=01;
-
+ 
 Sequence_number04=04;
 Address_code=02;
 Validity_start_date=2024-11-01;
@@ -565,30 +576,30 @@ Postal_code=12466;
 City=PARIS;
 Country_code=FR;
 Country=;
-
+ 
 Sequence_number05=05;
 Statement_code=E;
-Client_number=0009998;
+Client_number=0010192;
 Account_number=;
 Address_code=02;
 Administrator_statement=;
 Report_number=;
-
+ 
 Sequence_number06=;
 Duplicated_statement=;
 Duplicated_client=;
 Duplicated_account=;
 Duplicated_address=;
-
+ 
 Sequence_number07=07;
 Branch=0001;
 Department=01;
 Section=01;
-
+ 
 Sequence_number08=;
 Reference_code=;
 Account_reference=;
-
+ 
 Sequence_number09=;
 Category1=;
 Category2=;
@@ -602,7 +613,7 @@ Category9=;
 Category10=;
 Amount1=;
 Category20=;
-
+ 
 Sequence_number10=;
 Debit_account=;
 External_domiciliation=;
@@ -611,7 +622,7 @@ Payment_amount=;
 Amount_currency=;
 Period_code=;
 Payment_day=;
-
+ 
 Sequence_number11=;
 Tax_option=;
 Initial_payment_amount=;
@@ -620,12 +631,12 @@ Debit_account=;
 Share_option=;
 Social_saving_account=;
 Repayment_percentage=;
-
+ 
 Sequence_number12=;
 Initial_payment_amount=;
 Initial_payment_currency=;
 Debit_account=;
-
+ 
 Sequence_number13=;
 Initial_payment_amount=;
 Initial_payment_currency=;
@@ -633,18 +644,18 @@ Debit_account=;
 Initial_period=;
 Tax_option=;
 External_transfer=;
-
+ 
 Sequence_number14=;
 Initial_payment_amount=;
 Initial_payment_currency=;
 Debit_account=;
 Associated_account=;
-
+ 
 Sequence_number15=15;
 Account_profile1=PR1;
 Account_profile2=;
 Account_profile3=;
-
+ 
 Sequence_number16=;
 Deduction=;
 Commission=;
@@ -659,7 +670,7 @@ Interest_calculation_basis=;
 Counter_value=;
 Range_determination_code=;
 Range_based_on_authorisation=;
-
+ 
 Sequence_number17=;
 Withholding_tax=;
 External_transfer=;
@@ -673,7 +684,7 @@ Holder_name=;
 Iban_country_code=;
 Iban_control_key=;
 Account_number_iban=;
-
+ 
 Sequence_number18=;
 Manager_code=;
 Mail_address_code=;
@@ -681,13 +692,13 @@ Chequebook_address_code=;
 Deputy_manager_code=;
 Printing_option=;
 Printing_frequency=;
-
+ 
 Sequence_number99=99;
 Occurrence_number=01;
 Printing_option=;
 Printing_frequency=;",
           "campaign": "",
-          "name": "Define the input variable for Account creation",
+          "name": "Define the input variable to create the Account",
           "file": ""
         },
         {
@@ -696,6 +707,7 @@ Printing_frequency=;",
           "stepName": "New",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to create Account through web services",
           "inputs": {
             "account_Branch": "@{var=Account_branch}",
             "account_Category": "@{var=Account_category}",
@@ -847,13 +859,15 @@ Printing_frequency=;",
             "vat_Code": "@{var=Vat_code}",
             "withholding_Tax": "@{var=Withholding_tax}"
           },
-          "outputs": {}
+          "outputs": {
+            "accountnumber_Retrieved": "AccountNumber"
+          }
         }
       ]
     },
     {
       "type": "section",
-      "name": "New Section",
+      "name": "Create Address Request",
       "description": "",
       "groupingSteps": [
         {
@@ -885,7 +899,8 @@ Return_code=;",
           "type": "subscenario",
           "name": "CLIWS_Sub_Address_Request_Creation",
           "stepName": "New",
-          "application": "sab",
+          "application": "SAB",
+          "technicalGroup": "SAB",
           "inputs": {
             "address_Code": "@{var=Address_code}",
             "address_Line1": "@{var=Address_line1}",
