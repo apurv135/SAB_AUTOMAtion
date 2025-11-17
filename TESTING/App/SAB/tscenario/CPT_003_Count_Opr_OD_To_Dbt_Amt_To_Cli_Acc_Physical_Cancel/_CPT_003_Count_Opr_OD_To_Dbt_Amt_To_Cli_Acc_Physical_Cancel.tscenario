@@ -2,6 +2,18 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario CPT_003: To count an operation OD (FEES) in order to debit this amount to the client account and then cancel the OD operation for Physical person
+
+Steps:
+1. Login to SAB Application
+2. Client Creation 
+3. Account Creation
+4. Entry of Pre-defined O.D. (M.T.)
+5. Balance and movement query
+6. Update the accouting date to 30 days later
+7. Cancellation of Pre-defined O.D. (M.T.)
+8. Balance and movement query
+9. Updating accounting date back to current date",
   "versionNumber": 2,
   "steps": [
     {
@@ -300,9 +312,10 @@ Numero_Operation=;",
         {
           "type": "subscenario",
           "name": "CPT_Sub_Saisie_Des_O_D_Preparametrees",
-          "stepName": "New",
+          "stepName": "Saisie_Des_O_D_Preparametrees",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to make the entry of Pre-defined O.D. operation for Physical person.",
           "inputs": {
             "compte_Crediter": "@{var=Compte_crediter}",
             "compte_Debiter": "@{var=Numcpt}",
@@ -325,17 +338,25 @@ Numero_Operation=;",
     },
     {
       "type": "section",
-      "name": "Interrogation soldes et mouvements (Balance and movement query)",
+      "name": "Interrogation soldes et mouvements",
       "description": "Interrogation soldes et mouvements (Check the Balance)",
       "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Check_operation=DB;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
         {
           "type": "subscenario",
           "name": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
           "stepName": "Balance Store",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This This subscenario is used to store the balance of account after adding money into it.",
+          "parentDescription": "This This subscenario is used to check the balance of account.",
           "inputs": {
+            "check_Operation": "@{var=Check_operation}",
             "numcpt": "@{var=Numcpt}"
           },
           "outputs": {
@@ -366,10 +387,10 @@ AccountingDate=@{var=DayPlus30}/@{var=MonthPlus30}/@{var=YearPlus30};",
         {
           "type": "subscenario",
           "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
-          "stepName": "Consultation date comptable 2",
+          "stepName": "Consultation date comptable",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "Updating env date to echeance date",
+          "parentDescription": "Updating env date to one month later date",
           "inputs": {
             "accountingDate": "@{var=AccountingDate}"
           },
@@ -379,7 +400,7 @@ AccountingDate=@{var=DayPlus30}/@{var=MonthPlus30}/@{var=YearPlus30};",
     },
     {
       "type": "section",
-      "name": "Canncellation of Pre-defined O.D. (M.T.)",
+      "name": "Cancellation of Pre-defined O.D. (M.T.)",
       "description": "Thi section is to cancel the previous accounted OD of Physical person",
       "groupingSteps": [
         {
@@ -400,9 +421,10 @@ Numero_Operation_Annulation=;",
         {
           "type": "subscenario",
           "name": "CPT_Sub_Saisie_Des_O_D_Preparametrees",
-          "stepName": "New",
+          "stepName": "Saisie_Des_O_D_Preparametrees",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to make the cancellation of Pre-defined O.D. operation for Physical person.",
           "inputs": {
             "compte_Crediter": "@{var=Numcpt}",
             "compte_Debiter": "@{var=Compte_debiter}",
@@ -425,23 +447,62 @@ Numero_Operation_Annulation=;",
     },
     {
       "type": "section",
-      "name": "Interrogation soldes et mouvements (Balance and movement query)",
+      "name": "Interrogation soldes et mouvements",
       "description": "Interrogation soldes et mouvements (Check the Balance)",
       "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Check_operation=CR;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
         {
           "type": "subscenario",
           "name": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
           "stepName": "Balance Store",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This This subscenario is used to store the balance of account after adding money into it.",
+          "parentDescription": "This This subscenario is used to check the balance after cancellation.",
           "inputs": {
+            "check_Operation": "@{var=Check_operation}",
             "numcpt": "@{var=Numcpt}"
           },
           "outputs": {
             "solde": "Solde_retrieved",
             "solde_Retrieved": "Solde_retrieved",
             "montant_Retrieved": "Montant_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Updating accounting date back to current date",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
           }
         }
       ]
