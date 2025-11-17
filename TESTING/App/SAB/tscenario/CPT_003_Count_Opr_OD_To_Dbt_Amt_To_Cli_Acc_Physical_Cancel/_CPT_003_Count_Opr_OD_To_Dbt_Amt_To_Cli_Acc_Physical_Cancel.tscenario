@@ -357,7 +357,8 @@ Numero_Operation=;",
 Date30after = @{date=after($NewDate, 30)};
 DayPlus30=@{date=day($Date30after)};
 MonthPlus30=@{date=month($Date30after)};
-YearPlus30=@{date=year($Date30after)};",
+YearPlus30=@{date=year($Date30after)};
+AccountingDate=@{var=DayPlus30}/@{var=MonthPlus30}/@{var=YearPlus30};",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -370,7 +371,7 @@ YearPlus30=@{date=year($Date30after)};",
           "technicalGroup": "SAB",
           "parentDescription": "Updating env date to echeance date",
           "inputs": {
-            "accountingDate": "@{var=Date30after}"
+            "accountingDate": "@{var=AccountingDate}"
           },
           "outputs": {}
         }
@@ -378,8 +379,8 @@ YearPlus30=@{date=year($Date30after)};",
     },
     {
       "type": "section",
-      "name": "Entry of Pre-defined O.D. (M.T.)",
-      "description": "TO Input OD Operation in order to cancel the previous accounted OD of Physical person",
+      "name": "Canncellation of Pre-defined O.D. (M.T.)",
+      "description": "Thi section is to cancel the previous accounted OD of Physical person",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -418,6 +419,29 @@ Numero_Operation_Annulation=;",
           },
           "outputs": {
             "numero_Operation": "Numero_Operation_Annulation"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Interrogation soldes et mouvements (Balance and movement query)",
+      "description": "Interrogation soldes et mouvements (Check the Balance)",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
+          "stepName": "Balance Store",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This This subscenario is used to store the balance of account after adding money into it.",
+          "inputs": {
+            "numcpt": "@{var=Numcpt}"
+          },
+          "outputs": {
+            "solde": "Solde_retrieved",
+            "solde_Retrieved": "Solde_retrieved",
+            "montant_Retrieved": "Montant_retrieved"
           }
         }
       ]
