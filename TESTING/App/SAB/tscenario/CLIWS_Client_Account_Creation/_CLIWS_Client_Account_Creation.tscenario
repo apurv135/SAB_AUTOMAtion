@@ -938,7 +938,7 @@ Token=;
 User=QA008;
 Etab=0001;
 Account_referenceCode=;
-Account_number=@{var=AccountNumber};
+Account_number=310010192CA;
 External_return=;
 External_referenceCode=;
 Address_code=02;
@@ -963,7 +963,7 @@ Branch_Postalcode=;
 Branch_city=;
 Branch_phone=;",
           "campaign": "",
-          "name": "Define the input variable",
+          "name": "",
           "file": ""
         },
         {
@@ -972,7 +972,6 @@ Branch_phone=;",
           "stepName": "New",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This subscenario is used for Viewing and printing of the bank account  ",
           "inputs": {
             "account_Number": "@{var=Account_number}",
             "account_ReferenceCode": "@{var=Account_referenceCode}",
@@ -1018,7 +1017,7 @@ Lang=1;
 User=QA008;
 Etab=001;
 Client_reference=;
-Client_number=@{var=Identifiant};
+Client_number=0010256;
 Account_currency=EUR;
 Main_holder=;
 ThirdParty_indicator=;
@@ -1056,7 +1055,7 @@ Language_description=;
 Client_branch=;
 Client_branchDescription=;",
           "campaign": "",
-          "name": "Define the input variable",
+          "name": "",
           "file": ""
         },
         {
@@ -1065,8 +1064,6 @@ Client_branchDescription=;",
           "stepName": "New",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This subsceanrio allows you to list an account holder's accounts, indicating for each account whether they are the primary holder or not
-           Request: getListOfAccountHoldersRequest ",
           "inputs": {
             "account_Code": "@{var=Account_code}",
             "account_Currency": "@{var=Account_currency}",
@@ -1114,6 +1111,136 @@ Client_branchDescription=;",
     },
     {
       "type": "section",
+      "name": "Create SEPA Direct Debit",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "CurrentDate=2025-11-13;
+EmptyVar=;
+
+---Header Section
+Lang=1;
+--User=@{var=_userid};
+User=QA018;
+Etab=0001;
+
+--Request Data
+Branch=9999;
+Ordering_Account=010000149CA;
+Receiver_Iban=FR7615519173140000000000145;
+Transaction_Amount=20;
+Status_Code=002;
+Receiver_Name=CREANCIER STAR;
+Receiving_Department=1;
+Outward_Forced_Flow=01;
+Outward_Flow=ISOAL6;
+Creditor_Identifier=FR04ZZZ243117;
+Mandate_Code=MA1;
+Signature_Date=20231130;
+Reference_Code=REFMAN;
+Reference_Description=TEST;
+Reference_Short_Name=T2;
+Reference=FR04ZZZ243117@11;
+Immediate_Posting=1
+
+--Output
+Transaction_Code_Retrieved=;
+Transaction_Number_Retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "SEPAWS_Sub_Create_Sepa_Direct_Debit",
+          "stepName": "Create_Sepa_Direct_Debit",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to create the SEPA Direct Debit with all the required details.
+
+Endpoint: http://dlnxsabu24xat625.marc.fr.ssg:9086/arrows/services/EuropeanPayment
+Request: createSepaDirectDebitRequest",
+          "inputs": {
+            "branch": "@{var=Branch}",
+            "creditor_Identifier": "@{var=Creditor_Identifier}",
+            "etab": "@{var=Etab}",
+            "immediate_Posting": "@{var=Immediate_Posting}",
+            "lang": "@{var=Lang}",
+            "mandate_Code": "@{var=Mandate_Code}",
+            "ordering_Account": "@{var=Ordering_Account}",
+            "outward_Flow": "@{var=Outward_Flow}",
+            "outward_Forced_Flow": "@{var=Outward_Forced_Flow}",
+            "receiver_Iban": "@{var=Receiver_Iban}",
+            "receiver_Name": "@{var=Receiver_Name}",
+            "receiving_Department": "@{var=Receiving_Department}",
+            "reference": "@{var=Reference}",
+            "reference_Code": "@{var=Reference_Code}",
+            "reference_Description": "@{var=Reference_Description}",
+            "reference_Short_Name": "@{var=Reference_Short_Name}",
+            "signature_Date": "@{var=Signature_Date}",
+            "status_Code": "@{var=Status_Code}",
+            "transaction_Amount": "@{var=Transaction_Amount}",
+            "user": "@{var=User}"
+          },
+          "outputs": {
+            "transaction_Code_Retrieved": "Transaction_Code_Retrieved",
+            "": "Transaction_Number_Retrieved",
+            "transaction_Number_Retrieved": "Transaction_Number_Retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get List Of Account Holders",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "---Header Section
+Lang=1;
+--User=@{var=_userid};
+User=QA008;
+Etab=0001;
+
+--Request data 
+Account_chart_number=001;
+Account_number=010000529CA;
+Enhanced_data_indicator=1;
+
+--Repsonse data 
+Holder_Number_Retrived=;
+Client_Name_Retrived=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_List_Of_Account_Holders",
+          "stepName": "Get_List_Of_Account_Holders",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to fetch  account holder deatils basis of account number
+Request: getListOfAccountHoldersRequest",
+          "inputs": {
+            "account_Chart_Number": "@{var=Account_chart_number}",
+            "account_Number": "@{var=Account_number}",
+            "enhanced_Data_Indicator": "@{var=Enhanced_data_indicator}",
+            "etab": "@{var=Etab}",
+            "lang": "@{var=Lang}",
+            "user": "@{var=User}"
+          },
+          "outputs": {
+            "client_Name_Retrived": "Client_Name_Retrived",
+            "holder_Number_Retrived": "Holder_Number_Retrived"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Get_Descriptive_Attributes",
       "description": "",
       "groupingSteps": [
@@ -1136,10 +1263,9 @@ Account_number=010000529CA;",
           "type": "subscenario",
           "name": "CLIWS_Sub_Get_Descriptive_Attributes",
           "stepName": "Get_Descriptive_Attributes",
-          "application": "SAB",
-          "technicalGroup": "SAB",
+          "application": "sab",
           "parentDescription": "This sub-scenario is used to fetch attribute of client and account number
-Request: getDescriptiveAttributesRequest ",
+Request: getDescriptiveAttributesRequest",
           "inputs": {
             "account_Chart_Number": "@{var=Account_chart_number}",
             "account_Number": "@{var=Account_number}",
