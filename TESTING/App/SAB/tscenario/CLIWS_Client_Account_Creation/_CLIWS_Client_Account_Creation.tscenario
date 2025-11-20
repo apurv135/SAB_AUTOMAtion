@@ -1475,7 +1475,8 @@ Total_number_retrieved=;",
           "type": "subscenario",
           "name": "CLIWS_Sub_Get_List_Of_Accounts",
           "stepName": "Get_List_Of_Accounts",
-          "application": "sab",
+          "application": "SAB",
+          "technicalGroup": "SAB",
           "parentDescription": "This subscenario is used to fetch no of accounts
 Request:getListOfAccounts",
           "inputs": {
@@ -1529,7 +1530,8 @@ Service_shortname_retrieved=;
           "type": "subscenario",
           "name": "CLIWS_Sub_Get_Contract_Details",
           "stepName": "Get_Contract_Details",
-          "application": "sab",
+          "application": "SAB",
+          "technicalGroup": "SAB",
           "parentDescription": "This subscenario is used to get contract details
 Request:getContractDetails",
           "inputs": {
@@ -1564,8 +1566,13 @@ Request:getContractDetails",
       "description": "",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Next=;
+          "type": "section",
+          "name": "Get List of Conventions_Positive",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Next=;
 Range=;
 Lang=1;
 Token=;
@@ -1575,7 +1582,12 @@ Client_referencecode=;
 Client_number=0010334;
 Product_code=;
 Contract_number=000006298;
+Flow=N;
+Client_number_negative=000120;
+Contract_number_negative=;
+Expected_error_message=BAG0013 - Le numéro client est incorrect;
 
+--Output variable
 Agreement_branch_retrieved=;
 Branch_description_retrieved=;
 Agreement_department_retrieved=;
@@ -1592,45 +1604,130 @@ Establishment_short_name_retrieved=;
 
 
 ",
-          "campaign": "",
-          "name": "Define the input variable",
-          "file": ""
+              "campaign": "",
+              "name": "Define the input variable",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLIWS_Sub_Get_List_Of_Conventions",
+              "stepName": "Get_List_Of_Conventions",
+              "application": "CBS",
+              "technicalGroup": "CBS",
+              "parentDescription": "This subscenario is used to Get List of Conventions
+Request:getListOfConventions",
+              "inputs": {
+                "client_Number": "@{var=Client_number}",
+                "client_Reference_code": "@{var=Client_referencecode}",
+                "client_number_Negative": "@{var=Client_number_negative}",
+                "contract_Number": "@{var=Contract_number}",
+                "contract_number_Negative": "@{var=Contract_number_negative}",
+                "etab": "@{var=Etab}",
+                "flow": "@{var=Flow}",
+                "lang": "@{var=Lang}",
+                "next": "@{var=Next}",
+                "product_Code": "@{var=Product_code}",
+                "range": "@{var=Range}",
+                "token": "@{var=Token}",
+                "user": "@{var=User}"
+              },
+              "outputs": {
+                "agreement_branch_Retrieved": "Agreement_branch_retrieved",
+                "agreement_department_Retrieved": "Agreement_department_retrieved",
+                "agreement_section_Retrieved": "Agreement_section_retrieved",
+                "branch_description_Retrieved": "Branch_description_retrieved",
+                "contract_number_Retrieved": "Contract_number_retrieved",
+                "department_description_Retrieved": "Department_description_retrieved",
+                "establishment_code_Retrieved": "Establishment_code_retrieved",
+                "establishment_short_name_Retrieved": "Establishment_short_name_retrieved",
+                "membership_date_Retrieved": "Membership_date_retrieved",
+                "product_Code": "Product_code_retrieved",
+                "product_short_name_Retrieved": "Product_short_name_retrieved",
+                "section_description_Retrieved": "Section_description_retrieved",
+                "underlying_account_Retrieved": "Underlying_account_retrieved"
+              }
+            }
+          ]
         },
         {
-          "type": "subscenario",
-          "name": "CLIWS_Sub_Get_List_Of_Conventions",
-          "stepName": "Get_List_Of_Conventions",
-          "application": "cbs",
-          "technicalGroup": "CBS",
-          "parentDescription": "This subscenario is used to Get List of Conventions
+          "type": "section",
+          "name": "Get List of Conventions_Negative",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Next=;
+Range=2;
+Lang=1;
+Token=;
+User=QA002;
+Etab=0001;
+Client_referencecode=;
+Client_number=000120;
+Product_code=;
+Contract_number=;
+
+
+
+Error_message_retrieved=;
+Agreement_branch_retrieved=;
+Branch_description_retrieved=;
+Agreement_department_retrieved=;
+Department_description_retrieved=;
+Agreement_section_retrieved=;
+Section_description_retrieved=;
+Contract_number_retrieved=;
+Underlying_account_retrieved=;
+Product_code_retrieved=;
+Product_short_name_retrieved=;
+Membership_date_retrieved=;
+Establishment_code_retrieved=;
+Establishment_short_name_retrieved=;
+
+
+",
+              "campaign": "",
+              "name": "Define the input variable",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLIWS_Sub_Get_List_Of_Conventions",
+              "stepName": "Get_List_Of_Conventions",
+              "application": "CBS",
+              "technicalGroup": "CBS",
+              "parentDescription": "This subscenario is used to Get List of Conventions
 Request:getListOfConventions",
-          "inputs": {
-            "client_Number": "@{var=Client_number}",
-            "client_Reference_code": "@{var=Client_referencecode}",
-            "contract_Number": "@{var=Contract_number}",
-            "etab": "@{var=Etab}",
-            "lang": "@{var=Lang}",
-            "next": "@{var=Next}",
-            "product_Code": "@{var=Product_code}",
-            "range": "@{var=Range}",
-            "token": "@{var=Token}",
-            "user": "@{var=User}"
-          },
-          "outputs": {
-            "agreement_branch_Retrieved": "Agreement_branch_retrieved",
-            "agreement_department_Retrieved": "Agreement_department_retrieved",
-            "agreement_section_Retrieved": "Agreement_section_retrieved",
-            "branch_description_Retrieved": "Branch_description_retrieved",
-            "contract_number_Retrieved": "Contract_number_retrieved",
-            "department_description_Retrieved": "Department_description_retrieved",
-            "establishment_code_Retrieved": "Establishment_code_retrieved",
-            "establishment_short_name_Retrieved": "Establishment_short_name_retrieved",
-            "membership_date_Retrieved": "Membership_date_retrieved",
-            "product_Code": "Product_code_retrieved",
-            "product_short_name_Retrieved": "Product_short_name_retrieved",
-            "section_description_Retrieved": "Section_description_retrieved",
-            "underlying_account_Retrieved": "Underlying_account_retrieved"
-          }
+              "inputs": {
+                "client_Number": "@{var=Client_number}",
+                "client_Reference_code": "@{var=Client_referencecode}",
+                "contract_Number": "@{var=Contract_number}",
+                "etab": "@{var=Etab}",
+                "lang": "@{var=Lang}",
+                "next": "@{var=Next}",
+                "product_Code": "@{var=Product_code}",
+                "range": "@{var=Range}",
+                "token": "@{var=Token}",
+                "user": "@{var=User}"
+              },
+              "outputs": {
+                "agreement_branch_Retrieved": "Agreement_branch_retrieved",
+                "agreement_department_Retrieved": "Agreement_department_retrieved",
+                "agreement_section_Retrieved": "Agreement_section_retrieved",
+                "branch_description_Retrieved": "Branch_description_retrieved",
+                "contract_number_Retrieved": "Contract_number_retrieved",
+                "department_description_Retrieved": "Department_description_retrieved",
+                "establishment_code_Retrieved": "Establishment_code_retrieved",
+                "establishment_short_name_Retrieved": "Establishment_short_name_retrieved",
+                "membership_date_Retrieved": "Membership_date_retrieved",
+                "product_Code": "Product_code_retrieved",
+                "product_short_name_Retrieved": "Product_short_name_retrieved",
+                "section_description_Retrieved": "Section_description_retrieved",
+                "underlying_account_Retrieved": "Underlying_account_retrieved",
+                "error_message_Retrieved": "Error_message_retrieved"
+              }
+            }
+          ]
         }
       ]
     }
