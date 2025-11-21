@@ -282,13 +282,39 @@ Check_Num_Titulaires=@{var=Identifiant};
       "description": "",
       "groupingSteps": [
         {
+          "type": "tsetup",
+          "scenario": "Facturation_globalisee=Non;
+Libelles=TEST;
+Montant_commission=5;
+Nature_de_service=COP;
+Nombre_operation=1;
+Numero_operation_Retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
           "type": "subscenario",
           "name": "CPT_Sub_Saisie_Des_Frais_Enregistrement",
-          "stepName": "New",
+          "stepName": "Fees input and Save",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
+          "parentDescription": "This subscenario is used to input the fees and saving it for a client account.",
+          "inputs": {
+            "day": "@{var=Day}",
+            "facturation_Globalisee": "@{var=Facturation_globalisee}",
+            "identifiant": "@{var=Identifiant}",
+            "libelles": "@{var=Libelles}",
+            "montant_Commission": "@{var=Montant_commission}",
+            "month": "@{var=Month}",
+            "nature_de_Service": "@{var=Nature_de_service}",
+            "nombre_Operation": "@{var=Nombre_operation}",
+            "numCpt": "@{var=Numcpt}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {
+            "numero_operation_Retrieved": "Numero_operation_Retrieved"
+          }
         }
       ]
     },
@@ -298,12 +324,23 @@ Check_Num_Titulaires=@{var=Identifiant};
       "description": "",
       "groupingSteps": [
         {
+          "type": "tsetup",
+          "scenario": "Numero_sequence=1;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
           "type": "subscenario",
           "name": "CPT_Sub_Saisie_Des_Frais_Validation",
-          "stepName": "New",
+          "stepName": "Validation of Input Fees",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "parentDescription": "This subscenario is used to validate the input fees saved in the previous step for a client account. ",
+          "inputs": {
+            "numero_Operation": "@{var=Numero_operation_Retrieved}",
+            "numero_Sequence": "@{var=Numero_sequence}"
+          },
           "outputs": {}
         }
       ]
