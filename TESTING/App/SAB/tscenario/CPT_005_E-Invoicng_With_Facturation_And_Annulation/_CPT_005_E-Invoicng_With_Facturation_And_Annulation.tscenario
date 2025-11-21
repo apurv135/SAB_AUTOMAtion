@@ -311,15 +311,19 @@ Check_Num_Titulaires=@{var=Identifiant};
     {
       "type": "section",
       "name": "Facturation_Immediate_Sur_Un_Compte",
-      "description": "",
+      "description": "
+Immediate Billing to an Account",
       "groupingSteps": [
         {
           "type": "subscenario",
           "name": "CPT_Sub_Facturation_Immediate_Sur_Un_Compte",
-          "stepName": "New",
+          "stepName": "Facturation_Immediate_Sur_Un_Compte",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "parentDescription": "This sub scenrio used for created Immediate Billing to an Account based on account number for identifiant .",
+          "inputs": {
+            "numcpt": "@{var=Numcpt}"
+          },
           "outputs": {}
         }
       ]
@@ -389,15 +393,26 @@ AccontingDate=@{var=DayPlus30}/@{var=MonthPlus30}/@{var=YearPlus30};",
     {
       "type": "section",
       "name": "Annulation des opérations",
-      "description": "",
+      "description": "Cancellation of Transactions",
       "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Code_motif=M03;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
         {
           "type": "subscenario",
           "name": "CPT_Sub_Annulation_Des_Operations",
-          "stepName": "New",
+          "stepName": "Annulation_Des_Operations",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "parentDescription": "This sub scenrio used for Cancellation of Transactions according to modification code MA03",
+          "inputs": {
+            "code_Motif": "@{var=Code_motif}",
+            "identifiant": "@{var=Identifiant}"
+          },
           "outputs": {}
         }
       ]
