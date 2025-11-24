@@ -2,6 +2,18 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario: CPT 005 E-Invoicng With Facturation and Annulation ()
+
+Steps:
+1. Update accounting date to current date
+2. Client Creation
+3. Account Creation
+4. Input Fees Entry and Save
+5. Validate the input Fees
+6. Immediate Billing to an Account
+7. Check balance
+8. Update accouting date to 30 days later
+9. Cancellation of Operation",
   "versionNumber": 2,
   "steps": [
     {
@@ -325,7 +337,8 @@ Numero_operation_Retrieved=;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Numero_sequence=1;",
+          "scenario": "Numero_sequence=1;
+Check_montant_commission=5,00;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -338,6 +351,7 @@ Numero_operation_Retrieved=;",
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario is used to validate the input fees saved in the previous step for a client account. ",
           "inputs": {
+            "check_montant_Commission": "@{var=Check_montant_commission}",
             "numero_Operation": "@{var=Numero_operation_Retrieved}",
             "numero_Sequence": "@{var=Numero_sequence}"
           },
@@ -348,8 +362,7 @@ Numero_operation_Retrieved=;",
     {
       "type": "section",
       "name": "Facturation_Immediate_Sur_Un_Compte",
-      "description": "
-Immediate Billing to an Account",
+      "description": "Immediate Billing to an Account",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -434,7 +447,7 @@ AccontingDate=@{var=DayPlus30}/@{var=MonthPlus30}/@{var=YearPlus30};",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Code_motif=M03;",
+          "scenario": "Code_motif=MA03;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
