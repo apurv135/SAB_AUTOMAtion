@@ -1,0 +1,99 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "TC_002 - Integration_Des_Deductions_Automatiques
+In this Test Case, we first run the date compatible function to update the accounting date. Next, we execute the Intégration des déductions menu to check and observe the changes or updates applied to the corresponding files. Finally, using Xscript, we validate that the three tables SABSJS.VUCP0CPTCP, SABSJS.VUCP0CLTSS, and SABSJS.VUCP0OPECP are updated correctly, ensuring that each table contains records and that the row count is greater than zero.",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Launch the Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "This subsceanrio is used to update the date of the env to the system date. ",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "DB_DGI601REX",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Integration_Des_Deductions_Automatiques",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Integration_InitialStatus=Intégration en cours;",
+          "campaign": "",
+          "name": "Define the Input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Integration_Des_Deductions_Automatiques",
+          "stepName": "Integration_Des_Deductions_Automatiques",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario deals with the automated integration of data adjustments or corrections made by the system to ensure the accuracy and consistency of client data before it is included in regulatory declarations.",
+          "inputs": {
+            "integration_InitialStatus": "@{var=Integration_InitialStatus}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Check in the database",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "To check the data in the database",
+          "description": "",
+          "script": "CurrentDate_Formatted=SELECT TO_CHAR(SYSDATE, 'DD-MM-YY') AS today_date FROM dual;
+Row_Count_VUCP0CPTCP=SELECT COUNT(*) AS ROW_COUNT FROM SABSJS.VUCP0CPTCP WHERE DATCRE LIKE '%@{var=CurrentDate_Formatted}%' ;
+Row_Count_VUCP0CLTSS=SELECT COUNT(*) AS ROW_COUNT FROM SABSJS.VUCP0CLTSS WHERE DATCRE LIKE '%@{var=CurrentDate_Formatted}%';
+Row_Count_VUCP0OPECP=SELECT COUNT(*) AS ROW_COUNT FROM SABSJS.VUCP0OPECP WHERE DATCRE LIKE '%@{var=CurrentDate_Formatted}%';
+"
+        },
+        {
+          "type": "tsql",
+          "name": "To check the row count greater than 0",
+          "description": "",
+          "script": "assert @{var=Row_Count_VUCP0CLTSS} > 0;
+assert @{var=Row_Count_VUCP0CPTCP} > 0;
+assert @{var=Row_Count_VUCP0OPECP} > 0;"
+        }
+      ]
+    }
+  ]
+}

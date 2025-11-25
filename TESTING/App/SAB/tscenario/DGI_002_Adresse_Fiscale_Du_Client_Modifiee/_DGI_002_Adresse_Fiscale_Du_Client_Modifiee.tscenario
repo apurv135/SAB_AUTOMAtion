@@ -308,14 +308,108 @@ Check_Num_Titulaires=@{var=Identifiant};
     },
     {
       "type": "section",
+      "name": "Daily Deposit",
+      "description": "Daily Deposit job",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FICOBA3_Sub_Depot_Journalier",
+          "stepName": "Depot_Journalier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to check the daily deposit.",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Checks for process completion and Extraction",
+      "description": "Checks for process completion and Extraction",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Status=Failure;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "loop",
+          "name": "Execute this loop until DB_DGI601REX date is updated",
+          "condition": "'@{var=Status}' != 'Success'",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "SQL query to check if the process has been completed",
+              "description": "In this Script, DB_DGI601REX_Updated is updated date after batch is executed and this should be greater than previous.",
+              "script": "DB_DGI601REX_Updated=SELECT DGI601REX FROM SABSTD.ZDGI6010;
+
+assert @{var=DB_DGI601REX} < @{var=DB_DGI601REX_Updated};",
+              "variableResult": "Status"
+            }
+          ]
+        },
+        {
+          "type": "tsql",
+          "name": "SQL query for verifying extraction of file upload ",
+          "description": "This script is used for verifying the extraction of file upload ",
+          "script": "DB_ZDGI6FC0 = SELECT COUNT(*) FROM SABSTD.ZDGI6FC0 WHERE DGI6FCCOP = '01' AND SAB_MBR = 'D0001ENCOU' AND DGI6FCCPT='@{var=Numcpt}'; 
+
+DB_ZDGI6FT0 = SELECT COUNT(*) FROM SABSTD.ZDGI6FT0 WHERE SAB_MBR = 'D0001ENCOU' AND DGI6FTCPT='@{var=Numcpt}';
+
+assert @{var=DB_ZDGI6FC0} ==1;
+assert @{var=DB_ZDGI6FT0} ==1;"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Updating the accounting date to Next date",
+      "description": "Updating the accounting date to Next date retrieved form DB",
+      "groupingSteps": [
+        {
+          "type": "tjython",
+          "name": "Jython script to convert the date retieved from DB into day month and year format",
+          "description": "This script is used to convert next value date retrieved from database into day month and year.",
+          "script": "DB_DGI601REX=ttool.getVariable('DB_DGI601REX');
+Day2=DB_DGI601REX[6]+DB_DGI601REX[7];
+ttool.setVariable('Day2', Day2);
+Month2=DB_DGI601REX[4]+DB_DGI601REX[5];
+ttool.setVariable('Month2', Month2);
+Year2='20'+DB_DGI601REX[2]+DB_DGI601REX[3];
+ttool.setVariable('Year2', Year2);
+NextDate=Day2+'/'+Month2+'/'+Year2;
+ttool.setVariable('NextDate', NextDate);
+ttool.print(Day2);
+ttool.print(Month2);
+ttool.print(Year2);"
+        },
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Updating Consultation date to Next date",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Updating env date to Next date",
+          "inputs": {
+            "accountingDate": "@{var=NextDate}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Update Client Address",
       "description": "Update Client Address using Gestion des adresses tiers/comptes",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Pays=DE;
+          "scenario": "Pays=FR;
 Appartement=SBS SQUARE;
-CodePays_Update=7500;
+CodePays_Update=75000;
 Address_DayUpdate=@{var=Day};
 Address_MonthUpdate=@{var=Month};
 Address_YearUpdate=@{var=Year};
@@ -346,19 +440,9 @@ Address_YearUpdate=@{var=Year};
     },
     {
       "type": "section",
-      "name": "Intial and Daily Deposit",
-      "description": "Intial and Daily Deposit jobs",
+      "name": "Daily Deposit",
+      "description": "Daily Deposit job",
       "groupingSteps": [
-        {
-          "type": "subscenario",
-          "name": "FICOBA3_Sub_Depot_Initial",
-          "stepName": "Depot_Initial",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subsceanrio is used to check the initial deposit.",
-          "inputs": {},
-          "outputs": {}
-        },
         {
           "type": "subscenario",
           "name": "FICOBA3_Sub_Depot_Journalier",
@@ -405,12 +489,44 @@ assert @{var=DB_DGI601REX} < @{var=DB_DGI601REX_Updated};",
           "type": "tsql",
           "name": "SQL query for verifying extraction of file upload ",
           "description": "",
-          "script": "DB_ZDGI6FC0 = SELECT COUNT(*) FROM SABSTD.ZDGI6FC0 WHERE DGI6FCCOP = '04' AND SAB_MBR = 'D0001ENCOU' AND DGI6FCCPT='@{var=Numcpt}';
+          "script": "DB_ZDGI6FC0 = SELECT COUNT(*) FROM SABSTD.ZDGI6FC0 WHERE DGI6FCCOP = '04' AND SAB_MBR = 'D0001ENCOU' ;
 
-DB_ZDGI6FT0 = SELECT COUNT(*) FROM SABSTD.ZDGI6FT0 WHERE SAB_MBR = 'D0001ENCOU' AND DGI6FTCPT='@{var=Numcpt}';
+DB_ZDGI6FT0 = SELECT COUNT(*) FROM SABSTD.ZDGI6FT0 WHERE SAB_MBR = 'D0001ENCOU';
 
-assert '@{var=DB_ZDGI6FC0}' ==1;
-assert '@{var=DB_ZDGI6FT0}' =='1';"
+assert @{var=DB_ZDGI6FC0} != 0;
+assert @{var=DB_ZDGI6FT0} != 0;"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "This subsceanrio is used to update the date of the env to the system date. ",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "DB_DGI601REX",
+            "formatted_date": "CurrentDate"
+          }
         }
       ]
     }

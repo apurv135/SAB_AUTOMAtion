@@ -1,0 +1,602 @@
+{
+  "type": "subscenario",
+  "description": "This sub-scenario illustrates the process of creating a Loan File through the menu option: Simulation_Instruction_Credit.
+Before initiating the loan creation, a clientmust be created — including an account number and a defined budget. 
+Once the client setup is complete, the loan file is created in two key phases:
+Simulation Phase (Simulation_Instruction_Credit) & Instruction Phase (Instruction_De_Credits)
+In this scenario, defined two distinct product types for loan file creation:
+
+1.Prêt Personnel (Personal Loan) – Designed for individual financing needs, such as personal expenses or small projects.
+2.Prêt Habitat (Housing Loan) – Tailored for property-related financing, further categorized into two specific purposes to accommodate varied housing requirements.
+
+Condition Covered : 
+1. Prêt Personnel with single payment plan ,another with multiple payment flow 
+2. Prêt Habitat with Apporteur/Vendeur Required ,another Apporteur/Vendeur not Required",
+  "versionNumber": 2,
+  "parameters": [
+    "devise",
+    "identifinat",
+    "description",
+    "libelle",
+    "montant_Souhaite",
+    "derniere_Echeance",
+    "nombre_de_Periodes",
+    "nombre_de_Periodes1",
+    "reference",
+    "prid_d_Achat",
+    "dayplus30",
+    "monthplus30",
+    "yearplus30",
+    "dayplus38",
+    "produit",
+    "payment_Plan",
+    "etat_Dossier",
+    "dayPlus30",
+    "monthPlus30",
+    "year",
+    "yearPlus30",
+    "bareme1",
+    "duree_Max",
+    "adresseline1",
+    "adresseline11",
+    "adresseline2",
+    "adresseline21",
+    "adresseline3",
+    "adresseline31",
+    "adresseline4",
+    "adresseline41",
+    "adresseline5",
+    "adresseline51",
+    "adresseline6",
+    "apport_Personnel",
+    "apporteur",
+    "apporteur_Principal",
+    "canal",
+    "certification_hqe",
+    "correspondant",
+    "date",
+    "mode_d_Integration",
+    "montant_du_Credit",
+    "montant_du_Credit2",
+    "montant_Pret_2",
+    "type_de_Terrain",
+    "montant_Pret_1",
+    "montant_Pret_3",
+    "nombre_de_Periodes2",
+    "nombre_de_pieces_Principales",
+    "superficie",
+    "yearPlus",
+    "day",
+    "dayPlus",
+    "dayPlus2",
+    "month",
+    "monthPlus",
+    "apporteur_Required",
+    "decision"
+  ],
+  "results": [
+    "dossier_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU INSTRUCTION DE DOSSIER -> GESTION INSTRUCTION DE CREDIT -> Simulation Instruction Crédit",
+      "name": "Open the menu"
+    },
+    {
+      "type": "tpause",
+      "description": "",
+      "timeout": 5
+    },
+    {
+      "type": "if",
+      "name": "Produit is Prêt Personnel",
+      "description": "Create_The_Loan_File_Through_Simulation when Produit is Prêt Personnel",
+      "condition": "'@{var=produit}'=='Prêt Personnel'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Multiple Payment Plan",
+          "description": "Multiple Payment Plan",
+          "condition": "'@{var=payment_Plan}' == 'Multiple'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Create_The_Loan_File_Through_Simulation11"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Create_The_Loan_File_Through_Simulation111"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Create_The_Loan_File_Through_Simulation1111"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Create_The_Loan_File_Through_Simulation11111"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 15
+            },
+            {
+              "type": "sab",
+              "name": "Create_The_Loan_File_Through_Simulation111111"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 10
+            },
+            {
+              "type": "sab",
+              "name": "Create_The_Loan_File_Through_Simulatio61"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 15
+            },
+            {
+              "type": "sab",
+              "name": "Create_The_Loan_File_Through_Simulatio611"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 25
+            },
+            {
+              "type": "sab",
+              "name": "Create_The_Loan_File_Through_Simulatio6111"
+            },
+            {
+              "type": "tsql",
+              "name": "For caluclate date for second payment flow",
+              "description": "",
+              "script": "newdate1=@{date=convertfromto($derniere_Echeance,dd/MM/yyyy,output)};
+date = @{date=after($newdate1, 30)};
+dayPlus=@{date=day($date)};
+monthPlus=@{date=month($date)};
+yearPlus=@{date=year($date)};
+
+
+newdate2 = @{date=after($date, 2)};
+dayPlus2=@{date=day($newdate2)};"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Create_The_Loan_File_Through_Simulation12"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 15
+            },
+            {
+              "type": "sab",
+              "name": "Create_The_Loan_File_Through_Simulation121"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 25
+            },
+            {
+              "type": "sab",
+              "name": "Create_The_Loan_File_Through_Simulation1211"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Create_The_Loan_File_Through_Simulation12111"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Create_The_Loan_File_Through_Simulation121111"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Single Payment Plan",
+          "description": "Single Payment Plan",
+          "condition": "'@{var=payment_Plan}' == 'Single'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Create_The_Loan_File_Through_Simulation13"
+            },
+            {
+              "type": "tpause",
+              "description": "required for next double click",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Create_The_Loan_File_Through_Simulation131"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Produit is Prêt Habitat",
+      "description": "Create_The_Loan_File_Through_Simulation when Produit is Prêt Habitat",
+      "condition": "'@{var=produit}'=='Prêt Habitat'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 10
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow1"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow13"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 30
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow12"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 10
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow11"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow113"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 15
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow112"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 30
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow111"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 20
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow1111"
+        },
+        {
+          "type": "if",
+          "name": " Apporteur/Vendeur Required",
+          "description": "Apporteur/Vendeur Required",
+          "condition": "'@{var=apporteur_Required}' == 'Y'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Multiple_Payment_Flow_Apporteur_Vendeur"
+            }
+          ]
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow2"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow21"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 3
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow212"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow211"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 15
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow2113"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 10
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow2112"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 10
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow21121"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 10
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow2111"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow21112"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow21111"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow211112"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 7
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow211111"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 7
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow2111111"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Payment_Flow21111111"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 15
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Pay3"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 10
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Pay32"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 45
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Pay31"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 7
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Pay311"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 15
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Pay3111"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 10
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Pay31111"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 45
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Pay311111"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Pay3111112"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 15
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Pay3111111"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 25
+        },
+        {
+          "type": "sab",
+          "name": "Multiple_Pay4"
+        },
+        {
+          "type": "if",
+          "name": "Decision is Y",
+          "condition": "'@{var=decision}'=='Y'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Multiple_Pay41"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Decision is N",
+          "condition": "'@{var=decision}' == 'N'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Multiple_Pay411"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "tpause",
+      "description": "",
+      "timeout": 15
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "Close",
+      "name": "Close the window"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "GESTION INSTRUCTION DE CREDIT -> MENU INSTRUCTION DE DOSSIER",
+      "name": "Close the menu"
+    }
+  ]
+}

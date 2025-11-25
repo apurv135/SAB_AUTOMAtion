@@ -1,0 +1,122 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Scénario- VUC_003_Traitement_De_Calcul_De_Releve\t\t
+Here, we first run the date compatible function to update the accounting date. Then we execute the Traitement de calcul de relevé menu, which is responsible for calculating and generating the account statements or summaries based on the transactions recorded for the selected accounting date. This treatment ensures that all movements, balances, and client statement details are processed and ready for reporting or extraction. Finally, using Xscript, we verify that the status code in the VUCRELCST table is correctly updated to 02, confirming that the calculation has been successfully completed.",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Launch the Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "This subsceanrio is used to update the date of the env to the system date. ",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "DB_DGI601REX",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Traitement_De_Calcul_De_Relevé",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "NewDate=@{date=convertfromto($CurrentDate,input,output)};
+Date2after = @{date=after($NewDate, 2)};
+DayPlus2=@{date=day($Date2after)};
+MonthPlus2=@{date=month($Date2after)};
+YearPlus2=@{date=year($Date2after)};
+Status= Calcul de relevé terminé;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Traitement_De_Calcul_De_Releve",
+          "stepName": "Traitement_De_Calcul_De_Releve",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "“Traitement de Calcul de Relevé” is the process that automatically calculates and consolidates client financial data—like balances and exposures—within the Vue Unique Client (VUC) system to prepare accurate information for regulatory reports sent",
+          "inputs": {
+            "day": "@{var=Day}",
+            "dayplus2": "@{var=DayPlus2}",
+            "month": "@{var=Month}",
+            "monthplus2": "@{var=MonthPlus2}",
+            "status": "@{var=Status}",
+            "year": "@{var=Year}",
+            "yearplus2": "@{var=YearPlus2}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Database query",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "To check VUCRELCST status  code",
+          "description": "",
+          "script": "Date_format=SELECT '1' || TO_CHAR(SYSDATE, 'YYMMDD') AS DateCode FROM DUAL;
+VUCRELCST_Code=SELECT VUCRELCST FROM SABSTD.ZVUCREL0 WHERE VUCRELDAG =@{var=Date_format};
+
+assert '@{var=VUCRELCST_Code}'=='02'"
+        },
+        {
+          "type": "tsql",
+          "name": "To check the database",
+          "description": "",
+          "script": "VUCCPTDAG_RowCount=SELECT COUNT(*) FROM SABSTD.ZVUCCPT0 WHERE VUCCPTDAG = @{var=Date_format} AND VUCCPTETA = 1;
+
+ZVUCMOU0_RowCount=SELECT COUNT(*) FROM SABSTD.ZVUCMOU0 WHERE VUCMOUDAG = @{var=Date_format} AND VUCMOUETA = 1 ORDER BY VUCMOUCPT, VUCMOUOPE, VUCMOUNOP, VUCMOUPIE, VUCMOUECR, VUCMOUDOP;
+
+ZVUCSOL_RowCount=SELECT COUNT(*) FROM SABSTD.ZVUCSOL0 WHERE VUCSOLDAG = @{var=Date_format} AND VUCSOLETA = 1;
+
+ZRELEVE0_RowCount=SELECT COUNT(*) FROM SABSTD.ZRELEVE0, SABSTD.ZVUCCPT0 WHERE VUCCPTETA = 1 AND VUCCPTPLA = 1 AND VUCCPTDAG = @{var=Date_format}  AND RELEVECOM = VUCCPTCOM AND RELEVEETA = VUCCPTETA  AND RELEVEPLA = VUCCPTPLA  AND VUCCPTREL = RELEVEREL  AND VUCCPTDER <> RELEVEDER  ORDER BY RELEVECOM;"
+        },
+        {
+          "type": "tsql",
+          "name": "To check row count greater than 0",
+          "description": "",
+          "script": "assert @{var=VUCCPTDAG_RowCount} > 0 ;
+assert @{var=ZVUCMOU0_RowCount} > 0 ;
+assert @{var=ZVUCSOL_RowCount} > 0 ;
+assert @{var=ZRELEVE0_RowCount} == 0 ;"
+        }
+      ]
+    }
+  ]
+}

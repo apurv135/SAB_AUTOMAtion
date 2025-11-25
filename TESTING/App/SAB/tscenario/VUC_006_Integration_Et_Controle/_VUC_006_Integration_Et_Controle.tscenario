@@ -1,0 +1,391 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "First, we execute the Consultation Date Compatible process to update the accounting date to the current date. Once this step is completed, we proceed with the Intégration et contrôle (2025) process. This menu allows us to integrate the generated file into the system and automatically validate the data for any structural or consistency issues during integration. After the integration is successful, we perform checks to ensure that the populated data is correctly displayed in the corresponding tables and that all expected records have been properly loaded.",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "This subsceanrio is used to update the date of the env to the system date. ",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "DB_DGI601REX",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Integration_Et_Controle",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "IntegrationEtControle_Status=Intégration en cours;
+
+",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Integration_Et_Controle",
+          "stepName": "Integration_Et_Controle",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "integrationetcontrole_Status": "@{var=IntegrationEtControle_Status}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download File",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "To get the current date in YYYYMMDD format",
+          "description": "",
+          "script": "Current_Date=SELECT TO_CHAR(SYSDATE, 'YYYYMMDD') AS CurrentDateYYMMDD FROM DUAL;
+"
+        },
+        {
+          "type": "tsetup",
+          "scenario": "Archive_DownlaodPath=/data/sab/sabcore/SABSTD/fichiers_externes/VUC/Archivage;
+Download_Path=@{var=Archive_DownlaodPath}/@{var=Current_Date}_0000;
+--Name of the download files with current date
+FLXSAI=FLX_1_SAI_00_@{var=Current_Date}_0000;
+FLXDAT=FLX_1_DAT_00_@{var=Current_Date}_0000;
+FLXCLI=FLX_1_CLI_00_@{var=Current_Date}_0000;
+FLXOPE=FLX_1_OPE_00_@{var=Current_Date}_0000;
+FLXCPT=FLX_1_CPT_00_@{var=Current_Date}_0000;
+FLXMND=FLX_1_MND_00_@{var=Current_Date}_0000;
+FLXCAR=FLX_1_CAR_00_@{var=Current_Date}_0000;
+FLXDEV=FLX_1_DEV_00_@{var=Current_Date}_0000;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "section",
+          "name": "FLX_CPT file validation",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FLX_CPT",
+              "description": "Process to find the latest file generatedx for FLX_CPT",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXCPT}\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "serverName": "bes",
+              "stdOutVariable": "FLXCPT"
+            },
+            {
+              "type": "tshell",
+              "name": "To fetch all the NumCpt value which has DateInactivite tag ",
+              "description": "",
+              "command": "awk '/<CPTVUC>/{flag=1;num=\"\";date=\"\"}      /<\\/CPTVUC>/{ if(date!=\"\") print num; flag=0}      flag && /<NumCpt>/{          gsub(/.*<NumCpt>|<\\/NumCpt>.*/,\"\"); num=$0 }      flag && /<DateInactivite>/{          gsub(/.*<DateInactivite>|<\\/DateInactivite>.*/,\"\"); date=$0 } ' @{var=Download_Path}/@{var=FLXCPT}  ",
+              "serverName": "bes",
+              "stdOutVariable": "FLXCPT_Numcpt"
+            },
+            {
+              "type": "tjython",
+              "name": "New",
+              "description": "",
+              "script": "Numcpt_Values=(ttool.getVariable('FLXCPT_Numcpt'));
+Numcpt_List=Numcpt_Values.split(\"<br>\");
+First_Numcpt=Numcpt_List[0];
+ttool.setVariable(\"Numcpt\", First_Numcpt);
+
+
+"
+            },
+            {
+              "type": "tsql",
+              "name": "Running the database query",
+              "description": "",
+              "script": "CPT_FormattedDate=SELECT TO_CHAR(SYSDATE, 'DD-MM-YY') AS CurrentDateYYMMDD FROM DUAL;
+
+Result_Numcpt=SELECT COUNT(*) FROM SABSJS.VUCG0CPT where NUMVUC=(select NUMVUC from SABSJS.VUCG0VUC where datagr like '%@{var=CPT_FormattedDate}%') and NUMCPT= '@{var=Numcpt}' ;
+"
+            },
+            {
+              "type": "tsql",
+              "name": "To check number of row greater than 0",
+              "description": "",
+              "script": "assert @{var=Result_Numcpt} > 0"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXCPT file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXCPT}"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "FLX_CLI file validation",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FLX_CLI",
+              "description": "Process to find the latest file generatedx for FLX_CLI",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXCLI}\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "serverName": "bes",
+              "stdOutVariable": "FLXCLI"
+            },
+            {
+              "type": "tshell",
+              "name": "To fetch the Numcli value",
+              "description": "",
+              "command": "awk '/<NuCli>/ { gsub(/.*<NuCli>|<\\/NuCli>.*/, \"\"); print; exit }' \"@{var=Download_Path}/@{var=FLXCLI}\"",
+              "serverName": "bes",
+              "stdOutVariable": "FLXCLI_Numcli"
+            },
+            {
+              "type": "tsql",
+              "name": "Running the database query",
+              "description": "",
+              "script": "Result_Numcli=SELECT COUNT(*) FROM SABSJS.VUCG0CLT where NUMVUC=(select numvuc from SABSJS.VUCG0VUC where datagr like '%@{var=Formatted_Date}%') and NUMCLT= '@{var=FLXCLI_Numcli}' ;"
+            },
+            {
+              "type": "tsql",
+              "name": "To check number of row greater than 0",
+              "description": "",
+              "script": "assert @{var=Result_Numcli} > 0"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXCLI file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXCLI}"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "FLX_SAI file validation",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FLX_SAI",
+              "description": "Process to find the latest file generatedx for FLX_SAI",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXSAI}\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "serverName": "bes",
+              "stdOutVariable": "FLXSAI"
+            },
+            {
+              "type": "tshell",
+              "name": "To fetch the NumClt value",
+              "description": "",
+              "command": "awk '/<NumClt>/ { gsub(/.*<NumClt>|<\\/NumClt>.*/, \"\"); print; exit }' \"@{var=Download_Path}/@{var=FLXSAI}\"",
+              "serverName": "bes",
+              "stdOutVariable": "FLXSAI_Numclt"
+            },
+            {
+              "type": "tsql",
+              "name": "Running the database query",
+              "description": "",
+              "script": "Result_Numclt=SELECT COUNT(*) FROM SABSJS.VUCG0SAI where NUMVUC=(select numvuc from SABSJS.VUCG0VUC where datagr like '%@{var=Formatted_Date}%') and NUMCLT= '@{var=FLXSAI_Numclt}' ;"
+            },
+            {
+              "type": "tsql",
+              "name": "To check number of row greater than 0",
+              "description": "",
+              "script": "assert @{var=Result_Numclt} > 0"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXSAI file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXSAI}"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "FLX_CAR file validation",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FLX_CAR",
+              "description": "Process to find the latest file generatedx for FLX_CAR",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXCAR}\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "serverName": "bes",
+              "stdOutVariable": "FLXCAR"
+            },
+            {
+              "type": "tshell",
+              "name": "To fetch the CptSup value which has does'nt have NumCar value as empty ",
+              "description": "",
+              "command": "awk '/<NumCar>/ { if (match($0, /<NumCar>([^<]*)<\\/NumCar>/, nc) && nc[1] != \"\") hasNumCar=1; else hasNumCar=0 } hasNumCar && /<CptSup>/ { if (match($0, /<CptSup>([^<]*)<\\/CptSup>/, a)) { print a[1]; exit } }' \"@{var=Download_Path}/@{var=FLXCAR}\" ",
+              "serverName": "bes",
+              "stdOutVariable": "FLXCAR_CptSup"
+            },
+            {
+              "type": "tsql",
+              "name": "Running the database query",
+              "description": "",
+              "script": "Result_Numcar=SELECT COUNT(*) FROM SABSJS.VUCG0CAR where NUMVUC=(select numvuc from SABSJS.VUCG0VUC where datagr like '%@{var=Formatted_Date}%' ) and NUMCPT= '@{var=FLXCAR_CptSup}' ;"
+            },
+            {
+              "type": "tsql",
+              "name": "To eheck greater than 0",
+              "description": "",
+              "script": "assert @{var=Result_Numcar} > 0"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXCAR file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXCAR}"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "FLX_DAT file validation",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FLX_DAT",
+              "description": "Process to find the latest file generatedx for FLX_DAT",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXDAT}\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "serverName": "bes",
+              "stdOutVariable": "FLXDAT"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXDAT file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXDAT}"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "FLX_OPE file validation",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FLX_OPE",
+              "description": "Process to find the latest file generatedx for FLX_OPE",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXOPE}\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "serverName": "bes",
+              "stdOutVariable": "FLXOPE"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXOPE file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXOPE}"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "FLX_MND file validation",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FLX_MND",
+              "description": "Process to find the latest file generatedx for FLX_MND",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXMND}\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "serverName": "bes",
+              "stdOutVariable": "FLXMND"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXMND file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXMND}"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "FLX_DEV file validation",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FLX_DEV",
+              "description": "Process to find the latest file generatedx for FLX_DEV",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXDEV}\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "serverName": "bes",
+              "stdOutVariable": "FLXDEV"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXDEV file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXDEV}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

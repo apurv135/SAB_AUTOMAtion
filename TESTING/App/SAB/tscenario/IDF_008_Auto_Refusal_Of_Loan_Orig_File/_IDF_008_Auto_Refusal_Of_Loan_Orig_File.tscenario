@@ -1,0 +1,159 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Test Case : IDF_008_Auto_Refusal _Of_Loan_Orig_File
+Description : Refuse the Loan origination File due to client profile
+
+1. Login to SAB application \t \t 
+2. Set environment date to current date through(Consultation date comptable)\t \t 
+3. Navigate : MENU INSTRUCTION DE DOSSIER > GESTION INSTRUCTION DE CREDIT > Instruction de Crédits)\t\t
+4. Create a loan Prêt Personnel type
+5. For client 0001450 amount of 5000
+6. Validate  Décision automatique as Endett >33% =>A L'ETUDE
+7. Navigate : MENU INSTRUCTION DE DOSSIER > GESTION INSTRUCTION DE CREDIT > Consultation de dossier)\t \t 
+8. Check loan file status should be REFUS N-1
+",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Creation of Loan File",
+      "description": "Creation of Loan File using Instruction De Credits menu",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Description=TEST;
+Libelle=TEST;
+Montant_emprunte=5000;
+Nombre_de_periodes=24;
+Prid_d_achat=5000;
+Produit=Prêt Personnel;
+Reference=TEST;
+Check_decision_automatique=Endett. > 33 % => A L'ETUDE;
+Annulation=N;
+Cas_particulers=Y;
+Complement_info=N;
+Auto_approve=N;
+Dossier=;
+Identifiant=0001450;
+Numcpt=010001450CA;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date30after = @{date=after($NewDate, 30)};
+DayPlus30=@{date=day($Date30after)};
+MonthPlus30=@{date=month($Date30after)};
+YearPlus30=@{date=year($Date30after)};",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IDF_Sub_Instruction_De_Credits",
+          "stepName": "Instruction_De_Credits",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to create the Loan file using the menu: Instruction_De_Credits. 
+Created  Prêt Personnel type loan with amount of 5000 .
+This is Cas particuler(special case) of refusal",
+          "inputs": {
+            "annulation": "@{var=Annulation}",
+            "auto_Approve": "@{var=Auto_approve}",
+            "cas_Particulers": "@{var=Cas_particulers}",
+            "check_decision_Automatique": "@{var=Check_decision_automatique}",
+            "complement_Info": "@{var=Complement_info}",
+            "day": "@{var=DayPlus30}",
+            "description": "@{var=Description}",
+            "identifiant": "@{var=Identifiant}",
+            "libelle": "@{var=Libelle}",
+            "montant_Emprunte": "@{var=Montant_emprunte}",
+            "month": "@{var=MonthPlus30}",
+            "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
+            "numCpt": "@{var=Numcpt}",
+            "prid_d_Achat": "@{var=Prid_d_achat}",
+            "produit": "@{var=Produit}",
+            "reference": "@{var=Reference}",
+            "year": "@{var=YearPlus30}"
+          },
+          "outputs": {
+            "n_dossier_Retrieved": "Dossier"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation de dossier",
+      "description": "Consultation de dossier as Refuse",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Etat_dossier=REFUS N-1;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IDF_Sub_Consultation_De_Dossier",
+          "stepName": "IDF_Sub_Consultation_De_Dossier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario check dossier status as REFUS N-1",
+          "inputs": {
+            "etat_Dossier": "@{var=Etat_dossier}",
+            "n_Dossier": "@{var=Dossier}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}

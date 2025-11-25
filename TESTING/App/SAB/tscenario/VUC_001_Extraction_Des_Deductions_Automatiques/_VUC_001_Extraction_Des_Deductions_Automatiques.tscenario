@@ -1,0 +1,182 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "In this scenario, first the compatible date process is run to change the accounting date. Next, the change context menu is executed to switch the operational context. After that, the Extraction des déductions automatiques menu is run to extract the required information. Once the extraction is completed, it is verified that the three files DEDCLI, DEDCPT, and DEDDAT are generated in the stockage folder. Finally, all three generated files (DEDCLI, DEDCPT, DEDDAT) are downloaded to the local system.",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Launch the Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "This subsceanrio is used to update the date of the env to the system date. ",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "DB_DGI601REX",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Changement de contexte",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "InputStatus=En cours;
+
+--OutputVariable
+OutputStatus=;",
+          "campaign": "",
+          "name": "Define the inpur variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Changement_De_Contexte",
+          "stepName": "Changement_De_Contexte",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "The menu Menu Loi Eckert -> Menu Gestion Loi Eckert -> Changement de contexte lets bank users switch between different data views or account groups to manage dormant accounts under the Eckert Law efficiently.",
+          "inputs": {
+            "status": "@{var=InputStatus}"
+          },
+          "outputs": {
+            "status": "OutputStatus"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Extraction des déductions automatiques",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Status_check=Extraction en cours;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Extraction_Des_Deductions_Automatiques",
+          "stepName": "Extraction_Des_Deductions_Automatiques",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "The menu Menu Déclaration Réglementaires -> Menu Vue Unique Client -> Menu Gestion Vuc -> Extraction des déductions automatiques allows bank staff to automatically extract client deductions—such as fees or taxes—from consolidated client data to ensure accurate regulatory reporting and compliance.",
+          "inputs": {
+            "status_Check": "@{var=Status_check}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download File",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "To get the current date in YYYYMMDD format",
+          "description": "",
+          "script": "Current_Date=SELECT TO_CHAR(SYSDATE, 'YYYYMMDD') AS CurrentDateYYMMDD FROM DUAL;"
+        },
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path= /data/sab/sabcore/SABSTD/fichiers_externes/VUC/Stockage;
+--Name of the download files with current date
+FLX_DEDCLI=FLX_DEDCLI_00_@{var=Current_Date};
+FLX_DEDCPT=FLX_DEDCPT_00_@{var=Current_Date};
+FLX_DEDDAT=FLX_DEDDAT_00_@{var=Current_Date};",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "tshell",
+          "name": "Process to find the latest file generatedx for FLX_DEDCLI",
+          "description": "Process to find the latest file generatedx for FLX_DEDCLI",
+          "command": "find @{var=Download_Path} -type f -name \"@{var=FLX_DEDCLI}*.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "variableResult": "",
+          "serverName": "bes",
+          "stdOutVariable": "FLX_DEDCLI"
+        },
+        {
+          "type": "tshell",
+          "name": "Process to find the latest file generatedx for FLX_DEDCPT",
+          "description": "Process to find the latest file generatedx for FLX_DEDCPT",
+          "command": "find @{var=Download_Path} -type f -name \"@{var=FLX_DEDCPT}*.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "variableResult": "",
+          "serverName": "bes",
+          "stdOutVariable": "FLX_DEDCPT"
+        },
+        {
+          "type": "tshell",
+          "name": "Process to find the latest file generatedx for FLX_DEDDAT",
+          "description": "Process to find the latest file generatedx for FLX_DEDDAT",
+          "command": "find @{var=Download_Path} -type f -name \"@{var=FLX_DEDDAT}*.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "variableResult": "",
+          "serverName": "bes",
+          "stdOutVariable": "FLX_DEDDAT"
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download the DEDCLI file ",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=Download_Path}",
+          "variablePath": "path",
+          "fileName": "@{var=FLX_DEDCLI}"
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download the DEDCPT file",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=Download_Path}",
+          "variablePath": "path",
+          "fileName": "@{var=FLX_DEDCPT}"
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download the DEDDAT file",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=Download_Path}",
+          "variablePath": "path",
+          "fileName": "@{var=FLX_DEDDAT}"
+        }
+      ]
+    }
+  ]
+}

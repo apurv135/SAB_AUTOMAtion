@@ -1,0 +1,431 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "In this process, we first change the accounting date through the “Consultation Date Comptable” menu to set the reporting period, and then navigate through Menu Déclarations Réglementaires → Menu Vue Unique Client → Menu Gestion VUC → Extraction to launch the extraction process for the “Vue Unique Client” (VUC) module, which consolidates client information for regulatory reporting. The extraction process collects and processes client data, inserts it into the database table VUCG0VUC, and generates corresponding output files in the Stockage folder. After running the extraction, we verify that the VUCG0VUC table contains data (row count greater than zero) and confirm that the generated files exist in the Stockage folder with a file size greater than zero, ensuring that the extraction completed successfully and produced valid output files.",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "This subsceanrio is used to update the date of the env to the system date. ",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "DB_DGI601REX",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Extraction",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Extraction_InitialStatus=Extraction en cours;
+",
+          "campaign": "",
+          "name": "To define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Extraction",
+          "stepName": "Extraction",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "The user initiates the extraction process that gathers client data, loads it into the VUC database tables, and generates output files for regulatory or internal use.",
+          "inputs": {
+            "day": "@{var=Day}",
+            "extraction_InitialStatus": "@{var=Extraction_InitialStatus}",
+            "month": "@{var=Month}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Database check",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "To check in the database",
+          "description": "",
+          "script": "CurrentDate_Formatted=SELECT TO_CHAR(SYSDATE, 'DD-MM-YY') AS today_date FROM dual;
+ROW_COUNT=SELECT COUNT(*) FROM SABSJS.VUCG0VUC WHERE datagr like '%CurrentDate_Formatted%';"
+        },
+        {
+          "type": "tsql",
+          "name": "Assert to check row count greater than 0",
+          "description": "",
+          "script": "assert @{var=ROW_COUNT} > 0;
+"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download File",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "To get the current date in YYYYMMDD format",
+          "description": "",
+          "script": "--Current_Date=SELECT TO_CHAR(SYSDATE, 'YYYYMMDD') AS CurrentDateYYMMDD FROM DUAL;
+Current_Date=20251024;"
+        },
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path= /data/sab/sabcore/SABSTD/fichiers_externes/VUC/Stockage;
+--Name of the download files with current date
+FLXSAI=FLX_1_SAI_00_@{var=Current_Date}_0000;
+FLXDAT=FLX_1_DAT_00_@{var=Current_Date}_0000;
+FLXCLI=FLX_1_CLI_00_@{var=Current_Date}_0000;
+FLXOPE=FLX_1_OPE_00_@{var=Current_Date}_0000;
+FLXCPT=FLX_1_CPT_00_@{var=Current_Date}_0000;
+FLXMND=FLX_1_MND_00_@{var=Current_Date}_0000;
+FLXCAR=FLX_1_CAR_00_@{var=Current_Date}_0000;
+FLXDEV=FLX_1_DEV_00_@{var=Current_Date}_0000;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "section",
+          "name": "SAI File",
+          "description": "SAI File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FLX_SAI",
+              "description": "Process to find the latest file generatedx for FLX_SAI",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXSAI}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "serverName": "bes",
+              "stdOutVariable": "FLXSAI"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXSAI file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXSAI}"
+            },
+            {
+              "type": "tshell",
+              "name": "SAI File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=FLXSAI}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_FLXSAI"
+            },
+            {
+              "type": "tsql",
+              "name": "File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_FLXSAI} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "DAT File",
+          "description": "DAT File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FLX_DAT",
+              "description": "Process to find the latest file generatedx for FLX_DAT",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXDAT}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "serverName": "bes",
+              "stdOutVariable": "FLXDAT"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXDAT file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXDAT}"
+            },
+            {
+              "type": "tshell",
+              "name": "DAT File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=FLXDAT}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_FLXDAT"
+            },
+            {
+              "type": "tsql",
+              "name": "File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_FLXDAT} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "CLI File",
+          "description": "CLI File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FLX_CLI",
+              "description": "Process to find the latest file generatedx for FLX_CLI",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXCLI}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "serverName": "bes",
+              "stdOutVariable": "FLXCLI"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXCLI file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXCLI}"
+            },
+            {
+              "type": "tshell",
+              "name": "CLI File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=FLXCLI}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_FLXCLI"
+            },
+            {
+              "type": "tsql",
+              "name": "File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_FLXCLI} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "CPT FIle",
+          "description": "CPT FIle",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FLX_CPT",
+              "description": "Process to find the latest file generatedx for FLX_CPT",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXCPT}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "serverName": "bes",
+              "stdOutVariable": "FLXCPT"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXCPT file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXCPT}"
+            },
+            {
+              "type": "tshell",
+              "name": "CPT File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=FLXCPT}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_FLXCPT"
+            },
+            {
+              "type": "tsql",
+              "name": "File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_FLXCPT} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "OPE File",
+          "description": "OPE File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FLX_OPE",
+              "description": "Process to find the latest file generatedx for FLX_OPE",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXOPE}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "serverName": "bes",
+              "stdOutVariable": "FLXOPE"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXOPE file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXOPE}"
+            },
+            {
+              "type": "tshell",
+              "name": "OPE File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=FLXOPE}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_FLXOPE"
+            },
+            {
+              "type": "tsql",
+              "name": "File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_FLXOPE} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "MND File",
+          "description": "MND File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FLX_MND",
+              "description": "Process to find the latest file generatedx for FLX_MND",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXMND}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "serverName": "bes",
+              "stdOutVariable": "FLXMND"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXMND file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXMND}"
+            },
+            {
+              "type": "tshell",
+              "name": "MND File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=FLXMND}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_FLXMND"
+            },
+            {
+              "type": "tsql",
+              "name": "File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_FLXMND} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "DEV File",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FLX_DEV",
+              "description": "Process to find the latest file generatedx for FLX_DEV",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXDEV}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "serverName": "bes",
+              "stdOutVariable": "FLXDEV"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXDEV file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXDEV}"
+            },
+            {
+              "type": "tshell",
+              "name": "DEV File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=FLXDEV}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_FLXDEV"
+            },
+            {
+              "type": "tsql",
+              "name": "File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_FLXDEV} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "CAR",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FLX_CAR",
+              "description": "Process to find the latest file generatedx for FLX_CAR",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FLXCAR}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "serverName": "bes",
+              "stdOutVariable": "FLXCAR"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FLXCAR file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=FLXCAR}"
+            },
+            {
+              "type": "tshell",
+              "name": "CAR File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=FLXCAR}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_FLXCAR"
+            },
+            {
+              "type": "tsql",
+              "name": "File Size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_FLXCAR} > 0"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

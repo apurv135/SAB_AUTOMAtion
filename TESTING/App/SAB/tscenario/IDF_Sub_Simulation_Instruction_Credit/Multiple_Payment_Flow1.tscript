@@ -1,0 +1,234 @@
+{
+  "description": "Create_The_Loan_File_Through_Simulation when Produit is Prêt Habitat",
+  "screens": [
+    {
+      "screenName": "IDF_Simulation_Instruction_Credit_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "init": {
+            "jythonScript": {
+              "name": "This script used to select product from table via double click",
+              "script": "if __name__ == \"__main__\":
+    import time
+
+    column_name = \"Produit/Opération\" 
+    row_value = \"Prêt Habitat\"     
+    
+    result = ttool.executeJavaScript(\"\"\"
+        var columnName = '\"\"\" + column_name + \"\"\"';
+        var rowValue = '\"\"\" + row_value + \"\"\"';
+        
+        function isVisible(element, doc) {
+            if (!element || element.offsetParent === null) return false;
+            var style = doc.defaultView.getComputedStyle(element);
+            if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) === 0) return false;
+            var rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+        }
+        
+        function getEffectiveZIndex(element, doc) {
+            var zIndex = 0;
+            var current = element;
+            while (current && current !== doc.body) {
+                var style = doc.defaultView.getComputedStyle(current);
+                var z = parseInt(style.zIndex);
+                if (!isNaN(z) && z > zIndex) zIndex = z;
+                var className = current.className || '';
+                var id = current.id || '';
+                if (className.match(/modal|dialog|popup|overlay/) || id.match(/modal|dialog|popup|overlay/)) {
+                    zIndex += 100000;
+                }
+                current = current.parentElement;
+            }
+            return zIndex;
+        }
+        
+        function findColumnIndex(table, columnName, doc) {
+            var columnIndex = -1;
+
+            var headers = table.querySelectorAll('thead th span');
+            if (headers.length > 0) {
+                for (var j = 0; j < headers.length; j++) {
+                    if (headers[j].textContent.trim() === columnName) {
+                        return j;
+                    }
+                }
+            }
+            
+            var tableId = table.id;
+            if (tableId) {
+                var tableNumber = tableId.split('_')[1];
+                var headerTable = doc.getElementById('x3TabularHeaderTable_' + tableNumber);
+                
+                if (headerTable) {
+                    var headerSpans = headerTable.querySelectorAll('thead th span');
+                    for (var k = 0; k < headerSpans.length; k++) {
+                        if (headerSpans[k].textContent.trim() === columnName) {
+                            return k;
+                        }
+                    }
+                }
+            }
+            
+            return -1;
+        }
+        
+        function click(doc) {
+            var tables = doc.querySelectorAll('table[id^=\"table_\"]');
+            var candidates = [];
+            
+            for (var i = 0; i < tables.length; i++) {
+                if (isVisible(tables[i], doc)) {
+                    candidates.push({table: tables[i], zIndex: getEffectiveZIndex(tables[i], doc)});
+                }
+            }
+            
+            candidates.sort(function(a, b) { return b.zIndex - a.zIndex; });
+            
+            for (var i = 0; i < candidates.length; i++) {
+                var table = candidates[i].table;
+                var columnIndex = findColumnIndex(table, columnName, doc);
+                
+                if (columnIndex === -1) continue;
+                
+                var tbody = table.querySelector('tbody');
+                if (!tbody) continue;
+                
+                var rows = tbody.querySelectorAll('tr');
+                
+                for (var k = 0; k < rows.length; k++) {
+                    var cells = rows[k].querySelectorAll('td');
+                    
+                    if (cells[columnIndex]) {
+                        var cellValue = cells[columnIndex].textContent.trim().replace(/\\\\s+/g, ' ');
+                        var searchValue = rowValue.replace(/\\\\s+/g, ' ');
+                        
+                        if (cellValue === searchValue) {
+                            var firstCell = rows[k].querySelector('td');
+                            var w = doc.defaultView;
+                            
+                            firstCell.focus();
+                            [1,2].forEach(function(d) {
+                                ['mousedown','mouseup','click'].forEach(function(t) {
+                                    firstCell.dispatchEvent(new w.MouseEvent(t, {bubbles:true, cancelable:true, view:w, button:0, detail:d}));
+                                });
+                                if(d===2) firstCell.dispatchEvent(new w.MouseEvent('dblclick', {bubbles:true, cancelable:true, view:w, button:0, detail:2}));
+                            });
+                            
+                            return 'SUCCESS';
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+        
+        var r = click(document);
+        if (r) return r;
+        
+        for (var i = 0; i < document.getElementsByTagName('iframe').length; i++) {
+            try {
+                r = click(document.getElementsByTagName('iframe')[i].contentDocument);
+                if (r) return r;
+            } catch(e) {}
+        }
+        return 'ERROR: element not found in table';
+    \"\"\")
+    
+    ttool.setVariable('search_column', column_name)
+    ttool.setVariable('search_value', row_value)
+    ttool.setVariable('doubleclick_result', result)"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "IDF_Simulation_Instruction_Credit_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='lblDeviseSim1']",
+              "value": "@{var=devise}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='fldNumCliCre']",
+              "value": "@{var=identifinat}"
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "btnOkCre (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "IDF_Simulation_Instruction_Credit_02",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='fldMontantCredit']",
+              "value": "@{var=montant_du_Credit}"
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "btnValider (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "IDF_Simulation_Instruction_Credit_02",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "btnAjouter (link)"
+          }
+        },
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 1",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='fldMonPre2']",
+              "value": "@{var=montant_Pret_1}"
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "btnOK (link)"
+          }
+        },
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 2",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "btn2 (link)"
+          }
+        }
+      ]
+    }
+  ]
+}

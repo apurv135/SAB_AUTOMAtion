@@ -1,0 +1,39 @@
+{
+  "type": "subscenario",
+  "description": "The Extraction option in the Gestion VUC menu is used to generate or refresh data related to the Vue Unique Client (VUC). When you run this extraction, the system collects client information from different source tables, processes it according to business and regulatory rules, and stores the results in a staging table (like VUCG0VUC). It then produces output files in the Stockage folder, which can be used for regulatory submissions or data analysis",
+  "versionNumber": 2,
+  "parameters": [
+    "day",
+    "month",
+    "year",
+    "extraction_InitialStatus"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU DECLARATIONS REGLEMENTAIRES-->MENU VUE UNIQUE CLIENT -->MENU GESTION VUC -->Extraction",
+      "name": ""
+    },
+    {
+      "type": "sab",
+      "name": "Extraction"
+    },
+    {
+      "type": "loop",
+      "name": "To check status as Extraite",
+      "condition": "'@{var=extraction_InitialStatus}' != 'Extraite'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Extraction_Loop"
+        }
+      ]
+    },
+    {
+      "type": "sab",
+      "name": "Extraction1"
+    }
+  ]
+}
