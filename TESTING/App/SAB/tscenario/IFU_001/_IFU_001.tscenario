@@ -1,0 +1,528 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Parametres_Generaux",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IFU_Sub_IFU_Parametres_Generaux",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "IFU_Parametrage_Extraction_Batch",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IFU_Sub_IFU_Parametrage_Extraction_Batch",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Initialisation_Envir_IFU_Base_Fisc",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IFU_Sub_Initialisation_Envir_IFU_Base_Fisc",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Extraction_De_L_IFU",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "IFU_Sub_Extraction_De_L_IFU",
+          "stepName": "Extraction_De_L_IFU",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to run the extraction job to fetch the SAB counters for a particular financial year provided on the screen.",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "To check the status of Extraction_De_L_IFU job to be termintaed",
+      "description": "To check the status of Extraction_De_L_IFU job to be termintaed",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Status=Failure;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "loop",
+          "name": "Execute this loop until job is terminated",
+          "condition": "'@{var=Status}' != 'Success'",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "SQL query to check the status of Extraction_De_L_IFU job",
+              "description": "",
+              "script": "DB_ZIFUSUI0=SELECT  count(*) from SABSTD.ZIFUSUI0 WHERE IFUSUIANE = 2024 AND IFUSUIUTI='@{var=_userid}' AND IFUSUIDAF <> 0 AND IFUSUILOP LIKE '%Extraction%';
+
+assert '@{var=DB_ZIFUSUI0}' == '1'",
+              "variableResult": "Status"
+            }
+          ]
+        },
+        {
+          "type": "tsql",
+          "name": "SQL query to check the data is extracted",
+          "description": "",
+          "script": "DB_ZIFUSUP0=SELECT COUNT(*) from SABSTD.ZIFUSUP0 WHERE IFUSUPANF = @{var=Previous_year};
+
+assert @{var=DB_ZIFUSUP0} >=1;"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Constitution des foyers fiscaux(NV)",
+      "description": "Constitution des foyers fiscaux(NV)",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "IFU_Sub_Constitution_Des_Foyers_Fiscaux_NV",
+          "stepName": "Constitution Des Foyers Fiscaux NV",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to run the extraction job to fetch the client for a particular financial year provided on the screen.",
+          "inputs": {
+            "annee_Fiscale": "@{var=Previous_year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Constitution_Donnees_Adminstr_NV",
+      "description": "Constitution Donnees Adminstr NV",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "IFU_Sub_Constitution_Donnees_Adminstr_NV",
+          "stepName": "Constitution_Donnees_Adminstr_NV",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "To check the status of Constitution des foyers fiscaux(NV) job to be termintaed",
+      "description": "To check the status of Constitution des foyers fiscaux(NV) job to be termintaed",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Status=Failure;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "loop",
+          "name": "Execute this loop until job is terminated",
+          "condition": "'@{var=Status}' != 'Success'",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "SQL query to check the status of Extraction_De_L_IFU job",
+              "description": "",
+              "script": "DB_ZIFUSUI0=SELECT  count(*) from SABSTD.ZIFUSUI0 WHERE IFUSUIANE = 2024 AND IFUSUIUTI='@{var=_userid}' AND IFUSUIDAF <> 0 AND IFUSUILOP LIKE '%Constitution des foyers fiscaux(NV)%';
+
+assert '@{var=DB_ZIFUSUI0}' == '1'",
+              "variableResult": "Status"
+            }
+          ]
+        },
+        {
+          "type": "tsql",
+          "name": "SQL query to check the data is extracted",
+          "description": "",
+          "script": "DB_ZIFUFOY0=SELECT count(*) from SABSTD.ZIFUFOY0 WHERE IFUFOYANE = @{var=Previous_year};
+
+assert @{var=DB_ZIFUFOY0} >=1;"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Constitution données adminstr. (NV)",
+      "description": "Constitution données adminstr. (NV)",
+      "groupingSteps": []
+    },
+    {
+      "type": "section",
+      "name": "To check the status of Constitution données adminstr. (NV) job to be termintaed",
+      "description": "To check the status of Constitution données adminstr. (NV) job to be termintaed",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Status=Failure;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "loop",
+          "name": "Execute this loop until job is terminated",
+          "condition": "'@{var=Status}' != 'Success'",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "SQL query to check the status of Constitution données adminstr. (NV) job",
+              "description": "",
+              "script": "DB_ZIFUSUI0=SELECT  count(*) from SABSTD.ZIFUSUI0 WHERE IFUSUIANE = 2024 AND IFUSUIUTI='@{var=_userid}' AND IFUSUIDAF <> 0 AND IFUSUILOP LIKE '%Constitution données adminstr. (NV)%';
+
+assert '@{var=DB_ZIFUSUI0}' == '1'",
+              "variableResult": "Status"
+            }
+          ]
+        },
+        {
+          "type": "tsql",
+          "name": "SQL query to check the data is extracted",
+          "description": "",
+          "script": "DB_ZIFUADM0 = select * from SABSTD.ZIFUADM0 where IFUADMANE = 2024; 
+DB_ZIFUADP0 = select * from SABSTD.ZIFUADP0 where IFUADPANE = 2024;
+DB_ZIFUADF0 = select * from SABSTD.ZIFUADF0 where IFUADFANE = 2024;
+
+assert @{var=DB_ZIFUADM0} >=1;
+assert @{var=DB_ZIFUADP0} >=1;
+assert @{var=DB_ZIFUADF0} >=1;"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Agrégation des compteurs",
+      "description": "Meter aggregation",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Previous_year=2024;",
+          "campaign": "",
+          "name": "Define the variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IFU_Sub_Agregation_Des_Compteurs",
+          "stepName": "Agregation_Des_Compteurs",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario used for meter aggregation according to input year",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "To check the status of Agrégation des compteurs job to be termintaed",
+      "description": "To check the status of Agrégation des compteurs job to be termintaed",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Status=Failure;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "loop",
+          "name": "Execute this loop until job is terminated",
+          "condition": "'@{var=Status}' != 'Success'",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "SQL query to check the status of Agrégation des compteurs job",
+              "description": "",
+              "script": "DB_ZIFUSUI0=SELECT  count(*) from SABSTD.ZIFUSUI0 WHERE IFUSUIANE = 2024 AND IFUSUIUTI='@{var=_userid}' AND IFUSUIDAF <> 0 AND IFUSUILOP LIKE '%Agrégation des compteurs%';
+
+assert '@{var=DB_ZIFUSUI0}' == '1'",
+              "variableResult": "Status"
+            }
+          ]
+        },
+        {
+          "type": "tsql",
+          "name": "SQL query to check the data is extracted",
+          "description": "",
+          "script": "DB_ZIFUAGR0 = select count(*) from SABSTD.ZIFUAGR0 where IFUAGRANE = '@{var=Previous_year}';
+
+assert @{var=DB_ZIFUAGR0} >=1;"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Mise à jour des compteurs (Counter update)",
+      "description": "Counter update",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input 
+Compteur=
+Valeur_de_comptuer=10;",
+          "campaign": "",
+          "name": "Define the variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IFU_Sub_Mise_A_Jour_Des_Compteurs",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Préparat° fichiers DGI et contrôles",
+      "description": "Preparation of DGI files and controls",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Previous_year=2024;",
+          "campaign": "",
+          "name": "Define the variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IFU_Sub_Preparat_Fichiers_DGI_Et_Controles",
+          "stepName": "Preparat_Fichiers_DGI_Et_Controles",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenrio used for  Preparation of DGI files and controls for provided year",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "To check the status of Préparat° fichiers DGI et contrôles job to be termintaed",
+      "description": "To check the status of Préparat° fichiers DGI et contrôles job to be termintaed",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Status=Failure;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "loop",
+          "name": "Execute this loop until job is terminated",
+          "condition": "'@{var=Status}' != 'Success'",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "SQL query to check the status of Préparat° fichiers DGI et contrôles job",
+              "description": "",
+              "script": "DB_ZIFUSUI0=SELECT  count(*) from SABSTD.ZIFUSUI0 WHERE IFUSUIANE = 2024 AND IFUSUIUTI='@{var=_userid}' AND IFUSUIDAF <> 0 AND IFUSUILOP LIKE '%Préparat° fichiers DGI et contrôles%';
+
+assert '@{var=DB_ZIFUSUI0}' == '1'",
+              "variableResult": "Status"
+            }
+          ]
+        },
+        {
+          "type": "tsql",
+          "name": "SQL query to check the data is extracted",
+          "description": "",
+          "script": "DB_ZIFUXGI0 = select count(*) from SABSTD.ZIFUXGI0;
+
+assert @{var=DB_ZIFUXGI0} >=1;"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consult. fic. intermédiaires DGI",
+      "description": "Consult. fic. intermédiaires DGI",
+      "groupingSteps": []
+    },
+    {
+      "type": "section",
+      "name": "Journal contrôle de cohérence",
+      "description": "Consistency check log",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "",
+          "campaign": "",
+          "name": "Define the variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IFU_Sub_Journal_Controle_De_Coherence",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Mise à jour des compteurs (Counter update)",
+      "description": "Counter update",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input 
+Compteur=
+Valeur_de_comptuer=10;",
+          "campaign": "",
+          "name": "Define the variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IFU_Sub_Mise_A_Jour_Des_Compteurs",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Journal contrôle de cohérence",
+      "description": "Consistency check log",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "",
+          "campaign": "",
+          "name": "Define the variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IFU_Sub_Journal_Controle_De_Coherence",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Validat° constitution des fich. DGI",
+      "description": "",
+      "groupingSteps": []
+    },
+    {
+      "type": "section",
+      "name": "Consultation fichiers DGI",
+      "description": "",
+      "groupingSteps": []
+    }
+  ]
+}
