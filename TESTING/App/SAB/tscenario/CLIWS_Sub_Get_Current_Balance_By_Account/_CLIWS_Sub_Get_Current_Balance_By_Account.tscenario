@@ -22,27 +22,64 @@ Request : getCurrentBalanceByAccount",
   ],
   "steps": [
     {
-      "type": "tsoap",
-      "name": "Current_Balance_By_Account",
-      "connexionData": {
-        "channelSwitch": {
-          "channel": "SAB",
-          "profile": "officer",
-          "name": "",
-          "isActivated": true
-        },
-        "isChannelSwitch": true
-      },
-      "wsdl": {
-        "application": "sab",
-        "name": "AccountKeepingService"
-      },
-      "binding": {
-        "binding": "AccountKeepingPortTypeSoapBinding"
-      },
-      "action": {
-        "operation": "getCurrentBalanceByAccount"
-      }
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "true",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Current_Balance_By_Account",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "sab",
+            "name": "AccountKeepingService"
+          },
+          "binding": {
+            "binding": "AccountKeepingPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getCurrentBalanceByAccount"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "true",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Current_Balance_By_Account1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "sab",
+            "name": "AccountKeepingService"
+          },
+          "binding": {
+            "binding": "AccountKeepingPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getCurrentBalanceByAccount"
+          }
+        }
+      ]
     }
   ]
 }
