@@ -121,6 +121,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
           "stepName": "Extraction_De_L_IFU",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to run the extraction job to fetch the SAB counters for a particular financial year provided on the screen.",
           "inputs": {},
           "outputs": {}
         }
@@ -129,7 +130,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     {
       "type": "section",
       "name": "To check the status of Extraction_De_L_IFU job to be termintaed",
-      "description": "",
+      "description": "To check the status of Extraction_De_L_IFU job to be termintaed",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -140,12 +141,12 @@ It will pull the latest date from unix server  and update the same on SAB env.",
         },
         {
           "type": "loop",
-          "name": "My Statement",
+          "name": "Execute this loop until job is terminated",
           "condition": "'@{var=Status}' != 'Success'",
           "groupingSteps": [
             {
               "type": "tsql",
-              "name": "SQl query to check the status of Extraction_De_L_IFU job",
+              "name": "SQL query to check the status of Extraction_De_L_IFU job",
               "description": "",
               "script": "DB_ZIFUSUI0=SELECT  count(*) from SABSTD.ZIFUSUI0 WHERE IFUSUIANE = 2024 AND IFUSUIUTI='@{var=_userid}' AND IFUSUIDAF <> 0 AND IFUSUILOP LIKE '%Extraction%';
 
@@ -153,6 +154,70 @@ assert '@{var=DB_ZIFUSUI0}' == '1'",
               "variableResult": "Status"
             }
           ]
+        },
+        {
+          "type": "tsql",
+          "name": "SQL query to check the data is extracted",
+          "description": "",
+          "script": "DB_ZIFUSUP0=SELECT COUNT(*) from SABSTD.ZIFUSUP0 WHERE IFUSUPANF = @{var=Previous_year};
+
+assert @{var=DB_ZIFUSUP0} >=1;"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Constitution des foyers fiscaux(NV)",
+      "description": "Constitution des foyers fiscaux(NV)",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "IFU_Sub_Constitution_Des_Foyers_Fiscaux_NV",
+          "stepName": "Constitution Des Foyers Fiscaux NV",
+          "application": "sab",
+          "parentDescription": "This subscenario is used to run the extraction job to fetch the client for a particular financial year provided on the screen.",
+          "inputs": {
+            "annee_Fiscale": "@{var=Previous_year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "To check the status of Constitution des foyers fiscaux(NV) job to be termintaed",
+      "description": "To check the status of Constitution des foyers fiscaux(NV) job to be termintaed",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Status=Failure;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "loop",
+          "name": "Execute this loop until job is terminated",
+          "condition": "'@{var=Status}' != 'Success'",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "SQL query to check the status of Extraction_De_L_IFU job",
+              "description": "",
+              "script": "DB_ZIFUSUI0=SELECT  count(*) from SABSTD.ZIFUSUI0 WHERE IFUSUIANE = 2024 AND IFUSUIUTI='@{var=_userid}' AND IFUSUIDAF <> 0 AND IFUSUILOP LIKE '%Extraction%';
+
+assert '@{var=DB_ZIFUSUI0}' == '1'",
+              "variableResult": "Status"
+            }
+          ]
+        },
+        {
+          "type": "tsql",
+          "name": "SQL query to check the data is extracted",
+          "description": "",
+          "script": "DB_ZIFUFOY0=SELECT count(*) from SABSTD.ZIFUFOY0 WHERE IFUFOYANE = @{var=Previous_year};
+
+assert @{var=DB_ZIFUFOY0} >=1;"
         }
       ]
     },
