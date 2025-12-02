@@ -8,7 +8,9 @@ Request:getContractDetails",
     "etab",
     "lang",
     "token",
-    "user"
+    "user",
+    "flow",
+    "contract_number_Negative"
   ],
   "results": [
     "agreement_short_name_Retrieved",
@@ -24,31 +26,69 @@ Request:getContractDetails",
     "subscription_date_Retrieved",
     "underlying_account_description_Retrieved",
     "underlying_account_Retrieved",
-    "service_code_Retrieved"
+    "service_code_Retrieved",
+    "error_message_Retrieved"
   ],
   "steps": [
     {
-      "type": "tsoap",
-      "name": "Get_Contract_Details",
-      "connexionData": {
-        "channelSwitch": {
-          "channel": "SAB",
-          "profile": "officer",
-          "name": "",
-          "isActivated": true
-        },
-        "isChannelSwitch": true
-      },
-      "wsdl": {
-        "application": "trans",
-        "name": "AgreementPortTypeSoapBinding"
-      },
-      "binding": {
-        "binding": "AgreementPortTypeSoapBinding"
-      },
-      "action": {
-        "operation": "getContractDetails"
-      }
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{var=flow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_Contract_Details",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AgreementPortTypeSoapBinding"
+          },
+          "binding": {
+            "binding": "AgreementPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getContractDetails"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{var=flow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_Contract_Details1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AgreementPortTypeSoapBinding"
+          },
+          "binding": {
+            "binding": "AgreementPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getContractDetails"
+          }
+        }
+      ]
     }
   ]
 }
