@@ -62,6 +62,7 @@ Declaration_Year=@{number=calculate($Year+1)};
           "stepName": "IFU_Parametres_Generaux",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to set the general parameters",
           "inputs": {
             "day": "@{var=Day}",
             "declaration_Day": "@{var=Declaration_Day}",
@@ -250,6 +251,7 @@ assert @{var=DB_ZIFUFOY0} >=1;"
           "stepName": "Constitution_Donnees_Adminstr_NV",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used to run the batch for Constitution Data Adminstr NV",
           "inputs": {
             "annee_Fiscale": "@{var=Year}"
           },
@@ -365,32 +367,6 @@ assert @{var=DB_ZIFUAGR0} >=1;"
     },
     {
       "type": "section",
-      "name": "Mise à jour des compteurs (Counter update)",
-      "description": "Counter update",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "--Input 
-Compteur=
-Valeur_de_comptuer=10;",
-          "campaign": "",
-          "name": "Define the variables",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "IFU_Sub_Mise_A_Jour_Des_Compteurs",
-          "stepName": "New",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
-        }
-      ],
-      "disabled": true
-    },
-    {
-      "type": "section",
       "name": "Préparat° fichiers DGI et contrôles",
       "description": "Preparation of DGI files and controls",
       "groupingSteps": [
@@ -457,7 +433,30 @@ assert @{var=DB_ZIFUXGI0} >=1;"
       "type": "section",
       "name": "Consult. fic. intermédiaires DGI",
       "description": "Consult. fic. intermédiaires DGI",
-      "groupingSteps": []
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Consultation=Fichier RCM (Revenus de Capitaux Mobiliers);
+Arti=R101;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IFU_Sub_Consult_Fic_Intermediaires_DGI",
+          "stepName": "Consult_Fic_Intermediaires_DGI",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario is used to check the intermediary files",
+          "inputs": {
+            "arti": "@{var=Arti}",
+            "consultation": "@{var=Consultation}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
     },
     {
       "type": "section",
@@ -477,7 +476,9 @@ assert @{var=DB_ZIFUXGI0} >=1;"
           "stepName": "New",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "year": "@{var=Year}"
+          },
           "outputs": {}
         }
       ]
@@ -509,12 +510,38 @@ Valeur_de_comptuer=10;",
     },
     {
       "type": "section",
+      "name": "Préparat° fichiers DGI et contrôles",
+      "description": "Preparation of DGI files and controls",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Previous_year=2024;",
+          "campaign": "",
+          "name": "Define the variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IFU_Sub_Preparat_Fichiers_DGI_Et_Controles",
+          "stepName": "Preparat_Fichiers_DGI_Et_Controles",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenrio used for  Preparation of DGI files and controls for provided year",
+          "inputs": {
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Journal contrôle de cohérence",
       "description": "Consistency check log",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "Coherence=",
           "campaign": "",
           "name": "Define the variables",
           "file": ""
@@ -522,9 +549,10 @@ Valeur_de_comptuer=10;",
         {
           "type": "subscenario",
           "name": "IFU_Sub_Journal_Controle_De_Coherence",
-          "stepName": "New",
+          "stepName": "Journal contrôle de cohérence",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is ued to check the errors in the files",
           "inputs": {},
           "outputs": {}
         }
@@ -533,14 +561,48 @@ Valeur_de_comptuer=10;",
     {
       "type": "section",
       "name": "Validat° constitution des fich. DGI",
-      "description": "",
-      "groupingSteps": []
+      "description": "Validat° constitution des fich. DGI",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "IFU_Sub_Validat_Constitution_Des_Fich_DGI",
+          "stepName": "Validat° constitution des fich. DGI",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to validate to generate the final files",
+          "inputs": {
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        },
+        {
+          "type": "tsql",
+          "name": "SQL query to check the data ",
+          "description": "",
+          "script": "DB_ZIFUDGI0  = SELECT COUNT(*) FROM SABSTD.ZIFUDGI0;
+
+assert @{var=DB_ZIFUDGI0} >= 1;"
+        }
+      ]
     },
     {
       "type": "section",
       "name": "Consultation fichiers DGI",
-      "description": "",
-      "groupingSteps": []
+      "description": "Consultation fichiers DGI",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "IFU_Sub_Consultation_Fichiers_DGI",
+          "stepName": "Consultation fichiers DGI",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to check the final files which will be sent o DGI.",
+          "inputs": {
+            "consultation": "@{var=Consultation}"
+          },
+          "outputs": {}
+        }
+      ]
     }
   ]
 }
