@@ -2,6 +2,25 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario: CAU001 
+
+Steps:
+Login to SAB Application
+Consultation Date Compatible
+Client Creation
+Account Creation
+Creating the Autorisation
+Saisie des engagements donnés
+Validation engagements workflow
+Comptabilisation des engagements
+Comptabilisation des commissions
+Consultation engagements donnés
+Updating env date to next echeance date
+Modification d'un engagement
+Comptabilisation des engagements
+Consultation engagements donnés
+Download file from server
+",
   "versionNumber": 2,
   "steps": [
     {
@@ -341,7 +360,7 @@ Day_depart = 03;
 Day_Echeance = 03;
 Devise = EUR;
 Mode_de_reglement=CHQ;
-Montant = 11000;
+Montant = 11.000,00;
 Month_depart = 05;
 Month_echeance = 05;
 Nature_de_cautionnement = CAUTIO;
@@ -386,6 +405,179 @@ Numero_Dossier_Retrieved=;",
             "numero_Dossier": "@{var=Numero_Dossier_Retrieved}"
           },
           "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Comptabilisation des engagements",
+      "description": "Comptabilisation des engagements",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Comptabilisation_Des_Engagements",
+          "stepName": "Comptabilisation des engagements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to run the batch to process the guarantees issued.",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Comptabilisation des commissions",
+      "description": "Comptabilisation des commissions",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Comptabilisation_Des_Commissions",
+          "stepName": "Comptabilisation des commissions",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to run the batch to process the charges/commissions.",
+          "inputs": {
+            "day": "@{var=Day}",
+            "month": "@{var=Month}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation engagements donnés",
+      "description": "Consultation engagements donnés",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Consultation_Engagements_Donnes",
+          "stepName": "Consultation engagements donnés",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to consult the gurantees issued with the file number i.e. Dossier",
+          "inputs": {
+            "dossier": "@{var=Numero_Dossier_Retrieved}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "nature": "@{var=Nature_de_cautionnement}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Updating env date to next echeance date",
+      "description": "Updating env date to next echeance date",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Next_enheance_date=0@{number=calculate($Day_Echeance+1)}/@{var=Month_echeance}/@{var=Year_echeance};",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Consultation date comptable 2",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Updating env date to next echeance date",
+          "inputs": {
+            "accountingDate": "@{var=Next_enheance_date}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Modification d'un engagement",
+      "description": "Modification d'un engagement",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action=Clôture;
+Cloture=Oui;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Modification_D_Un_Engagement",
+          "stepName": "Modification d'un engagement",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to modify the expiry date of the guarantee.",
+          "inputs": {
+            "action": "@{var=Action}",
+            "cloture": "@{var=Cloture}",
+            "dossier": "@{var=Numero_Dossier_Retrieved}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Comptabilisation des engagements",
+      "description": "Comptabilisation des engagements",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Comptabilisation_Des_Engagements",
+          "stepName": "Comptabilisation des engagements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to run the batch to process the guarantees issued.",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation engagements donnés",
+      "description": "Consultation engagements donnés",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Consultation_Engagements_Donnes",
+          "stepName": "Consultation engagements donnés",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to consult the gurantees issued with the file number i.e. Dossier",
+          "inputs": {
+            "dossier": "@{var=Numero_Dossier_Retrieved}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "nature": "@{var=Nature_de_cautionnement}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download file from server",
+      "description": "Download file from server",
+      "groupingSteps": [
+        {
+          "type": "tdownfile",
+          "name": "Download file from server based on file content i.e. Numero Dossier",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{config=server.bes.path.fichier.out}",
+          "variablePath": "path",
+          "criteria": {
+            "fileContent": "@{var=Numero_Dossier_Retrieved}",
+            "nameContent": "CAUED023P1_*.txt"
+          }
         }
       ]
     }
