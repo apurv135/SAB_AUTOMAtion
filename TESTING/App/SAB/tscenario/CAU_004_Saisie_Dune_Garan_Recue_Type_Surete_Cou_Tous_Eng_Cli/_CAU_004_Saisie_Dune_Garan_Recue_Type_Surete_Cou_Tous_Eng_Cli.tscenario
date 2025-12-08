@@ -1,0 +1,173 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Scenario: CAU004 : Saisie d'une garantie reçue de type Sûreté personnelle couvrant tous les engagements du client
+
+Steps:
+Login to SAB Application
+Consultation Date Compatible
+Saisie des garanties reçues
+Validation des garanties reçues WKF
+Comptabilisation des garanties
+Consultation garanties reçues",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login SAB"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Seizure of guarantees received",
+      "description": "Received Seizure of guarantees",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Nature_de_garantie=CAUM;
+Amortissement_automatique=Non;
+Inventaire_automatique=Non;
+Date_de_depart=DATEDUJOUR;
+Date_d_echeance=DATEDUJOUR+30;
+Devise=EUR;
+Montant_initial=5.000,00;
+Beneficiaire=0000479;
+Donneur_d_ordre=0000479;
+Couverture_tous-engagements=Oui;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date30after = @{date=after($NewDate, 30)};
+DayPlus30=@{date=day($Date30after)};
+MonthPlus30=@{date=month($Date30after)};
+YearPlus30=@{date=year($Date30after)};
+
+Numero_Dossier_Retrieved=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Saisie_Des_Garanties_Recues",
+          "stepName": "Saisie_Des_Garanties_Recues",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "amortissement_Automatique": "@{var=Amortissement_automatique}",
+            "beneficiaire": "@{var=Beneficiaire}",
+            "couverture_tous_Engagements": "@{var=Couverture_tous-engagements}",
+            "day": "@{var=Day}",
+            "dayplus30": "@{var=DayPlus30}",
+            "devise": "@{var=Devise}",
+            "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
+            "inventaire_Automatique": "@{var=Inventaire_automatique}",
+            "montant_Initial": "@{var=Montant_initial}",
+            "month": "@{var=Month}",
+            "monthplus30": "@{var=MonthPlus30}",
+            "nature_de_Garantie": "@{var=Nature_de_garantie}",
+            "year": "@{var=Year}",
+            "yearplus30": "@{var=YearPlus30}"
+          },
+          "outputs": {
+            "numero_dossier_Retrieved": "Numero_Dossier_Retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Validation des garanties reçues WKF",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Validation_Des_Garanties_Recues_WKF",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Comptabilisation des garanties",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Comptabilisation_Des_Garanties",
+          "stepName": "Comptabilisation_Des_Garanties",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation garanties reçues",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Etat=COMPTABILISE;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Consultation_Garanties_Recues",
+          "stepName": "Consultation_Garanties_Recues",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "beneficiaire": "@{var=Beneficiaire}",
+            "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
+            "etat": "@{var=Etat}",
+            "nature_de_Garantie": "@{var=Nature_de_garantie}",
+            "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}
