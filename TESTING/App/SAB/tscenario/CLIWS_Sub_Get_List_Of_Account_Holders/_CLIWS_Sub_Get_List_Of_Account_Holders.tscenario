@@ -9,35 +9,75 @@ Request: getListOfAccountHoldersRequest",
     "enhanced_Data_Indicator",
     "etab",
     "lang",
-    "user"
+    "user",
+    "flow",
+    "account_number_Negative"
   ],
   "results": [
     "client_Name_Retrived",
-    "holder_Number_Retrived"
+    "holder_Number_Retrived",
+    "error_message_Retrieved"
   ],
   "steps": [
     {
-      "type": "tsoap",
-      "name": "Get_List_Of_Account_Holders",
-      "connexionData": {
-        "channelSwitch": {
-          "channel": "SAB",
-          "profile": "officer",
-          "name": "",
-          "isActivated": true
-        },
-        "isChannelSwitch": true
-      },
-      "wsdl": {
-        "application": "trans",
-        "name": "AccountService"
-      },
-      "binding": {
-        "binding": "AccountPortTypeSoapBinding"
-      },
-      "action": {
-        "operation": "getListOfAccountHolders"
-      }
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{var=flow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_List_Of_Account_Holders",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AccountService"
+          },
+          "binding": {
+            "binding": "AccountPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getListOfAccountHolders"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{var=flow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_List_Of_Account_Holders1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AccountService"
+          },
+          "binding": {
+            "binding": "AccountPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getListOfAccountHolders"
+          }
+        }
+      ]
     }
   ]
 }
