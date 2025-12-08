@@ -26,6 +26,7 @@ Lang=1;
 User=QA008;
 Etab=0001;
  
+Error_message_retrieved=;
 --<ns:preliminaryDetail>--;
 Sequence_number=00;
 Establishment_number=0001;
@@ -39,8 +40,8 @@ Civil_code=001;
 Client_code=0001;
 Branch_code=0001;
 Status_code=MR;
-Acronym=FARID;
-Surname=BREL;
+Acronym=;
+Surname=;
 First_name=FARID;
 Other_first_name=;
 Maiden_name=;
@@ -495,7 +496,8 @@ Request : create",
             "workSequence": "@{var=Work_sequence}"
           },
           "outputs": {
-            "clientNumber_created": "Identifiant"
+            "clientNumber_created": "Identifiant",
+            "error_message_Retrived": "Error_message_retrieved"
           }
         }
       ]
@@ -514,10 +516,14 @@ Session=;
 Token=;
 User=QA008;
 Etab=0001;
+
+Flow=Negative;
+Error_message_retrieved=;
  
 Connector_version=005;
 Account_number=;
- 
+Account_number_negative=@{var=Identifiant};
+
 Sequence_number00=00;
 Establishment_number=0001;
 Flow_name=FLXCPT;
@@ -545,13 +551,15 @@ Source_branch=;
 Blocking_reason_code=;
  
 Sequence_number02=02;
-Holder_number=@{var=Identifiant};
+--Holder_number=@{var=Identifiant};
+Holder_number=0001131;
 Main_account=0;
 Main_holder=1;
 Officer=1;
  
 Sequence_number03=03;
-Client_number=@{var=Identifiant};
+--Client_number=@{var=Identifiant};
+Client_number=0001131;
 Comment1=TEST;
 Comment2=;
 Mandate_maturity_date=2024-11-30;
@@ -570,6 +578,7 @@ Address_code=02;
 Validity_start_date=2024-11-01;
 Client_last_name=Amit;
 Client_first_name=Amit;
+
 Address1=RUE LES JASMINS;
 Address2=;
 Address3=;
@@ -581,7 +590,8 @@ Country=;
  
 Sequence_number05=05;
 Statement_code=E;
-Client_number=@{var=Identifiant};
+--Client_number=@{var=Identifiant};
+Client_number=0001131;
 Account_number=;
 Address_code=02;
 Administrator_statement=;
@@ -724,6 +734,7 @@ Request : create",
             "account_Profile3": "@{var=Account_profile3}",
             "account_Reference": "@{var=Account_reference}",
             "account_Title": "@{var=Account_title}",
+            "account_number_Negative": "@{var=Account_number_negative}",
             "address1": "@{var=Address1}",
             "address2": "@{var=Address2}",
             "address3": "@{var=Address3}",
@@ -775,6 +786,7 @@ Request : create",
             "etab": "@{var=Etab}",
             "external_Domiciliation": "@{var=External_domiciliation}",
             "external_Transfer": "@{var=External_transfer}",
+            "flow": "@{var=Flow}",
             "flow_Name": "@{var=Flow_name}",
             "function_Code": "@{var=Function_code}",
             "holder_Name": "@{var=Holder_name}",
@@ -863,7 +875,8 @@ Request : create",
             "withholding_Tax": "@{var=Withholding_tax}"
           },
           "outputs": {
-            "accountnumber_Retrieved": "AccountNumber"
+            "accountnumber_Retrieved": "AccountNumber",
+            "error_message_Retrieved": "Error_message_retrieved"
           }
         }
       ]
@@ -1139,6 +1152,10 @@ Account_number=@{var=AccountNumber};
 External_return=;
 External_referenceCode=;
 Address_code=02;
+Flow=Negative;
+Account_referencecode_negative=CT;
+
+Error_message_retrieved=;
 
 --Output Varibale--
 Account_description=;
@@ -1175,10 +1192,12 @@ Request: getRib
           "inputs": {
             "account_Number": "@{var=Account_number}",
             "account_ReferenceCode": "@{var=Account_referenceCode}",
+            "account_referencecode_Negative": "@{var=Account_referencecode_negative}",
             "address_Code": "@{var=Address_code}",
             "etab": "@{var=Etab}",
             "external_ReferenceCode": "@{var=External_referenceCode}",
             "external_Return": "@{var=External_return}",
+            "flow": "@{var=Flow}",
             "lang": "@{var=Lang}"
           },
           "outputs": {
@@ -1198,7 +1217,8 @@ Request: getRib
             "last_Name": "Last_name",
             "paper_IbanCode": "PaperIban_code",
             "report_Account": "Report_account",
-            "rib_Key": "Rib_key"
+            "rib_Key": "Rib_key",
+            "error_message_Retrieved": "Error_message_retrieved"
           }
         }
       ]
@@ -1218,6 +1238,7 @@ User=QA008;
 Etab=001;
 Client_reference=;
 Client_number=@{var=Identifiant};
+Client_number_negative=;
 Account_currency=EUR;
 Main_holder=;
 ThirdParty_indicator=;
@@ -1228,6 +1249,7 @@ Account_code=;
 Application=;
 External_code=;
 Agreement_code=;
+Flow=Negative;
 
 --Output variable
 Account_chartNumber=;
@@ -1253,7 +1275,9 @@ Company_name2=;
 Communication_language=;
 Language_description=;
 Client_branch=;
-Client_branchDescription=;",
+Client_branchDescription=;
+Error_message_retrieved=;
+",
           "campaign": "",
           "name": "Define the input variable",
           "file": ""
@@ -1273,9 +1297,11 @@ Request: getListOfAccountsByHolder",
             "application": "@{var=Application}",
             "client_Number": "@{var=Client_number}",
             "client_Reference": "@{var=Client_reference}",
+            "client_number_Negative": "@{var=Client_number_negative}",
             "enrichedData_Indicator": "@{var=EnrichedData_indicator}",
             "etab": "@{var=Etab}",
             "external_Code": "@{var=External_code}",
+            "flow": "@{var=Flow}",
             "internal_Account": "@{var=Internal_account}",
             "lang": "@{var=Lang}",
             "linked_Client": "@{var=Linked_client}",
@@ -1322,10 +1348,12 @@ Request: getListOfAccountsByHolder",
 Lang=1;
 User=QA008;
 Etab=0001;
-
+Flow=Negative;
 --Request data
 Account_chart_number=001;
-Account_number=010000529CA;",
+Account_number=010000529CA;
+Account_number_negative=110000520CA;
+Error_message_retrieved=;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -1341,11 +1369,15 @@ Request: getDescriptiveAttributesRequest",
           "inputs": {
             "account_Chart_Number": "@{var=Account_chart_number}",
             "account_Number": "@{var=Account_number}",
+            "account_number_Negative": "@{var=Account_number_negative}",
             "etab": "@{var=Etab}",
+            "flow": "@{var=Flow}",
             "lang": "@{var=Lang}",
             "user": "@{var=User}"
           },
-          "outputs": {}
+          "outputs": {
+            "error_message_Retrieved": "Error_message_retrieved"
+          }
         }
       ]
     },
@@ -1360,15 +1392,18 @@ Request: getDescriptiveAttributesRequest",
 Lang=1;
 User=QA008;
 Etab=0001;
+Flow=Negative;
 
 --Request data 
 Account_chart_number=001;
 Account_number=010000529CA;
 Enhanced_data_indicator=1;
+Account_number_negative=;
 
 --Repsonse data 
 Holder_Number_Retrived=;
-Client_Name_Retrived=;",
+Client_Name_Retrived=;
+Error_message_retrieved=;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -1384,14 +1419,17 @@ Request: getListOfAccountHoldersRequest",
           "inputs": {
             "account_Chart_Number": "@{var=Account_chart_number}",
             "account_Number": "@{var=Account_number}",
+            "account_number_Negative": "@{var=Account_number_negative}",
             "enhanced_Data_Indicator": "@{var=Enhanced_data_indicator}",
             "etab": "@{var=Etab}",
+            "flow": "@{var=Flow}",
             "lang": "@{var=Lang}",
             "user": "@{var=User}"
           },
           "outputs": {
             "client_Name_Retrived": "Client_Name_Retrived",
-            "holder_Number_Retrived": "Holder_Number_Retrived"
+            "holder_Number_Retrived": "Holder_Number_Retrived",
+            "error_message_Retrieved": "Error_message_retrieved"
           }
         }
       ]
@@ -1409,8 +1447,8 @@ User=QA008;
 Etab=0001;
 Reference_code=;
 Account_number=010010326CA;
-Flow=Positive;
-
+Flow=Negative;
+Account_number_negative=;
 --Output Variable
 Limitation_retrieved=; 
 Account_balance_retrieved=; 
@@ -1418,7 +1456,8 @@ Balance_value_retrieved=;
 Real_time_balance_retrieved=; 
 Available_amount_retrieved=; 
 Account_currency_retrieved=;
-Reference_date_retrieved=;",
+Reference_date_retrieved=;
+Error_message_retrieved=;",
           "campaign": "",
           "name": "Define the input variable",
           "file": ""
@@ -1433,7 +1472,9 @@ Reference_date_retrieved=;",
 Request : getCurrentBalanceByAccount",
           "inputs": {
             "account_Number": "@{var=Account_number}",
+            "account_number_Negative": "@{var=Account_number_negative}",
             "etab": "@{var=Etab}",
+            "flow": "@{var=Flow}",
             "lang": "@{var=Lang}",
             "reference_Code": "@{var=Reference_Code}",
             "token": "@{var=Token}",
@@ -1446,7 +1487,8 @@ Request : getCurrentBalanceByAccount",
             "balance_value_Retrieved": "Balance_value_retrieved",
             "limitation_Retrieved": "Limitation_retrieved",
             "real_time_balance_Retrieved": "Real_time_balance_retrieved",
-            "reference_date_Retrieved": "Reference_date_retrieved"
+            "reference_date_Retrieved": "Reference_date_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved"
           }
         }
       ]
@@ -1465,7 +1507,7 @@ Token=;
 User=QA005;
 Etab=0001;
 Contract_number=000002354;
-Flow=Positive;
+Flow=Negative;
 Contract_number_negative=;
 
 --Output variable--
@@ -1579,13 +1621,8 @@ Request:getContractDetails",
       "description": "",
       "groupingSteps": [
         {
-          "type": "section",
-          "name": "Get List of Conventions_Positive",
-          "description": "",
-          "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "Next=;
+          "type": "tsetup",
+          "scenario": "Next=;
 Range=;
 Lang=1;
 Token=;
@@ -1595,7 +1632,7 @@ Client_referencecode=;
 Client_number=0010334;
 Product_code=;
 Contract_number=000006298;
-Flow=N;
+Flow=Negative;
 Client_number_negative=000120;
 Contract_number_negative=;
 Expected_error_message=BAG0013 - Le numéro client est incorrect;
@@ -1614,13 +1651,19 @@ Product_short_name_retrieved=;
 Membership_date_retrieved=;
 Establishment_code_retrieved=;
 Establishment_short_name_retrieved=;
+Error_message_retrieved=;
 
 
 ",
-              "campaign": "",
-              "name": "Define the input variable",
-              "file": ""
-            },
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "section",
+          "name": "Get List of Conventions",
+          "description": "",
+          "groupingSteps": [
             {
               "type": "subscenario",
               "name": "CLIWS_Sub_Get_List_Of_Conventions",
@@ -1637,85 +1680,6 @@ Request:getListOfConventions",
                 "contract_number_Negative": "@{var=Contract_number_negative}",
                 "etab": "@{var=Etab}",
                 "flow": "@{var=Flow}",
-                "lang": "@{var=Lang}",
-                "next": "@{var=Next}",
-                "product_Code": "@{var=Product_code}",
-                "range": "@{var=Range}",
-                "token": "@{var=Token}",
-                "user": "@{var=User}"
-              },
-              "outputs": {
-                "agreement_branch_Retrieved": "Agreement_branch_retrieved",
-                "agreement_department_Retrieved": "Agreement_department_retrieved",
-                "agreement_section_Retrieved": "Agreement_section_retrieved",
-                "branch_description_Retrieved": "Branch_description_retrieved",
-                "contract_number_Retrieved": "Contract_number_retrieved",
-                "department_description_Retrieved": "Department_description_retrieved",
-                "establishment_code_Retrieved": "Establishment_code_retrieved",
-                "establishment_short_name_Retrieved": "Establishment_short_name_retrieved",
-                "membership_date_Retrieved": "Membership_date_retrieved",
-                "product_Code": "Product_code_retrieved",
-                "product_short_name_Retrieved": "Product_short_name_retrieved",
-                "section_description_Retrieved": "Section_description_retrieved",
-                "underlying_account_Retrieved": "Underlying_account_retrieved"
-              }
-            }
-          ]
-        },
-        {
-          "type": "section",
-          "name": "Get List of Conventions_Negative",
-          "description": "",
-          "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "Next=;
-Range=2;
-Lang=1;
-Token=;
-User=QA002;
-Etab=0001;
-Client_referencecode=;
-Client_number=000120;
-Product_code=;
-Contract_number=;
-
-
-
-Error_message_retrieved=;
-Agreement_branch_retrieved=;
-Branch_description_retrieved=;
-Agreement_department_retrieved=;
-Department_description_retrieved=;
-Agreement_section_retrieved=;
-Section_description_retrieved=;
-Contract_number_retrieved=;
-Underlying_account_retrieved=;
-Product_code_retrieved=;
-Product_short_name_retrieved=;
-Membership_date_retrieved=;
-Establishment_code_retrieved=;
-Establishment_short_name_retrieved=;
-
-
-",
-              "campaign": "",
-              "name": "Define the input variable",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "CLIWS_Sub_Get_List_Of_Conventions",
-              "stepName": "Get_List_Of_Conventions",
-              "application": "CBS",
-              "technicalGroup": "CBS",
-              "parentDescription": "This subscenario is used to Get List of Conventions
-Request:getListOfConventions",
-              "inputs": {
-                "client_Number": "@{var=Client_number}",
-                "client_Reference_code": "@{var=Client_referencecode}",
-                "contract_Number": "@{var=Contract_number}",
-                "etab": "@{var=Etab}",
                 "lang": "@{var=Lang}",
                 "next": "@{var=Next}",
                 "product_Code": "@{var=Product_code}",

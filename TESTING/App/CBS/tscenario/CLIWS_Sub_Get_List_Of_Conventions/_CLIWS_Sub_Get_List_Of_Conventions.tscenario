@@ -13,7 +13,9 @@ Request:getListOfConventions",
     "product_Code",
     "range",
     "token",
-    "user"
+    "user",
+    "client_number_Negative",
+    "flow"
   ],
   "results": [
     "agreement_branch_Retrieved",
@@ -33,27 +35,64 @@ Request:getListOfConventions",
   ],
   "steps": [
     {
-      "type": "tsoap",
-      "name": "Get_List_Of_Conventions",
-      "connexionData": {
-        "channelSwitch": {
-          "channel": "SAB",
-          "profile": "officer",
-          "name": "",
-          "isActivated": true
-        },
-        "isChannelSwitch": true
-      },
-      "wsdl": {
-        "application": "trans",
-        "name": "AgreementPortTypeSoapBinding"
-      },
-      "binding": {
-        "binding": "AgreementPortTypeSoapBinding"
-      },
-      "action": {
-        "operation": "getListOfConventions"
-      }
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{var=flow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_List_Of_Conventions",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AgreementPortTypeSoapBinding"
+          },
+          "binding": {
+            "binding": "AgreementPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getListOfConventions"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{var=flow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_List_Of_Conventions1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AgreementPortTypeSoapBinding"
+          },
+          "binding": {
+            "binding": "AgreementPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getListOfConventions"
+          }
+        }
+      ]
     }
   ]
 }

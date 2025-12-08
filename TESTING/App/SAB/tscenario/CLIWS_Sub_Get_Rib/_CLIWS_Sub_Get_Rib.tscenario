@@ -10,7 +10,8 @@ Request: getRib ",
     "account_Number",
     "external_Return",
     "external_ReferenceCode",
-    "address_Code"
+    "address_Code",
+    "account_referencecode_Negative"
   ],
   "results": [
     "account_Description",
@@ -33,27 +34,34 @@ Request: getRib ",
   ],
   "steps": [
     {
-      "type": "tsoap",
-      "name": "New",
-      "connexionData": {
-        "channelSwitch": {
-          "channel": "SAB",
-          "profile": "officer",
-          "name": "",
-          "isActivated": true
-        },
-        "isChannelSwitch": true
-      },
-      "wsdl": {
-        "application": "trans",
-        "name": "AccountService"
-      },
-      "binding": {
-        "binding": "AccountPortTypeSoapBinding"
-      },
-      "action": {
-        "operation": "getRib"
-      }
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{var=flow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "New",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AccountService"
+          },
+          "binding": {
+            "binding": "AccountPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getRib"
+          }
+        }
+      ]
     }
   ]
 }
