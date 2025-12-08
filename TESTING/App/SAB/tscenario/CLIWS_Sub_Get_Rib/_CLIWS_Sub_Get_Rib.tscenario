@@ -10,7 +10,10 @@ Request: getRib ",
     "account_Number",
     "external_Return",
     "external_ReferenceCode",
-    "address_Code"
+    "address_Code",
+    "account_referencecode_Negative",
+    "flow",
+    "expected_ErrorMessage"
   ],
   "results": [
     "account_Description",
@@ -29,31 +32,75 @@ Request: getRib ",
     "holder_Country",
     "branch_Name",
     "branch_City",
-    "branch_Phone"
+    "branch_Phone",
+    "error_message_Retrieved"
   ],
   "steps": [
     {
-      "type": "tsoap",
-      "name": "New",
-      "connexionData": {
-        "channelSwitch": {
-          "channel": "SAB",
-          "profile": "officer",
-          "name": "",
-          "isActivated": true
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{var=flow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "New",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AccountService"
+          },
+          "binding": {
+            "binding": "AccountPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getRib"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{var=flow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "New1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AccountService"
+          },
+          "binding": {
+            "binding": "AccountPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getRib"
+          }
         },
-        "isChannelSwitch": true
-      },
-      "wsdl": {
-        "application": "trans",
-        "name": "AccountService"
-      },
-      "binding": {
-        "binding": "AccountPortTypeSoapBinding"
-      },
-      "action": {
-        "operation": "getRib"
-      }
+        {
+          "type": "tsql",
+          "name": "Validation of Error Message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_ErrorMessage}"
+        }
+      ]
     }
   ]
 }
