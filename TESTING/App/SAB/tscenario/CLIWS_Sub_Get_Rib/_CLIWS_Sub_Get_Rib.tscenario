@@ -11,7 +11,9 @@ Request: getRib ",
     "external_Return",
     "external_ReferenceCode",
     "address_Code",
-    "account_referencecode_Negative"
+    "account_referencecode_Negative",
+    "flow",
+    "expected_ErrorMessage"
   ],
   "results": [
     "account_Description",
@@ -30,7 +32,8 @@ Request: getRib ",
     "holder_Country",
     "branch_Name",
     "branch_City",
-    "branch_Phone"
+    "branch_Phone",
+    "error_message_Retrieved"
   ],
   "steps": [
     {
@@ -60,6 +63,42 @@ Request: getRib ",
           "action": {
             "operation": "getRib"
           }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{var=flow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "New1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AccountService"
+          },
+          "binding": {
+            "binding": "AccountPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getRib"
+          }
+        },
+        {
+          "type": "tsql",
+          "name": "Validation of Error Message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_ErrorMessage}"
         }
       ]
     }
