@@ -1,0 +1,183 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Scenario: CAU_003_Saisie_D_Un_Engagement_Donne_Avec_Commission
+
+Steps:
+
+1.  Login to SAB Application
+2.  Consultation Date Compatible
+3.  Creating the Autorisation
+4.  Saisie des engagements donnés
+5.  Updating env date to next echeance date
+6.  Consultation engagements donnés",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Creating the Autorisation",
+      "description": "Creating the customer Autorisation on loans",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+CustomMode=C;
+
+Type_autorisation=Code autorisation;
+Code_autorisation=AMO;
+Montant=15.000,00;
+Type_de_controle=Message informatif;
+Renouveler=Non;
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date365after = @{date=after($NewDate, 365)};
+DayPlus365=@{date=day($Date365after)};
+MonthPlus365=@{date=month($Date365after)};
+YearPlus365=@{date=year($Date365after)};",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AUT_Sub_Gestion_Autorisations_Clients",
+          "stepName": "Saisie des autorisations clients",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This scenario is used to create customer authorizations on loans",
+          "inputs": {
+            "client": "@{var=Identifiant}",
+            "code_Autorisation": "@{var=Code_autorisation}",
+            "code_Garanties": "@{var=EmptyVar}",
+            "customMode": "@{var=CustomMode}",
+            "day": "@{var=Day}",
+            "dayplusX": "@{var=DayPlus365}",
+            "montant": "@{var=Montant}",
+            "month": "@{var=Month}",
+            "monthplusX": "@{var=MonthPlus365}",
+            "renouveler": "@{var=EmptyVar}",
+            "type_Autorisation": "@{var=Type_autorisation}",
+            "type_de_Controle": "@{var=Type_de_controle}",
+            "year": "@{var=Year}",
+            "yearplusX": "@{var=YearPlus365}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Saisie des engagements donnés ",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Autorisation = AMO;
+Code_commission=CAUDOS;
+Day_depart = 03;
+Day_Echeance = 03;
+Devise = EUR;
+Mode_de_reglement=CHQ;
+Montant = 11.000,00;
+Month_depart = 05;
+Month_echeance = 05;
+Nature_de_cautionnement = CAUTIO;
+Pays_de_risque = FR;
+Year_depart = 2021;
+Year_echeance = 2022;
+
+Numero_Dossier_Retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Saisie_Des_Engagements_Donnes",
+          "stepName": "Saisie des engagements donnés",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to enter the guarantees issued.",
+          "inputs": {
+            "autorisation": "@{var=Autorisation}"
+          },
+          "outputs": {
+            "numero_dossier_Retrieved": "Numero_Dossier_Retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Updating env date to next echeance date",
+      "description": "Updating env date to next echeance date",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Next_enheance_date=0@{number=calculate($Day_Echeance+1)}/@{var=Month_echeance}/@{var=Year_echeance};",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Consultation date comptable 2",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Updating env date to next echeance date",
+          "inputs": {
+            "accountingDate": "@{var=Next_enheance_date}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Comptabilisation des engagements",
+      "description": "Comptabilisation des engagements",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Comptabilisation_Des_Engagements",
+          "stepName": "Comptabilisation des engagements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to run the batch to process the guarantees issued.",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation engagements donnés",
+      "description": "Consultation engagements donnés",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Consultation_Engagements_Donnes",
+          "stepName": "Consultation engagements donnés",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to consult the gurantees issued with the file number i.e. Dossier",
+          "inputs": {
+            "dossier": "@{var=Numero_Dossier_Retrieved}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "nature": "@{var=Nature_de_cautionnement}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}
