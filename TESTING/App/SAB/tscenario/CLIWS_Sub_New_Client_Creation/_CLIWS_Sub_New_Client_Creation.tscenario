@@ -216,7 +216,10 @@ Request : create",
     "validityLimitDate",
     "validityStartDate",
     "workContract",
-    "workSequence"
+    "workSequence",
+    "flow",
+    "statusCode_Negative",
+    "expected_errorMessage"
   ],
   "results": [
     "clientNumber_created",
@@ -224,27 +227,70 @@ Request : create",
   ],
   "steps": [
     {
-      "type": "tsoap",
-      "name": "Create_Client",
-      "connexionData": {
-        "channelSwitch": {
-          "channel": "SAB",
-          "profile": "officer",
-          "name": "",
-          "isActivated": true
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{var=flow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Create_Client",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "ClientService"
+          },
+          "binding": {
+            "binding": "ClientPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "create"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{var=flow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Create_Client1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "ClientService"
+          },
+          "binding": {
+            "binding": "ClientPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "create"
+          }
         },
-        "isChannelSwitch": true
-      },
-      "wsdl": {
-        "application": "trans",
-        "name": "ClientService"
-      },
-      "binding": {
-        "binding": "ClientPortTypeSoapBinding"
-      },
-      "action": {
-        "operation": "create"
-      }
+        {
+          "type": "tsql",
+          "name": "Validation of Error Message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrived} == @{var=expected_errorMessage}"
+        }
+      ]
     }
   ]
 }

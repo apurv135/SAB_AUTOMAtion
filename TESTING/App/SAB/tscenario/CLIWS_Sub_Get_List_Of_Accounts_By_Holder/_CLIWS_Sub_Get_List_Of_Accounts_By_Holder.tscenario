@@ -21,7 +21,9 @@ Request: getListOfAccountsByHolder",
     "application",
     "external_Code",
     "agreement_Code",
-    "flow"
+    "flow",
+    "client_number_Negative",
+    "expected_ErrorMessage"
   ],
   "results": [
     "account_ChartNumber",
@@ -44,7 +46,8 @@ Request: getListOfAccountsByHolder",
     "company_Name2",
     "communication_Language",
     "client_Branch",
-    "client_Branchdescription"
+    "client_Branchdescription",
+    "error_message_Retrieved"
   ],
   "steps": [
     {
@@ -104,6 +107,12 @@ Request: getListOfAccountsByHolder",
           "action": {
             "operation": "getListOfAccountsByHolder"
           }
+        },
+        {
+          "type": "tsql",
+          "name": "Validation of Error Message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_ErrorMessage}"
         }
       ]
     }
