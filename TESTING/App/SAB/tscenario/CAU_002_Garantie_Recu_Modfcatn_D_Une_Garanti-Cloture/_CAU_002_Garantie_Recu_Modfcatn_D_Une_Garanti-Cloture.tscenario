@@ -63,7 +63,13 @@ Month_echeance =05;
 Year_debut= 2021;
 Year_echeance = 2027;
 EmptyVar=;
-
+Operation_dossier=15601;
+Couverture=100,00;
+Type_de_couverture=3;
+Dossier=156;
+Nature_du_sous_jacent=SFEFDC;
+Valeur=@{number=calculate(700+1)};
+Valorisation=Détails;
 
 Numero_Dossier_Retrieved=;",
           "campaign": "",
@@ -81,17 +87,24 @@ Numero_Dossier_Retrieved=;",
           "inputs": {
             "amortissement_Automatique": "@{var=Amortissement_automatique}",
             "beneficiaire": "@{var=Beneficiaire}",
+            "couverture": "@{var=Couverture}",
             "couverture_tous_Engagements": "@{var=Couverture_tous_engagements}",
             "day_Debut": "@{var=Day_debut}",
             "day_Echeance": "@{var=Day_echeance}",
             "devise": "@{var=Devise}",
             "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
+            "dossier": "@{var=Dossier}",
             "emptyVar": "@{var=EmptyVar}",
             "garantie": "@{var=Garantie}",
             "inventaire_Automatique": "@{var=Inventaire_automatique}",
             "month_Debut": "@{var=Month_debut}",
             "month_Echeance": "@{var=Month_echeance}",
             "nature_de_Garantie": "@{var=Nature_de_garantie}",
+            "nature_du_sous-Jacent": "@{var=Nature_du_sous_jacent}",
+            "operation_Dossier": "@{var=Operation_dossier}",
+            "type_de_Couverture": "@{var=Type_de_couverture}",
+            "valeur": "@{var=Valeur}",
+            "valorisation": "@{var=Valorisation}",
             "year_Debut": "@{var=Year_debut}",
             "year_Echeance": "@{var=Year_echeance}"
           },
@@ -188,6 +201,59 @@ Numero_Dossier_Retrieved=;",
           "parentDescription": "Updating env date to next echeance date",
           "inputs": {
             "accountingDate": "@{var=Next_enheance_date}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Modification d'une garantie",
+      "description": "Modification d'une garantie",
+      "groupingSteps": []
+    },
+    {
+      "type": "section",
+      "name": "Comptabilisation des garanties",
+      "description": "Comptabilisation des garanties",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Comptabilisation_Des_Garanties",
+          "stepName": "Comptabilisation_Des_Garanties",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for run a batch for  accounting for guarantees.",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation garanties recues",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Etat=COMPTABILISE;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Consultation_Garanties_Recues",
+          "stepName": "Consultation_Garanties_Recues",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for consultation guarantees received",
+          "inputs": {
+            "beneficiaire": "@{var=Beneficiaire}",
+            "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
+            "etat": "@{var=Etat}",
+            "nature_de_Garantie": "@{var=Nature_de_garantie}",
+            "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
           },
           "outputs": {}
         }
