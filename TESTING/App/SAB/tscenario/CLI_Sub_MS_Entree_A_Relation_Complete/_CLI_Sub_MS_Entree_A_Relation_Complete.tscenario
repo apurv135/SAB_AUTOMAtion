@@ -1,0 +1,117 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "civilte",
+    "nature_Des_Relation",
+    "agence",
+    "responsable_Commercial",
+    "nom_de_famille",
+    "prenom",
+    "commune_de_naissance",
+    "motif_dentree_en_relation",
+    "naissance_day",
+    "naissance_month",
+    "naissance_year",
+    "date_effet_day",
+    "date_effet_month",
+    "date_effet_year",
+    "pays_de_nationnalite",
+    "pays_de_residence",
+    "pays",
+    "situation_de_famille",
+    "code_postal",
+    "apporteur_principal",
+    "localite",
+    "email",
+    "langue_de_communication",
+    "portable",
+    "capacite_juridique",
+    "numero_et_nom_de_la_voie",
+    "departement_de_naissance",
+    "qualite_du_tiers",
+    "canal",
+    "date_dentree_en_relation",
+    "secteur_geographique",
+    "profession_reglementee",
+    "code_PCS",
+    "anciennete",
+    "type_de_contrat",
+    "profession"
+  ],
+  "results": [
+    "identifiant"
+  ],
+  "steps": [
+    {
+      "type": "tjython",
+      "name": "This code will help to get the current month , day and year.",
+      "description": "This code will help to get the current month , day and year.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool
+
+    "
+    },
+    {
+      "type": "if",
+      "name": "BCG Bank",
+      "condition": "'@{config=Bank}'=='BCG'",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Menu Saisie Tiers -> Entrée en relation complète",
+          "name": "Entree a Relation Complete"
+        },
+        {
+          "type": "if",
+          "name": "When Client Type = M",
+          "description": "When Client Type = M",
+          "condition": "'@{var=nature_Des_Relation}' == 'RESEAU DIRECT - TIERS CLIENT'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "When_Client_Type_MR_And_Nature_Des_Relation_Is_TIERS_CLIENT3"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
+              "name": ""
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When Client Type = EIM",
+          "condition": "'@{var=nature_Des_Relation}' == 'RESEAU DIRECT - TIERS CLIENT'",
+          "groupingSteps": []
+        },
+        {
+          "type": "if",
+          "name": "When Client Type = PMA",
+          "condition": "'@{var=nature_Des_Relation}' == 'RESEAU DIRECT - TIERS CLIENT'",
+          "groupingSteps": []
+        }
+      ]
+    }
+  ]
+}
