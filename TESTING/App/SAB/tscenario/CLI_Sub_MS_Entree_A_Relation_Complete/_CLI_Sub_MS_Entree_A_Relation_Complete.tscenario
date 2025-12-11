@@ -43,12 +43,53 @@ For every client type we have have added sperate if conditions to executed on th
     "code_PCS",
     "anciennete",
     "type_de_contrat",
-    "profession"
+    "profession",
+    "raison_Social",
+    "siren",
+    "siret",
+    "code_APE",
+    "code_juridique",
+    "enseigne_commerciale",
+    "telephone",
+    "numero_de_registre",
+    "opt_IN",
+    "contact_prefere",
+    "top_MURCEF",
+    "cotation_interne",
+    "categorie_de_tiers",
+    "capital_social",
+    "devise",
+    "effectif",
+    "activite_commerciale"
   ],
   "results": [
     "identifiant"
   ],
   "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "raison_Social=;
+siren=;
+siret=;
+code_APE=;
+code_juridique=;
+enseigne_commerciale=;
+opt_IN=;
+top_MURCEF=;
+contact_prefere=;
+numero_de_registre=;
+telephone=;
+cotation_interne=;
+categorie_de_tiers=;
+capital_social=;
+devise=;
+effectif=;
+activite_commerciale=;",
+      "campaign": "",
+      "name": "",
+      "file": "",
+      "disabled": true
+    },
     {
       "type": "tjython",
       "name": "This code will help to get the current month , day and year.",
@@ -79,7 +120,7 @@ if __name__ == \"__main__\":
     {
       "type": "if",
       "name": "BCG Bank",
-      "description": "This is condition will be executed when we have client type as M with Nature De relation as RESEAU DIRECT - TIERS CLIENT
+      "description": "This is condition will be executed when we have client type as PMA with Nature De relation as RESEAU DIRECT - TIERS CLIENT
 ",
       "condition": "'@{config=Bank}'=='BCG'",
       "groupingSteps": [
@@ -93,7 +134,7 @@ if __name__ == \"__main__\":
           "type": "if",
           "name": "When Client Type = M",
           "description": "When Client Type = M",
-          "condition": "'@{var=nature_Des_Relation}' == 'RESEAU DIRECT - TIERS CLIENT'",
+          "condition": " '@{var=civilte}' == 'M' && '@{var=nature_Des_Relation}' == 'RESEAU DIRECT - TIERS CLIENT'",
           "groupingSteps": [
             {
               "type": "sab",
@@ -111,15 +152,26 @@ if __name__ == \"__main__\":
           "type": "if",
           "name": "When Client Type = EIM",
           "description": "When Client Type = EIM",
-          "condition": "'@{var=nature_Des_Relation}' == 'RESEAU DIRECT - TIERS CLIENT'",
+          "condition": " '@{var=civilte}' == 'EIM' && '@{var=nature_Des_Relation}' == 'RESEAU DIRECT - TIERS CLIENT'",
           "groupingSteps": []
         },
         {
           "type": "if",
           "name": "When Client Type = PMA",
           "description": "When Client Type = PMA",
-          "condition": "'@{var=nature_Des_Relation}' == 'RESEAU DIRECT - TIERS CLIENT'",
-          "groupingSteps": []
+          "condition": " '@{var=civilte}' == 'PMA'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "When_Client_Type_PMA_And_Nature_Des_Relation_Is_RESEAU_DIREC"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
+              "name": "Closing the loop after successfull run."
+            }
+          ]
         }
       ]
     }
