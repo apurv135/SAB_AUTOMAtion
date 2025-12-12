@@ -2,6 +2,18 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Test Case :CPT_007_PROCESS TVA  EXTRACTION for the client account i.e. Foreign Corporate Person
+
+1 . Set Consultation date comptable for application.
+2. Create the client  Foreign Corporate Person type.
+3. Create account for client.
+4. Set parameter for accounting through Saisie  des O.D. préparamétrées.
+5. Check accounting entry in Interrogation soldes et mouvements.
+6. Set parameter for accounting batch 8C1.
+7. Set parameter for batch TV5 .
+8. Execute accounting batch .
+9. Execute TV5 extraction batch .
+",
   "versionNumber": 2,
   "steps": [
     {
@@ -358,7 +370,7 @@ Numero_Operation=;",
     {
       "type": "section",
       "name": "Processing and Operations Management for accounting ",
-      "description": "Processing and Operations Management",
+      "description": "Processing and Operations Management for 8C1",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -377,6 +389,8 @@ Alimentation_ZMOUJRS0=Oui;",
           "stepName": "Gestion_Traitements_Exploitation",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario used for set parameters for processing and operations management for Accounting and Extraction .
+Operation code used -> 8C1 : For Accounting ",
           "inputs": {
             "alimentation_ZMOUJRS0": "@{var=Alimentation_ZMOUJRS0}",
             "generation_des_etats_de_Controles": "@{var=Generation_des_etats_de_controles}",
@@ -390,8 +404,8 @@ Alimentation_ZMOUJRS0=Oui;",
     },
     {
       "type": "section",
-      "name": "Processing and Operations Management for RFA",
-      "description": "Processing and Operations Management",
+      "name": "Processing and Operations Management for TV5",
+      "description": "Processing and Operations Management for TV5",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -409,6 +423,8 @@ Fichier_des_mouvements_quotidiens_crees=Oui;",
           "stepName": "Gestion_Traitements_Exploitation",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario used for set parameters for processing and operations management for Accounting and Extraction .
+Operation code used TV5 : Extraction for Corporate Person",
           "inputs": {
             "fichier_des_mouvements_quotidiens_Crees": "@{var=Fichier_des_mouvements_quotidiens_crees}",
             "numero_de_tache_a_Creer": "@{var=Numero_de_tache_a_creer1}",
@@ -422,7 +438,7 @@ Fichier_des_mouvements_quotidiens_crees=Oui;",
     {
       "type": "section",
       "name": "Batch - Accounting 8C1",
-      "description": "Processing of the operation - 183 (CONVENTION Traitement resiliation)",
+      "description": "Processing of the operation - Accounting 8C1",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -442,7 +458,7 @@ Montant_DB=-150;",
           "stepName": "8C1 - Accounting Batch",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This sub-scenario executes batch 183 CONVENTION Traitement resiliation, where Processing Code is JOURB1 i.e. it is a kind of operation perfomed on daily basis.",
+          "parentDescription": "This sub-scenario executes batch 8C1 Accounting Traitement , where Processing Code is JOURBM.",
           "inputs": {
             "code_Traitement": "@{var=Code_Traitement}",
             "numero_D_Option": "@{var=Numero_de_tache_a_creer}",
@@ -456,7 +472,7 @@ Montant_DB=-150;",
     {
       "type": "section",
       "name": "Batch TV5",
-      "description": "Processing of the operation - 183 (CONVENTION Traitement resiliation)",
+      "description": "Processing of the operation - Batch TV5",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -472,10 +488,10 @@ File_Dattente_Batch=QBATCH;",
         {
           "type": "subscenario",
           "name": "FWK_Sub_Batch_Execution",
-          "stepName": "8C1 - Accounting Batch",
+          "stepName": "TV5 Extraction batch",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This sub-scenario executes batch 183 CONVENTION Traitement resiliation, where Processing Code is JOURB1 i.e. it is a kind of operation perfomed on daily basis.",
+          "parentDescription": "This sub-scenario executes batch TV5 Extraction Traitement , where Processing Code is JOURBM.",
           "inputs": {
             "code_Traitement": "@{var=Code_Traitement}",
             "numero_D_Option": "@{var=Numero_de_tache_a_creer1}",

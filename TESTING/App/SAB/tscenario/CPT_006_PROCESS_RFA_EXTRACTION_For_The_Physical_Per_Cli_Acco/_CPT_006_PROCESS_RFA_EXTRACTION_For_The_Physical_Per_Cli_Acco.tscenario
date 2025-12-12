@@ -2,6 +2,17 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Test Case : CPT_006_PROCESS_RFA_EXTRACTION_For_The_Physical_Per_Cli_Acco (PROCESS RFA EXTRACTION for the client account i.e. Physocal person)
+
+1 . Set Consultation date comptable for application.
+2. Create the client MR type.
+3. Create account for client.
+4. Set parameter for accounting through Saisie  des O.D. préparamétrées.
+5. Check accounting entry in Interrogation soldes et mouvements.
+6. Set parameter for accounting batch 8C1.
+7. Set parameter for batch RFA .
+8. Execute accounting batch .
+9. Execute RF3 extraction batch .",
   "versionNumber": 2,
   "steps": [
     {
@@ -358,7 +369,7 @@ Numero_Operation=;",
     {
       "type": "section",
       "name": "Processing and Operations Management for accounting ",
-      "description": "Processing and Operations Management",
+      "description": "Processing and Operations Management for accounting ",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -377,6 +388,8 @@ Alimentation_ZMOUJRS0=Oui;",
           "stepName": "Gestion_Traitements_Exploitation",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario used for set parameters for processing and operations management for Accounting and Extraction .
+Otion code used :8C1 : For Accounting ",
           "inputs": {
             "alimentation_ZMOUJRS0": "@{var=Alimentation_ZMOUJRS0}",
             "generation_des_etats_de_Controles": "@{var=Generation_des_etats_de_controles}",
@@ -390,8 +403,8 @@ Alimentation_ZMOUJRS0=Oui;",
     },
     {
       "type": "section",
-      "name": "Processing and Operations Management for RFA",
-      "description": "Processing and Operations Management",
+      "name": "Processing and Operations Management for RF3",
+      "description": "Processing and Operations Management for RF3",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -408,6 +421,8 @@ Option1=RF3;",
           "stepName": "Gestion_Traitements_Exploitation",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario used for set parameters for processing and operations management for Accounting and Extraction .
+Otion code used : RF3 :  Extraction for Pyhsical Person",
           "inputs": {
             "numero_de_tache_a_Creer": "@{var=Numero_de_tache_a_creer1}",
             "option": "@{var=Option1}",
@@ -420,7 +435,7 @@ Option1=RF3;",
     {
       "type": "section",
       "name": "Batch - Accounting 8C1",
-      "description": "Processing of the operation - 183 (CONVENTION Traitement resiliation)",
+      "description": "Processing of the operation - Accounting 8C1",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -440,7 +455,7 @@ Montant_DB=-150;",
           "stepName": "8C1 - Accounting Batch",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This sub-scenario executes batch 183 CONVENTION Traitement resiliation, where Processing Code is JOURB1 i.e. it is a kind of operation perfomed on daily basis.",
+          "parentDescription": "This sub-scenario executes batch 8C1 Accounting Traitement , where Processing Code is JOURBM.",
           "inputs": {
             "code_Traitement": "@{var=Code_Traitement}",
             "numero_D_Option": "@{var=Numero_de_tache_a_creer}",
@@ -461,13 +476,12 @@ assert @{var=MOUJRSCOM_DB_1}>=0"
     },
     {
       "type": "section",
-      "name": "Batch RFA",
-      "description": "Processing of the operation - 183 (CONVENTION Traitement resiliation)",
+      "name": "Batch RF3",
+      "description": "Processing of the operation - Batch RF3",
       "groupingSteps": [
         {
           "type": "tsetup",
           "scenario": "Code_Traitement=JOURBM;
---Numero_d_option=183;
 Option_Traiter_En_Batch=Oui;
 Periodicite_Controler=Non;
 File_Dattente_Batch=QBATCH;",
@@ -478,10 +492,10 @@ File_Dattente_Batch=QBATCH;",
         {
           "type": "subscenario",
           "name": "FWK_Sub_Batch_Execution",
-          "stepName": "8C1 - Accounting Batch",
+          "stepName": "RF3 extraction batch ",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This sub-scenario executes batch 183 CONVENTION Traitement resiliation, where Processing Code is JOURB1 i.e. it is a kind of operation perfomed on daily basis.",
+          "parentDescription": "This sub-scenario executes batch RF3 Extraction Traitement , where Processing Code is JOURBM.",
           "inputs": {
             "code_Traitement": "@{var=Code_Traitement}",
             "numero_D_Option": "@{var=Numero_de_tache_a_creer1}",
