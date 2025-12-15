@@ -48,21 +48,28 @@ It will pull the latest date from unix server  and update the same on SAB env.",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Nature_de_garantie=CAUM;
+          "scenario": "Nature_de_garantie=NANT;
 Amortissement_automatique=Non;
 Inventaire_automatique=Non;
-Date_de_depart=DATEDUJOUR;
-Date_d_echeance=DATEDUJOUR+30;
 Devise=EUR;
-Montant_initial=5.000,00;
-Beneficiaire=0000479;
-Donneur_d_ordre=0000479;
-Couverture_tous-engagements=Oui;
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date30after = @{date=after($NewDate, 30)};
-DayPlus30=@{date=day($Date30after)};
-MonthPlus30=@{date=month($Date30after)};
-YearPlus30=@{date=year($Date30after)};
+Beneficiaire=0000045;
+Garantie=NAN;
+Donneur_d_ordre=0000045;
+Couverture_tous_engagements=Non;
+Day_debut = 01;
+Day_echeance =02;
+Month_debut =02;
+Month_echeance =05;
+Year_debut= 2021;
+Year_echeance = 2027;
+EmptyVar=;
+Operation_dossier=15601;
+Couverture=100,00;
+Type_de_couverture=3;
+Dossier=156;
+Nature_du_sous_jacent=SFEFDC;
+Valeur=@{number=calculate(700+1)};
+Valorisation=Détails;
 
 Numero_Dossier_Retrieved=;",
           "campaign": "",
@@ -80,18 +87,26 @@ Numero_Dossier_Retrieved=;",
           "inputs": {
             "amortissement_Automatique": "@{var=Amortissement_automatique}",
             "beneficiaire": "@{var=Beneficiaire}",
-            "couverture_tous_Engagements": "@{var=Couverture_tous-engagements}",
-            "day": "@{var=Day}",
-            "dayplus30": "@{var=DayPlus30}",
+            "couverture": "@{var=Couverture}",
+            "couverture_tous_Engagements": "@{var=Couverture_tous_engagements}",
+            "day_Debut": "@{var=Day_debut}",
+            "day_Echeance": "@{var=Day_echeance}",
             "devise": "@{var=Devise}",
             "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
+            "dossier": "@{var=Dossier}",
+            "emptyVar": "@{var=EmptyVar}",
+            "garantie": "@{var=Garantie}",
             "inventaire_Automatique": "@{var=Inventaire_automatique}",
-            "montant_Initial": "@{var=Montant_initial}",
-            "month": "@{var=Month}",
-            "monthplus30": "@{var=MonthPlus30}",
+            "month_Debut": "@{var=Month_debut}",
+            "month_Echeance": "@{var=Month_echeance}",
             "nature_de_Garantie": "@{var=Nature_de_garantie}",
-            "year": "@{var=Year}",
-            "yearplus30": "@{var=YearPlus30}"
+            "nature_du_sous-Jacent": "@{var=Nature_du_sous_jacent}",
+            "operation_Dossier": "@{var=Operation_dossier}",
+            "type_de_Couverture": "@{var=Type_de_couverture}",
+            "valeur": "@{var=Valeur}",
+            "valorisation": "@{var=Valorisation}",
+            "year_Debut": "@{var=Year_debut}",
+            "year_Echeance": "@{var=Year_echeance}"
           },
           "outputs": {
             "numero_dossier_Retrieved": "Numero_Dossier_Retrieved"
@@ -178,6 +193,32 @@ Numero_Dossier_Retrieved=;",
           "file": ""
         },
         {
+          "type": "tjython",
+          "name": "New",
+          "description": "",
+          "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    Day = current_date.strftime(\"%d\")
+    Month = current_date.strftime(\"%m\")
+    Year = current_date.strftime(\"%Y\")
+    return Day, Month, Year
+    
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", Day)        # Print the day
+    print(\"Month:\", Month)    # Print the month
+    print(\"Year:\", Year)      # Print the year
+
+    ttool.setVariable('Day', Day)  # Set the variable in your tool
+    ttool.setVariable('Month', Month)  # Set the variable in your tool
+    ttool.setVariable('Year', Year)  # Set the variable in your tool"
+        },
+        {
           "type": "subscenario",
           "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
           "stepName": "Consultation date comptable 2",
@@ -186,6 +227,59 @@ Numero_Dossier_Retrieved=;",
           "parentDescription": "Updating env date to next echeance date",
           "inputs": {
             "accountingDate": "@{var=Next_enheance_date}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Modification d'une garantie",
+      "description": "Modification d'une garantie",
+      "groupingSteps": []
+    },
+    {
+      "type": "section",
+      "name": "Comptabilisation des garanties",
+      "description": "Comptabilisation des garanties",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Comptabilisation_Des_Garanties",
+          "stepName": "Comptabilisation_Des_Garanties",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for run a batch for  accounting for guarantees.",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation garanties recues",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Etat=COMPTABILISE;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Consultation_Garanties_Recues",
+          "stepName": "Consultation_Garanties_Recues",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for consultation guarantees received",
+          "inputs": {
+            "beneficiaire": "@{var=Beneficiaire}",
+            "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
+            "etat": "@{var=Etat}",
+            "nature_de_Garantie": "@{var=Nature_de_garantie}",
+            "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
           },
           "outputs": {}
         }
