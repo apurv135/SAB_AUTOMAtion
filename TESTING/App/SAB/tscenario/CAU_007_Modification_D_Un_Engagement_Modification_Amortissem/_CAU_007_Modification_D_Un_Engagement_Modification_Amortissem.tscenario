@@ -2,32 +2,12 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
-  "description": "Scenario: CAU001 CAU_008_ENG_Modification_D_Un_Engagement-Cloture
-
-Steps:
-
-1.  Login to SAB Application
-2.  Consultation Date Compatible
-3.  Client Creation
-4.  Account Creation
-5.  Creating the Autorisation
-6.  Saisie des engagements donnés
-7.  Validation engagements workflow
-8.  Comptabilisation des engagements
-9.  Comptabilisation des commissions
-10. Consultation engagements donnés
-11. Updating env date to next echeance date
-12. Modification d'un engagement
-13. Comptabilisation des engagements
-14. Consultation engagements donnés
-15. Download file from server",
   "versionNumber": 2,
   "steps": [
     {
       "type": "tswitch",
       "channel": "SAB",
-      "profile": "officer",
-      "name": "Login to SAB Application"
+      "profile": "officer"
     },
     {
       "type": "section",
@@ -70,6 +50,32 @@ It will pull the latest date from unix server  and update the same on SAB env.",
         },
         {
           "type": "section",
+          "name": "Updating Consultation date comptable",
+          "description": "Updating Consultation date comptable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Date=03/05/2021;",
+              "campaign": "",
+              "name": "Define the input variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+              "stepName": "Consultation date comptable 2",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Updating env date to next echeance date",
+              "inputs": {
+                "accountingDate": "@{var=Date}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
           "name": "Client Creation",
           "description": "Client Creation of MR type",
           "groupingSteps": [
@@ -80,7 +86,7 @@ Civilte=MR;
 Nature_Des_Relation=TIERS CLIENT;
 
 Agence=0001;
-Responsable_Commercial=D01;
+Responsable_Commercial=PAT;
 Date_dentree_en_relation=@{var=CurrentDate};
 Motif_dentree_en_relation=SPONTANEE;
 
@@ -127,7 +133,7 @@ Pays_de_residence=@{var=EmptyVar};
 Cotation_interne=@{var=EmptyVar};
 
 Centre_interet=1;
-Profession=004;
+Profession=0015;
 
 Categorie_de_tiers=@{var=EmptyVar};
 Capital_Social_Entite=@{var=EmptyVar};
@@ -307,15 +313,15 @@ CustomMode=C;
 
 Type_autorisation=Code autorisation;
 Code_autorisation=AMO;
-Montant=15.000,00;
+Montant=9.999.999.999.999,00;
 Type_de_controle=Message informatif;
 Renouveler=Non;
-
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date365after = @{date=after($NewDate, 365)};
-DayPlus365=@{date=day($Date365after)};
-MonthPlus365=@{date=month($Date365after)};
-YearPlus365=@{date=year($Date365after)};",
+Day_debut = 01;
+Day_fin = 28;
+Month_debut = 01;
+Month_fin = 06;
+Year_debut = 2021;
+Year_fin = 2024;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -332,16 +338,16 @@ YearPlus365=@{date=year($Date365after)};",
             "code_Autorisation": "@{var=Code_autorisation}",
             "code_Garanties": "@{var=EmptyVar}",
             "customMode": "@{var=CustomMode}",
-            "day": "@{var=Day}",
-            "dayplusX": "@{var=DayPlus365}",
+            "day": "@{var=Day_debut}",
+            "dayplusX": "@{var=Day_fin}",
             "montant": "@{var=Montant}",
-            "month": "@{var=Month}",
-            "monthplusX": "@{var=MonthPlus365}",
+            "month": "@{var=Month_debut}",
+            "monthplusX": "@{var=Month_fin}",
             "renouveler": "@{var=EmptyVar}",
             "type_Autorisation": "@{var=Type_autorisation}",
             "type_de_Controle": "@{var=Type_de_controle}",
-            "year": "@{var=Year}",
-            "yearplusX": "@{var=YearPlus365}"
+            "year": "@{var=Year_debut}",
+            "yearplusX": "@{var=Year_fin}"
           },
           "outputs": {}
         }
@@ -360,7 +366,7 @@ Day_depart = 03;
 Day_Echeance = 03;
 Devise = EUR;
 Mode_de_reglement=CHQ;
-Montant = 11.000,00;
+Montant = 12.000,00;
 Month_depart = 05;
 Month_echeance = 05;
 Nature_de_cautionnement = CAUTIO;
@@ -381,7 +387,20 @@ Numero_Dossier_Retrieved=;",
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario is used to enter the guarantees issued.",
           "inputs": {
-            "autorisation": "@{var=Autorisation}"
+            "autorisation": "@{var=Autorisation}",
+            "code_Commission": "@{var=Code_commission}",
+            "day_Depart": "@{var=Day_depart}",
+            "day_Echeance": "@{var=Day_Echeance}",
+            "devise": "@{var=Devise}",
+            "identifiant": "@{var=Identifiant}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "montant": "@{var=Montant}",
+            "month_Depart": "@{var=Month_depart}",
+            "month_Echeance": "@{var=Month_echeance}",
+            "nature_de_Cautionnement": "@{var=Nature_de_cautionnement}",
+            "pays_de_Risque": "@{var=Pays_de_risque}",
+            "year_Depart": "@{var=Year_depart}",
+            "year_Echeance": "@{var=Year_echeance}"
           },
           "outputs": {
             "numero_dossier_Retrieved": "Numero_Dossier_Retrieved"
@@ -403,6 +422,32 @@ Numero_Dossier_Retrieved=;",
           "parentDescription": "This subscenario is used to validate the guarantees issued added in above step.",
           "inputs": {
             "numero_Dossier": "@{var=Numero_Dossier_Retrieved}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Updating Consultation date comptable",
+      "description": "Updating Consultation date comptable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Date=15/01/2021;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Consultation date comptable 2",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Updating env date to next echeance date",
+          "inputs": {
+            "accountingDate": "@{var=Date}"
           },
           "outputs": {}
         }
@@ -448,6 +493,27 @@ Numero_Dossier_Retrieved=;",
     },
     {
       "type": "section",
+      "name": "Comptabilisation provi. commissions",
+      "description": "Comptabilisation provi. commissions",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Comptabilisation_Provi_Commissions",
+          "stepName": "Comptabilisation provi. commissions",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to run the batch to Process Provisional accounting for commissions.",
+          "inputs": {
+            "day": "@{var=Day}",
+            "month": "@{var=Month}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Consultation engagements donnés",
       "description": "Consultation engagements donnés",
       "groupingSteps": [
@@ -470,12 +536,12 @@ Numero_Dossier_Retrieved=;",
     },
     {
       "type": "section",
-      "name": "Updating env date to next echeance date",
-      "description": "Updating env date to next echeance date",
+      "name": "Updating Consultation date comptable",
+      "description": "Updating Consultation date comptable",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Next_enheance_date=0@{number=calculate($Day_Echeance+1)}/@{var=Month_echeance}/@{var=Year_echeance};",
+          "scenario": "Date=13/05/2021;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -488,7 +554,7 @@ Numero_Dossier_Retrieved=;",
           "technicalGroup": "SAB",
           "parentDescription": "Updating env date to next echeance date",
           "inputs": {
-            "accountingDate": "@{var=Next_enheance_date}"
+            "accountingDate": "@{var=Date}"
           },
           "outputs": {}
         }
@@ -501,8 +567,12 @@ Numero_Dossier_Retrieved=;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Action=Clôture;
+          "scenario": "Action=Modification du montant;
 Cloture=Oui;
+Modification_Du_Montant=Oui;
+Modification_Dune_Engagement_Date=13/05/2021;
+Modification_Dune_Engagement_Amortissement=100,00;
+
 ",
           "campaign": "",
           "name": "Define the input variables",
@@ -516,9 +586,14 @@ Cloture=Oui;
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario is used to modify the expiry date of the guarantee.",
           "inputs": {
+            "Modification_d'un_engagement_amortissement": "@{var=Modification_Dune_Engagement_Amortissement}",
+            "Modification_d'un_engagement_date": "@{var=Modification_Dune_Engagement_Date}",
             "action": "@{var=Action}",
             "cloture": "@{var=Cloture}",
-            "dossier": "@{var=Numero_Dossier_Retrieved}"
+            "code_Commission": "@{var=Code_commission}",
+            "dossier": "@{var=Numero_Dossier_Retrieved}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "modification_Du_Montant": "@{var=Modification_Du_Montant}"
           },
           "outputs": {}
         }
@@ -547,6 +622,17 @@ Cloture=Oui;
       "description": "Consultation engagements donnés",
       "groupingSteps": [
         {
+          "type": "tsetup",
+          "scenario": "Action=Amortissement;
+Date_Effet=13/05/2021;
+Amortissement=100,00;
+Nouvel_Encourse=11.900,00;
+Comptabilise=Oui;",
+          "campaign": "",
+          "name": "Define the input Variables",
+          "file": ""
+        },
+        {
           "type": "subscenario",
           "name": "CAU_Sub_Consultation_Engagements_Donnes",
           "stepName": "Consultation engagements donnés",
@@ -554,10 +640,15 @@ Cloture=Oui;
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario is used to consult the gurantees issued with the file number i.e. Dossier",
           "inputs": {
+            "action": "@{var=Amortissement}",
+            "amortissement": "@{var=Amortissement}",
+            "comptabilise": "@{var=Comptabilise}",
+            "date_effet": "@{var=Date_Effet}",
             "dossier": "@{var=Numero_Dossier_Retrieved}",
             "identifiant": "@{var=Identifiant}",
             "montant": "@{var=Montant}",
-            "nature": "@{var=Nature_de_cautionnement}"
+            "nature": "@{var=Nature_de_cautionnement}",
+            "nouvel_encours": "@{var=Nouvel_Encourse}"
           },
           "outputs": {}
         }

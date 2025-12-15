@@ -6,7 +6,12 @@
     "dossier",
     "identifiant",
     "montant",
-    "nature"
+    "nature",
+    "action",
+    "date_effet",
+    "amortissement",
+    "nouvel_encours",
+    "comptabilise"
   ],
   "results": [],
   "steps": [
@@ -17,8 +22,52 @@
       "name": "Open Menu"
     },
     {
-      "type": "sab",
-      "name": "Consultation_Engagements_Donnes"
+      "type": "if",
+      "name": "If Action is Blank",
+      "description": "If there is no action.",
+      "condition": "'@{var=action}' == ''",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Consultation_Engagements_Donnes"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If Action is Amortissement",
+      "description": "If the action is Amortissement",
+      "condition": "'@{var=action}' == 'Amortissement'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Consultation_Engagements_Donnes_Amortissement"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If Action is Commissions",
+      "description": "If the action is Commissions",
+      "condition": "'@{var=action}' == 'Commissions'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Consultation_Engagements_Donnes_Amortissement1"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If Action is Dossier",
+      "description": "If the action is Dossier",
+      "condition": "'@{var=action}' == 'Dossier'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Consultation_Engagements_Donnes_Amortissement11"
+        }
+      ]
     },
     {
       "type": "tmenubar",
