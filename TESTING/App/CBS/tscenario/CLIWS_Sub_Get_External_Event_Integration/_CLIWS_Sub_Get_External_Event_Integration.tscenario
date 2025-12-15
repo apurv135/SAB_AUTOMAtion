@@ -1,0 +1,91 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "accounting_Transactionnumber",
+    "account_Reference1",
+    "account_Reference2",
+    "branch",
+    "cancellation_Event",
+    "chartof_Accounts",
+    "client_Branch1",
+    "date1",
+    "etab",
+    "event",
+    "flow",
+    "lang",
+    "section",
+    "token",
+    "multiple_Eventsummary",
+    "amount1",
+    "client_Branch2",
+    "transaction_Code",
+    "transaction_Number"
+  ],
+  "results": [
+    "freefield1_Retrieved",
+    "error_message_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{var=flow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_External_Integration",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "sab",
+            "name": "AccountKeepingService"
+          },
+          "binding": {
+            "binding": "AccountKeepingPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getExternalEventIntegration"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{var=flow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_External_Integration1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "sab",
+            "name": "AccountKeepingService"
+          },
+          "binding": {
+            "binding": "AccountKeepingPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getExternalEventIntegration"
+          }
+        }
+      ]
+    }
+  ]
+}
