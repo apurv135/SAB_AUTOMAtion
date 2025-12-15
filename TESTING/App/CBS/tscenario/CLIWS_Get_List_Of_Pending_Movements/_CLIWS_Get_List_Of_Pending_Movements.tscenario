@@ -1,0 +1,115 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is used to get list of Pending movements
+Request : getListOfPendingMovements",
+  "versionNumber": 2,
+  "parameters": [
+    "array_Of_rows",
+    "authorization_Code",
+    "client_Number",
+    "credentials",
+    "currency",
+    "cursor",
+    "etab",
+    "flow",
+    "lang",
+    "next",
+    "range",
+    "session",
+    "token",
+    "authorization_code_Negative",
+    "expected_ErrorMessage"
+  ],
+  "results": [
+    "branch_description_Retrieved",
+    "client_number_Retrieved",
+    "department_description_Retrieved",
+    "end_date_Retrieved",
+    "file_branch_Retrieved",
+    "file_department_Retrieved",
+    "file_number_Retrieved",
+    "movement_description_Retrieved",
+    "file_section_Retrieved",
+    "outstanding_amount_Retrieved",
+    "outstanding_amount_sign_Retrieved",
+    "outstanding_balance_Retrieved",
+    "outstanding_balance_sign_Retrieved",
+    "real_time_balance_date_Retrieved",
+    "real_time_balance_Retrieved",
+    "real_time_balance_sign_Retrieved",
+    "transaction_code_Retrieved",
+    "section_description_Retrieved",
+    "start_date_Retrieved",
+    "transaction_description_Retrieved",
+    "type_Retrieved",
+    "error_message_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{var=flow}' == 'Positive' ",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_List_Of_Pending_Movements",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "sab",
+            "name": "AccountKeepingService"
+          },
+          "binding": {
+            "binding": "AccountKeepingPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getListOfPendingMovements"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{var=flow}' == 'Negative' ",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_List_Of_Pending_Movements1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "sab",
+            "name": "AccountKeepingService"
+          },
+          "binding": {
+            "binding": "AccountKeepingPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getListOfPendingMovements"
+          }
+        },
+        {
+          "type": "tsql",
+          "name": "Validation of Error Message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved}== @{var=expected_ErrorMessage}"
+        }
+      ]
+    }
+  ]
+}

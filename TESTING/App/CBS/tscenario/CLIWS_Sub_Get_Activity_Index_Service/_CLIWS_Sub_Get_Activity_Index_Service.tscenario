@@ -1,0 +1,95 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is used to Get Activity Index Service
+Request : GetActivityIndexService",
+  "versionNumber": 2,
+  "parameters": [
+    "account",
+    "account_Plan",
+    "currency",
+    "etab",
+    "flow",
+    "lang",
+    "expected_ErrorMessage"
+  ],
+  "results": [
+    "account_number_Retrieved",
+    "currency_description_Retrieved",
+    "currency_Retrieved",
+    "first_year_credit_Retrieved",
+    "first_year_debit_Retrieved",
+    "first_year_movement_Retrieved",
+    "second_year_credit_Retrieved",
+    "second_year_debit_Retrieved",
+    "second_year_movement_Retrieved",
+    "error_message_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{var=flow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_Activity_Index_Service",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "sab",
+            "name": "AccountKeepingService"
+          },
+          "binding": {
+            "binding": "AccountKeepingPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getActivityIndexService"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{var=flow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_Activity_Index_Service1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "sab",
+            "name": "AccountKeepingService"
+          },
+          "binding": {
+            "binding": "AccountKeepingPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getActivityIndexService"
+          }
+        },
+        {
+          "type": "tsql",
+          "name": "Validation of Error Message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_ErrorMessage}"
+        }
+      ]
+    }
+  ]
+}
