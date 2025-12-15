@@ -1,0 +1,80 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Validation des garanties recues WKF",
+      "description": "Validation des garanties recues WKF",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Validation_Des_Garanties_Recues_WKF",
+          "stepName": "Validation des garanties reçues WKF",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used to validate of guarantees received according to workflow for created dossier number in previous section ",
+          "inputs": {
+            "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Comptabilisation des garanties",
+      "description": "Comptabilisation des garanties",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Comptabilisation_Des_Garanties",
+          "stepName": "Comptabilisation_Des_Garanties",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for run a batch for  accounting for guarantees.",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation garanties recues",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Etat=COMPTABILISE;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Consultation_Garanties_Recues",
+          "stepName": "Consultation_Garanties_Recues",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for consultation guarantees received",
+          "inputs": {
+            "beneficiaire": "@{var=Beneficiaire}",
+            "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
+            "etat": "@{var=Etat}",
+            "nature_de_Garantie": "@{var=Nature_de_garantie}",
+            "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}
