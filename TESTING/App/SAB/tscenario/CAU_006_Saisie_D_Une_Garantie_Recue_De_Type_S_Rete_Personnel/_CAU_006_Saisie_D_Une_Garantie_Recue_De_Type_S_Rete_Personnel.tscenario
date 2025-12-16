@@ -12,8 +12,101 @@
     },
     {
       "type": "section",
-      "name": "Validation des garanties recues WKF",
-      "description": "Validation des garanties recues WKF",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Seizure of guarantees received",
+      "description": "Received Seizure of guarantees",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Nature_de_garantie=CASO;
+Amortissement_automatique=Non;
+Inventaire_automatique=Non;
+Devise=EUR;
+Beneficiaire=0000045;
+Garantie=NAN;
+Donneur_d_ordre=0000045;
+Couverture_tous_engagements=Non;
+Day_echeance =02;
+Month_echeance =05;
+Year_echeance = 2027;
+EmptyVar=;
+Operation_dossier=15601;
+Couverture=100,000;
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date5446after = @{date=after($NewDate, 5446)};
+DayPlus5446=@{date=day($Date5446after)};
+MonthPlus5446=@{date=month($Date5446after)};
+YearPlus5446=@{date=year($Date5446after)};
+
+Numero_Dossier_Retrieved=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Saisie_Des_Garanties_Recues",
+          "stepName": "Saisie_Des_Garanties_Recues",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for client to create  Seizure of guarantees as montant of 5.0000
+",
+          "inputs": {
+            "amortissement_Automatique": "@{var=Amortissement_automatique}",
+            "beneficiaire": "@{var=Beneficiaire}",
+            "couverture": "@{var=Couverture}",
+            "couverture_tous_Engagements": "@{var=Couverture_tous_engagements}",
+            "day_Echeance": "@{var=Date5446after}",
+            "devise": "@{var=Devise}",
+            "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
+            "emptyVar": "@{var=EmptyVar}",
+            "garantie": "@{var=Garantie}",
+            "inventaire_Automatique": "@{var=Inventaire_automatique}",
+            "month_Echeance": "@{var=MonthPlus5446}",
+            "nature_de_Garantie": "@{var=Nature_de_garantie}",
+            "year_Echeance": "@{var=YearPlus5446}"
+          },
+          "outputs": {
+            "numero_dossier_Retrieved": "Numero_Dossier_Retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Validation of garanties recues WKF",
+      "description": "Validation of garanties recues WKF",
       "groupingSteps": [
         {
           "type": "subscenario",
