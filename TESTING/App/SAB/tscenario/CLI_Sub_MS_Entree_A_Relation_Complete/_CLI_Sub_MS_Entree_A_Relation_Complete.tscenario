@@ -60,7 +60,11 @@ For every client type we have have added sperate if conditions to executed on th
     "capital_social",
     "devise",
     "effectif",
-    "activite_commerciale"
+    "activite_commerciale",
+    "departement_de_naissance1",
+    "pays_de_naissance",
+    "forme_juridique",
+    "ville_de_registre"
   ],
   "results": [
     "identifiant"
@@ -69,6 +73,8 @@ For every client type we have have added sperate if conditions to executed on th
     {
       "type": "tsetup",
       "scenario": "raison_Social=;
+departement_de_naissance1=;
+pays_de_naissance=;
 siren=;
 siret=;
 code_APE=;
@@ -84,7 +90,10 @@ categorie_de_tiers=;
 capital_social=;
 devise=;
 effectif=;
-activite_commerciale=;",
+activite_commerciale=;
+forme_juridique=;
+ville_de_registre=;
+numero_et_nom_de_la_voie=;",
       "campaign": "",
       "name": "",
       "file": "",
@@ -150,13 +159,31 @@ if __name__ == \"__main__\":
         },
         {
           "type": "if",
-          "name": "When Client Type = PMA or EIM",
-          "description": "When Client Type = PMA or EIM",
-          "condition": " '@{var=civilte}' == 'PMA' || '@{var=civilte}' ==' EIM'",
+          "name": "When Client Type = PMA",
+          "description": "When Client Type = PMA",
+          "condition": "'@{var=civilte}' =='PMA'",
           "groupingSteps": [
             {
               "type": "sab",
               "name": "When_Client_Type_PMA_And_Nature_Des_Relation_Is_RESEAU_DIREC"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
+              "name": "Closing the loop after successfull run."
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When Client Type =EIM",
+          "description": "When Client Type = EIM",
+          "condition": "'@{var=civilte}' =='EIM'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "When_Client_Type_EIM_And_Nature_Des_Relation_Is_RESEAU_DIREC"
             },
             {
               "type": "tmenubar",
