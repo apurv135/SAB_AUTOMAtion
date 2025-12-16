@@ -12,32 +12,42 @@
     },
     {
       "type": "section",
-      "name": "Consultation_Date_Compatable",
-      "description": "Consultation_Date_Compatable",
+      "name": "Updating Consultation date comptable",
+      "description": "Updating Consultation date comptable",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "EmptyVar=;",
+          "scenario": "Date=02/06/2023;
+CurrentDate=@{date=_today};
+EmptyVar=;",
           "campaign": "",
-          "name": "Define the input values",
+          "name": "Define the input variables",
           "file": ""
         },
         {
+          "type": "tjython",
+          "name": "This script is used to get the day, month and year seperately",
+          "description": "",
+          "script": "Date=ttool.getVariable('CurrentDate');
+Day=Date[8]+Date[9];
+Month=Date[5]+Date[6];
+Year=Date[0]+Date[1]+Date[2]+Date[3];
+ttool.setVariable('Day', Day);
+ttool.setVariable('Month', Month);
+ttool.setVariable('Year', Year);
+"
+        },
+        {
           "type": "subscenario",
-          "name": "CLI_Sub_Consultation_Date_Compatable",
-          "stepName": "Consultation_Date_Compatable",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Consultation date comptable",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario will update the date of the env to the system date. 
-It will pull the latest date from unix server  and update the same on SAB env.",
-          "inputs": {},
-          "outputs": {
-            "day": "Day",
-            "month": "Month",
-            "year": "Year",
-            "": "CurrentDate",
-            "formatted_date": "CurrentDate"
-          }
+          "parentDescription": "Updating env date to the previous date",
+          "inputs": {
+            "accountingDate": "@{var=Date}"
+          },
+          "outputs": {}
         }
       ]
     },
@@ -64,12 +74,14 @@ Year_debut= 2021;
 Year_echeance = 2027;
 EmptyVar=;
 Operation_dossier=15601;
-Couverture=100,00;
+Couverture=100,000;
 Type_de_couverture=3;
+Montant_initial=1.700,00;
 Dossier=156;
 Nature_du_sous_jacent=SFEFDC;
-Valeur=@{number=calculate(700+1)};
+Valeur=@{number=calculate(751+1)};
 Valorisation=Détails;
+Valorisation_reelle=2.000,00;
 
 Numero_Dossier_Retrieved=;",
           "campaign": "",
@@ -97,6 +109,7 @@ Numero_Dossier_Retrieved=;",
             "emptyVar": "@{var=EmptyVar}",
             "garantie": "@{var=Garantie}",
             "inventaire_Automatique": "@{var=Inventaire_automatique}",
+            "montant_Initial": "@{var=Montant_initial}",
             "month_Debut": "@{var=Month_debut}",
             "month_Echeance": "@{var=Month_echeance}",
             "nature_de_Garantie": "@{var=Nature_de_garantie}",
@@ -105,6 +118,7 @@ Numero_Dossier_Retrieved=;",
             "type_de_Couverture": "@{var=Type_de_couverture}",
             "valeur": "@{var=Valeur}",
             "valorisation": "@{var=Valorisation}",
+            "valorisation_Reelle": "@{var=Valorisation_reelle}",
             "year_Debut": "@{var=Year_debut}",
             "year_Echeance": "@{var=Year_echeance}"
           },
@@ -187,36 +201,10 @@ Numero_Dossier_Retrieved=;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Next_enheance_date=0@{number=calculate($Day_Echeance+1)}/@{var=Month_echeance}/@{var=Year_echeance};",
+          "scenario": "Next_enheance_date=@{var=Day_echeance}/0@{number=calculate($Month_echeance+1)}/@{var=Year_echeance};",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
-        },
-        {
-          "type": "tjython",
-          "name": "New",
-          "description": "",
-          "script": "from datetime import datetime
-
-def get_system_date():
-    # Get current date
-    current_date = datetime.now()
-    # Extract day, month, and year
-    Day = current_date.strftime(\"%d\")
-    Month = current_date.strftime(\"%m\")
-    Year = current_date.strftime(\"%Y\")
-    return Day, Month, Year
-    
-# Example usage
-if __name__ == \"__main__\":
-    day, month, year = get_system_date()  # Get day, month, and year
-    print(\"Day:\", Day)        # Print the day
-    print(\"Month:\", Month)    # Print the month
-    print(\"Year:\", Year)      # Print the year
-
-    ttool.setVariable('Day', Day)  # Set the variable in your tool
-    ttool.setVariable('Month', Month)  # Set the variable in your tool
-    ttool.setVariable('Year', Year)  # Set the variable in your tool"
         },
         {
           "type": "subscenario",
@@ -236,7 +224,30 @@ if __name__ == \"__main__\":
       "type": "section",
       "name": "Modification d'une garantie",
       "description": "Modification d'une garantie",
-      "groupingSteps": []
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action=Clôture;
+Cloture=Oui;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Modification_D_Une_Garantie",
+          "stepName": "Modification d'une garantie",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to modify the warranty",
+          "inputs": {
+            "action": "@{var=Action}",
+            "cloture": "@{var=Cloture}",
+            "dossier": "@{var=Numero_Dossier_Retrieved}"
+          },
+          "outputs": {}
+        }
+      ]
     },
     {
       "type": "section",
@@ -262,7 +273,7 @@ if __name__ == \"__main__\":
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Etat=COMPTABILISE;",
+          "scenario": "Etat=CLOTURE;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
