@@ -2,6 +2,14 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario: CAU_006_Saisie_D_Une_Garantie_Recue_De_Type_S_Rete_Personnel (Entry of a received guarantee of type Personal Guarantee)
+
+Steps:
+1. Update Accounting date to current date
+2. Seizure of guaranties received
+3. Validation of guaranties
+4. Accounting for guarantees
+5. Consultation of guarantees received",
   "versionNumber": 2,
   "steps": [
     {
@@ -43,8 +51,8 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     },
     {
       "type": "section",
-      "name": "Seizure of guarantees received",
-      "description": "Received Seizure of guarantees",
+      "name": "Seizure of guaranties received",
+      "description": "Received Seizure of guaranties",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -53,15 +61,15 @@ Amortissement_automatique=Non;
 Inventaire_automatique=Non;
 Devise=EUR;
 Beneficiaire=0000045;
-Garantie=NAN;
+Garantie=CAU;
 Donneur_d_ordre=0000045;
 Couverture_tous_engagements=Non;
 Day_echeance =02;
 Month_echeance =05;
 Year_echeance = 2027;
-EmptyVar=;
-Operation_dossier=15601;
 Couverture=100,000;
+Montant_initial=2.000,00;
+Code_autorisation=AMO;
 
 NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
 Date5446after = @{date=after($NewDate, 5446)};
@@ -80,21 +88,26 @@ Numero_Dossier_Retrieved=;",
           "stepName": "Saisie_Des_Garanties_Recues",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario used for client to create  Seizure of guarantees as montant of 5.0000
+          "parentDescription": "This sub scenario used for client to create  Seizure of guarantees as montant of 2000
 ",
           "inputs": {
             "amortissement_Automatique": "@{var=Amortissement_automatique}",
             "beneficiaire": "@{var=Beneficiaire}",
+            "code_Autorisation": "@{var=Code_autorisation}",
             "couverture": "@{var=Couverture}",
             "couverture_tous_Engagements": "@{var=Couverture_tous_engagements}",
-            "day_Echeance": "@{var=Date5446after}",
+            "day": "@{var=Day}",
+            "day_Echeance": "@{var=DayPlus5446}",
             "devise": "@{var=Devise}",
             "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
             "emptyVar": "@{var=EmptyVar}",
             "garantie": "@{var=Garantie}",
             "inventaire_Automatique": "@{var=Inventaire_automatique}",
+            "montant_Initial": "@{var=Montant_initial}",
+            "month": "@{var=Month}",
             "month_Echeance": "@{var=MonthPlus5446}",
             "nature_de_Garantie": "@{var=Nature_de_garantie}",
+            "year": "@{var=Year}",
             "year_Echeance": "@{var=YearPlus5446}"
           },
           "outputs": {
@@ -114,7 +127,7 @@ Numero_Dossier_Retrieved=;",
           "stepName": "Validation des garanties reçues WKF",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario used to validate of guarantees received according to workflow for created dossier number in previous section ",
+          "parentDescription": "This sub scenario used to validate of guarantees received according to workflow for created dossier number in previous section.",
           "inputs": {
             "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
           },
@@ -124,8 +137,8 @@ Numero_Dossier_Retrieved=;",
     },
     {
       "type": "section",
-      "name": "Comptabilisation des garanties",
-      "description": "Comptabilisation des garanties",
+      "name": "Accounting for guarantees",
+      "description": "Accounting for guarantees",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -133,7 +146,7 @@ Numero_Dossier_Retrieved=;",
           "stepName": "Comptabilisation_Des_Garanties",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario used for run a batch for  accounting for guarantees.",
+          "parentDescription": "This sub scenario used for run a batch accounting for guarantees.",
           "inputs": {},
           "outputs": {}
         }
@@ -141,8 +154,8 @@ Numero_Dossier_Retrieved=;",
     },
     {
       "type": "section",
-      "name": "Consultation garanties recues",
-      "description": "",
+      "name": "Consultation of guarantees received",
+      "description": "Consultation of guarantees received",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -157,7 +170,7 @@ Numero_Dossier_Retrieved=;",
           "stepName": "Consultation_Garanties_Recues",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario used for consultation guarantees received",
+          "parentDescription": "This sub scenario used for consultation guarantees received.",
           "inputs": {
             "beneficiaire": "@{var=Beneficiaire}",
             "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
