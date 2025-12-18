@@ -11,7 +11,9 @@ Request:getContractDetails",
     "user",
     "flow",
     "contract_number_Negative",
-    "expected_ErrorMessage"
+    "expected_ErrorMessage",
+    "error_messageNumber",
+    "error_Message"
   ],
   "results": [
     "agreement_short_name_Retrieved",
@@ -94,6 +96,37 @@ Request:getContractDetails",
           "name": "Validation of Error Message",
           "description": "",
           "script": "assert @{var=error_message_Retrieved} == @{var=expected_ErrorMessage}"
+        },
+        {
+          "type": "section",
+          "name": "Validation of Error Message and Error Number",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "error_messageNumber=;
+error_Message=;
+
+--Expected_errorMessage=Le numéro du contrat n'existe pas dans ZBAGABO0 (séquence 07);
+--Expected_errorNumber=BAG0436;",
+              "campaign": "",
+              "name": "Define input variable",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_FWKWS_Check_Error",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "Error_message_retrieved_Sub": "@{var=error_message_Retrieved}",
+                "expectedErrorMessage": "@{var=error_Message}",
+                "expectedErrorMessageNumber": "@{var=error_messageNumber}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     }

@@ -1,7 +1,13 @@
 {
   "type": "subscenario",
   "description": "This sub scenario used for bank / creditor  enforced the collateral or security client  pledged (such as deposits, property, or a bank guarantee) because of default or breach of obligation.
-Beneficiaire  and montant needed .As output dossier number retrived",
+Beneficiaire  and montant needed .As output dossier number retrived
+ 
+We have different types of Guarantee:
+1. CAUM (Mutual guarantee)
+2. NANT (Pledge)
+3. CASO (Joint and several guarantee)
+4. HYPO (Mortgage)",
   "versionNumber": 2,
   "parameters": [
     "amortissement_Automatique",
@@ -30,9 +36,11 @@ Beneficiaire  and montant needed .As output dossier number retrived",
     "dossier",
     "operation_Dossier",
     "type_de_Couverture",
-    "nature_du_sous-Jacent",
+    "numero_dossier_Retrieved",
     "valeur",
-    "valorisation"
+    "valorisation",
+    "valorisation_Reelle",
+    "code_Autorisation"
   ],
   "results": [
     "numero_dossier_Retrieved"
@@ -74,6 +82,17 @@ Beneficiaire  and montant needed .As output dossier number retrived",
         {
           "type": "sab",
           "name": "Saisie_Des_Garanties_Recues_CASO"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Nature de Garantie is HYPO",
+      "condition": "'@{var=nature_de_Garantie}' == 'HYPO'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Saisie_Des_Garanties_Recues_HYPO"
         }
       ]
     },

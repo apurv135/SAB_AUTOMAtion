@@ -39,32 +39,42 @@ Steps:
       "groupingSteps": [
         {
           "type": "section",
-          "name": "Consultation_Date_Compatable",
-          "description": "Consultation_Date_Compatable",
+          "name": "Updating Consultation date comptable",
+          "description": "Updating Consultation date comptable",
           "groupingSteps": [
             {
               "type": "tsetup",
-              "scenario": "EmptyVar=;",
+              "scenario": "Date=03/05/2021;
+CurrentDate=@{date=_today};
+EmptyVar=;",
               "campaign": "",
-              "name": "Define the input values",
+              "name": "Define the input variables",
               "file": ""
             },
             {
+              "type": "tjython",
+              "name": "This script is used to get the day, month and year seperately",
+              "description": "",
+              "script": "Date=ttool.getVariable('CurrentDate');
+Day=Date[8]+Date[9];
+Month=Date[5]+Date[6];
+Year=Date[0]+Date[1]+Date[2]+Date[3];
+ttool.setVariable('Day', Day);
+ttool.setVariable('Month', Month);
+ttool.setVariable('Year', Year);
+"
+            },
+            {
               "type": "subscenario",
-              "name": "CLI_Sub_Consultation_Date_Compatable",
-              "stepName": "Consultation_Date_Compatable",
+              "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+              "stepName": "Consultation date comptable",
               "application": "SAB",
               "technicalGroup": "SAB",
-              "parentDescription": "This sub scenario will update the date of the env to the system date. 
-It will pull the latest date from unix server  and update the same on SAB env.",
-              "inputs": {},
-              "outputs": {
-                "day": "Day",
-                "month": "Month",
-                "year": "Year",
-                "": "CurrentDate",
-                "formatted_date": "CurrentDate"
-              }
+              "parentDescription": "Updating env date to the previous date",
+              "inputs": {
+                "accountingDate": "@{var=Date}"
+              },
+              "outputs": {}
             }
           ]
         },
@@ -80,7 +90,7 @@ Civilte=MR;
 Nature_Des_Relation=TIERS CLIENT;
 
 Agence=0001;
-Responsable_Commercial=D01;
+Responsable_Commercial=PAT;
 Date_dentree_en_relation=@{var=CurrentDate};
 Motif_dentree_en_relation=SPONTANEE;
 
@@ -472,6 +482,7 @@ Numero_Dossier_Retrieved=;",
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario is used to consult the gurantees issued with the file number i.e. Dossier",
           "inputs": {
+            "action": "@{var=EmptyVar}",
             "dossier": "@{var=Numero_Dossier_Retrieved}",
             "identifiant": "@{var=Identifiant}",
             "montant": "@{var=Montant}",
@@ -569,6 +580,7 @@ Cloture=Oui;
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario is used to consult the gurantees issued with the file number i.e. Dossier",
           "inputs": {
+            "action": "@{var=EmptyVar}",
             "dossier": "@{var=Numero_Dossier_Retrieved}",
             "identifiant": "@{var=Identifiant}",
             "montant": "@{var=Montant}",
