@@ -9,7 +9,8 @@ We have four types of Credit:
 1. AMO  CREDIT AMORTISSABLE
 2. BIL BILLET FINANCIER
 3. OUV OUVERTURE DE CREDIT
-4. REV  CREDIT RENOUVELABLE",
+4. REV  CREDIT RENOUVELABLE
+5. HAB  HABITA",
   "versionNumber": 2,
   "parameters": [
     "code_autorisation",
@@ -159,10 +160,26 @@ We have four types of Credit:
     "year_Au",
     "dayplus365",
     "monthplus365",
-    "yearplus365"
+    "yearplus365",
+    "nature_du_bien_Finance",
+    "address",
+    "address1",
+    "address2",
+    "check_code_Commission1",
+    "check_montant_Damortissement",
+    "check_montant_Decheance",
+    "check_montant_des_Interest",
+    "code_commision1",
+    "code_commission2",
+    "commision",
+    "gestion_dtune_periode_Dutilisation",
+    "cout_total_Dacquisition",
+    "identifiant",
+    "taux11",
+    "assurance"
   ],
   "results": [
-    "numero_Dossier_Retrieved"
+    "numeroDossier_Retrieved"
   ],
   "steps": [
     {
@@ -404,6 +421,53 @@ if ttool.getVariable('month_Au') is None:
                       "name": "Saisie_De_Dossier_De_Credit_CSM111"
                     }
                   ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Nature du prêt is HAB",
+          "condition": "'@{var=nature_du_Pret}' == 'HAB'",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "Assurance is True",
+              "condition": "'@{var=assurance}'=='Y';",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_De_Dossier_De_Credit_HAB_Ass_1"
+                },
+                {
+                  "type": "tpause",
+                  "description": "",
+                  "timeout": 5
+                },
+                {
+                  "type": "sab",
+                  "name": "Saisie_De_Dossier_De_Credit_HAB_Ass_2"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Commision is True",
+              "condition": "'@{var=commision}'=='Y';",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_De_Dossier_De_Credit_HAB_Co_1"
+                },
+                {
+                  "type": "tpause",
+                  "description": "",
+                  "timeout": 5
+                },
+                {
+                  "type": "sab",
+                  "name": "Saisie_De_Dossier_De_Credit_HAB_Co_2"
                 }
               ]
             }
