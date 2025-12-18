@@ -92,13 +92,14 @@ It will pull the latest date from unix server  and update the same on SAB env.",
           "groupingSteps": [
             {
               "type": "tsetup",
-              "scenario": "Compte=010000149CA;
+              "scenario": "
 AccountBalance=;
 
 ",
               "campaign": "",
               "name": "Input Variables",
-              "file": ""
+              "file": "",
+              "disabled": true
             },
             {
               "type": "tsoap",
@@ -122,7 +123,8 @@ AccountBalance=;
               },
               "action": {
                 "operation": "getCurrentBalanceByAccount"
-              }
+              },
+              "disabled": true
             },
             {
               "type": "tjython",
@@ -130,7 +132,8 @@ AccountBalance=;
               "description": "This code is used to convert the negative account balance to positive.",
               "script": "AccountBalance=float(ttool.getVariable('accountBalance'))*(-1);
 ttool.setVariable('AccountBalance',str(AccountBalance));
-ttool.print(AccountBalance);"
+ttool.print(AccountBalance);",
+              "disabled": true
             },
             {
               "type": "if",
@@ -148,11 +151,14 @@ ttool.print(AccountBalance);"
                     "compte": "@{var=Compte}",
                     "montant": "5000"
                   },
-                  "outputs": {}
+                  "outputs": {},
+                  "disabled": true
                 }
-              ]
+              ],
+              "disabled": true
             }
-          ]
+          ],
+          "disabled": true
         },
         {
           "type": "section",
@@ -180,8 +186,9 @@ ttool.print(AccountBalance);"
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Code_Operation=A0V;
-Nature_d_operation=EXT;
+          "scenario": "Compte=0011892CAV0;
+Code_Operation=A0V;
+Nature_d_operation=EX1;
 Montant=15,00;
 Destinataire_Pays=DE;
 Destinataire_Chiffre=28;
@@ -219,6 +226,13 @@ Amit",
             "numOperation": "NumOperation",
             "EUPG9ANUM": "DB_NumOPeration"
           }
+        },
+        {
+          "type": "tsql",
+          "name": "New",
+          "description": "",
+          "script": "abc=SELECT * FROM SAB169.ABONEMENT a;",
+          "disabled": true
         }
       ]
     },
