@@ -2,6 +2,24 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario: CAU_009_Modification_D_Un_Engagement_Modification_Diverses_Modification_Une_Commission
+
+Steps:
+
+1.  Login to SAB Application
+2.  Consultation Date Compatible
+3.  Client Creation
+4.  Account Creation
+5.  Creating the Autorisation
+6.  Saisie des engagements donnés
+7.  Validation engagements workflow
+8.  Comptabilisation des engagements
+9.  Consultation engagements donnés
+10. Updating env date to next date
+11. Modification d'un engagement
+12. Comptabilisation des engagements
+13. Comptabilisation provi. commissions
+14. Consultation engagements donnés",
   "versionNumber": 2,
   "steps": [
     {
@@ -454,8 +472,8 @@ Numero_Dossier_Retrieved=;",
     },
     {
       "type": "section",
-      "name": "Updating env date to next echeance date",
-      "description": "Updating env date to next echeance date",
+      "name": "Updating env date to next date",
+      "description": "Updating env date to next date",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -488,7 +506,9 @@ Numero_Dossier_Retrieved=;",
           "scenario": "Action=Modifications diverses;
 Modifications_diverses=Oui;
 Saisir_une_commission=N;
-",
+Commission1=001;
+Commission2=Frais de dossier;
+Montant=18,33;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -503,9 +523,12 @@ Saisir_une_commission=N;
           "inputs": {
             "action": "@{var=Action}",
             "code_Commission": "@{var=Code_commission}",
+            "commission1": "@{var=Commission1}",
+            "commission2": "@{var=Commission2}",
             "dossier": "@{var=Numero_Dossier_Retrieved}",
             "mode_de_Reglement": "@{var=Mode_de_reglement}",
             "modifications_Diverses": "@{var=Modifications_diverses}",
+            "montant": "@{var=Montant}",
             "saisir_une_Commission": "@{var=Saisir_une_commission}"
           },
           "outputs": {}
@@ -561,7 +584,9 @@ Saisir_une_commission=N;
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "Action=Commissions;
+Evenement=Modification;
+",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -574,8 +599,11 @@ Saisir_une_commission=N;
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario is used to consult the gurantees issued with the file number i.e. Dossier",
           "inputs": {
-            "action": "@{var=EmptyVar}",
+            "action": "@{var=Action}",
+            "commission1": "@{var=Commission1}",
+            "date_mise_a_jour": "@{var=Date}",
             "dossier": "@{var=Numero_Dossier_Retrieved}",
+            "evenement": "@{var=Evenement}",
             "identifiant": "@{var=Identifiant}",
             "montant": "@{var=Montant}",
             "nature": "@{var=Nature_de_cautionnement}"
