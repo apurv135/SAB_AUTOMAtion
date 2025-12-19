@@ -2,6 +2,19 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario: CAU_011_CAU_011_Modification_D_Un_Engagement-Prorogation
+
+Steps:
+1. Prerequisite – Perform required preliminary checks.
+2. Create Authorisation – Create the authorization for engagement modification.
+3. Enter Engagement Data – Input or update engagement information.
+4. Validate Engagement Workflow – Validate the engagement through workflow.
+5. Engagement Accounting – Perform accounting for the engagement.
+6. Consult Engagement Data – Review engagement details.
+7. Update Accounting Date – Update the consultation accounting date.
+8. Modify Engagement – Apply the modification/prorogation to the engagement.
+9. Commission Accounting – Execute accounting of commissions.
+10. Final Consultation – Consult the engagement data after all updates.",
   "versionNumber": 2,
   "steps": [
     {
@@ -437,7 +450,7 @@ Numero_Dossier_Retrieved=;",
           "type": "tsetup",
           "scenario": "",
           "campaign": "",
-          "name": "Defile Input Variable",
+          "name": "Define Input Variable",
           "file": ""
         },
         {
@@ -449,6 +462,131 @@ Numero_Dossier_Retrieved=;",
           "parentDescription": "This subscenario is used to consult the gurantees issued with the file number i.e. Dossier",
           "inputs": {
             "action": "@{var=EmptyVar}",
+            "dossier": "@{var=Numero_Dossier_Retrieved}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "nature": "@{var=Nature_de_cautionnement}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Updating Consultation date comptable",
+      "description": "Updating Consultation date comptable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Date=17/05/2021;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Consultation date comptable 2",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Updating env date to next echeance date",
+          "inputs": {
+            "accountingDate": "@{var=Date}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Modification d'un engagement",
+      "description": "Modification d'un engagement",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action=Prorogation;
+Cloture=Oui;
+Modification_Du_Montant=Oui;
+Prorogation=Oui;
+Modification_Dune_Engagement_Date=13/05/2021;
+Modification_Dune_Engagement_Amortissement=100,00;
+Nouvelle_day=13;
+Nouvelle_month=06;
+Nouvelle_year=2022;
+
+
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Modification_D_Un_Engagement",
+          "stepName": "Modification d'un engagement",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to modify the expiry date of the guarantee.",
+          "inputs": {
+            "action": "@{var=Action}",
+            "cloture": "@{var=Cloture}",
+            "code_Commission": "@{var=Code_commission}",
+            "dossier": "@{var=Numero_Dossier_Retrieved}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "modification_Du_Montant": "@{var=Modification_Du_Montant}",
+            "modification_dune_engagement_amortissement": "@{var=Modification_Dune_Engagement_Amortissement}",
+            "modification_dune_engagement_date": "@{var=Modification_Dune_Engagement_Date}",
+            "nouvelle_Day": "@{var=Nouvelle_day}",
+            "nouvelle_Month": "@{var=Nouvelle_month}",
+            "nouvelle_Year": "@{var=Nouvelle_year}",
+            "prorogation": "@{var=Prorogation}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Comptabilisation des commissions",
+      "description": "Comptabilisation des commissions",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Comptabilisation_Des_Commissions",
+          "stepName": "Comptabilisation des commissions",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to run the batch to process the charges/commissions.",
+          "inputs": {
+            "day": "@{var=Day}",
+            "month": "@{var=Month}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation engagements donnés",
+      "description": "Consultation engagements donnés",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action=Dossier;",
+          "campaign": "",
+          "name": "Define the input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Consultation_Engagements_Donnes",
+          "stepName": "Consultation engagements donnés",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to consult the gurantees issued with the file number i.e. Dossier",
+          "inputs": {
+            "action": "@{var=Action}",
             "dossier": "@{var=Numero_Dossier_Retrieved}",
             "identifiant": "@{var=Identifiant}",
             "montant": "@{var=Montant}",
