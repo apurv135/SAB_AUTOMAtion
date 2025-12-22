@@ -12,6 +12,47 @@
     },
     {
       "type": "section",
+      "name": "Updating Consultation date comptable",
+      "description": "Updating Consultation date comptable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Date=01/01/2021;
+CurrentDate=@{date=_today};
+EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "tjython",
+          "name": "This script is used to get the day, month and year seperately",
+          "description": "",
+          "script": "Date=ttool.getVariable('CurrentDate');
+Day=Date[8]+Date[9];
+Month=Date[5]+Date[6];
+Year=Date[0]+Date[1]+Date[2]+Date[3];
+ttool.setVariable('Day', Day);
+ttool.setVariable('Month', Month);
+ttool.setVariable('Year', Year);
+"
+        },
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Consultation date comptable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Updating env date to the previous date",
+          "inputs": {
+            "accountingDate": "@{var=Date}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Consultation_Date_Compatable",
       "description": "Consultation_Date_Compatable",
       "groupingSteps": [
@@ -39,7 +80,8 @@ It will pull the latest date from unix server  and update the same on SAB env.",
             "formatted_date": "CurrentDate"
           }
         }
-      ]
+      ],
+      "disabled": true
     },
     {
       "type": "section",
@@ -56,12 +98,12 @@ Beneficiaire=0000479;
 Garantie=CAU;
 Donneur_d_ordre=0000479;
 Couverture_tous_engagements=Oui;
-Day_debut = 01;
+Day_depart = 01;
 Day_echeance =06;
-Month_debut =01;
+Month_depart =01;
 Month_echeance =06;
-Year_debut= 2021;
-Year_echeance = 2022;
+Year_depart= 2021;
+Year_echeance = 2025;
 EmptyVar=;
 Montant_initial=5.000,00;
 
@@ -81,29 +123,20 @@ Numero_Dossier_Retrieved=;",
           "inputs": {
             "amortissement_Automatique": "@{var=Amortissement_automatique}",
             "beneficiaire": "@{var=Beneficiaire}",
-            "couverture": "@{var=Couverture}",
             "couverture_tous_Engagements": "@{var=Couverture_tous_engagements}",
-            "day_Debut": "@{var=Day_debut}",
+            "day": "@{var=Day_depart}",
             "day_Echeance": "@{var=Day_echeance}",
             "devise": "@{var=Devise}",
             "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
-            "dossier": "@{var=Dossier}",
             "emptyVar": "@{var=EmptyVar}",
             "garantie": "@{var=Garantie}",
             "inventaire_Automatique": "@{var=Inventaire_automatique}",
             "montant_Initial": "@{var=Montant_initial}",
-            "montant_Initial1": "@{var=EmptyVar}",
-            "month_Debut": "@{var=Month_debut}",
+            "month": "@{var=Month_depart}",
             "month_Echeance": "@{var=Month_echeance}",
             "nature_de_Garantie": "@{var=Nature_de_garantie}",
             "nature_du_sous-Jacent": "@{var=Nature_du_sous_jacent}",
-            "nature_du_sous_Jacent": "@{var=Nature_du_sous_jacent}",
-            "operation_Dossier": "@{var=Operation_dossier}",
-            "type_de_Couverture": "@{var=Type_de_couverture}",
-            "valeur": "@{var=Valeur}",
-            "valorisation": "@{var=Valorisation}",
-            "valorisation_Reelle": "@{var=Valorisation_reelle}",
-            "year_Debut": "@{var=Year_debut}",
+            "year": "@{var=Year_depart}",
             "year_Echeance": "@{var=Year_echeance}"
           },
           "outputs": {
@@ -155,7 +188,8 @@ Numero_Dossier_Retrieved=;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Etat=COMPTABILISE;",
+          "scenario": "Etat=COMPTABILISE;
+Dossier_button=N;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -170,6 +204,7 @@ Numero_Dossier_Retrieved=;",
           "inputs": {
             "beneficiaire": "@{var=Beneficiaire}",
             "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
+            "dossier_Button": "@{var=Dossier_button}",
             "etat": "@{var=Etat}",
             "nature_de_Garantie": "@{var=Nature_de_garantie}",
             "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
@@ -230,9 +265,9 @@ Year_estimation=2021;",
           "parentDescription": "This subscenario is used to modify the warranty",
           "inputs": {
             "action": "@{var=Action}",
-            "cloture": "@{var=Cloture}",
             "day_Estimation": "@{var=Day_estimation}",
             "dossier": "@{var=Numero_Dossier_Retrieved}",
+            "modifications_Diverses": "@{var=Modifications_diverses}",
             "montant_Estime": "@{var=Montant_estime}",
             "month_Estimation": "@{var=Month_estimation}",
             "year_Estimation": "@{var=Year_estimation}"
@@ -248,8 +283,8 @@ Year_estimation=2021;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Etat=COMPTABILISE;
-Dossier_button=Y;",
+          "scenario": "Dossier_button=Y;
+Montant_estime=4.000,00;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -262,10 +297,11 @@ Dossier_button=Y;",
           "technicalGroup": "SAB",
           "parentDescription": "This sub scenario used for consultation guarantees received",
           "inputs": {
-            "beneficiaire": "@{var=Beneficiaire}",
-            "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
-            "etat": "@{var=Etat}",
-            "nature_de_Garantie": "@{var=Nature_de_garantie}",
+            "date_Estimee": "@{var=Date}",
+            "date_Historisation": "@{var=Date}",
+            "devise": "@{var=Devise}",
+            "dossier_Button": "@{var=Dossier_button}",
+            "montant_Estime": "@{var=Montant_estime}",
             "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
           },
           "outputs": {}
