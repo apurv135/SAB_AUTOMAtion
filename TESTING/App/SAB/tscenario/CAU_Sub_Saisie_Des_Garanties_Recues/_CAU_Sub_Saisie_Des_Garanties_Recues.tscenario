@@ -60,8 +60,26 @@ We have different types of Guarantee:
       "condition": "'@{var=nature_de_Garantie}' == 'CAUM'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Saisie_Des_Garanties_Recues_CAUM"
+          "type": "if",
+          "name": "Garantie is not present",
+          "condition": "'@{var=garantie}'==''",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Garanties_Recues_CAUM"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Garantie is present",
+          "condition": "'@{var=garantie}'=='CAU'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Garanties_Recues_CAUM_Garantie"
+            }
+          ]
         }
       ]
     },
