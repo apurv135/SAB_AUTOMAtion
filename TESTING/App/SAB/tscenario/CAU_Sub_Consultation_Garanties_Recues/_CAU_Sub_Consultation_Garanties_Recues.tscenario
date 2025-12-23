@@ -1,0 +1,51 @@
+{
+  "type": "subscenario",
+  "description": "This sub scenario used for consultation guarantees received after running the accounting batch ",
+  "versionNumber": 2,
+  "parameters": [
+    "beneficiaire",
+    "donneur_d_Ordre",
+    "nature_de_Garantie",
+    "numero_dossier_Retrieved",
+    "etat",
+    "encours",
+    "dossier_Button"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU CAUTIONS -> GESTION DES GARANTIES RECUES -> Consultation garanties reçues",
+      "name": "Open the menu"
+    },
+    {
+      "type": "if",
+      "name": "Dossier button is not present",
+      "condition": "'@{var=dossier_Button}'=='N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Consultation_Garanties_Recues"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Dossier button is present",
+      "condition": "'@{var=dossier_Button}'=='Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Consultation_Garanties_Recues1"
+        }
+      ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "GESTION DES GARANTIES RECUES -> MENU CAUTIONS",
+      "name": "Close the menu"
+    }
+  ]
+}

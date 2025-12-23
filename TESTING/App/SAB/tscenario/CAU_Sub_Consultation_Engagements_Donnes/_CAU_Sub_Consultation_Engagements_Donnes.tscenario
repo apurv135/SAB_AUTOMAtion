@@ -1,0 +1,83 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is used to consult the gurantees issued with the file number i.e. Dossier",
+  "versionNumber": 2,
+  "parameters": [
+    "dossier",
+    "identifiant",
+    "montant",
+    "nature",
+    "action",
+    "date_effet",
+    "amortissement",
+    "nouvel_encours",
+    "comptabilise",
+    "evenement",
+    "taux",
+    "date_mise_a_jour",
+    "commission1"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU CAUTIONS -> GESTION DES ENGAGEMENTS DONNES -> Consultation engagements donnés",
+      "name": "Open Menu"
+    },
+    {
+      "type": "if",
+      "name": "No Action",
+      "description": "If there is no action.",
+      "condition": "'@{var=action}' == ''",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Consultation_Engagements_Donnes"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Action is Amortissement",
+      "description": "If the action is Amortissement",
+      "condition": "'@{var=action}' == 'Amortissement'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Consultation_Engagements_Donnes_Amortissement"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Action is Commissions",
+      "description": "If the action is Commissions",
+      "condition": "'@{var=action}' == 'Commissions'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Consultation_Engagements_Donnes_Amortissement1"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Action is Dossier",
+      "description": "If the action is Dossier",
+      "condition": "'@{var=action}' == 'Dossier'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Consultation_Engagements_Donnes_Amortissement11"
+        }
+      ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "GESTION DES ENGAGEMENTS DONNES -> MENU CAUTIONS",
+      "name": "Close Menu"
+    }
+  ]
+}

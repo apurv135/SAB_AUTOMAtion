@@ -1,0 +1,89 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "client_Number",
+    "consolidation",
+    "etab",
+    "flow",
+    "lang",
+    "link_Code",
+    "next",
+    "range",
+    "client_number_Negative",
+    "expected_ErrorMessage"
+  ],
+  "results": [
+    "account_number_Retrieved",
+    "outstanding_type_Retrieved",
+    "error_message_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{var=flow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_List_Of_Client_Outstandings",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "FRONTENDCLIENTGLOBALVIEWPortType"
+          },
+          "binding": {
+            "binding": "FRONTENDCLIENTGLOBALVIEWPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getListOfClientOutstandings"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{var=flow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_List_Of_Client_Outstandings1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "FRONTENDCLIENTGLOBALVIEWPortType"
+          },
+          "binding": {
+            "binding": "FRONTENDCLIENTGLOBALVIEWPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getListOfClientOutstandings"
+          }
+        },
+        {
+          "type": "tsql",
+          "name": "Valiation of Error message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_ErrorMessage}"
+        }
+      ]
+    }
+  ]
+}
