@@ -40,7 +40,9 @@ We have different types of Guarantee:
     "valeur",
     "valorisation",
     "valorisation_Reelle",
-    "code_Autorisation"
+    "code_Autorisation",
+    "montant_Initial1",
+    "nature_du_sous_Jacent"
   ],
   "results": [
     "numero_dossier_Retrieved"
@@ -58,8 +60,26 @@ We have different types of Guarantee:
       "condition": "'@{var=nature_de_Garantie}' == 'CAUM'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Saisie_Des_Garanties_Recues_CAUM"
+          "type": "if",
+          "name": "Garantie is not present",
+          "condition": "'@{var=garantie}'==''",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Garanties_Recues_CAUM"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Garantie is present",
+          "condition": "'@{var=garantie}'=='CAU'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Garanties_Recues_CAUM_Garantie"
+            }
+          ]
         }
       ]
     },
@@ -71,6 +91,21 @@ We have different types of Guarantee:
         {
           "type": "sab",
           "name": "Saisie_Des_Garanties_Recues_NANT"
+        },
+        {
+          "type": "if",
+          "name": "Montant intial is present",
+          "condition": "'@{var=montant_Initial1}'!=''",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Garanties_Recues_NANT_1"
+            }
+          ]
+        },
+        {
+          "type": "sab",
+          "name": "Saisie_Des_Garanties_Recues_NANT_2"
         }
       ]
     },
@@ -93,6 +128,24 @@ We have different types of Guarantee:
         {
           "type": "sab",
           "name": "Saisie_Des_Garanties_Recues_HYPO"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Saisie_Des_Garanties_Recues_HYPO1"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Saisie_Des_Garanties_Recues_HYPO11"
         }
       ]
     },

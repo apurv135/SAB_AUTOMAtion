@@ -127,6 +127,11 @@ CurrentDate=;",
             {
               "type": "tsetup",
               "scenario": "EmptyVar=;
+Code_APE=@{var=EmptyVar};
+Pays_naissance=FR;
+Pays_nationnalite=FR;
+Commune_de_naissance=L'ABERGEMENT-CLEMENCIAT;
+Qualite_du_tiers=PAR;
 Agence=0001;
 Appartement_piece=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
 Appartement_piece1=TESTNG123;
@@ -134,18 +139,18 @@ Boite_postale=STRUCTURED 123 TESTING FOR SAB N;
 Boite_postale1=BP;
 Boite_postale2=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
 Boite_postale3=TEST;
-Civilite=MR;
+Civilte=MR;
 Classe_de_securite=INTERNE;
 Code_pays=11;
 Code_pays1=FR;
 Code_postal=123;
-Code_postal1=75000;
+Code_postal1=01001;
 DayNai=10;
 Etage_escalier=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
 Etage_escalier1=TESTING456;
 Indice_de_repitition=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
 Indice_de_repitition1=QUA;
-Indice_de_repitition2=B;
+Indice_de_repitition2=TRE;
 Lieu_dit=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
 Lieu_dit1=TEST;
 MonthNai=10;
@@ -153,13 +158,15 @@ Motif_entree_relation=CONTREPARTIE;
 Nature_de_relation=TIERS CLIENT;
 Nature_de_voie=CLI1146;
 Nature_de_voie1=ANGL;
-Nature_de_voie2=ANGL;
+Nature_de_voie2=AUT;
 Nom_de_famille=MICHEL;
 Nom_de_voie=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
 Nom_de_voie1=TESTING 123;
 numero_de_Voie=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
 numero_de_Voie1=TESTING123;
 Prenom=DUPON;
+Profession=001;
+Qualite_du_tiers=PAR;
 Region=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
 Residence=STRUCTURED 123 TESTING FOR SAB NRT AUTOMATION;
 Residence1=TESTING789;
@@ -190,12 +197,13 @@ Identifiant=;
                 "boite_Postale1": "@{var=Boite_postale1}",
                 "boite_Postale2": "@{var=Boite_postale2}",
                 "boite_Postale3": "@{var=Boite_postale3}",
-                "civilite": "@{var=Civilite}",
+                "civilite": "@{var=Civilte}",
                 "classe_de_Securite": "@{var=Classe_de_securite}",
                 "code_Pays": "@{var=Code_pays}",
                 "code_Pays1": "@{var=Code_pays1}",
                 "code_Postal": "@{var=Code_postal}",
                 "code_Postal1": "@{var=Code_postal1}",
+                "communede_Naissance": "@{var=Commune_de_naissance}",
                 "dayNai": "@{var=DayNai}",
                 "day_DOB": "@{var=Day_DOB}",
                 "emptyVar": "@{var=EmptyVar}",
@@ -219,7 +227,11 @@ Identifiant=;
                 "nom_de_Voie1": "@{var=Nom_de_voie1}",
                 "numero_de_Voie": "@{var=numero_de_Voie}",
                 "numero_de_Voie1": "@{var=numero_de_Voie1}",
+                "payde_Naissance": "@{var=Pays_naissance}",
+                "paysde_Nationalite": "@{var=Pays_nationnalite}",
                 "prenom": "@{var=Prenom}",
+                "profession": "@{var=Profession}",
+                "qualite_du_Tiers": "@{var=Qualite_du_tiers}",
                 "region": "@{var=Region}",
                 "residence": "@{var=Residence}",
                 "residence1": "@{var=Residence1}",
@@ -293,6 +305,8 @@ CurrentYear=@{date=year($CurrentDate)};
               "technicalGroup": "SAB",
               "parentDescription": "This subscenario is used to update the Structure Address based upon the option provided in the Setup file through Mise a Jour tiers flow.",
               "inputs": {
+                "Mise_A_Jour_Des_Donnees1": "@{var=Mise_A_Jour_Des_Donnees1}",
+                "Mise_A_Jour_Des_Donnees2": "@{var=Mise_A_Jour_Des_Donnees2}",
                 "appartement_Updated": "@{var=Appartement_updated}",
                 "boite_postale_Updated": "@{var=Boite_postale_updated}",
                 "code_pays_Updated": "@{var=Code_pays_updated}",
@@ -315,6 +329,51 @@ CurrentYear=@{date=year($CurrentDate)};
                 "year_DOB": "@{var=YearNai}"
               },
               "outputs": {}
+            },
+            {
+              "type": "section",
+              "name": "Process_Center",
+              "description": "Process_Center",
+              "groupingSteps": [
+                {
+                  "type": "tsetup",
+                  "scenario": "--Input variables
+Modification_Tiers1=Validation données sensibles;
+Code=DNA;
+Donnee=Date de naissance;
+Ape=L'état civil;
+Operation=Mise à jour;
+Donnee_sensible=oui;
+Modification_Tiers2=Notification d'acceptation;
+Code_APE=@{var=EmptyVar};",
+                  "campaign": "",
+                  "name": "Input variables for Process Center",
+                  "file": ""
+                },
+                {
+                  "type": "subscenario",
+                  "name": "CLI_Sub_Process_Center",
+                  "stepName": "CLI_Sub_Process_Center_MR_Tiers",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "Verify values from Process Center - Validation des donnees sensible",
+                  "inputs": {
+                    "ape": "@{var=Ape}",
+                    "civilte": "@{var=Civilte}",
+                    "code": "@{var=Code}",
+                    "codeAPE": "@{var=Code_APE}",
+                    "donnee": "@{var=Donnee}",
+                    "donnee_sensible": "@{var=Donnee_sensible}",
+                    "emptyVar": "@{var=EmptyVar}",
+                    "identifiant": "@{var=Identifiant}",
+                    "modificationTiers": "@{var=Modification_Tiers1}",
+                    "modificationTiers2": "@{var=Modification_Tiers2}",
+                    "modification_tiers": "@{var=Modification_Tiers}",
+                    "operation": "@{var=Operation}"
+                  },
+                  "outputs": {}
+                }
+              ]
             }
           ]
         },
@@ -400,7 +459,8 @@ CurrentYear=@{date=year($CurrentDate)};
               },
               "outputs": {}
             }
-          ]
+          ],
+          "disabled": true
         }
       ]
     },
