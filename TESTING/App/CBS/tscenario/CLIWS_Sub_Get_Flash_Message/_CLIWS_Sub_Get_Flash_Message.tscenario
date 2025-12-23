@@ -1,0 +1,88 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is used to getFlashMessage
+Request : getFlashMessages
+",
+  "versionNumber": 2,
+  "parameters": [
+    "client_Number",
+    "etab",
+    "lang",
+    "token",
+    "client_number_Negative",
+    "flow",
+    "expected_ErrorMessage"
+  ],
+  "results": [
+    "description_Retrieved",
+    "error_message_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{var=flow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_Flash_Message",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "FRONTENDCLIENTGLOBALVIEWPortType"
+          },
+          "binding": {
+            "binding": "FRONTENDCLIENTGLOBALVIEWPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getFlashMessages"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{var=flow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_Flash_Message1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "FRONTENDCLIENTGLOBALVIEWPortType"
+          },
+          "binding": {
+            "binding": "FRONTENDCLIENTGLOBALVIEWPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getFlashMessages"
+          }
+        },
+        {
+          "type": "tsql",
+          "name": "Validation of Error Message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_ErrorMessage}"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4986 @@
+<?xml version='1.0' encoding='UTF-8'?><wsdl:definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl" xmlns:tns="http://frontendclientglobalview.default.arrows.ws.vgr.sab2i.com/09.002.0005/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" targetNamespace="http://frontendclientglobalview.default.arrows.ws.vgr.sab2i.com/09.002.0005/">
+<wsdl:documentation>
+		Service : FRONTENDCLIENTGLOBALVIEWService
+		Version : 12.3.1-std
+		Author : SAB2i
+		Description : FRONTENDCLIENTGLOBALVIEW
+	</wsdl:documentation>
+  <wsdl:types>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl" xmlns:tns="http://frontendclientglobalview.default.arrows.ws.vgr.sab2i.com/09.002.0005/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://frontendclientglobalview.default.arrows.ws.vgr.sab2i.com/09.002.0005/">
+		
+			<!-- SOAP Header : credentials -->
+			
+  <xsd:element name="credentials">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="user">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										SAB User
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:length value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="etab">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										SAB Etablissement
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:length value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- SOAP Header : session -->
+			
+  <xsd:element name="session">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="token">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Session token that may be passed in input to reference current user. Not equivalent as session ID. 
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="32"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- SOAP Header : range -->
+			
+  <xsd:element name="range">
+				
+    <xsd:simpleType>
+					
+      <xsd:annotation>
+						
+        <xsd:documentation xml:lang="en">
+							Number of records to return. Value 'all' means full list return (within accept range specified by service).
+						</xsd:documentation>
+					
+      </xsd:annotation>
+					
+      <xsd:restriction base="xsd:string">
+						
+        <xsd:pattern value="(\d*|all)"/>
+					
+      </xsd:restriction>
+				
+    </xsd:simpleType>
+			
+  </xsd:element>
+			
+			<!-- SOAP Header : accept -->
+			
+  <xsd:element name="accept">
+				
+    <xsd:complexType>
+					
+      <xsd:annotation>
+						
+        <xsd:documentation xml:lang="en">
+							Number max of occurrences for an entity in a collection (per call).
+						</xsd:documentation>
+					
+      </xsd:annotation>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="range">
+							
+          <xsd:complexType>
+								
+            <xsd:sequence>
+									
+              <xsd:element maxOccurs="1" minOccurs="1" name="entity">
+										
+                <xsd:simpleType>
+											
+                  <xsd:restriction base="xsd:string"/>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="1" name="max">
+										
+                <xsd:simpleType>
+											
+                  <xsd:restriction base="xsd:string"/>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+								
+            </xsd:sequence>	
+							
+          </xsd:complexType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			
+			<!-- SOAP Header : content -->
+			
+  <xsd:element name="content">
+				
+    <xsd:complexType>
+					
+      <xsd:annotation>
+						
+        <xsd:documentation xml:lang="en">
+							Actual number of records and maximum records returned by the operation. Maximum records may be 'unknown' for some performance and technical reasons.
+						</xsd:documentation>
+					
+      </xsd:annotation>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="range">
+							
+          <xsd:complexType>
+								
+            <xsd:sequence>
+									
+              <xsd:element maxOccurs="1" minOccurs="1" name="count">
+										
+                <xsd:simpleType>
+											
+                  <xsd:restriction base="xsd:int"/>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="1" name="total">
+										
+                <xsd:simpleType>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:pattern value="(unknown)(\|)(\d*)"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+								
+            </xsd:sequence>	
+							
+          </xsd:complexType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- SOAP Header : lang -->
+			
+  <xsd:element name="lang">
+				
+    <xsd:simpleType>
+					
+      <xsd:annotation>
+						
+        <xsd:documentation xml:lang="en">
+							Target language code specified as [lang ISO 639-1 (alpha2)]-[country ISO 3166-1 (alpha2)].
+						</xsd:documentation>
+					
+      </xsd:annotation>
+					
+      <xsd:restriction base="xsd:string">
+						
+        <xsd:pattern value="([a-z]{2}-[A-Z]{2})"/>
+					
+      </xsd:restriction>
+				
+    </xsd:simpleType>
+			
+  </xsd:element>
+			
+			<!-- SOAP Header : cursor -->
+			
+  <xsd:element name="cursor">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="next">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Next page token that may be passed in input to get next page data within range.
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string"/>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>						
+
+			<!-- MESSAGE PART : getListOfContextualMenusRequest -->
+			
+  <xsd:element name="getListOfContextualMenusRequest">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="1" name="userCode">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										user code
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="1" name="clientNumber">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										client Number
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="7"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="1" name="clientType">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										client type
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="1"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="consolidation">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										consol
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="1"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="1" name="view">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										view
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="1"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="parameterCode">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Parameter Code
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- MESSAGE PART : getListOfContextualMenusResponse -->
+			
+  <xsd:element name="getListOfContextualMenusResponse">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="45" minOccurs="0" name="contextualMenu">
+							
+          <xsd:complexType>
+								
+            <xsd:sequence>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="menuNumber">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													menu Number
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:int">
+												
+                    <xsd:pattern value="[0-9]{2}"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="menuDescription">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													menu Description
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="30"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="optionNumber">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													option Number
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:int">
+												
+                    <xsd:pattern value="[0-9]{2}"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="optionCode">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													optionCode
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:int">
+												
+                    <xsd:pattern value="[0-9]{7}"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="optionDescription">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													option Description
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="30"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="accessibleOption">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													accessible Option
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:int">
+												
+                    <xsd:pattern value="[0-9]{1}"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="perspectiveAddress">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													perspective Address
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="128"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="externalLink">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													external Link
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="360"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="additionalUrl">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													additional Url
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="1"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="programName">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													program Name
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="10"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+								
+            </xsd:sequence>
+							
+          </xsd:complexType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="errors" nillable="false" type="tns:error"/>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+
+			<!-- MESSAGE PART : getGeneralInformationRequest -->
+			
+  <xsd:element name="getGeneralInformationRequest">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="clientReference">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										client reference
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="2"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="1" name="clientNumber">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										client number
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="15"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="consolidation">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										consolidation
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="1"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="link">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										link
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="3"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="1" name="view">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										view
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="1"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- MESSAGE PART : getGeneralInformationResponse -->
+			
+  <xsd:element name="getGeneralInformationResponse">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="clientNumber">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										client number
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="15"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="clientReference">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										client reference
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="2"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="field1Description">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										field1 Description
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="30"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone1Value">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										zone 01
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="20"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone1Module">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										module zone 1
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="field2Description">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										field2 Description
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="30"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone2Value">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										zone 02
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="20"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone2Module">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										module zone 2
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="field3Description">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										field3 Description
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="30"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone3Value">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										zone 03
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="20"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone3Module">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										module zone 3
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="field4Description">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										field4 Description
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="30"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone4Value">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										zone 04
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="20"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone4Module">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										module zone 4
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="field5Description">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										field5 Description
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="30"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone5Value">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										zone 05
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="20"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone5Module">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										module zone 5
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="field6Description">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										field6 Description
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="30"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone6Value">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										zone 06
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="20"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone6Module">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										module zone 6
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="field7Description">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										field7 Description
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="30"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone7Value">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										zone 07
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="20"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone7Module">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										module zone 7
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="field8Description">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										field8 Description
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="30"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone8Value">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										zone 08
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="20"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone8Module">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										module zone 8
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="field9Description">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										field9 Description
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="30"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone9Value">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										zone 09
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="20"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone9Module">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										module zone 9
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="field10Description">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										field10Description
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="30"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone10Value">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										zone 010
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="20"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone10Module">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										module zone 10
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="field11Description">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										field11 Description
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="30"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone11Value">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										zone 011
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="20"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone11Module">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										module zone 11
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="field12Description">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										field12 Description
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="30"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone12Value">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										zone 012
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="20"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone12Module">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										module zone 12
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="field13Description">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										field13 Description
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="30"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone13Value">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										zone 013
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="20"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone13Module">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										module zone 13
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="field14Description">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										field14 Description
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="30"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone14Value">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										zone 014
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="20"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone14Module">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										module zone 14
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="field15Description">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										field15 Description
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="30"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone15Value">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										zone 015
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="20"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone15Module">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										module zone 15
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="field16Description">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										field16 Description
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="30"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone16Value">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										zone 016
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="20"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone16Module">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										module zone 16
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="field17Description">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										field17 Description
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="30"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone17Value">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										zone 017
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="20"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone17Module">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										module zone 17
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="field18Description">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										field18 Description
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="30"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone18Value">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										zone 018
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="20"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="zone18Module">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										module zone 18
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="errors" nillable="false" type="tns:error"/>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+
+			<!-- MESSAGE PART : getClientContactDetailsRequest -->
+			
+  <xsd:element name="getClientContactDetailsRequest">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="clientReference">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										client reference
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="2"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="1" name="clientNumber">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										client number
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="15"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- MESSAGE PART : getClientContactDetailsResponse -->
+			
+  <xsd:element name="getClientContactDetailsResponse">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="contactDetailShortName">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										contact Detail Short Name
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="12"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="contactDetailDescription">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										contact Detail Description
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="30"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="contactDetailValue">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										contact Detail Value
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="50"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="email">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										email
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="1"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="errors" nillable="false" type="tns:error"/>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+
+			<!-- MESSAGE PART : getFlowsRequest -->
+			
+  <xsd:element name="getFlowsRequest">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="clientReference">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										client reference
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="2"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="1" name="clientNumber">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										client number
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="15"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- MESSAGE PART : getFlowsResponse -->
+			
+  <xsd:element name="getFlowsResponse">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="clientReference">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										client reference
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="2"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="clientNumber">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										client number
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="15"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="currency">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										currency
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="12"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="quarter1">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										quarter 1
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:int">
+									
+              <xsd:pattern value="[0-9]{4}"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="quarter2">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										quarter 2
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:int">
+									
+              <xsd:pattern value="[0-9]{4}"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="quarter3">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										quarter 3
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:int">
+									
+              <xsd:pattern value="[0-9]{4}"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="quarter4">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										quarter 4
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:int">
+									
+              <xsd:pattern value="[0-9]{4}"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="monthDescription1">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										month Description 1
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="12"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="monthDescription2">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										month Description 2
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="12"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="45" minOccurs="0" name="data">
+							
+          <xsd:complexType>
+								
+            <xsd:sequence>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="line1Description">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													line1 Description
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="12"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="quarter1Description">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													quarter 1 Description
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="12"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="quarter2Description">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													quarter 2 Description
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="12"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="quarter3Description">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													quarter 3 Description
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="12"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="quarter4Description">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													quarter 4 Description
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="12"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="summary">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													summary
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="12"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="valueMonth1">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													value Month 1
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="12"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="valueMonth2">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													value Month 2
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="12"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+								
+            </xsd:sequence>
+							
+          </xsd:complexType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="errors" nillable="false" type="tns:error"/>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+
+			<!-- MESSAGE PART : getRolesRequest -->
+			
+  <xsd:element name="getRolesRequest">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="1" name="clientNumber">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										client number
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="7"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="yourPortalIndicator">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										yourPortal Indicator
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="1"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- MESSAGE PART : getRolesResponse -->
+			
+  <xsd:element name="getRolesResponse">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="1" name="note">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										note
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="75"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="77" minOccurs="0" name="role">
+							
+          <xsd:complexType>
+								
+            <xsd:sequence>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="application">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													application
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="3"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="productCode">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													productCode
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="3"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="type">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													type
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="6"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="fileNumber">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													file Number
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="30"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="amount">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													amount
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:decimal">
+												
+                    <xsd:pattern value="[0-9]{0,15}"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="totalNumber">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													total Number
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:int">
+												
+                    <xsd:pattern value="[0-9]{0,5}"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="startDate">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													start Date
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:date">
+												
+                    <xsd:pattern value="\d{8}"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="endDate">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													end Date
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:date">
+												
+                    <xsd:pattern value="\d{8}"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="fileType">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													file type
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="30"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="roleDescription">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													role Description
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="30"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+								
+            </xsd:sequence>
+							
+          </xsd:complexType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="errors" nillable="false" type="tns:error"/>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+
+			<!-- MESSAGE PART : getListOfClientOutstandingsRequest -->
+			
+  <xsd:element name="getListOfClientOutstandingsRequest">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="1" name="clientNumber">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Client number
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="7"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="consolidation">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Consolidation
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="1"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="linkCode">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Link code
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="3"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- MESSAGE PART : getListOfClientOutstandingsResponse -->
+			
+  <xsd:element name="getListOfClientOutstandingsResponse">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="79" minOccurs="0" name="outstanding">
+							
+          <xsd:complexType>
+								
+            <xsd:sequence>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="currency">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Currency
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="3"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="application">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Application
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="3"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="productCode">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Product code
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="3"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="category">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Category
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="10"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="type">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Type
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="6"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="branch">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Branch
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:int">
+												
+                    <xsd:pattern value="[0-9]{4}"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="department">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Department
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="2"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="section">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Section
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="2"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="fileNumber">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													File number
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="30"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="accountNumber">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Account number
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="20"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="amount">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Amount
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:decimal">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="totalNumber">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Total number
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:int">
+												
+                    <xsd:pattern value="[0-9]{5}"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="outstandingType">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Outstanding type
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="30"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="linkedSequence">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													linked Sequence
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:int">
+												
+                    <xsd:pattern value="[0-9]{5}"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+								
+            </xsd:sequence>
+							
+          </xsd:complexType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="errors" nillable="false" type="tns:error"/>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+
+			<!-- MESSAGE PART : deleteClientOutstandingsRequest -->
+			
+  <xsd:element name="deleteClientOutstandingsRequest">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="1" name="clientNumber">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Client number
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="7"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- MESSAGE PART : deleteClientOutstandingsResponse -->
+			
+  <xsd:element name="deleteClientOutstandingsResponse">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="freeField1">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Must add a freeField in case empty response
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="1"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="errors" nillable="false" type="tns:error"/>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+
+			<!-- MESSAGE PART : getXmlIndicatorsRequest -->
+			
+  <xsd:element name="getXmlIndicatorsRequest">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="1" name="clientNumber">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										client number
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="15"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="clientReference">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										client reference
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="2"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="consolidation">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										consolidation
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="1"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="link">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										link
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="3"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- MESSAGE PART : getXmlIndicatorsResponse -->
+			
+  <xsd:element name="getXmlIndicatorsResponse">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="clientNumber">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										client number
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="15"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="relationshipExistence">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										relationship Existence
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="1"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="relationshipLink">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										relationship Link
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="1"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="relationshipDescription">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										relationship Description
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="25"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="relationshipShortName">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										relationship Short Name
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="25"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="errors" nillable="false" type="tns:error"/>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+
+			<!-- MESSAGE PART : getListOfProductsRequest -->
+			
+  <xsd:element name="getListOfProductsRequest">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="1" name="clientNumber">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										client number
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="15"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="clientReference">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										client reference
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="2"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- MESSAGE PART : getListOfProductsResponse -->
+			
+  <xsd:element name="getListOfProductsResponse">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="6" minOccurs="0" name="product">
+							
+          <xsd:complexType>
+								
+            <xsd:sequence>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="productName">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													product name
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="30"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="productCode">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													product code
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="3"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="number">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													number
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="5"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+								
+            </xsd:sequence>
+							
+          </xsd:complexType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="errors" nillable="false" type="tns:error"/>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+
+			<!-- MESSAGE PART : getGroupsRequest -->
+			
+  <xsd:element name="getGroupsRequest">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="1" name="clientNumber">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										customer Number
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:length value="7"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="link">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										link
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="1" name="clientType">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										customer Type
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:length value="1"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- MESSAGE PART : getGroupsResponse -->
+			
+  <xsd:element name="getGroupsResponse">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="consolidationChecked">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										consolidation Checked
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="1"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="accessibleCheckbox">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										accessible Checkbox
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="1"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="175" minOccurs="0" name="group">
+							
+          <xsd:complexType>
+								
+            <xsd:sequence>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="clientGroup">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													customer Group
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="reason">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Reason
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="link">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													code Link
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="linkShortName">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													link Short Name
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+								
+            </xsd:sequence>
+							
+          </xsd:complexType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="errors" nillable="false" type="tns:error"/>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+
+			<!-- MESSAGE PART : getFlashMessagesRequest -->
+			
+  <xsd:element name="getFlashMessagesRequest">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="1" name="clientNumber">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Client number
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="7"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- MESSAGE PART : getFlashMessagesResponse -->
+			
+  <xsd:element name="getFlashMessagesResponse">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="1" name="clientNumber">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Client number
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="7"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="150" minOccurs="0" name="flashMessage">
+							
+          <xsd:complexType>
+								
+            <xsd:sequence>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="description">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													description
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="50"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="receptionDate">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													reception date
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:date">
+												
+                    <xsd:pattern value="\d{8}"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+								
+            </xsd:sequence>
+							
+          </xsd:complexType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="errors" nillable="false" type="tns:error"/>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+
+			<!-- MESSAGE PART : getListOfContractsRequest -->
+			
+  <xsd:element name="getListOfContractsRequest">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="1" name="clientNumber">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										client number
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="15"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="clientExternalReference">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										client External Reference
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="2"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- MESSAGE PART : getListOfContractsResponse -->
+			
+  <xsd:element name="getListOfContractsResponse">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="100" minOccurs="0" name="contract">
+							
+          <xsd:complexType>
+								
+            <xsd:sequence>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="productCode">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													product Code
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="6"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="contractNumber">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													contract Number
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="20"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="contractDescription">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													contract Description
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="7"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="contractStartDate">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													contract Start Date
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:date">
+												
+                    <xsd:pattern value="\d{8}"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="contractEndDate">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													contract End Date
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:date">
+												
+                    <xsd:pattern value="\d{8}"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="contractAmount">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													contract Amount
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="20"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="contractCurrency">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													contract Currency
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:maxLength value="3"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+								
+            </xsd:sequence>
+							
+          </xsd:complexType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="errors" nillable="false" type="tns:error"/>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+  <xsd:complexType name="error">
+		    	
+    <xsd:sequence>
+			      
+      <xsd:element maxOccurs="unbounded" minOccurs="0" name="error" type="tns:message"/>
+			    
+    </xsd:sequence>
+		    
+  </xsd:complexType>
+			
+  <xsd:complexType name="message">
+			    
+    <xsd:attribute name="code" type="xsd:string"/>
+			    
+    <xsd:attribute name="text" type="xsd:string"/>
+			    
+    <xsd:attribute name="relativeTo" type="xsd:string"/>
+			    
+    <xsd:attribute name="severity" type="xsd:string"/>
+			
+  </xsd:complexType>
+		
+</xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="getRolesRequest">
+    <wsdl:part element="tns:getRolesRequest" name="request">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="deleteClientOutstandingsRequest">
+    <wsdl:part element="tns:deleteClientOutstandingsRequest" name="request">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getFlowsRequest">
+    <wsdl:part element="tns:getFlowsRequest" name="request">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getFlashMessagesRequest">
+    <wsdl:part element="tns:getFlashMessagesRequest" name="request">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getClientContactDetailsRequest">
+    <wsdl:part element="tns:getClientContactDetailsRequest" name="request">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getFlowsResponse">
+    <wsdl:part element="tns:getFlowsResponse" name="response">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getGroupsResponse">
+    <wsdl:part element="tns:getGroupsResponse" name="response">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getListOfContractsResponse">
+    <wsdl:part element="tns:getListOfContractsResponse" name="response">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getGeneralInformationRequest">
+    <wsdl:part element="tns:getGeneralInformationRequest" name="request">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getListOfContextualMenusResponse">
+    <wsdl:part element="tns:getListOfContextualMenusResponse" name="response">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getFlashMessagesResponse">
+    <wsdl:part element="tns:getFlashMessagesResponse" name="response">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getListOfClientOutstandingsRequest">
+    <wsdl:part element="tns:getListOfClientOutstandingsRequest" name="request">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getGeneralInformationResponse">
+    <wsdl:part element="tns:getGeneralInformationResponse" name="response">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getListOfProductsResponse">
+    <wsdl:part element="tns:getListOfProductsResponse" name="response">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getListOfClientOutstandingsResponse">
+    <wsdl:part element="tns:getListOfClientOutstandingsResponse" name="response">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getXmlIndicatorsResponse">
+    <wsdl:part element="tns:getXmlIndicatorsResponse" name="response">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="listResponseSoapHeader">
+    <wsdl:part element="tns:credentials" name="credentials">
+    </wsdl:part>
+    <wsdl:part element="tns:session" name="session">
+    </wsdl:part>
+    <wsdl:part element="tns:lang" name="lang">
+    </wsdl:part>
+    <wsdl:part element="tns:accept" name="accept">
+    </wsdl:part>
+    <wsdl:part element="tns:content" name="content">
+    </wsdl:part>
+    <wsdl:part element="tns:cursor" name="cursor">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getClientContactDetailsResponse">
+    <wsdl:part element="tns:getClientContactDetailsResponse" name="response">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getListOfProductsRequest">
+    <wsdl:part element="tns:getListOfProductsRequest" name="request">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getGroupsRequest">
+    <wsdl:part element="tns:getGroupsRequest" name="request">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="defaultSoapHeader">
+    <wsdl:part element="tns:credentials" name="credentials">
+    </wsdl:part>
+    <wsdl:part element="tns:session" name="session">
+    </wsdl:part>
+    <wsdl:part element="tns:lang" name="lang">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getXmlIndicatorsRequest">
+    <wsdl:part element="tns:getXmlIndicatorsRequest" name="request">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="listRequestSoapHeader">
+    <wsdl:part element="tns:credentials" name="credentials">
+    </wsdl:part>
+    <wsdl:part element="tns:session" name="session">
+    </wsdl:part>
+    <wsdl:part element="tns:lang" name="lang">
+    </wsdl:part>
+    <wsdl:part element="tns:range" name="range">
+    </wsdl:part>
+    <wsdl:part element="tns:cursor" name="cursor">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getRolesResponse">
+    <wsdl:part element="tns:getRolesResponse" name="response">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getListOfContextualMenusRequest">
+    <wsdl:part element="tns:getListOfContextualMenusRequest" name="request">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getListOfContractsRequest">
+    <wsdl:part element="tns:getListOfContractsRequest" name="request">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="deleteClientOutstandingsResponse">
+    <wsdl:part element="tns:deleteClientOutstandingsResponse" name="response">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="FRONTENDCLIENTGLOBALVIEWPortType">
+<wsdl:documentation>FRONTENDCLIENTGLOBALVIEW</wsdl:documentation>
+    <wsdl:operation name="getListOfContextualMenus">
+<wsdl:documentation>This service is to get the list of contextual menus</wsdl:documentation>
+      <wsdl:input message="tns:getListOfContextualMenusRequest" wsaw:Action="urn:getListOfContextualMenus">
+    </wsdl:input>
+      <wsdl:output message="tns:getListOfContextualMenusResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getGeneralInformation">
+<wsdl:documentation>This service is to get general information</wsdl:documentation>
+      <wsdl:input message="tns:getGeneralInformationRequest" wsaw:Action="urn:getGeneralInformation">
+    </wsdl:input>
+      <wsdl:output message="tns:getGeneralInformationResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getClientContactDetails">
+<wsdl:documentation>This service is to get client contact details</wsdl:documentation>
+      <wsdl:input message="tns:getClientContactDetailsRequest" wsaw:Action="urn:getClientContactDetails">
+    </wsdl:input>
+      <wsdl:output message="tns:getClientContactDetailsResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getFlows">
+<wsdl:documentation>This service is to get list of flow</wsdl:documentation>
+      <wsdl:input message="tns:getFlowsRequest" wsaw:Action="urn:getFlows">
+    </wsdl:input>
+      <wsdl:output message="tns:getFlowsResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getRoles">
+<wsdl:documentation>this service is to get list of roles</wsdl:documentation>
+      <wsdl:input message="tns:getRolesRequest" wsaw:Action="urn:getRoles">
+    </wsdl:input>
+      <wsdl:output message="tns:getRolesResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getListOfClientOutstandings">
+<wsdl:documentation>this service is to get the list of the outstandings for a client</wsdl:documentation>
+      <wsdl:input message="tns:getListOfClientOutstandingsRequest" wsaw:Action="urn:getListOfClientOutstandings">
+    </wsdl:input>
+      <wsdl:output message="tns:getListOfClientOutstandingsResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="deleteClientOutstandings">
+<wsdl:documentation>this service is to delete the temporary saved client outstandings (by session, user and client number)</wsdl:documentation>
+      <wsdl:input message="tns:deleteClientOutstandingsRequest" wsaw:Action="urn:deleteClientOutstandings">
+    </wsdl:input>
+      <wsdl:output message="tns:deleteClientOutstandingsResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getXmlIndicators">
+<wsdl:documentation>This service is to get indicators</wsdl:documentation>
+      <wsdl:input message="tns:getXmlIndicatorsRequest" wsaw:Action="urn:getXmlIndicators">
+    </wsdl:input>
+      <wsdl:output message="tns:getXmlIndicatorsResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getListOfProducts">
+<wsdl:documentation>This service is to get products</wsdl:documentation>
+      <wsdl:input message="tns:getListOfProductsRequest" wsaw:Action="urn:getListOfProducts">
+    </wsdl:input>
+      <wsdl:output message="tns:getListOfProductsResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getGroups">
+<wsdl:documentation>this service is to retrieve the list of Groups</wsdl:documentation>
+      <wsdl:input message="tns:getGroupsRequest" wsaw:Action="urn:getGroups">
+    </wsdl:input>
+      <wsdl:output message="tns:getGroupsResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getFlashMessages">
+<wsdl:documentation>this service is to get flash messages</wsdl:documentation>
+      <wsdl:input message="tns:getFlashMessagesRequest" wsaw:Action="urn:getFlashMessages">
+    </wsdl:input>
+      <wsdl:output message="tns:getFlashMessagesResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getListOfContracts">
+<wsdl:documentation>this service is to list of external equipement</wsdl:documentation>
+      <wsdl:input message="tns:getListOfContractsRequest" wsaw:Action="urn:getListOfContracts">
+    </wsdl:input>
+      <wsdl:output message="tns:getListOfContractsResponse">
+    </wsdl:output>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="FRONTENDCLIENTGLOBALVIEWPortTypeSoapBinding" type="tns:FRONTENDCLIENTGLOBALVIEWPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="getListOfContextualMenus">
+<wsdl:documentation>This service is to get the list of contextual menus</wsdl:documentation>
+      <soap:operation soapAction="urn:getListOfContextualMenus" style="document"/>
+      <wsdl:input>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="lang" use="literal">
+        </soap:header>
+        <soap:body parts="request" use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:body parts="response" use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getGeneralInformation">
+<wsdl:documentation>This service is to get general information</wsdl:documentation>
+      <soap:operation soapAction="urn:getGeneralInformation" style="document"/>
+      <wsdl:input>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="lang" use="literal">
+        </soap:header>
+        <soap:body parts="request" use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:body parts="response" use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getClientContactDetails">
+<wsdl:documentation>This service is to get client contact details</wsdl:documentation>
+      <soap:operation soapAction="urn:getClientContactDetails" style="document"/>
+      <wsdl:input>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="lang" use="literal">
+        </soap:header>
+        <soap:body parts="request" use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:body parts="response" use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getFlows">
+<wsdl:documentation>This service is to get list of flow</wsdl:documentation>
+      <soap:operation soapAction="urn:getFlows" style="document"/>
+      <wsdl:input>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="lang" use="literal">
+        </soap:header>
+        <soap:body parts="request" use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:body parts="response" use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getRoles">
+<wsdl:documentation>this service is to get list of roles</wsdl:documentation>
+      <soap:operation soapAction="urn:getRoles" style="document"/>
+      <wsdl:input>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="lang" use="literal">
+        </soap:header>
+        <soap:body parts="request" use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:body parts="response" use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getListOfClientOutstandings">
+<wsdl:documentation>this service is to get the list of the outstandings for a client</wsdl:documentation>
+      <soap:operation soapAction="urn:getListOfClientOutstandings" style="document"/>
+      <wsdl:input>
+        <soap:header message="tns:listRequestSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:listRequestSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:header message="tns:listRequestSoapHeader" part="lang" use="literal">
+        </soap:header>
+        <soap:header message="tns:listRequestSoapHeader" part="range" use="literal">
+        </soap:header>
+        <soap:header message="tns:listRequestSoapHeader" part="cursor" use="literal">
+        </soap:header>
+        <soap:body parts="request" use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:header message="tns:listResponseSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:listResponseSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:header message="tns:listResponseSoapHeader" part="accept" use="literal">
+        </soap:header>
+        <soap:header message="tns:listResponseSoapHeader" part="content" use="literal">
+        </soap:header>
+        <soap:header message="tns:listResponseSoapHeader" part="cursor" use="literal">
+        </soap:header>
+        <soap:body parts="response" use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="deleteClientOutstandings">
+<wsdl:documentation>this service is to delete the temporary saved client outstandings (by session, user and client number)</wsdl:documentation>
+      <soap:operation soapAction="urn:deleteClientOutstandings" style="document"/>
+      <wsdl:input>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="lang" use="literal">
+        </soap:header>
+        <soap:body parts="request" use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:body parts="response" use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getXmlIndicators">
+<wsdl:documentation>This service is to get indicators</wsdl:documentation>
+      <soap:operation soapAction="urn:getXmlIndicators" style="document"/>
+      <wsdl:input>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="lang" use="literal">
+        </soap:header>
+        <soap:body parts="request" use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:body parts="response" use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getListOfProducts">
+<wsdl:documentation>This service is to get products</wsdl:documentation>
+      <soap:operation soapAction="urn:getListOfProducts" style="document"/>
+      <wsdl:input>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="lang" use="literal">
+        </soap:header>
+        <soap:body parts="request" use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:body parts="response" use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getGroups">
+<wsdl:documentation>this service is to retrieve the list of Groups</wsdl:documentation>
+      <soap:operation soapAction="urn:getGroups" style="document"/>
+      <wsdl:input>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="lang" use="literal">
+        </soap:header>
+        <soap:body parts="request" use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:body parts="response" use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getFlashMessages">
+<wsdl:documentation>this service is to get flash messages</wsdl:documentation>
+      <soap:operation soapAction="urn:getFlashMessages" style="document"/>
+      <wsdl:input>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="lang" use="literal">
+        </soap:header>
+        <soap:body parts="request" use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:body parts="response" use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getListOfContracts">
+<wsdl:documentation>this service is to list of external equipement</wsdl:documentation>
+      <soap:operation soapAction="urn:getListOfContracts" style="document"/>
+      <wsdl:input>
+        <soap:header message="tns:listRequestSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:listRequestSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:header message="tns:listRequestSoapHeader" part="lang" use="literal">
+        </soap:header>
+        <soap:header message="tns:listRequestSoapHeader" part="range" use="literal">
+        </soap:header>
+        <soap:header message="tns:listRequestSoapHeader" part="cursor" use="literal">
+        </soap:header>
+        <soap:body parts="request" use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:header message="tns:listResponseSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:listResponseSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:header message="tns:listResponseSoapHeader" part="accept" use="literal">
+        </soap:header>
+        <soap:header message="tns:listResponseSoapHeader" part="content" use="literal">
+        </soap:header>
+        <soap:header message="tns:listResponseSoapHeader" part="cursor" use="literal">
+        </soap:header>
+        <soap:body parts="response" use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="FRONTENDCLIENTGLOBALVIEWPortTypeService">
+<wsdl:documentation>FRONTENDCLIENTGLOBALVIEW</wsdl:documentation>
+    <wsdl:port binding="tns:FRONTENDCLIENTGLOBALVIEWPortTypeSoapBinding" name="FRONTENDCLIENTGLOBALVIEWPortTypePort">
+      <soap:address location="http://dlnxsabu51xat6251:9086/arrows/services/FRONTENDCLIENTGLOBALVIEW"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>
