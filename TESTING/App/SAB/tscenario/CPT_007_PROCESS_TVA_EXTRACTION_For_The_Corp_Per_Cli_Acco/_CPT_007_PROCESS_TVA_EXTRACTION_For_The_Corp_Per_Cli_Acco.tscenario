@@ -13,6 +13,7 @@
 7. Set parameter for batch TV5 .
 8. Execute accounting batch .
 9. Execute TV5 extraction batch .
+10. Verify DB status for ZCPTTVA0,ZMOUJRS0 tables
 ",
   "versionNumber": 2,
   "steps": [
@@ -375,7 +376,7 @@ Numero_Operation=;",
         {
           "type": "tsetup",
           "scenario": "Traitement=JOURBM;
-Numero_de_tache_a_creer=6000;
+Numero_de_tache_a_creer=7000;
 Option=8C1;
 Generation_des_etats_de_controles=Oui;
 Alimentation_ZMOUJRS0=Oui;",
@@ -410,7 +411,7 @@ Operation code used -> 8C1 : For Accounting ",
         {
           "type": "tsetup",
           "scenario": "Traitement=JOURBM;
-Numero_de_tache_a_creer1=6200;
+Numero_de_tache_a_creer1=7200;
 Option1=TV5;
 Fichier_des_mouvements_quotidiens_crees=Oui;",
           "campaign": "",
@@ -471,6 +472,47 @@ Montant_DB=-150;",
     },
     {
       "type": "section",
+      "name": "Verify DB status after 8C1",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tjython",
+          "name": "Get date in format - '1AAMMJJ'  ",
+          "description": "Formatted date for DB",
+          "script": "from datetime import datetime, timedelta
+
+# Get current date
+today = datetime.today()
+
+# Format the year as YY
+formatted_year = today.strftime(\"%y\")
+formatted_prev_year = (datetime.today()-timedelta(days=365)).strftime(\"%y\")
+ttool.setVariable('formattedYear', formatted_year)
+ttool.setVariable('formattedPreviousYear', formatted_prev_year)
+
+# Format the date as YYMMDD
+formatted_date = today.strftime(\"%y%m%d\")
+
+# Add '1' at the beginning
+final_date = \"1\" + formatted_date
+
+print(\"final_date\",final_date)
+ttool.setVariable('appendedDate', final_date)"
+        },
+        {
+          "type": "tsql",
+          "name": "ZMOUJRS0- DB Check",
+          "description": "",
+          "script": "ZMOUJRS0_DB_1=Select count(*) from sabstd.zmoujrs0 where MOUJRSDTR='@{var=appendedDate}';
+
+
+assert @{var=ZMOUJRS0_DB_1} >0
+"
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Batch TV5",
       "description": "Processing of the operation - Batch TV5",
       "groupingSteps": [
@@ -499,6 +541,22 @@ File_Dattente_Batch=QBATCH;",
             "periodicite_Controler": "@{var=Periodicite_Controler}"
           },
           "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Verify DB status after TV5",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "ZCPTTVA0- DB Check",
+          "description": "",
+          "script": "ZCPTTVA0_DB_1=Select count(*) from sabstd.ZCPTTVA0;
+
+assert @{var=ZCPTTVA0_DB_1} >0
+"
         }
       ]
     }

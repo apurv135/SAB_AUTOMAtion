@@ -12,7 +12,8 @@
 6. Set parameter for accounting batch 8C1.
 7. Set parameter for batch RFA .
 8. Execute accounting batch .
-9. Execute RF3 extraction batch .",
+9. Execute RF3 extraction batch .
+10. Verify DB status for ZCPTRFA0,ZMOUJRS0 tables",
   "versionNumber": 2,
   "steps": [
     {
@@ -374,7 +375,7 @@ Numero_Operation=;",
         {
           "type": "tsetup",
           "scenario": "Traitement=JOURBM;
-Numero_de_tache_a_creer=4000;
+Numero_de_tache_a_creer=8000;
 Option=8C1;
 Generation_des_etats_de_controles=Oui;
 Alimentation_ZMOUJRS0=Oui;",
@@ -409,7 +410,7 @@ Otion code used :8C1 : For Accounting ",
         {
           "type": "tsetup",
           "scenario": "Traitement=JOURBM;
-Numero_de_tache_a_creer1=4100;
+Numero_de_tache_a_creer1=8100;
 Option1=RF3;",
           "campaign": "",
           "name": "Define the input variables",
@@ -440,7 +441,7 @@ Otion code used : RF3 :  Extraction for Pyhsical Person",
         {
           "type": "tsetup",
           "scenario": "Code_Traitement=JOURBM;
---Numero_d_option=183;
+Retrieved_Numero_D_Option1=;
 Option_Traiter_En_Batch=Oui;
 Periodicite_Controler=Non;
 File_Dattente_Batch=QBATCH;
@@ -462,16 +463,50 @@ Montant_DB=-150;",
             "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
             "periodicite_Controler": "@{var=Periodicite_Controler}"
           },
-          "outputs": {}
+          "outputs": {
+            "retrieve_Numero_D_Option": "Retrieved_Numero_D_Option1"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Verify DB status after 8C1",
+      "description": "Verify DB status after batch run",
+      "groupingSteps": [
+        {
+          "type": "tjython",
+          "name": "Get date in format - '1AAMMJJ'  ",
+          "description": "Formatted date for DB",
+          "script": "from datetime import datetime, timedelta
+
+# Get current date
+today = datetime.today()
+
+# Format the year as YY
+formatted_year = today.strftime(\"%y\")
+formatted_prev_year = (datetime.today()-timedelta(days=365)).strftime(\"%y\")
+ttool.setVariable('formattedYear', formatted_year)
+ttool.setVariable('formattedPreviousYear', formatted_prev_year)
+
+# Format the date as YYMMDD
+formatted_date = today.strftime(\"%y%m%d\")
+
+# Add '1' at the beginning
+final_date = \"1\" + formatted_date
+
+print(\"final_date\",final_date)
+ttool.setVariable('appendedDate', final_date)"
         },
         {
           "type": "tsql",
-          "name": "Check zmoujrs0 table",
+          "name": "ZMOUJRS0- DB Check",
           "description": "",
-          "script": "MOUJRSCOM_DB_1=Select count(*) from sabstd.zmoujrs0 where MOUJRSCOM='0000001ATT1EUREUR';
+          "script": "ZMOUJRS0_DB_1=Select count(*) from sabstd.zmoujrs0 where MOUJRSDTR='@{var=appendedDate}';
 
-assert @{var=MOUJRSCOM_DB_1}>=0",
-          "disabled": true
+
+assert @{var=ZMOUJRS0_DB_1} >0
+"
         }
       ]
     },
@@ -485,7 +520,8 @@ assert @{var=MOUJRSCOM_DB_1}>=0",
           "scenario": "Code_Traitement=JOURBM;
 Option_Traiter_En_Batch=Oui;
 Periodicite_Controler=Non;
-File_Dattente_Batch=QBATCH;",
+File_Dattente_Batch=QBATCH;
+Retrieved_Numero_D_Option2=;",
           "campaign": "",
           "name": "Input Variables",
           "file": ""
@@ -503,7 +539,25 @@ File_Dattente_Batch=QBATCH;",
             "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
             "periodicite_Controler": "@{var=Periodicite_Controler}"
           },
-          "outputs": {}
+          "outputs": {
+            "retrieve_Numero_D_Option": "Retrieved_Numero_D_Option2"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Verify DB status after RF3 Batch",
+      "description": "Verify DB status after batch run",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "ZCPTRFA0 - DB Check",
+          "description": "",
+          "script": "ZCPTRFA0_DB_1=Select count(*) from sabstd.ZCPTRFA0;
+
+assert @{var=ZCPTRFA0_DB_1} >0
+"
         }
       ]
     }
