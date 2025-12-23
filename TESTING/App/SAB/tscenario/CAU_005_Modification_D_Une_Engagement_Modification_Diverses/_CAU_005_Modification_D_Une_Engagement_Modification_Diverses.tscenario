@@ -2,6 +2,19 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "CAU_005_Modification_D_Une_ Engagement_Modification_Diverses_Ajout_D_Une_Commission
+
+Steps:
+1. Prerequisite – Execute the required preliminary checks.
+2. Create Authorisation – Create the authorization for engagement modification.
+3. Enter Engagement Data – Input or update the engagement details.
+4. Validate Engagement Workflow – Validate the engagement through the workflow process.
+5. Engagement Accounting – Perform the accounting of the engagement.
+6. Commission Accounting – Execute the accounting of commissions.
+7. Provisioned Commission Accounting – Account for provisional commissions.
+8. Consult Engagement Data – Review and verify engagement information.
+9.Modify Engagement – Apply the required modifications to the engagement.
+10. Download File – Download the generated file from the server.",
   "versionNumber": 2,
   "steps": [
     {
@@ -20,54 +33,38 @@
       "groupingSteps": [
         {
           "type": "section",
-          "name": "Consultation_Date_Compatable",
-          "description": "Consultation_Date_Compatable",
-          "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "EmptyVar=;",
-              "campaign": "",
-              "name": "Define the input values",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "CLI_Sub_Consultation_Date_Compatable",
-              "stepName": "Consultation_Date_Compatable",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This sub scenario will update the date of the env to the system date. 
-It will pull the latest date from unix server  and update the same on SAB env.",
-              "inputs": {},
-              "outputs": {
-                "day": "Day",
-                "month": "Month",
-                "year": "Year",
-                "": "CurrentDate",
-                "formatted_date": "CurrentDate"
-              }
-            }
-          ]
-        },
-        {
-          "type": "section",
           "name": "Updating Consultation date comptable",
           "description": "Updating Consultation date comptable",
           "groupingSteps": [
             {
               "type": "tsetup",
-              "scenario": "Date=01/01/2023;",
+              "scenario": "Date=01/01/2023;
+CurrentDate=@{date=_today};
+EmptyVar=;",
               "campaign": "",
               "name": "Define the input variables",
               "file": ""
             },
             {
+              "type": "tjython",
+              "name": "This script is used to get the day, month and year seperately",
+              "description": "",
+              "script": "Date=ttool.getVariable('CurrentDate');
+Day=Date[8]+Date[9];
+Month=Date[5]+Date[6];
+Year=Date[0]+Date[1]+Date[2]+Date[3];
+ttool.setVariable('Day', Day);
+ttool.setVariable('Month', Month);
+ttool.setVariable('Year', Year);
+"
+            },
+            {
               "type": "subscenario",
               "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
-              "stepName": "Consultation date comptable 2",
+              "stepName": "Consultation date comptable",
               "application": "SAB",
               "technicalGroup": "SAB",
-              "parentDescription": "Updating env date to next echeance date",
+              "parentDescription": "Updating env date to the previous date",
               "inputs": {
                 "accountingDate": "@{var=Date}"
               },
@@ -493,6 +490,13 @@ Numero_Dossier_Retrieved=;",
       "description": "Consultation engagements donnés",
       "groupingSteps": [
         {
+          "type": "tsetup",
+          "scenario": "",
+          "campaign": "",
+          "name": "Define Input Variable",
+          "file": ""
+        },
+        {
           "type": "subscenario",
           "name": "CAU_Sub_Consultation_Engagements_Donnes",
           "stepName": "Consultation engagements donnés",
@@ -500,6 +504,7 @@ Numero_Dossier_Retrieved=;",
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario is used to consult the gurantees issued with the file number i.e. Dossier",
           "inputs": {
+            "action": "@{var=EmptyVar}",
             "dossier": "@{var=Numero_Dossier_Retrieved}",
             "identifiant": "@{var=Identifiant}",
             "montant": "@{var=Montant}",
@@ -519,7 +524,7 @@ Numero_Dossier_Retrieved=;",
           "scenario": "Action=Modifications diverses;
 Modifications_Diverses=Oui;
 Cloture=Oui;
-",
+Saisir_une_commission=Y;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -537,7 +542,8 @@ Cloture=Oui;
             "code_Commission": "@{var=Code_commission}",
             "dossier": "@{var=Numero_Dossier_Retrieved}",
             "mode_de_Reglement": "@{var=Mode_de_reglement}",
-            "modifications_Diverses": "@{var=Modifications_Diverses}"
+            "modifications_Diverses": "@{var=Modifications_Diverses}",
+            "saisir_une_Commission": "@{var=Saisir_une_commission}"
           },
           "outputs": {}
         }

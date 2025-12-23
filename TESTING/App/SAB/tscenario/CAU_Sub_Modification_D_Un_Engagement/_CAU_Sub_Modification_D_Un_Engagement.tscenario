@@ -19,8 +19,13 @@ We have different conditions based on actions:
     "prorogation",
     "nouvelle_Month",
     "nouvelle_Year",
-    "Modification_d'un_engagement_date",
-    "Modification_d'un_engagement_amortissement"
+    "modification_dune_engagement_date",
+    "modification_dune_engagement_amortissement",
+    "nouvelle_Day",
+    "saisir_une_Commission",
+    "commission1",
+    "commission2",
+    "montant"
   ],
   "results": [],
   "steps": [
@@ -49,8 +54,26 @@ We have different conditions based on actions:
       "condition": "'@{var=action}' == 'Modifications diverses'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Modification_D_Un_Engagement_Modifications_Diverses"
+          "type": "if",
+          "name": "Saisir une commission is present",
+          "condition": "'@{var=saisir_une_Commission}'=='Y'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Modification_D_Un_Engagement_Modifications_Diverses"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Saisir une commission is not present",
+          "condition": "'@{var=saisir_une_Commission}'=='N'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Modification_D_Un_Engagement_Modifications_Diverses_Wo_Saisi"
+            }
+          ]
         }
       ]
     },
