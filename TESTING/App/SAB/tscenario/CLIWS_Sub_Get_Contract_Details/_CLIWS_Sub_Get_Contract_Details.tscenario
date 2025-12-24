@@ -8,7 +8,12 @@ Request:getContractDetails",
     "etab",
     "lang",
     "token",
-    "user"
+    "user",
+    "flow",
+    "contract_number_Negative",
+    "expected_ErrorMessage",
+    "error_messageNumber",
+    "error_Message"
   ],
   "results": [
     "agreement_short_name_Retrieved",
@@ -24,31 +29,106 @@ Request:getContractDetails",
     "subscription_date_Retrieved",
     "underlying_account_description_Retrieved",
     "underlying_account_Retrieved",
-    "service_code_Retrieved"
+    "service_code_Retrieved",
+    "error_message_Retrieved"
   ],
   "steps": [
     {
-      "type": "tsoap",
-      "name": "Get_Contract_Details",
-      "connexionData": {
-        "channelSwitch": {
-          "channel": "SAB",
-          "profile": "officer",
-          "name": "",
-          "isActivated": true
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{var=flow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_Contract_Details",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AgreementPortTypeSoapBinding"
+          },
+          "binding": {
+            "binding": "AgreementPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getContractDetails"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{var=flow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_Contract_Details1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AgreementPortTypeSoapBinding"
+          },
+          "binding": {
+            "binding": "AgreementPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getContractDetails"
+          }
         },
-        "isChannelSwitch": true
-      },
-      "wsdl": {
-        "application": "trans",
-        "name": "AgreementPortTypeSoapBinding"
-      },
-      "binding": {
-        "binding": "AgreementPortTypeSoapBinding"
-      },
-      "action": {
-        "operation": "getContractDetails"
-      }
+        {
+          "type": "tsql",
+          "name": "Validation of Error Message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_ErrorMessage}"
+        },
+        {
+          "type": "section",
+          "name": "Validation of Error Message and Error Number",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "error_messageNumber=;
+error_Message=;
+
+--Expected_errorMessage=Le numéro du contrat n'existe pas dans ZBAGABO0 (séquence 07);
+--Expected_errorNumber=BAG0436;",
+              "campaign": "",
+              "name": "Define input variable",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_FWKWS_Check_Error",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "Error_message_retrieved_Sub": "@{var=error_message_Retrieved}",
+                "expectedErrorMessage": "@{var=error_Message}",
+                "expectedErrorMessageNumber": "@{var=error_messageNumber}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
     }
   ]
 }

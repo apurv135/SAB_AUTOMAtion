@@ -8,7 +8,10 @@ Request: getDescriptiveAttributesRequest",
     "account_Number",
     "user",
     "etab",
-    "lang"
+    "lang",
+    "flow",
+    "account_number_Negative",
+    "expected_ErrorMessage"
   ],
   "results": [
     "account_Branch_Retrived",
@@ -16,12 +19,10 @@ Request: getDescriptiveAttributesRequest",
     "account_Category_Title_Retrived",
     "account_Code_Retrived",
     "account_Currency_Retrived",
-    "account_Description_Retrived",
     "branch_Description_Retrived",
     "account_Title_Retrived",
     "client_Name1_Retrived",
     "client_Name2_Retrived",
-    "currency_Short_Name_Retrived",
     "free_Data_Display_Flag_Retrived",
     "function_Description_Retrived",
     "function_Short_Name_Retrived",
@@ -36,31 +37,75 @@ Request: getDescriptiveAttributesRequest",
     "security_Class_Code_Retrived",
     "product_Code_Retrived",
     "with_HoldingTax_Retrived",
-    "status_Code_Retrived"
+    "status_Code_Retrived",
+    "error_message_Retrieved"
   ],
   "steps": [
     {
-      "type": "tsoap",
-      "name": "New",
-      "connexionData": {
-        "channelSwitch": {
-          "channel": "SAB",
-          "profile": "officer",
-          "name": "",
-          "isActivated": true
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{var=flow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "New",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AccountService"
+          },
+          "binding": {
+            "binding": "AccountPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getDescriptiveAttributes"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{var=flow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "New1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AccountService"
+          },
+          "binding": {
+            "binding": "AccountPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getDescriptiveAttributes"
+          }
         },
-        "isChannelSwitch": true
-      },
-      "wsdl": {
-        "application": "trans",
-        "name": "AccountService"
-      },
-      "binding": {
-        "binding": "AccountPortTypeSoapBinding"
-      },
-      "action": {
-        "operation": "getDescriptiveAttributes"
-      }
+        {
+          "type": "tsql",
+          "name": "Validation of Error Message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_ErrorMessage}"
+        }
+      ]
     }
   ]
 }
