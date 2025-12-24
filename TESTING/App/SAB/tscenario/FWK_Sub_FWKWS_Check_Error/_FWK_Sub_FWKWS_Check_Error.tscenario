@@ -1,0 +1,49 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "errorMessage",
+    "errorNumber",
+    "Error_message_retrieved_Sub",
+    "Create new variable to use as parameter",
+    "expectedErrorMessageNumber",
+    "expectedErrorMessage"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tjython",
+      "name": "New",
+      "description": "",
+      "script": "Error_Message=(ttool.getVariable('Error_message_retrieved_Sub'));
+ErrorMessage_split=Error_Message.split(\"-\");
+Error_Number=ErrorMessage_split[0].strip();
+Error_Message=ErrorMessage_split[1].strip();
+ttool.setVariable(\"errorNumber\", Error_Number);
+ttool.setVariable(\"errorMessage\", Error_Message);
+
+"
+    },
+    {
+      "type": "if",
+      "name": "Validation of Error Message Number",
+      "condition": "'@{var=errorNumber}' == '@{var=expectedErrorMessageNumber}'",
+      "linkedErrorMessage": "not met",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "New",
+          "description": "",
+          "script": "assert '@{var=errorNumber}' == '@{var=expectedErrorMessageNumber}'"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Validation of Error Message ",
+      "condition": "'@{var=errorMessage}' == '@{var=expectedErrorMessage}'",
+      "linkedErrorMessage": "not met",
+      "groupingSteps": []
+    }
+  ]
+}

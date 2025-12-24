@@ -1,0 +1,120 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is used to get Account Movement Detail
+Request : getAccountingMovementDetail",
+  "versionNumber": 2,
+  "parameters": [
+    "token",
+    "etab",
+    "plan_Number",
+    "batch",
+    "branch_Code",
+    "department_Code",
+    "section_Code",
+    "transaction_Code",
+    "transaction_Number",
+    "schema_Code",
+    "entry_Number",
+    "flow",
+    "expected_ErrorMessage"
+  ],
+  "results": [
+    "account_branch_Retrieved",
+    "account_description_Retrieved",
+    "account_number_Retrieved",
+    "accountbranch_description_Retrieved",
+    "accounting_date_Retrieved",
+    "amountof_movement_Retrieved",
+    "currency_description_Retrieved",
+    "currency_Retrieved",
+    "department_description_Retrieved",
+    "department_movement_Retrieved",
+    "event_code_Retrieved",
+    "eventcode_description_Retrieved",
+    "exemption_code_Retrieved",
+    "movement_branch_Retrieved",
+    "movement_description_Retrieved",
+    "movementamount_sign_Retrieved",
+    "movementbranch_description_Retrieved",
+    "plan_description_Retrieved",
+    "processing_date_Retrieved",
+    "schemacode_description_Retrieved",
+    "section_movement_Retrieved",
+    "sectionmovement_description_Retrieved",
+    "transaction_code_Retrieved",
+    "transaction_date_Retrieved",
+    "transaction_number_Retrieved",
+    "transactioncode_description_Retrieved",
+    "user_name_Retrieved",
+    "value_date_Retrieved",
+    "error_message_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{var=flow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_Accounting_Movement_Detail",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "sab",
+            "name": "AccountKeepingService"
+          },
+          "binding": {
+            "binding": "AccountKeepingPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getAccountingMovementDetail"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{var=flow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_Accounting_Movement_Detail1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "sab",
+            "name": "AccountKeepingService"
+          },
+          "binding": {
+            "binding": "AccountKeepingPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getAccountingMovementDetail"
+          }
+        },
+        {
+          "type": "tsql",
+          "name": "Validation of Error Message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_ErrorMessage} "
+        }
+      ]
+    }
+  ]
+}
