@@ -1,0 +1,403 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "CRE_025_Create_Credit_File_With_Assurance
+
+1. Create a MR type Client 
+2. Create account for that client.
+3. Create credit file with assurance  ASSUR1 and ASSUR2",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "login to SAB"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Client Creation",
+          "description": "Client Creation of MR type",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+Civilte=MR;
+Nature_Des_Relation=TIERS CLIENT;
+
+Agence=0001;
+Responsable_Commercial=D01;
+Date_dentree_en_relation=@{var=CurrentDate};
+Motif_dentree_en_relation=SPONTANEE;
+
+Nom_de_famille=MICHEL;
+Prenom=DUPON;
+
+Raison_social=@{var=EmptyVar};
+Suite_De_La_Raison_Social=@{var=EmptyVar};
+SIREN=@{var=EmptyVar};
+Sigle_Usuel=@{var=EmptyVar};
+Code_APE=@{var=EmptyVar};
+Code_juridique=@{var=EmptyVar};
+Numero_et_nom_de_la_voie=1233 lavoizine;
+Code_postal=01001;
+Localite= L'ABERGEMENT-CLEMENCIAT;
+Numero_de_registre=@{var=EmptyVar};
+Nom_de_registre=@{var=EmptyVar};
+Langue_de_communication=@{var=EmptyVar};
+
+
+Pays_de_Residence=FR;
+Qualite_de_tiers=PAR;
+Pay_de_naissance=FR;
+Commune_de_naissance=LANFAINS;
+Portable=@{var=EmptyVar};
+Cotation_interne=@{var=EmptyVar};
+
+
+Categorie_De_Tiers=@{var=EmptyVar};
+Capital_Social_Entite=@{var=EmptyVar};
+Devise_Entite=@{var=EmptyVar};
+Identifiant_Dirigeant=@{var=EmptyVar};
+
+Commune_de_naissance=LANFAINS;
+
+
+
+--Telephone
+Indicatif_pays=@{var=EmptyVar};
+Coordonnee=@{var=EmptyVar};
+OptIn=@{var=EmptyVar};
+
+Pays_de_residence=@{var=EmptyVar};
+Cotation_interne=@{var=EmptyVar};
+
+Centre_interet=1;
+Profession=004;
+
+Categorie_de_tiers=@{var=EmptyVar};
+Capital_Social_Entite=@{var=EmptyVar};
+Devise_Entite=@{var=EmptyVar};
+Identifiant_Dirigeant=@{var=EmptyVar};
+
+--Output Variable
+Numero_EtNom_De_La_Voie=;
+Identifiant=;
+NumVoie=;
+CodePostal=;
+CodeProfession=;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Entree_A_Relation_Complete",
+              "stepName": "Creation of MR type of client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create MR type of client.",
+              "inputs": {
+                "agence": "@{var=Agence}",
+                "capitalsocialEntite": "@{var=Capital_Social_Entite}",
+                "centre_interet": "@{var=Centre_interet}",
+                "civilte": "@{var=Civilte}",
+                "codeAPE": "@{var=Code_APE}",
+                "codeJuridique": "@{var=Code_juridique}",
+                "codePostal": "@{var=Code_postal}",
+                "commune_de_naissance": "@{var=Commune_de_naissance}",
+                "cotationInterne": "@{var=Cotation_interne}",
+                "date_dentree_en_relation": "@{var=Date_dentree_en_relation}",
+                "deviseEntite": "@{var=Devise_Entite}",
+                "identifiantDirigeant": "@{var=Identifiant_Dirigeant}",
+                "languedeCommunication": "@{var=Langue_de_communication}",
+                "localite": "@{var=Localite}",
+                "motifdentreeenRelation": "@{var=Motif_dentree_en_relation}",
+                "naturedesRelation": "@{var=Nature_Des_Relation}",
+                "nomDeFamille": "@{var=Nom_de_famille}",
+                "nomDeRegistre": "@{var=Nom_de_registre}",
+                "nsecurite_Social": "@{var=Centre_interet}",
+                "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
+                "numerodeRegistre": "@{var=Nom_de_registre}",
+                "paydeNaissance": "@{var=Pay_de_naissance}",
+                "paysResidence": "@{var=Pays_de_Residence}",
+                "prenom": "@{var=Prenom}",
+                "profession": "@{var=Profession}",
+                "qualiteTiers": "@{var=Qualite_de_tiers}",
+                "raisonSocial": "@{var=Raison_social}",
+                "responsableCommercial": "@{var=Responsable_Commercial}",
+                "sigleUsuel": "@{var=Sigle_Usuel}",
+                "siren": "@{var=SIREN}",
+                "suiteRaisonSocial": "@{var=Suite_De_La_Raison_Social}",
+                "typeIdentifiant": "@{var=EmptyVar}"
+              },
+              "outputs": {
+                "identifiant": "Identifiant"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Account Creation",
+          "description": "Account Creation",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+Code_Compte=CAV;
+Compte_Principal=Oui;
+
+--Output Variables
+Plan=;
+Numcpt=;
+Titulaire=;
+Codecpt=;
+Rubrique=;
+Agence=;
+Abragence=;
+Devise=;
+Lorinos=;
+Classec=;
+Abrclasse=;
+Succession=;
+Codfonct=;
+CptMultiple=;
+Respcpt=;
+CptPrincp=;
+InterditBanc=;
+Num_Cli=;
+
+--Check Variables
+Check_Compte_Plan=001;
+Check_Rubrique=251190;
+Check_Num_Titulaires=@{var=Identifiant};
+",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Creation_Clients_Comptes",
+              "stepName": "Creation of CAV type Client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario aims to update values on screen for Creation_Clients_Comptes screen flow to create a new account.",
+              "inputs": {
+                "check_compte_plan": "@{var=Check_Compte_Plan}",
+                "check_num_titulaires": "@{var=Check_Num_Titulaires}",
+                "check_rubrique": "@{var=Check_Rubrique}",
+                "client": "@{var=Identifiant}",
+                "code_compte": "@{var=Code_Compte}",
+                "compte_principal": "@{var=Compte_Principal}",
+                "day": "@{var=Day}",
+                "empty_var": "@{var=EmptyVar}",
+                "month": "@{var=Month}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {
+                "rubrique": "Rubrique",
+                "agence": "Agence",
+                "classec": "Classec",
+                "codfonct": "Codfonct",
+                "interditbanc": "InterditBanc",
+                "titulaire": "Titulaire",
+                "codecpt": "Codecpt",
+                "abragence": "Abragence",
+                "devise": "Devise",
+                "abrclasse": "Abrclasse",
+                "num_cli": "Num_Cli",
+                "cptmultiple": "CptMultiple",
+                "plan": "Plan",
+                "cptprincp": "CptPrincp",
+                "lorinos": "Lorinos",
+                "respcpt": "Respcpt",
+                "numcpt": "Numcpt",
+                "succession": "Succession"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Create the entry for Credit ",
+      "description": "Create the entry for Credit ",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Nature_du_credit=AMO;
+--Identifiant=0010460;
+Montant=10000;
+Devise=EUR;
+Objet=HABITA;
+Code_portefeuille=COIAS1;
+Credit_achete=Oui;
+Code_autorisation=AMO;
+Nature_du_pret=HAB;
+Taux=2;
+Remboursement_anticipe=RA;
+Gestion_impayes=IMPCRE;
+Avis_d_echeance=Oui;
+Address=22 London Avenue;
+Address1=56000;
+Address2=Vannes;
+Mode_de_remboursement=Constant;
+Nombre_de_periodes=24;
+Periodicite=Mensuelle;
+Cout_total_dacquisition=10000;
+Interets_pre_comptes=Non;
+Taux1=1;
+Taux2=1;
+Taux3=1;
+Mode_de_reglement=INT;
+Code_commision1=FRADOS;
+Code_commission2=COMCUM;
+Check_montant_decheance=433,73;
+Check_montant_damortissement=408,73;
+Check_montant_des_interest=16,67;
+Check_code_commission1=FRADOS;
+Avis=Oui;
+Nature_du_bien_finance=1;
+Gestion_dtune_periode_dutilisation=Oui;
+--Code_commision1=ASSUR1;
+--Code_commission2=ASSUR2;
+Day_au=31;
+Month_au=12;
+Commision=N;
+Assurance=Y;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date3652after = @{date=after($NewDate, 3652)};
+DayPlus3652=@{date=day($Date3652after)};
+MonthPlus3652=@{date=month($Date3652after)};
+YearPlus3652=@{date=year($Date3652after)};
+Numero_Dossier_Retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Saisie_De_Dossier_De_Credit",
+          "stepName": "Saisie_De_Dossier_De_Credit",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to create the entry for the Credit file of REV type.",
+          "inputs": {
+            "address": "@{var=Address}",
+            "address1": "@{var=Address1}",
+            "address2": "@{var=Address2}",
+            "assurance": "@{var=Assurance}",
+            "avis": "@{var=Avis}",
+            "check_code_Commission1": "@{var=Check_code_commission1}",
+            "check_montant_Damortissement": "@{var=Check_montant_damortissement}",
+            "check_montant_Decheance": "@{var=Check_montant_decheance}",
+            "check_montant_des_Interest": "@{var=Check_montant_des_interest}",
+            "code_Portefeuille": "@{var=Code_portefeuille}",
+            "code_autorisation": "@{var=Code_autorisation}",
+            "code_commision1": "@{var=Code_commision1}",
+            "code_commission2": "@{var=Code_commission2}",
+            "commision": "@{var=Commision}",
+            "cout_total_Dacquisition": "@{var=Cout_total_dacquisition}",
+            "credit_Achete": "@{var=Credit_achete}",
+            "day": "@{var=Day}",
+            "day_Au": "@{var=Day_au}",
+            "dayplus365": "@{var=DayPlus3652}",
+            "devise": "@{var=Devise}",
+            "emprunteurs": "@{var=Identifiant}",
+            "gestion_Impayes": "@{var=Gestion_impayes}",
+            "gestion_dtune_periode_Dutilisation": "@{var=Gestion_dtune_periode_dutilisation}",
+            "identifiant": "@{var=Identifiant}",
+            "interets_pre_Comptes": "@{var=Interets_pre_comptes}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "mode_de_Remboursement": "@{var=Mode_de_remboursement}",
+            "montant": "@{var=Montant}",
+            "month": "@{var=Month}",
+            "month_Au": "@{var=Month_au}",
+            "monthplus365": "@{var=MonthPlus3652}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "nature_du_Pret": "@{var=Nature_du_pret}",
+            "nature_du_bien_Finance": "@{var=Nature_du_bien_finance}",
+            "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
+            "objet": "@{var=Objet}",
+            "periodicite": "@{var=Periodicite}",
+            "remboursement_Anticipe": "@{var=Remboursement_anticipe}",
+            "taux": "@{var=Taux}",
+            "taux1": "@{var=Taux1}",
+            "taux11": "@{var=Taux2}",
+            "taux2": "@{var=Taux2}",
+            "taux3": "@{var=Taux3}",
+            "year": "@{var=Year}",
+            "year_Au": "@{var=YearPlus3652}",
+            "yearplus365": "@{var=YearPlus3652}"
+          },
+          "outputs": {
+            "numeroDossier_Retrieved": "Numero_Dossier_Retrieved"
+          }
+        }
+      ]
+    }
+  ]
+}

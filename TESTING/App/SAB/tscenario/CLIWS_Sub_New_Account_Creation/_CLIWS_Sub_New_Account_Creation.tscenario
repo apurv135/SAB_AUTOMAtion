@@ -152,34 +152,82 @@ Request : create",
     "user",
     "validity_StartDate",
     "vat_Code",
-    "withholding_Tax"
+    "withholding_Tax",
+    "flow",
+    "account_number_Negative",
+    "connector_version_Negative",
+    "expected_ErrorMessage"
   ],
   "results": [
-    "accountnumber_Retrieved"
+    "accountnumber_Retrieved",
+    "error_message_Retrieved"
   ],
   "steps": [
     {
-      "type": "tsoap",
-      "name": "Create_Account",
-      "connexionData": {
-        "channelSwitch": {
-          "channel": "SAB",
-          "profile": "officer",
-          "name": "",
-          "isActivated": true
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{var=flow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Create_Account",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AccountService"
+          },
+          "binding": {
+            "binding": "AccountPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "create"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{var=flow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Create_Account1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AccountService"
+          },
+          "binding": {
+            "binding": "AccountPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "create"
+          }
         },
-        "isChannelSwitch": true
-      },
-      "wsdl": {
-        "application": "trans",
-        "name": "AccountService"
-      },
-      "binding": {
-        "binding": "AccountPortTypeSoapBinding"
-      },
-      "action": {
-        "operation": "create"
-      }
+        {
+          "type": "tsql",
+          "name": "Validation of Error Message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_ErrorMessage}"
+        }
+      ]
     }
   ]
 }

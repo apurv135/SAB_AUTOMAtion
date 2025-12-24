@@ -1,0 +1,159 @@
+{
+  "type": "subscenario",
+  "description": "This sub scenario used for bank / creditor  enforced the collateral or security client  pledged (such as deposits, property, or a bank guarantee) because of default or breach of obligation.
+Beneficiaire  and montant needed .As output dossier number retrived
+ 
+We have different types of Guarantee:
+1. CAUM (Mutual guarantee)
+2. NANT (Pledge)
+3. CASO (Joint and several guarantee)
+4. HYPO (Mortgage)",
+  "versionNumber": 2,
+  "parameters": [
+    "amortissement_Automatique",
+    "beneficiaire",
+    "couverture_tous_Engagements",
+    "day",
+    "dayplus30",
+    "month",
+    "monthplus30",
+    "year",
+    "yearplus30",
+    "devise",
+    "donneur_d_Ordre",
+    "inventaire_Automatique",
+    "montant_Initial",
+    "nature_de_Garantie",
+    "day_Debut",
+    "day_Echeance",
+    "month_Debut",
+    "month_Echeance",
+    "year_Debut",
+    "year_Echeance",
+    "garantie",
+    "emptyVar",
+    "couverture",
+    "dossier",
+    "operation_Dossier",
+    "type_de_Couverture",
+    "numero_dossier_Retrieved",
+    "valeur",
+    "valorisation",
+    "valorisation_Reelle",
+    "code_Autorisation",
+    "montant_Initial1",
+    "nature_du_sous_Jacent"
+  ],
+  "results": [
+    "numero_dossier_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU CAUTIONS -> GESTION DES GARANTIES RECUES -> Saisie des garanties reçues",
+      "name": "Open the menu"
+    },
+    {
+      "type": "if",
+      "name": "Nature de Garantie is CAUM",
+      "condition": "'@{var=nature_de_Garantie}' == 'CAUM'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Garantie is not present",
+          "condition": "'@{var=garantie}'==''",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Garanties_Recues_CAUM"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Garantie is present",
+          "condition": "'@{var=garantie}'=='CAU'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Garanties_Recues_CAUM_Garantie"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Nature de Garantie is NANT",
+      "condition": "'@{var=nature_de_Garantie}' == 'NANT'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Saisie_Des_Garanties_Recues_NANT"
+        },
+        {
+          "type": "if",
+          "name": "Montant intial is present",
+          "condition": "'@{var=montant_Initial1}'!=''",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Garanties_Recues_NANT_1"
+            }
+          ]
+        },
+        {
+          "type": "sab",
+          "name": "Saisie_Des_Garanties_Recues_NANT_2"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Nature de Garantie is CASO",
+      "condition": "'@{var=nature_de_Garantie}' == 'CASO'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Saisie_Des_Garanties_Recues_CASO"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Nature de Garantie is HYPO",
+      "condition": "'@{var=nature_de_Garantie}' == 'HYPO'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Saisie_Des_Garanties_Recues_HYPO"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Saisie_Des_Garanties_Recues_HYPO1"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Saisie_Des_Garanties_Recues_HYPO11"
+        }
+      ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "GESTION DES ENGAGEMENTS DONNES -> MENU CAUTIONS",
+      "name": "Close the menu"
+    }
+  ]
+}

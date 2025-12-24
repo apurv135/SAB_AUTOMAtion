@@ -9,7 +9,10 @@ Request : getCurrentBalanceByAccount",
     "token",
     "etab",
     "reference_Code",
-    "account_Number"
+    "account_Number",
+    "account_number_Negative",
+    "flow",
+    "expected_ErrorMessage"
   ],
   "results": [
     "account_balance_Retrieved",
@@ -18,31 +21,75 @@ Request : getCurrentBalanceByAccount",
     "real_time_balance_Retrieved",
     "available_amount_Retrieved",
     "account_currency_Retrieved",
-    "reference_date_Retrieved"
+    "reference_date_Retrieved",
+    "error_message_Retrieved"
   ],
   "steps": [
     {
-      "type": "tsoap",
-      "name": "Current_Balance_By_Account",
-      "connexionData": {
-        "channelSwitch": {
-          "channel": "SAB",
-          "profile": "officer",
-          "name": "",
-          "isActivated": true
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{var=flow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Current_Balance_By_Account",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "sab",
+            "name": "AccountKeepingService"
+          },
+          "binding": {
+            "binding": "AccountKeepingPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getCurrentBalanceByAccount"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{var=flow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Current_Balance_By_Account1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "sab",
+            "name": "AccountKeepingService"
+          },
+          "binding": {
+            "binding": "AccountKeepingPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getCurrentBalanceByAccount"
+          }
         },
-        "isChannelSwitch": true
-      },
-      "wsdl": {
-        "application": "sab",
-        "name": "AccountKeepingService"
-      },
-      "binding": {
-        "binding": "AccountKeepingPortTypeSoapBinding"
-      },
-      "action": {
-        "operation": "getCurrentBalanceByAccount"
-      }
+        {
+          "type": "tsql",
+          "name": "Validation of Error Message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_ErrorMessage}"
+        }
+      ]
     }
   ]
 }

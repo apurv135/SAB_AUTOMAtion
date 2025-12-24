@@ -25,13 +25,20 @@ Date=@{date=before($Current_date, 2 , 1,25)};
 Lang=1;
 User=QA008;
 Etab=0001;
+
+Flow=Positive;
+Error_message_retrieved=;
+Expected_error_Message=BAS0282 - L'état est inconnu;
+
  
+Error_message_retrieved=;
 --<ns:preliminaryDetail>--;
 Sequence_number=00;
 Establishment_number=0001;
 Flow_name=POC-DATA;
 Reference_date=@{var=Date};
 Work_sequence=00000001;
+Status_code_negative=MRR;
  
 --<ns:descriptiveAttribute>--;
 Sequence_number01=01;
@@ -361,9 +368,11 @@ Request : create",
             "establishmentNumber": "@{var=Establishment_number}",
             "etab": "@{var=Etab}",
             "existenceEndDate": "@{var=Existence_end_date}",
+            "expected_errorMessage": "@{var=Expected_error_Message}",
             "familySituation": "@{var=Family_situation}",
             "favoriteContact": "@{var=Favorite_contact}",
             "firstName": "@{var=First_name}",
+            "flow": "@{var=Flow}",
             "flowName": "@{var=Flow_name}",
             "freeField1": "@{var=Free_field1}",
             "freeField10": "@{var=Free_field10}",
@@ -470,6 +479,7 @@ Request : create",
             "startDate": "@{var=Start_date}",
             "startRelationshipReason": "@{var=Start_relationship_reason}",
             "statusCode": "@{var=Status_code}",
+            "statusCode_Negative": "@{var=Status_code_negative}",
             "surname": "@{var=Surname}",
             "taxAttribute": "@{var=Tax_attribute}",
             "taxIdentification": "@{var=Tax_identification}",
@@ -495,7 +505,8 @@ Request : create",
             "workSequence": "@{var=Work_sequence}"
           },
           "outputs": {
-            "clientNumber_created": "Identifiant"
+            "clientNumber_created": "Identifiant",
+            "error_message_Retrived": "Error_message_retrieved"
           }
         }
       ]
@@ -514,15 +525,22 @@ Session=;
 Token=;
 User=QA008;
 Etab=0001;
+
+Flow=Positive;
+Error_message_retrieved=;
  
 Connector_version=005;
+Connector_version_negative=;
 Account_number=;
- 
+Account_number_negative=910001131CA;
+Expected_error_message=BAS5077 - La séquence 01 doit être la première de l'occurence à traiter;
+
 Sequence_number00=00;
 Establishment_number=0001;
 Flow_name=FLXCPT;
 Reference_date=2024-11-08;
 Integration_sequence=00000001;
+
  
 Sequence_number01=01;
 Account_code=CAV;
@@ -546,12 +564,14 @@ Blocking_reason_code=;
  
 Sequence_number02=02;
 Holder_number=@{var=Identifiant};
+
 Main_account=0;
 Main_holder=1;
 Officer=1;
  
 Sequence_number03=03;
 Client_number=@{var=Identifiant};
+
 Comment1=TEST;
 Comment2=;
 Mandate_maturity_date=2024-11-30;
@@ -570,6 +590,7 @@ Address_code=02;
 Validity_start_date=2024-11-01;
 Client_last_name=Amit;
 Client_first_name=Amit;
+
 Address1=RUE LES JASMINS;
 Address2=;
 Address3=;
@@ -582,6 +603,7 @@ Country=;
 Sequence_number05=05;
 Statement_code=E;
 Client_number=@{var=Identifiant};
+
 Account_number=;
 Address_code=02;
 Administrator_statement=;
@@ -724,6 +746,7 @@ Request : create",
             "account_Profile3": "@{var=Account_profile3}",
             "account_Reference": "@{var=Account_reference}",
             "account_Title": "@{var=Account_title}",
+            "account_number_Negative": "@{var=Account_number_negative}",
             "address1": "@{var=Address1}",
             "address2": "@{var=Address2}",
             "address3": "@{var=Address3}",
@@ -759,6 +782,7 @@ Request : create",
             "commission": "@{var=Commission}",
             "connector_Version": "@{var=Connector_version}",
             "connector_version": "@{var=Connector_version}",
+            "connector_version_Negative": "@{var=Connector_version_negative}",
             "counter_Value": "@{var=Counter_value}",
             "country": "@{var=Country}",
             "country_Code": "@{var=Country_code}",
@@ -773,8 +797,10 @@ Request : create",
             "establishment_Number": "@{var=Establishment_number}",
             "estate_Account": "@{var=Estate_account}",
             "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
             "external_Domiciliation": "@{var=External_domiciliation}",
             "external_Transfer": "@{var=External_transfer}",
+            "flow": "@{var=Flow}",
             "flow_Name": "@{var=Flow_name}",
             "function_Code": "@{var=Function_code}",
             "holder_Name": "@{var=Holder_name}",
@@ -863,7 +889,8 @@ Request : create",
             "withholding_Tax": "@{var=Withholding_tax}"
           },
           "outputs": {
-            "accountnumber_Retrieved": "AccountNumber"
+            "accountnumber_Retrieved": "AccountNumber",
+            "error_message_Retrieved": "Error_message_retrieved"
           }
         }
       ]
@@ -946,6 +973,7 @@ Etab=0001;
 
 ---Transaction Metadata
 TransactionNumber = 000003656;
+TransactionNumber@{number=random(000,999)};
 CreationDate = 2024-04-25;
 TypeCode = EXT;
 Branch=9999;
@@ -1038,7 +1066,10 @@ Reference = 122;",
             "transactionNumber": "@{var=TransactionNumber}",
             "typeCode": "@{var=TypeCode}"
           },
-          "outputs": {}
+          "outputs": {
+            "transactionNumber_Retrieved": "Transaction_Number_Retrieved",
+            "transactionCode_Retrieved": "Transaction_Code_Retrieved"
+          }
         }
       ]
     },
@@ -1139,6 +1170,12 @@ Account_number=@{var=AccountNumber};
 External_return=;
 External_referenceCode=;
 Address_code=02;
+Flow=Positive;
+Account_referencecode_negative=CT;
+
+Error_message_retrieved=;
+Expected_error_message=BAS0252 - Le code référence est inconnu;
+
 
 --Output Varibale--
 Account_description=;
@@ -1175,10 +1212,13 @@ Request: getRib
           "inputs": {
             "account_Number": "@{var=Account_number}",
             "account_ReferenceCode": "@{var=Account_referenceCode}",
+            "account_referencecode_Negative": "@{var=Account_referencecode_negative}",
             "address_Code": "@{var=Address_code}",
             "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
             "external_ReferenceCode": "@{var=External_referenceCode}",
             "external_Return": "@{var=External_return}",
+            "flow": "@{var=Flow}",
             "lang": "@{var=Lang}"
           },
           "outputs": {
@@ -1198,7 +1238,8 @@ Request: getRib
             "last_Name": "Last_name",
             "paper_IbanCode": "PaperIban_code",
             "report_Account": "Report_account",
-            "rib_Key": "Rib_key"
+            "rib_Key": "Rib_key",
+            "error_message_Retrieved": "Error_message_retrieved"
           }
         }
       ]
@@ -1213,11 +1254,12 @@ Request: getRib
           "scenario": "Next=;
 Range=15;
 Lang=1;
-
+Flow=Negative;
 User=QA008;
 Etab=001;
 Client_reference=;
 Client_number=@{var=Identifiant};
+Client_number_negative=;
 Account_currency=EUR;
 Main_holder=;
 ThirdParty_indicator=;
@@ -1228,6 +1270,8 @@ Account_code=;
 Application=;
 External_code=;
 Agreement_code=;
+
+Expected_error_message=BAS0348 - Le client est obligatoire;
 
 --Output variable
 Account_chartNumber=;
@@ -1253,7 +1297,9 @@ Company_name2=;
 Communication_language=;
 Language_description=;
 Client_branch=;
-Client_branchDescription=;",
+Client_branchDescription=;
+Error_message_retrieved=;
+",
           "campaign": "",
           "name": "Define the input variable",
           "file": ""
@@ -1273,9 +1319,12 @@ Request: getListOfAccountsByHolder",
             "application": "@{var=Application}",
             "client_Number": "@{var=Client_number}",
             "client_Reference": "@{var=Client_reference}",
+            "client_number_Negative": "@{var=Client_number_negative}",
             "enrichedData_Indicator": "@{var=EnrichedData_indicator}",
             "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
             "external_Code": "@{var=External_code}",
+            "flow": "@{var=Flow}",
             "internal_Account": "@{var=Internal_account}",
             "lang": "@{var=Lang}",
             "linked_Client": "@{var=Linked_client}",
@@ -1306,7 +1355,8 @@ Request: getListOfAccountsByHolder",
             "officer": "Officer",
             "security_Class": "Security_class",
             "security_ClassDescription": "Security_classDescription",
-            "status_Code": "Status_code"
+            "status_Code": "Status_code",
+            "error_message_Retrieved": "Error_message_retrieved"
           }
         }
       ]
@@ -1322,10 +1372,13 @@ Request: getListOfAccountsByHolder",
 Lang=1;
 User=QA008;
 Etab=0001;
-
+Flow=Positive;
 --Request data
 Account_chart_number=001;
-Account_number=010000529CA;",
+Account_number=010000529CA;
+Account_number_negative=110000520CA;
+Error_message_retrieved=;
+Expected_error_message=BAS0089 - Le compte est inconnu;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -1341,11 +1394,25 @@ Request: getDescriptiveAttributesRequest",
           "inputs": {
             "account_Chart_Number": "@{var=Account_chart_number}",
             "account_Number": "@{var=Account_number}",
+            "account_number_Negative": "@{var=Account_number_negative}",
             "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "flow": "@{var=Flow}",
             "lang": "@{var=Lang}",
             "user": "@{var=User}"
           },
-          "outputs": {}
+          "outputs": {
+            "error_message_Retrieved": "Error_message_retrieved",
+            "account_Branch_Retrived": "Account_branch",
+            "account_Category_Retrived": "Account_category",
+            "account_Category_Title_Retrived": "Account_categoryTitle",
+            "account_Code_Retrived": "Account_code",
+            "account_Currency_Retrived": "Account_currency",
+            "branch_Description_Retrived": "Branch_description_retrieved",
+            "account_Title_Retrived": "Account_title",
+            "client_Name1_Retrived": "Client_first_name",
+            "client_Name2_Retrived": "Client_last_name"
+          }
         }
       ]
     },
@@ -1360,15 +1427,18 @@ Request: getDescriptiveAttributesRequest",
 Lang=1;
 User=QA008;
 Etab=0001;
+Flow=Positive;
 
 --Request data 
 Account_chart_number=001;
 Account_number=010000529CA;
 Enhanced_data_indicator=1;
-
+Account_number_negative=;
+Expected_error_message=BAS1288 - Erreur MOD051 - Un et un seul de CLIEN et COMPT est à renseigner;
 --Repsonse data 
 Holder_Number_Retrived=;
-Client_Name_Retrived=;",
+Client_Name_Retrived=;
+Error_message_retrieved=;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -1384,14 +1454,18 @@ Request: getListOfAccountHoldersRequest",
           "inputs": {
             "account_Chart_Number": "@{var=Account_chart_number}",
             "account_Number": "@{var=Account_number}",
+            "account_number_Negative": "@{var=Account_number_negative}",
             "enhanced_Data_Indicator": "@{var=Enhanced_data_indicator}",
             "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "flow": "@{var=Flow}",
             "lang": "@{var=Lang}",
             "user": "@{var=User}"
           },
           "outputs": {
             "client_Name_Retrived": "Client_Name_Retrived",
-            "holder_Number_Retrived": "Holder_Number_Retrived"
+            "holder_Number_Retrived": "Holder_Number_Retrived",
+            "error_message_Retrieved": "Error_message_retrieved"
           }
         }
       ]
@@ -1409,7 +1483,9 @@ User=QA008;
 Etab=0001;
 Reference_code=;
 Account_number=010010326CA;
-
+Flow=Positive;
+Account_number_negative=;
+Expected_error_message=BAS0090 - Le compte doit être renseigné;
 --Output Variable
 Limitation_retrieved=; 
 Account_balance_retrieved=; 
@@ -1417,7 +1493,8 @@ Balance_value_retrieved=;
 Real_time_balance_retrieved=; 
 Available_amount_retrieved=; 
 Account_currency_retrieved=;
-Reference_date_retrieved=;",
+Reference_date_retrieved=;
+Error_message_retrieved=;",
           "campaign": "",
           "name": "Define the input variable",
           "file": ""
@@ -1432,7 +1509,10 @@ Reference_date_retrieved=;",
 Request : getCurrentBalanceByAccount",
           "inputs": {
             "account_Number": "@{var=Account_number}",
+            "account_number_Negative": "@{var=Account_number_negative}",
             "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "flow": "@{var=Flow}",
             "lang": "@{var=Lang}",
             "reference_Code": "@{var=Reference_Code}",
             "token": "@{var=Token}",
@@ -1445,7 +1525,8 @@ Request : getCurrentBalanceByAccount",
             "balance_value_Retrieved": "Balance_value_retrieved",
             "limitation_Retrieved": "Limitation_retrieved",
             "real_time_balance_Retrieved": "Real_time_balance_retrieved",
-            "reference_date_Retrieved": "Reference_date_retrieved"
+            "reference_date_Retrieved": "Reference_date_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved"
           }
         }
       ]
@@ -1464,9 +1545,13 @@ Token=;
 User=QA005;
 Etab=0001;
 Contract_number=000002354;
-
+Flow=Negative;
+Contract_number_negative=;
+Expected_error_message=BAG1011 - Le numéro contrat est obligatoire.;
 --Output variable--
-Total_number_retrieved=;",
+Total_number_retrieved=;
+Error_message_retrieved=;
+",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -1481,14 +1566,18 @@ Total_number_retrieved=;",
 Request:getListOfAccounts",
           "inputs": {
             "contract_Number": "@{var=Contract_number}",
+            "contract_number_Negative": "@{var=Contract_number_negative}",
             "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "flow": "@{var=Flow}",
             "lang": "@{var=Lang}",
             "next": "@{var=Next}",
             "range": "@{var=Range}",
             "token": "@{var=Token}"
           },
           "outputs": {
-            "total_number_Retrieved": "Total_number_retrieved"
+            "total_number_Retrieved": "Total_number_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved"
           }
         }
       ]
@@ -1505,7 +1594,11 @@ Token=;
 User=qa005;
 Etab=0001;
 Contract_number=000002345;
-
+Flow=Negative;
+Contract_number_negative=123002345;
+Expected_error_message=BAG0436 - Le numéro du contrat n'existe pas dans ZBAGABO0 (séquence 07);
+Expected_errorMessage=Le numéro du contrat n'existe pas dans ZBAGABO0 (séquence 07);
+Expected_errorNumber=BAG0436;
 --Output Variale
 Agreement_code_retrieved=;
 Agreement_shortname_retrieved=;
@@ -1521,6 +1614,8 @@ Subscription_date_retrieved=;
 Renewal_date_retrieved=;
 Service_code_retrieved=;
 Service_shortname_retrieved=;
+Error_message_retrieved=;
+
 ",
           "campaign": "",
           "name": "Define the input variables",
@@ -1536,7 +1631,12 @@ Service_shortname_retrieved=;
 Request:getContractDetails",
           "inputs": {
             "contract_Number": "@{var=Contract_number}",
+            "contract_number_Negative": "@{var=Contract_number_negative}",
+            "error_Message": "@{var=Expected_errorMessage}",
+            "error_messageNumber": "@{var=Expected_errorNumber}",
             "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "flow": "@{var=Flow}",
             "lang": "@{var=Lang}",
             "token": "@{var=Token}",
             "user": "@{var=User}"
@@ -1555,7 +1655,8 @@ Request:getContractDetails",
             "service_short_name_Retrieved": "Service_shortname_retrieved",
             "subscription_date_Retrieved": "Subscription_date_retrieved",
             "underlying_account_Retrieved": "Underlying_account_retrieved",
-            "underlying_account_description_Retrieved": "Underlying_account_description_retrieved"
+            "underlying_account_description_Retrieved": "Underlying_account_description_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved"
           }
         }
       ]
@@ -1566,13 +1667,8 @@ Request:getContractDetails",
       "description": "",
       "groupingSteps": [
         {
-          "type": "section",
-          "name": "Get List of Conventions_Positive",
-          "description": "",
-          "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "Next=;
+          "type": "tsetup",
+          "scenario": "Next=;
 Range=;
 Lang=1;
 Token=;
@@ -1582,7 +1678,7 @@ Client_referencecode=;
 Client_number=0010334;
 Product_code=;
 Contract_number=000006298;
-Flow=N;
+Flow=Positive;
 Client_number_negative=000120;
 Contract_number_negative=;
 Expected_error_message=BAG0013 - Le numéro client est incorrect;
@@ -1601,133 +1697,1051 @@ Product_short_name_retrieved=;
 Membership_date_retrieved=;
 Establishment_code_retrieved=;
 Establishment_short_name_retrieved=;
+Error_message_retrieved=;
 
 
 ",
-              "campaign": "",
-              "name": "Define the input variable",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "CLIWS_Sub_Get_List_Of_Conventions",
-              "stepName": "Get_List_Of_Conventions",
-              "application": "CBS",
-              "technicalGroup": "CBS",
-              "parentDescription": "This subscenario is used to Get List of Conventions
-Request:getListOfConventions",
-              "inputs": {
-                "client_Number": "@{var=Client_number}",
-                "client_Reference_code": "@{var=Client_referencecode}",
-                "client_number_Negative": "@{var=Client_number_negative}",
-                "contract_Number": "@{var=Contract_number}",
-                "contract_number_Negative": "@{var=Contract_number_negative}",
-                "etab": "@{var=Etab}",
-                "flow": "@{var=Flow}",
-                "lang": "@{var=Lang}",
-                "next": "@{var=Next}",
-                "product_Code": "@{var=Product_code}",
-                "range": "@{var=Range}",
-                "token": "@{var=Token}",
-                "user": "@{var=User}"
-              },
-              "outputs": {
-                "agreement_branch_Retrieved": "Agreement_branch_retrieved",
-                "agreement_department_Retrieved": "Agreement_department_retrieved",
-                "agreement_section_Retrieved": "Agreement_section_retrieved",
-                "branch_description_Retrieved": "Branch_description_retrieved",
-                "contract_number_Retrieved": "Contract_number_retrieved",
-                "department_description_Retrieved": "Department_description_retrieved",
-                "establishment_code_Retrieved": "Establishment_code_retrieved",
-                "establishment_short_name_Retrieved": "Establishment_short_name_retrieved",
-                "membership_date_Retrieved": "Membership_date_retrieved",
-                "product_Code": "Product_code_retrieved",
-                "product_short_name_Retrieved": "Product_short_name_retrieved",
-                "section_description_Retrieved": "Section_description_retrieved",
-                "underlying_account_Retrieved": "Underlying_account_retrieved"
-              }
-            }
-          ]
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
         },
         {
-          "type": "section",
-          "name": "Get List of Conventions_Negative",
-          "description": "",
-          "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "Next=;
-Range=2;
-Lang=1;
-Token=;
-User=QA002;
-Etab=0001;
-Client_referencecode=;
-Client_number=000120;
-Product_code=;
-Contract_number=;
-
-
-
-Error_message_retrieved=;
-Agreement_branch_retrieved=;
-Branch_description_retrieved=;
-Agreement_department_retrieved=;
-Department_description_retrieved=;
-Agreement_section_retrieved=;
-Section_description_retrieved=;
-Contract_number_retrieved=;
-Underlying_account_retrieved=;
-Product_code_retrieved=;
-Product_short_name_retrieved=;
-Membership_date_retrieved=;
-Establishment_code_retrieved=;
-Establishment_short_name_retrieved=;
-
-
-",
-              "campaign": "",
-              "name": "Define the input variable",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "CLIWS_Sub_Get_List_Of_Conventions",
-              "stepName": "Get_List_Of_Conventions",
-              "application": "CBS",
-              "technicalGroup": "CBS",
-              "parentDescription": "This subscenario is used to Get List of Conventions
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_List_Of_Conventions",
+          "stepName": "Get_List_Of_Conventions",
+          "application": "CBS",
+          "technicalGroup": "CBS",
+          "parentDescription": "This subscenario is used to Get List of Conventions
 Request:getListOfConventions",
-              "inputs": {
-                "client_Number": "@{var=Client_number}",
-                "client_Reference_code": "@{var=Client_referencecode}",
-                "contract_Number": "@{var=Contract_number}",
-                "etab": "@{var=Etab}",
-                "lang": "@{var=Lang}",
-                "next": "@{var=Next}",
-                "product_Code": "@{var=Product_code}",
-                "range": "@{var=Range}",
-                "token": "@{var=Token}",
-                "user": "@{var=User}"
-              },
-              "outputs": {
-                "agreement_branch_Retrieved": "Agreement_branch_retrieved",
-                "agreement_department_Retrieved": "Agreement_department_retrieved",
-                "agreement_section_Retrieved": "Agreement_section_retrieved",
-                "branch_description_Retrieved": "Branch_description_retrieved",
-                "contract_number_Retrieved": "Contract_number_retrieved",
-                "department_description_Retrieved": "Department_description_retrieved",
-                "establishment_code_Retrieved": "Establishment_code_retrieved",
-                "establishment_short_name_Retrieved": "Establishment_short_name_retrieved",
-                "membership_date_Retrieved": "Membership_date_retrieved",
-                "product_Code": "Product_code_retrieved",
-                "product_short_name_Retrieved": "Product_short_name_retrieved",
-                "section_description_Retrieved": "Section_description_retrieved",
-                "underlying_account_Retrieved": "Underlying_account_retrieved",
-                "error_message_Retrieved": "Error_message_retrieved"
-              }
-            }
-          ]
+          "inputs": {
+            "client_Number": "@{var=Client_number}",
+            "client_Reference_code": "@{var=Client_referencecode}",
+            "client_number_Negative": "@{var=Client_number_negative}",
+            "contract_Number": "@{var=Contract_number}",
+            "contract_number_Negative": "@{var=Contract_number_negative}",
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "flow": "@{var=Flow}",
+            "lang": "@{var=Lang}",
+            "next": "@{var=Next}",
+            "product_Code": "@{var=Product_code}",
+            "range": "@{var=Range}",
+            "token": "@{var=Token}",
+            "user": "@{var=User}"
+          },
+          "outputs": {
+            "agreement_branch_Retrieved": "Agreement_branch_retrieved",
+            "agreement_department_Retrieved": "Agreement_department_retrieved",
+            "agreement_section_Retrieved": "Agreement_section_retrieved",
+            "branch_description_Retrieved": "Branch_description_retrieved",
+            "contract_number_Retrieved": "Contract_number_retrieved",
+            "department_description_Retrieved": "Department_description_retrieved",
+            "establishment_code_Retrieved": "Establishment_code_retrieved",
+            "establishment_short_name_Retrieved": "Establishment_short_name_retrieved",
+            "membership_date_Retrieved": "Membership_date_retrieved",
+            "product_Code": "Product_code_retrieved",
+            "product_short_name_Retrieved": "Product_short_name_retrieved",
+            "section_description_Retrieved": "Section_description_retrieved",
+            "underlying_account_Retrieved": "Underlying_account_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get Account Details Request",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Account_number=110000067CA;
+Plan_number=1;
+Client_group_number=0000351;
+Etab=001;
+Flow=Positive;
+Expected_error_message=BAS0090 - Le compte doit être renseigné;
+Account_number_negative=;
+
+--Output variable
+Currency_retrieved=;
+Currency_description_retrieved=;
+Account_branch_retrieved=;
+Branch_description_retrieved=;
+Account_name_retrieved=;
+Mandatory_account_name_retrieved=;
+Holder_retrieved=;
+Acronym_retrieved=;
+Officer_code_retrieved=;
+Officer_description_retrieved=;
+Doubtful_retrieved=;
+Deadbeat_retrieved=;
+Message_retrieved=;
+Ban_chequebook_retrieved=;
+Authorized_edition_retrieved=;
+Margin_retrieved=;
+Group_retrieved=;
+Group_description_retrieved=;
+Balance_value_retrieved=;
+Standby_date_retrieved=;
+Standby_balance_retrieved=;
+Accounting_date_retrieved=;
+Accounting_balance_retrieved=;
+Balance_value_sign_retrieved=;
+Standby_sign_retrieved=;
+Accounting_balance_sign_retrieved=;
+Authorized_edition_sign_retrieved=;
+Value_balance_standby_time_retrieved=;
+Value_balance_standby_time_sign_retrieved=;
+Error_message_retrieved=;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_Account_Details_Request",
+          "stepName": "Get_Account_Details_Request",
+          "application": "CBS",
+          "technicalGroup": "CBS",
+          "parentDescription": "This subscenario is used to get Get Account Details  
+Request : getAccountDetails",
+          "inputs": {
+            "account_Number": "@{var=Account_number}",
+            "account_number_Negative": "@{var=Account_number_negative}",
+            "client_group_Number": "@{var=Client_group_number}",
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "flow": "@{var=Flow}",
+            "plan_Number": "@{var=Plan_number}"
+          },
+          "outputs": {
+            "account_Branch_Retrieved": "Account_branch_retrieved",
+            "account_Name_Retrieved": "Account_name_retrieved",
+            "accounting_Balance_Retrieved": "Account_balance_retrieved",
+            "accounting_Balance_Sign_Retrieved": "Accounting_balance_sign_retrieved",
+            "accounting_Date_Retrieved": "Accounting_date_retrieved",
+            "acronym_Retrieved": "Acronym_retrieved",
+            "authorized_Edition_Retrieved": "Authorized_edition_retrieved",
+            "authorized_Edition_Sign_Retrieved": "Authorized_edition_sign_retrieved",
+            "balance_Value_Retrieved": "Balance_value_retrieved",
+            "balance_Value_Sign_Retrieved": "Balance_value_sign_retrieved",
+            "ban_Cheque_Book_Retrieved": "Ban_chequebook_retrieved",
+            "branch_Description_Retrieved": "Branch_description_retrieved",
+            "currency_Retrieved": "Currency_retrieved",
+            "deadbeat_Retrieved": "Deadbeat_retrieved",
+            "doubtful_Retrieved": "Doubtful_retrieved",
+            "group_Description_Retrieved": "Group_description_retrieved",
+            "group_Retrieved": "Group_retrieved",
+            "holder_Retrieved": "Holder_retrieved",
+            "mandatory_Account_Name_Retrieved": "Mandatory_account_name_retrieved",
+            "margin_Retrieved": "Margin_retrieved",
+            "message_Retrieved": "Message_retrieved",
+            "officer_Code_Retrieved": "Officer_code_retrieved",
+            "standby_Date_Retrieved": "Standby_date_retrieved",
+            "standby_Sign_Retrieved": "Standby_sign_retrieved",
+            "value_Balance_Standby_Time_Retrieved": "Value_balance_standby_time_retrieved",
+            "value_Balance_Standby_Time_Sign_Retrieved": "Value_balance_standby_time_sign_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get Accounting Movement Detail",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=;
+Token=1;
+User=QA004;
+Etab=001;
+Flow=Negative;
+Plan_number=1;
+Branch_code=1;
+Department_code=01;
+Section_code=01;
+Transaction_code=030;
+Transaction_number=205;
+Schema_code=188;
+Batch=21692;
+Entry_number=1;
+Expected_error_message=BAS0248 - Le mouvement n'a pu être trouvé;
+
+--Output variable
+Plan_description_retrieved=;
+Account_number_retrieved=;
+Account_description_retrieved=;
+Amountof_movement_retrieved=;
+Movementamount_sign_retrieved=;
+Currency_retrieved=;
+Currency_description_retrieved=;
+Account_branch_retrieved=;
+Accountbranch_description_retrieved=;
+Movement_branch_retrieved=;
+Movementbranch_description_retrieved=;
+Department_movement_retrieved=;
+Department_description_retrieved=;
+Section_movement_retrieved=;
+Sectionmovement_description_retrieved=;
+Transaction_code_retrieved=;
+Transactioncode_description_retrieved=;
+Transaction_number_retrieved=;
+User_name_retrieved=;
+Schemacode_description_retrieved=;
+Event_code_retrieved=;
+Eventcode_description_retrieved=;
+Processing_date_retrieved=;
+Accounting_date_retrieved=;
+Transaction_date_retrieved=;
+Value_date_retrieved=;
+Exemption_code_retrieved=;
+Movement_description_retrieved=;
+Error_message_retrieved=;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_Accounting_Movement_Detail",
+          "stepName": "Get_Accounting_Movement_Detail",
+          "application": "CBS",
+          "technicalGroup": "CBS",
+          "parentDescription": "This subscenario is used to get Account Movement Detail
+Request : getAccountingMovementDetail",
+          "inputs": {
+            "": "@{var=Expected_error_message}",
+            "batch": "@{var=Batch}",
+            "branch_Code": "@{var=Branch_code}",
+            "department_Code": "@{var=Department_code}",
+            "entry_Number": "@{var=Entry_number}",
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "flow": "@{var=Flow}",
+            "plan_Number": "@{var=Plan_number}",
+            "schema_Code": "@{var=Schema_code}",
+            "section_Code": "@{var=Section_code}",
+            "token": "@{var=Token}",
+            "transaction_Code": "@{var=Transaction_code}",
+            "transaction_Number": "@{var=Transaction_number}"
+          },
+          "outputs": {
+            "account_branch_Retrieved": "Account_branch_retrieved",
+            "account_description_Retrieved": "Account_description_retrieved",
+            "account_number_Retrieved": "Account_number_retrieved",
+            "accountbranch_description_Retrieved": "Account_branch_retrieved",
+            "accounting_date_Retrieved": "Accounting_date_retrieved",
+            "amountof_movement_Retrieved": "Amountof_movement_retrieved",
+            "currency_Retrieved": "Currency_retrieved",
+            "currency_description_Retrieved": "Currency_description_retrieved",
+            "department_description_Retrieved": "Department_description_retrieved",
+            "department_movement_Retrieved": "Department_movement_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved",
+            "event_code_Retrieved": "Event_code_retrieved",
+            "eventcode_description_Retrieved": "Eventcode_description_retrieved",
+            "exemption_code_Retrieved": "Exemption_code_retrieved",
+            "movement_branch_Retrieved": "Movement_branch_retrieved",
+            "movement_description_Retrieved": "Movement_description_retrieved",
+            "movementamount_sign_Retrieved": "Movementamount_sign_retrieved",
+            "movementbranch_description_Retrieved": "Movementbranch_description_retrieved",
+            "plan_description_Retrieved": "Plan_description_retrieved",
+            "processing_date_Retrieved": "Processing_date_retrieved",
+            "schemacode_description_Retrieved": "Schemacode_description_retrieved",
+            "section_movement_Retrieved": "Section_movement_retrieved",
+            "sectionmovement_description_Retrieved": "Sectionmovement_description_retrieved",
+            "transaction_code_Retrieved": "Transaction_code_retrieved",
+            "transaction_date_Retrieved": "Transaction_date_retrieved",
+            "transaction_number_Retrieved": "Transaction_Number_Retrieved",
+            "transactioncode_description_Retrieved": "Transactioncode_description_retrieved",
+            "user_name_Retrieved": "User_name_retrieved",
+            "value_date_Retrieved": "Value_date_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get Activity Index Service",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=1;
+Token=;
+Etab=001;
+Account_plan=1;
+Account=110000067CA;
+Currency=EUR;
+Flow=Negative;
+Expected_error_message=BAS0075 - Le code devise est obligatoire;
+
+--Output variable
+Currency_description_retrieved=;
+Firstyear_debit_retrieved=;
+Secondyear_debit_retrieved=;
+Firstyear_credit_retrieved=;
+Secondyear_credit_retrieved=;
+Firstyear_movement_retrieved=;
+Secondyear_movement_retrieved=;
+Account_number_retrieved=;
+Currency_retrieved=;
+Error_message_retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_Activity_Index_Service",
+          "stepName": "Get_Activity_Index_Service",
+          "application": "CBS",
+          "technicalGroup": "CBS",
+          "parentDescription": "This subscenario is used to Get Activity Index Service
+Request : GetActivityIndexService",
+          "inputs": {
+            "account": "@{var=Account}",
+            "account_Plan": "@{var=Account_plan}",
+            "currency": "@{var=Currency}",
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "flow": "@{var=Flow}",
+            "lang": "@{var=Lang}"
+          },
+          "outputs": {
+            "account_number_Retrieved": "Account_number_retrieved",
+            "currency_Retrieved": "Currency_retrieved",
+            "currency_description_Retrieved": "Currency_description_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved",
+            "first_year_credit_Retrieved": "Firstyear_credit_retrieved",
+            "first_year_debit_Retrieved": "Firstyear_debit_retrieved",
+            "first_year_movement_Retrieved": "Firstyear_movement_retrieved",
+            "second_year_credit_Retrieved": "Secondyear_credit_retrieved",
+            "second_year_debit_Retrieved": "Secondyear_debit_retrieved",
+            "second_year_movement_Retrieved": "Secondyear_movement_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get List Of Future Movements",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=1;
+Token=;
+User=QA004;
+Etab=0001;
+Start_position=0;
+Quick_positioning_reference=0;
+Account_number=010000529CA;
+Reference_code=;
+Flow=Positive;
+Expected_error_message=;
+Account_number_negative=010000CA;
+
+--Output Variable
+Total_number_retrieved=;
+Transaction_processingdate_retrieved=;
+Transaction_number_retrieved=;
+Transaction_code_retrieved=;
+Transaction_description_retrieved=;
+Transaction_amount_retrieved=;
+Transaction_sign_retrieved=;
+Balance_retrieved=;
+Balance_sign_retrieved=;
+Movement_type_retrieved=;
+Quick_positioning_retrieved=;
+Error_message_retrieved=;
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_List_Of_Futre_Movements",
+          "stepName": "Get_List_Of_Futre_Movements",
+          "application": "CBS",
+          "technicalGroup": "CBS",
+          "parentDescription": "This subscenario is used to Get List of Future Movements
+Request : GetListOfFutureMovements",
+          "inputs": {
+            "account_Number": "@{var=Account_number}",
+            "account_number_Negative": "@{var=Account_number_negative}",
+            "etab": "@{var=Etab}",
+            "flow": "@{var=Flow}",
+            "lang": "@{var=Lang}",
+            "quick_Positioningreference": "@{var=Quick_positioning_reference}",
+            "reference_Code": "@{var=Reference_Code}",
+            "start_Position": "@{var=Start_position}",
+            "token": "@{var=Token}",
+            "user": "@{var=User}"
+          },
+          "outputs": {
+            "balance_Retrieved": "Balance_retrieved",
+            "balance_sign_Retrieved": "Balance_sign_retrieved",
+            "movement_type_Retrieved": "Movement_type_retrieved",
+            "quick_positioning_Retrieved": "Quick_positioning_retrieved",
+            "total_number_Retrieved": "Total_number_retrieved",
+            "transaction_amount_Retrieved": "Transaction_amount_retrieved",
+            "transaction_code_Retrieved": "Transaction_Code_Retrieved",
+            "transaction_description_Retrieved": "Transaction_description_retrieved",
+            "transaction_number_Retrieved": "Transaction_Number_Retrieved",
+            "transaction_processing_date_Retrieved": "Transaction_processingdate_retrieved",
+            "transaction_sign_Retrieved": "Transaction_sign_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get List Of Accounted Transactions",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Account_number=010000529CA;
+Orderby=1;
+Balance_type=2;
+Start_position=1;
+Outwardmovement_number=1;
+Numbercalculation=1;
+Etab=001;
+Lang=1;
+Flow=Negative;
+Expected_error_message=BAS6600 - Le type de tri doit être égale à 1, 2 ou 3.;
+--Output variable
+Movement_number_by_date_retrieved=;
+Processing_date_retrieved=;
+Accounting_date_retrieved=;
+Transaction_date_retrieved=;
+Value_date_retrieved=;
+Transaction_code_retrieved=;
+Branch_retrieved=;
+Departement_retrieved=;
+Section_retrieved=;
+Transaction_number_retrieved=;
+Exemption_code_retrieved=;
+Banking_transaction_retrieved=;
+Amount_retrieved=;
+Error_message_retrieved=;
+Total_number_retrieved=;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_List_Of_Accounted_Transactions",
+          "stepName": "Get_List_Of_Accounted_Transactions",
+          "application": "CBS",
+          "technicalGroup": "CBS",
+          "parentDescription": "This subscenario is used to get List of Account Transaction.
+Request : getListOfAccountedTransactions
+",
+          "inputs": {
+            "account_Number": "@{var=Account_number}",
+            "balance_Type": "@{var=Balance_type}",
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "flow": "@{var=Flow}",
+            "lang": "@{var=Lang}",
+            "numberCalculation_Number": "@{var=Numbercalculation}",
+            "order_By": "@{var=Orderby}",
+            "outwardMovement_Number": "@{var=Outwardmovement_number}",
+            "start_Position": "@{var=Start_position}"
+          },
+          "outputs": {
+            "accounting_date_Retrieved": "Accounting_date_retrieved",
+            "amount_Retrieved": "Amount_retrieved",
+            "banking_transaction_Retrieved": "Banking_transaction_retrieved",
+            "branch_Retrieved": "Branch_retrieved",
+            "departement_Retrieved": "Departement_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved",
+            "exemption_code_Retrieved": "Exemption_code_retrieved",
+            "movement_number_by_date_Retrieved": "Movement_number_by_date_retrieved",
+            "processing_date_Retrieved": "Processing_date_retrieved",
+            "section_Retrieved": "Section_retrieved",
+            "total_number_Retrieved": "Total_number_retrieved",
+            "transaction_code_Retrieved": "Transaction_code_retrieved",
+            "transaction_date_Retrieved": "Transaction_date_retrieved",
+            "transaction_number_Retrieved": "Transaction_number_retrieved",
+            "value_date_Retrieved": "Value_date_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get List Of Pending Movements",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Cursor=;
+Next=;
+Range=;
+Lang=1;
+Session=;
+Token=;
+Credentials=;
+User=QA004;
+Etab=0001;
+Client_number=0000011;
+Authorization_code=2010000011CA;
+Currency=EUR;
+Array_of_rows=10;
+Flow=Negative;
+Authorization_code_negative=010000011CA;
+Expected_error_message=BAS0075 - Le code devise est obligatoire;
+
+--Output variable
+Client_number_retrieved=;
+Realtime_balance_date_retrieved=;
+Realtime_balance_retrieved=;
+Realtime_balance_sign_retrieved=;
+Outstanding_amount_retrieved=;
+Outstanding_amount_sign_retrieved=;
+Outstanding_balance_retrieved=;
+Outstanding_balance_sign_retrieved=;
+File_branch_retrieved=;
+Branch_description_retrieved=;
+File_department_retrieved=;
+Department_description_retrieved=;
+File_section_retrieved=;
+Section_description_retrieved=;
+Transaction_code_retrieved=;
+Transaction_description_retrieved=;
+File_number_retrieved=;
+Start_date_retrieved=;
+End_date_retrieved=;
+Movement_description_retrieved=;
+Type_retrieved=;
+Error_message_retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Get_List_Of_Pending_Movements",
+          "stepName": "Get_List_Of_Pending_Movements",
+          "application": "CBS",
+          "technicalGroup": "CBS",
+          "parentDescription": "This subscenario is used to get list of Pending movements
+Request : getListOfPendingMovements",
+          "inputs": {
+            "array_Of_rows": "@{var=Array_of_rows}",
+            "authorization_Code": "@{var=Authorization_code}",
+            "authorization_code_Negative": "@{var=Authorization_code_negative}",
+            "client_Number": "@{var=Client_number}",
+            "credentials": "@{var=Credentials}",
+            "currency": "@{var=Currency}",
+            "cursor": "@{var=Cursor}",
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "flow": "@{var=Flow}",
+            "lang": "@{var=Lang}",
+            "next": "@{var=Next}",
+            "range": "@{var=Range}",
+            "session": "@{var=Session}",
+            "token": "@{var=Token}"
+          },
+          "outputs": {
+            "branch_description_Retrieved": "Branch_description_retrieved",
+            "client_number_Retrieved": "Client_number_retrieved",
+            "department_description_Retrieved": "Department_description_retrieved",
+            "end_date_Retrieved": "End_date_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved",
+            "file_branch_Retrieved": "File_branch_retrieved",
+            "file_department_Retrieved": "File_department_retrieved",
+            "file_number_Retrieved": "File_number_retrieved",
+            "file_section_Retrieved": "File_section_retrieved",
+            "movement_description_Retrieved": "Movement_description_retrieved",
+            "outstanding_amount_Retrieved": "Outstanding_amount_retrieved",
+            "outstanding_amount_sign_Retrieved": "Outstanding_amount_sign_retrieved",
+            "outstanding_balance_Retrieved": "Outstanding_balance_retrieved",
+            "outstanding_balance_sign_Retrieved": "Outstanding_balance_sign_retrieved",
+            "real_time_balance_Retrieved": "Realtime_balance_retrieved",
+            "real_time_balance_date_Retrieved": "Realtime_balance_date_retrieved",
+            "real_time_balance_sign_Retrieved": "Realtime_balance_sign_retrieved",
+            "section_description_Retrieved": "Section_description_retrieved",
+            "start_date_Retrieved": "Start_date_retrieved",
+            "transaction_code_Retrieved": "Transaction_code_retrieved",
+            "transaction_description_Retrieved": "Transaction_description_retrieved",
+            "type_Retrieved": "Type_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get Estimated Position By Account",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Header=;
+Lang=1;
+Session=;
+Token=;
+User=QA004;
+Etab=001;
+Reference_code=AN;
+Account_number=710000513LV;
+Flow=Negative;
+Expected_error_message=BAS0090 - Le compte doit être renseigné;
+
+--Output variable
+Estimated_position_retrieved=;
+Estimated_position_sign_retrieved=;
+Error_message_retrieved=;
+",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_Estimated_Position_By_Account",
+          "stepName": "Get_Estimated_Position_By_Account",
+          "application": "CBS",
+          "technicalGroup": "CBS",
+          "parentDescription": "This subscenario is used to get Get Estimation Position By Account.
+Request : getEstimatedPositionByAccount",
+          "inputs": {
+            "account_Number": "@{var=Account_number}",
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "flow": "@{var=Flow}",
+            "header": "@{var=Header}",
+            "lang": "@{var=Lang}",
+            "reference_Code": "@{var=Reference_code}",
+            "token": "@{var=Token}"
+          },
+          "outputs": {
+            "error_message_Retrieved": "Error_message_retrieved",
+            "estimated_position_Retrieved": "Estimated_position_retrieved",
+            "estimated_position_sign_Retrieved": "Estimated_position_sign_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get External Event Integration",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=1;
+Token=;
+User=QA004;
+Etab=0001;
+Flow=Positive;
+Transaction_code=030;
+Event=;
+Chartof_accounts=001;
+Accounting_transactionnumber=147;
+Cancellation_event=0;
+Multiple_eventsummary=0;
+Branch=1;
+Department=01;
+Section=01;
+Transaction_number=000000147;
+Freefield1_retrieved=;
+Error_message_retieved=;
+
+Client_branch1=1;
+Client_branch2=1;
+Account_reference1=CAV00000301;
+Account_reference2=000001EUR01;
+Date1=2023-11-01T00:00:00.000;
+Currency1=EUR;
+Amount1=200;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_External_Event_Integration",
+          "stepName": "Get_External_Event_Integration",
+          "application": "CBS",
+          "technicalGroup": "CBS",
+          "parentDescription": "This subscenario is used to get External evenet integration.
+Request : getExternalEventIntegration",
+          "inputs": {
+            "account_Reference1": "@{var=Account_reference1}",
+            "account_Reference2": "@{var=Account_reference2}",
+            "accounting_Transactionnumber": "@{var=Accounting_transactionnumber}",
+            "amount1": "@{var=Amount1}",
+            "branch": "@{var=Branch}",
+            "cancellation_Event": "@{var=Cancellation_event}",
+            "chartof_Accounts": "@{var=Chartof_accounts}",
+            "client_Branch1": "@{var=Client_branch1}",
+            "client_Branch2": "@{var=Client_branch2}",
+            "date1": "@{var=Date1}",
+            "etab": "@{var=Etab}",
+            "event": "@{var=Event}",
+            "flow": "@{var=Flow}",
+            "lang": "@{var=Lang}",
+            "multiple_Eventsummary": "@{var=Multiple_eventsummary}",
+            "section": "@{var=Section}",
+            "token": "@{var=Token}",
+            "transaction_Code": "@{var=Transaction_code}",
+            "transaction_Number": "@{var=Transaction_number}"
+          },
+          "outputs": {
+            "error_message_Retrieved": "Error_message_retrieved",
+            "freefield1_Retrieved": "Freefield1_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get Flash Message",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=fr-FR;
+User=QA016;
+Etab=1;
+Client_number=0001788;
+Description_retrieved=;
+Flow=Negative;
+Error_message_retrieved=;
+Client_number_negative=;
+Expected_error_message=CRM2018 - Le numéro client est obligatoire;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_Flash_Message",
+          "stepName": "Get_Flash_Message",
+          "application": "CBS",
+          "technicalGroup": "CBS",
+          "parentDescription": "This subscenario is used to getFlashMessage
+Request : getFlashMessages
+",
+          "inputs": {
+            "client_Number": "@{var=Client_number}",
+            "client_number_Negative": "@{var=Client_number_negative}",
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "flow": "@{var=Flow}",
+            "lang": "@{var=Lang}",
+            "token": "@{var=Token}"
+          },
+          "outputs": {
+            "description_Retrieved": "Description_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get Roles",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=fr-FR;
+Etab=1;
+Client_number=0001788;
+Your_portal_indicator=;
+Note=;
+Client_number_negative=;
+Error_message_retrieved=;
+Flow=Positive;
+Expected_error_message=CRM2018 - Le numéro client est obligatoire;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_Roles",
+          "stepName": "New",
+          "application": "CBS",
+          "technicalGroup": "CBS",
+          "parentDescription": "",
+          "inputs": {
+            "client_Number": "@{var=Client_number}",
+            "client_number_Negative": "@{var=Client_number_negative}",
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "flow": "@{var=Flow}",
+            "lang": "@{var=Lang}"
+          },
+          "outputs": {
+            "notes_Retrieved": "Note",
+            "error_message_Retrieved": "Error_message_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get XML Indicators",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=fr-FR;
+Token=;
+User=QA016;
+Etab=1;
+Client_number=0001490;
+Client_reference=;
+Consolidation=1;
+Link=MAN;
+Relationship_link_retrieved=;
+Relationship_description_retrieved=;
+Flow=Negative;
+Consolidation_negative=;
+Link_negative=COP;
+Error_message_retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_XML_Indicators",
+          "stepName": "Get_XML_Indicators",
+          "application": "CBS",
+          "technicalGroup": "CBS",
+          "inputs": {
+            "client_Number": "@{var=Client_number}",
+            "client_Reference": "@{var=Client_reference}",
+            "consolidation": "@{var=Consolidation}",
+            "consolidation_Negative": "@{var=Consolidation_negative}",
+            "etab": "@{var=Etab}",
+            "flow": "@{var=Flow}",
+            "lang": "@{var=Lang}",
+            "link": "@{var=Link}",
+            "link_Negative": "@{var=Link_negative}",
+            "token": "@{var=Token}"
+          },
+          "outputs": {
+            "relationship_description_Retrieved": "Relationship_description_retrieved",
+            "relationship_link_Retrieved": "Relationship_link_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get List Of Clients Outstandings",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Next=;
+Range=;
+Lang=fr-FR;
+Token=;
+User=QA016;
+Etab=1;
+Client_number=0001788;
+Client_number_negative=;
+Consolidation=;
+Flow=Negative;
+Link_code=;
+Account_number_retrieved=;
+Outstanding_type_retrieved=;
+Error_message_retrieved=;
+Expected_error_message=CRM2018 - Le numéro client est obligatoire;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_List_Of_Clients_Outstandings",
+          "stepName": "New",
+          "application": "CBS",
+          "technicalGroup": "CBS",
+          "inputs": {
+            "client_Number": "@{var=Client_number}",
+            "client_number_Negative": "@{var=Client_number_negative}",
+            "consolidation": "@{var=Consolidation}",
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "flow": "@{var=Flow}",
+            "lang": "@{var=Lang}",
+            "link_Code": "@{var=Link_code}",
+            "next": "@{var=Next}",
+            "range": "@{var=Range}"
+          },
+          "outputs": {
+            "account_number_Retrieved": "Account_number_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved",
+            "outstanding_type_Retrieved": "Outstanding_type_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get Groups",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=fr-FR;
+User=QA016;
+Etab=1;
+Client_number=0001788;
+Link=MAN;
+Client_type=1;
+Client_group_retrieved=;
+Link_short_name_retrieved=;
+Flow=Negative;
+Client_number_negative=;
+Error_message_retrieved=;
+Expected_error_message=CRM2018 - Le numéro client est obligatoire;
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_Groups",
+          "stepName": "New",
+          "application": "CBS",
+          "technicalGroup": "CBS",
+          "inputs": {
+            "client_Number": "@{var=Client_number}",
+            "client_Type": "@{var=Client_type}",
+            "client_number_Negative": "@{var=Client_number_negative}",
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "flow": "@{var=Flow}",
+            "lang": "@{var=Lang}",
+            "link": "@{var=Link}"
+          },
+          "outputs": {
+            "link_shortname_Retrieved": "Link_short_name_retrieved",
+            "client_group_Retrieved": "Client_group_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get Client Contact Details",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=1;
+Token=50;
+User=QA016;
+Etab=1;
+Client_reference=;
+Client_number=0000428;
+Flow=Positive;
+Client_reference_negative=0001550;
+Client_number_negative=0001550;
+Expected_error_message=VGR0139 - Le code référence est inconnu;
+Error_message_retrieved=;
+Contact_detail_shortname_retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_Client_Contact_Detail",
+          "stepName": "New",
+          "application": "CBS",
+          "technicalGroup": "CBS",
+          "inputs": {
+            "client_Number": "@{var=Client_number}",
+            "client_Number_negative": "@{var=Client_number_negative}",
+            "client_Reference": "@{var=Client_reference}",
+            "client_number_Negative": "@{var=Client_number_negative}",
+            "client_reference_Negative": "@{var=Client_reference_negative}",
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "flow": "@{var=Flow}",
+            "lang": "@{var=Lang}",
+            "token": "@{var=Token}"
+          },
+          "outputs": {
+            "contact_detail_shortname_Retrieved": "Contact_detail_shortname_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get General Information",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=fr-FR;
+Token=;
+User=QA016;
+Etab=1;
+Client_reference=;
+Client_number=0001788;
+Consolidation=;
+Link=;
+View=1;
+Zone2_value_retrieved=;
+Field6_description_retrieved=;
+Zone6_value_retrieved=;
+Flow=Negative;
+Client_number_negative=;
+Error_message_retrieved=;
+Expected_error_message=VGR2018 - Le numéro client est obligatoire;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_General_Information",
+          "stepName": "New",
+          "application": "CBS",
+          "technicalGroup": "CBS",
+          "inputs": {
+            "client_Number": "@{var=Client_number}",
+            "client_Reference": "@{var=Client_reference}",
+            "client_number_Negative": "@{var=Client_number_negative}",
+            "consolidation": "@{var=Consolidation}",
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "flow": "@{var=Flow}",
+            "lang": "@{var=Lang}",
+            "link": "@{var=Link}",
+            "token": "@{var=Token}",
+            "view": "@{var=View}"
+          },
+          "outputs": {
+            "error_message_Retrieved": "Error_message_retrieved",
+            "field6_description_Retrieved": "Field6_description_retrieved",
+            "zone2_value_Retrieved": "Zone2_value_retrieved",
+            "zone6_value_Retrieved": "Zone6_value_retrieved"
+          }
         }
       ]
     }
