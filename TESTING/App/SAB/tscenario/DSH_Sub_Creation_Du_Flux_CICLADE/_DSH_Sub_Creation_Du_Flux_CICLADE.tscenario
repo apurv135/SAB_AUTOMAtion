@@ -1,18 +1,39 @@
 {
   "type": "subscenario",
   "versionNumber": 2,
-  "parameters": [],
-  "results": [],
+  "parameters": [
+    "status"
+  ],
+  "results": [
+    "status"
+  ],
   "steps": [
     {
       "type": "tmenubar",
       "menu": "sab",
-      "item": "MENU LOI ECKERT-->MENU GESTION LOI ECKERT -->Creation du flux CICLADE",
+      "item": "MENU LOI ECKERT-->MENU GESTION LOI ECKERT -->Création du flux CICLADE",
       "name": "Open the menu"
     },
     {
       "type": "sab",
       "name": "Creation_Du_Flux_CICLADE"
+    },
+    {
+      "type": "loop",
+      "name": "To check the status as Success",
+      "condition": "'@{var=status}' != 'Traitement terminé avec succès'",
+      "startIndexNumber": "1",
+      "maxIndexNumber": "60",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Creation_Du_Flux_CICLADE1"
+        }
+      ]
+    },
+    {
+      "type": "sab",
+      "name": "Creation_Du_Flux_CICLADE2"
     },
     {
       "type": "tmenubar",

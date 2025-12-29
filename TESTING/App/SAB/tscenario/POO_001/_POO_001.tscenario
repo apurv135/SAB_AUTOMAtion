@@ -1,0 +1,58 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to app"
+    },
+    {
+      "type": "section",
+      "name": "Consultation de Dossier",
+      "description": "File Consultation",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Checkpool=Y;
+Dossier=0005888;
+Check_numero_de_Pool=0000107;
+Check_code_Operation=CRE;
+Check_numerio_de_dossier=
+Check_montant_de_dossier=15.000;
+Check_validation_manuelle=Oui;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Consultation_De_Dossier",
+          "stepName": "Consultation_De_Dossier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to to consult a file.",
+          "inputs": {
+            "checkAssurances": "@{var=EmptyVar}",
+            "checkCommissions": "@{var=EmptyVar}",
+            "checkCoutsEtTEGInitiaux": "@{var=EmptyVar}",
+            "checkPlan": "@{var=EmptyVar}",
+            "checkPool": "@{var=Checkpool}",
+            "checkPrets": "@{var=EmptyVar}",
+            "check_code_Operation": "@{var=Check_code_Operation}",
+            "check_montant_de_Dossier": "@{var=Check_montant_de_dossier}",
+            "check_numerio_de_Dossier": "@{var=NumeroDossier_Retrieved}",
+            "check_numero_de_Pool": "@{var=Check_numero_de_Pool}",
+            "check_validation_Manuelle": "@{var=Check_validation_manuelle}",
+            "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}",
+            "plan": "@{var=EmptyVar}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}
