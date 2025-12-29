@@ -2744,6 +2744,243 @@ Expected_error_message=VGR2018 - Le numéro client est obligatoire;",
           }
         }
       ]
+    },
+    {
+      "type": "section",
+      "name": "Get List Of Contextual Menus",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=fr-FR;
+Token=;
+User=QA016;
+Etab=1;
+User_code=QA016;
+Client_number=0001788;
+Client_number_negative=;
+Flow=Negative;
+Client_type=1;
+Consolidation=;
+View=1;
+Expected_error_message=VGR2018 - Le numéro client est obligatoire;
+Error_message_retrieved=;
+Parameter_code=;
+Menu_number_retrieved=;
+Menu_description_retrieved=;
+Option_number_retrieved=;
+Option_description_retrieved=;\t",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Get_List_Of_Contextual_Menus",
+          "stepName": "New",
+          "application": "CBS",
+          "technicalGroup": "CBS",
+          "parentDescription": "This subscenario is used to Get List of Contextual Menus
+Req: getListOfContextualMenus",
+          "inputs": {
+            "client_Number": "@{var=Client_number}",
+            "client_Type": "@{var=Client_type}",
+            "client_number_Negative": "@{var=Client_number_negative}",
+            "consolidation": "@{var=Consolidation}",
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "flow": "@{var=Flow}",
+            "lang": "@{var=Lang}",
+            "parameter_Code": "@{var=Parameter_code}",
+            "token": "@{var=Token}",
+            "view": "@{var=View}"
+          },
+          "outputs": {
+            "error_message_Retrieved": "Error_message_retrieved",
+            "menu_description_Retrieved": "Menu_description_retrieved",
+            "menu_number_Retrieved": "Menu_number_retrieved",
+            "option_description_Retrieved": "Option_description_retrieved",
+            "option_number_Retrieved": "Option_number_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get Flows",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=fr-FR;
+Token=;
+Etab=1;
+Client_reference=;
+Client_number=0000103;
+Currency_retrieved=;
+Error_message_retrieved=;
+Flow=Negative;
+Client_number_negative=0000000;
+Expected_error_message=VGR2019 - Le numéro client est inconnu;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_Flows",
+          "stepName": "Get_Flows",
+          "application": "CBS",
+          "technicalGroup": "CBS",
+          "inputs": {
+            "client_Number": "@{var=Client_number}",
+            "client_Reference": "@{var=Client_reference}",
+            "client_number_Negative": "@{var=Client_number_negative}",
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "flow": "@{var=Flow}",
+            "lang": "@{var=Lang}",
+            "token": "@{var=Token}"
+          },
+          "outputs": {
+            "currency_Retrieved": "Currency_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Delete Client Outstandings",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=fr-FR;
+Etab=1;
+Client_number=0001788;
+Token_retrieved=;
+Flow=Positive;
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Delete_Client_Outstandings",
+          "stepName": "Delete_Client_Outstandings",
+          "application": "cbs",
+          "technicalGroup": "CBS",
+          "parentDescription": "This subscenario is used to Delete Outstanding Client
+Req: deleteClientOutstandings",
+          "inputs": {
+            "client_Number": "@{var=Client_number}",
+            "etab": "@{var=Etab}",
+            "flow": "@{var=Flow}",
+            "lang": "@{var=Lang}"
+          },
+          "outputs": {
+            "token_Retrieved": "Token_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get List Of Contracts",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=fr-FR;
+Etab=1;
+Client_number=0000529;
+Client_external_reference=;
+Contract_number_retrieved=;
+Contract_description_retrieved=;
+Client_number_negative=;
+Max_retrieved=;
+Error_message_retrieved=;
+Expected_error_message=;
+Flow=Negative;
+Expected_error_message=CRM2018 - Le numéro client est obligatoire;
+",
+          "campaign": "",
+          "name": "Define the input varibles",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_List_Of_Contracts",
+          "stepName": "Get_List_Of_Contracts",
+          "application": "cbs",
+          "technicalGroup": "CBS",
+          "parentDescription": "This subscenario is used to Get List Contracts
+Req: getListOfContracts",
+          "inputs": {
+            "client_Number": "@{var=Client_number}",
+            "client_number_Negative": "@{var=Client_number_negative}",
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "flow": "@{var=Flow}",
+            "lang": "@{var=Lang}"
+          },
+          "outputs": {
+            "contract_description_Retrieved": "Contract_description_retrieved",
+            "contract_number_Retrieved": "Contract_number_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved",
+            "max_Retrieved": "Max_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get List Of Products",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=fr-FR;
+Token=;
+User=QA016;
+Etab=1;
+Client_number=0001788;
+Client_reference=;
+Product_code1_retrieved=;
+Product_code2_retrieved=;
+Product_code3_retrieved=;
+Product_code4_retrieved=;
+Product_code5_retrieved=;
+Product_code6_retrieved=;
+Product_code7_retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_List_Of_Products",
+          "stepName": "New",
+          "application": "cbs",
+          "technicalGroup": "CBS",
+          "inputs": {
+            "client_Number": "@{var=Client_number}",
+            "etab": "@{var=Etab}",
+            "lang": "@{var=Lang}"
+          },
+          "outputs": {
+            "product_code1_Retrieved": "Product_code1_retrieved",
+            "product_code2_Retrieved": "Product_code2_retrieved",
+            "product_code3_Retrieved": "Product_code3_retrieved",
+            "product_code4_Retrieved": "Product_code4_retrieved",
+            "product_code5_Retrieved": "Product_code5_retrieved",
+            "product_code6_Retrieved": "Product_code6_retrieved",
+            "product_code7_Retrieved": "Product_code7_retrieved"
+          }
+        }
+      ]
     }
   ]
 }
