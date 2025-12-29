@@ -1,0 +1,94 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is used to Get List of Contextual Menus
+Req: getListOfContextualMenus",
+  "versionNumber": 2,
+  "parameters": [
+    "client_Number",
+    "client_Type",
+    "consolidation",
+    "etab",
+    "lang",
+    "parameter_Code",
+    "token",
+    "view",
+    "flow",
+    "client_number_Negative",
+    "expected_ErrorMessage"
+  ],
+  "results": [
+    "menu_number_Retrieved",
+    "option_description_Retrieved",
+    "option_number_Retrieved",
+    "menu_description_Retrieved",
+    "error_message_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{var=flow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_List_Of_Contextual_Menus",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "FRONTENDCLIENTGLOBALVIEWPortType"
+          },
+          "binding": {
+            "binding": "FRONTENDCLIENTGLOBALVIEWPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getListOfContextualMenus"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{var=flow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_List_Of_Contextual_Menus1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "FRONTENDCLIENTGLOBALVIEWPortType"
+          },
+          "binding": {
+            "binding": "FRONTENDCLIENTGLOBALVIEWPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getListOfContextualMenus"
+          }
+        },
+        {
+          "type": "tsql",
+          "name": "Validation of Error Message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_ErrorMessage}"
+        }
+      ]
+    }
+  ]
+}
