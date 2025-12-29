@@ -1,0 +1,86 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "client_Number",
+    "client_Reference",
+    "etab",
+    "lang",
+    "token",
+    "flow",
+    "client_number_Negative",
+    "expected_ErrorMessage"
+  ],
+  "results": [
+    "currency_Retrieved",
+    "error_message_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{var=flow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_Flows",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "FRONTENDCLIENTGLOBALVIEWPortType"
+          },
+          "binding": {
+            "binding": "FRONTENDCLIENTGLOBALVIEWPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getFlows"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{var=flow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_Flows1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "FRONTENDCLIENTGLOBALVIEWPortType"
+          },
+          "binding": {
+            "binding": "FRONTENDCLIENTGLOBALVIEWPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getFlows"
+          }
+        },
+        {
+          "type": "tsql",
+          "name": "Validation of Error message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_ErrorMessage}"
+        }
+      ]
+    }
+  ]
+}
