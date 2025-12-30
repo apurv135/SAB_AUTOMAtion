@@ -1,0 +1,81 @@
+{
+  "type": "subscenario",
+  "description": "This sub scenario used for bank / creditor  enforced the collateral or security client  pledged (such as deposits, property, or a bank guarantee) because of default or breach of obligation.
+Beneficiaire  and montant needed .As output dossier number retrived
+ 
+We have automated Guarantee type for:
+1. GAGE ",
+  "versionNumber": 2,
+  "parameters": [
+    "amortissement_automatique",
+    "beneficiaire",
+    "couverture_tous_engagements",
+    "day",
+    "day_d_echeance",
+    "month",
+    "month_d_echeance",
+    "year",
+    "year_d_echeance",
+    "devise",
+    "donneur_d_Ordre",
+    "inventaire_automatique",
+    "montant_initial",
+    "nature_de_Garantie",
+    "garantie"
+  ],
+  "results": [
+    "numero_dossier_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "emptyVar=;
+numero_dossier_Retrieved=;
+amortissement_automatique=;
+inventaire_automatique=;
+devise=;
+montant_initial=;
+beneficiaire=;
+donneur_d_Ordre=;
+couverture_tous_engagements=;
+
+
+day_d_echeance=@{date=day($Date_d_echeance)};
+month_d_echeance=@{date=month($Date_d_echeance)};
+year_d_echeance=@{date=year($Date_d_echeance)};
+
+day=;
+month=;
+year=;
+
+numero_Dossier_Retrieved=;",
+      "campaign": "",
+      "name": "Define the input variables",
+      "file": "",
+      "disabled": true
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU CAUTIONS -> GESTION DES GARANTIES RECUES -> Saisie des garanties reçues",
+      "name": "Open the menu"
+    },
+    {
+      "type": "if",
+      "name": "Nature de Garantie is GAGE",
+      "condition": "'@{var=nature_de_Garantie}' == 'GAGE'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Saisie_Des_Garanties_Recues_GAGE_Garantie"
+        }
+      ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "GESTION DES ENGAGEMENTS DONNES -> MENU CAUTIONS",
+      "name": "Closing the menu"
+    }
+  ]
+}
