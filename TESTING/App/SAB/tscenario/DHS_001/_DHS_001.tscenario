@@ -53,22 +53,60 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     },
     {
       "type": "section",
+      "name": "Changement de contexte",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "InputStatus=En cours;
+
+--OutputVariable
+OutputStatus=;",
+          "campaign": "",
+          "name": "Define the inpur variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Changement_De_Contexte",
+          "stepName": "Changement_De_Contexte",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "The menu Menu Loi Eckert -> Menu Gestion Loi Eckert -> Changement de contexte lets bank users switch between different data views or account groups to manage dormant accounts under the Eckert Law efficiently.",
+          "inputs": {
+            "status": "@{var=InputStatus}"
+          },
+          "outputs": {
+            "status": "OutputStatus"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": " Consultation des clients ECKERT",
       "description": "",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "--
+Identifiant=0000002;
+Status=Inactif;
+Status2=En cours de transfert;",
           "campaign": "",
-          "name": "",
+          "name": "Define the input values",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "DSH_Sub_Consultation_Des_Clients_ECKERT",
           "stepName": "Consultation_Des_Clients_ECKERT",
-          "application": "sab",
-          "inputs": {},
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "identifiant": "@{var=Identifiant}",
+            "status": "@{var=Status}"
+          },
           "outputs": {}
         }
       ]
@@ -80,15 +118,17 @@ It will pull the latest date from unix server  and update the same on SAB env.",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "--
+Identifiant=0000009;
+Status=Inactif;",
           "campaign": "",
-          "name": "",
+          "name": "Define the input values",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "DSH_Sub_Envoi_De_Courriers_Aux_Clients_Inactifs",
-          "stepName": "New",
+          "stepName": "Envoi_De_Courriers_Aux_Clients_Inactifs",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {},
@@ -103,17 +143,23 @@ It will pull the latest date from unix server  and update the same on SAB env.",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "InputStatus=En cours;
+
+--OutputVariable
+OutputStatus=;",
           "campaign": "",
-          "name": "",
+          "name": "Define the input values",
           "file": ""
         },
         {
           "type": "subscenario",
           "name": "DSH_Sub_Alimentation_De_La_Base_CICLADE",
           "stepName": "Alimentation_De_La_Base_CICLADE",
-          "application": "sab",
-          "inputs": {},
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "status": "@{var=InputStatus}"
+          },
           "outputs": {}
         }
       ]
@@ -134,7 +180,8 @@ It will pull the latest date from unix server  and update the same on SAB env.",
           "type": "subscenario",
           "name": "DSH_Sub_Consultation_Des_Donnees_CICLADE",
           "stepName": "Consultation_Des_Donnees_CICLADE",
-          "application": "sab",
+          "application": "SAB",
+          "technicalGroup": "SAB",
           "inputs": {},
           "outputs": {}
         }
@@ -147,7 +194,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "",
+          "scenario": "Input_status=Traitement en cours;",
           "campaign": "",
           "name": "",
           "file": ""
@@ -156,9 +203,88 @@ It will pull the latest date from unix server  and update the same on SAB env.",
           "type": "subscenario",
           "name": "DSH_Sub_Creation_Du_Flux_CICLADE",
           "stepName": "Creation_Du_Flux_CICLADE",
-          "application": "sab",
+          "application": "SAB",
+          "technicalGroup": "SAB",
           "inputs": {},
           "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download File",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "To get the current date in YYYYMMDD format",
+          "description": "",
+          "script": "Current_Date=SELECT TO_CHAR(SYSDATE, 'YYYYMMDD') AS CurrentDateYYMMDD FROM DUAL;"
+        },
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path= /data/sab/SAB-FRONT/InstanceX3S_01/X3S/X3SEditique/Batch/XML/@{var=userid};
+--Name of the download files with current date
+FLX_DEDCLI=FLX_DEDCLI_00_@{var=Current_Date};
+FLX_DEDCPT=FLX_DEDCPT_00_@{var=Current_Date};
+FLX_DEDDAT=FLX_DEDDAT_00_@{var=Current_Date};",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "tshell",
+          "name": "Process to find the latest file generatedx for FLX_DEDCLI",
+          "description": "Process to find the latest file generatedx for FLX_DEDCLI",
+          "command": "find @{var=Download_Path} -type f -name \"@{var=FLX_DEDCLI}*.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "variableResult": "",
+          "serverName": "bes",
+          "stdOutVariable": "FLX_DEDCLI"
+        },
+        {
+          "type": "tshell",
+          "name": "Process to find the latest file generatedx for FLX_DEDCPT",
+          "description": "Process to find the latest file generatedx for FLX_DEDCPT",
+          "command": "find @{var=Download_Path} -type f -name \"@{var=FLX_DEDCPT}*.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "variableResult": "",
+          "serverName": "bes",
+          "stdOutVariable": "FLX_DEDCPT"
+        },
+        {
+          "type": "tshell",
+          "name": "Process to find the latest file generatedx for FLX_DEDDAT",
+          "description": "Process to find the latest file generatedx for FLX_DEDDAT",
+          "command": "find @{var=Download_Path} -type f -name \"@{var=FLX_DEDDAT}*.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "variableResult": "",
+          "serverName": "bes",
+          "stdOutVariable": "FLX_DEDDAT"
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download the DEDCLI file ",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=Download_Path}",
+          "variablePath": "path",
+          "fileName": "@{var=FLX_DEDCLI}"
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download the DEDCPT file",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=Download_Path}",
+          "variablePath": "path",
+          "fileName": "@{var=FLX_DEDCPT}"
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download the DEDDAT file",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=Download_Path}",
+          "variablePath": "path",
+          "fileName": "@{var=FLX_DEDDAT}"
         }
       ]
     }
