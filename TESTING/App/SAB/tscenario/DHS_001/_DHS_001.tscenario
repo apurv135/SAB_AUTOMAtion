@@ -53,6 +53,37 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     },
     {
       "type": "section",
+      "name": "Changement de contexte",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "InputStatus=En cours;
+
+--OutputVariable
+OutputStatus=;",
+          "campaign": "",
+          "name": "Define the inpur variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Changement_De_Contexte",
+          "stepName": "Changement_De_Contexte",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "The menu Menu Loi Eckert -> Menu Gestion Loi Eckert -> Changement de contexte lets bank users switch between different data views or account groups to manage dormant accounts under the Eckert Law efficiently.",
+          "inputs": {
+            "status": "@{var=InputStatus}"
+          },
+          "outputs": {
+            "status": "OutputStatus"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": " Consultation des clients ECKERT",
       "description": "",
       "groupingSteps": [
@@ -192,7 +223,7 @@ OutputStatus=;",
         },
         {
           "type": "tsetup",
-          "scenario": "Download_Path= /data/sab/sabcore/SABSTD/fichiers_externes/VUC/Stockage;
+          "scenario": "Download_Path= /data/sab/SAB-FRONT/InstanceX3S_01/X3S/X3SEditique/Batch/XML/@{var=userid};
 --Name of the download files with current date
 FLX_DEDCLI=FLX_DEDCLI_00_@{var=Current_Date};
 FLX_DEDCPT=FLX_DEDCPT_00_@{var=Current_Date};
