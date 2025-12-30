@@ -2,7 +2,14 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
-  "description": "Scenario: CAU_008 Saisie d'une garantie reçue de type Sûreté réelle immobilière couvrant un seul engagement du client",
+  "description": "Scenario: CAU_008 Saisie d'une garantie reçue de type Sûreté réelle immobilière couvrant un seul engagement du client
+
+Steps:
+1. Consultation date comptable
+2. Seizure of guarantees received
+3. Validation of garanties recues WKF
+4. Accounting for guarantees
+5. Consultation of guarantees received",
   "versionNumber": 2,
   "steps": [
     {
@@ -65,10 +72,10 @@ Operation_dossier=4701;
 Type_de_couverture=3;
 
 NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date4472after = @{date=after($NewDate, 4472)};
-DayPlus4472=@{date=day($Date4472after)};
-MonthPlus4472=@{date=month($Date4472after)};
-YearPlus4472=@{date=year($Date4472after)};
+Date_Echeance = @{date=after($NewDate, 4472)};
+Day_enheance=@{date=day($Date_Echeance)};
+Month_enheance=@{date=month($Date_Echeance)};
+Year_enheance=@{date=year($Date_Echeance)};
 
 Numero_Dossier_Retrieved=;",
           "campaign": "",
@@ -90,7 +97,7 @@ Numero_Dossier_Retrieved=;",
             "couverture": "@{var=Couverture}",
             "couverture_tous_Engagements": "@{var=Couverture_tous_engagements}",
             "day": "@{var=Day}",
-            "day_Echeance": "@{var=DayPlus4472}",
+            "day_Echeance": "@{var=Day_enheance}",
             "devise": "@{var=Devise}",
             "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
             "dossier": "@{var=Dossier}",
@@ -99,12 +106,12 @@ Numero_Dossier_Retrieved=;",
             "inventaire_Automatique": "@{var=Inventaire_automatique}",
             "montant_Initial": "@{var=Montant_initial}",
             "month": "@{var=Month}",
-            "month_Echeance": "@{var=MonthPlus4472}",
+            "month_Echeance": "@{var=Month_enheance}",
             "nature_de_Garantie": "@{var=Nature_de_garantie}",
             "operation_Dossier": "@{var=Operation_dossier}",
             "type_de_Couverture": "@{var=Type_de_couverture}",
             "year": "@{var=Year}",
-            "year_Echeance": "@{var=YearPlus4472}"
+            "year_Echeance": "@{var=Year_enheance}"
           },
           "outputs": {
             "numero_dossier_Retrieved": "Numero_Dossier_Retrieved"
@@ -155,7 +162,8 @@ Numero_Dossier_Retrieved=;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Etat=COMPTABILISE;",
+          "scenario": "Etat=COMPTABILISE;
+Dossier_button=N;",
           "campaign": "",
           "name": "Define the input values",
           "file": ""
@@ -170,6 +178,8 @@ Numero_Dossier_Retrieved=;",
           "inputs": {
             "beneficiaire": "@{var=Beneficiaire}",
             "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
+            "dossier_Button": "@{var=Dossier_button}",
+            "encours": "@{var=Montant_initial}",
             "etat": "@{var=Etat}",
             "nature_de_Garantie": "@{var=Nature_de_garantie}",
             "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
