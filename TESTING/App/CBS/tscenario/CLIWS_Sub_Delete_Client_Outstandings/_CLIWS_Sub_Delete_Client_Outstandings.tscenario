@@ -1,0 +1,46 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is used to Delete Outstanding Client
+Req: deleteClientOutstandings",
+  "versionNumber": 2,
+  "parameters": [
+    "client_Number",
+    "etab",
+    "lang"
+  ],
+  "results": [
+    "token_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{config=webservicesflow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Delete_Client_Outstandings",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "FRONTENDCLIENTGLOBALVIEWPortType"
+          },
+          "binding": {
+            "binding": "FRONTENDCLIENTGLOBALVIEWPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "deleteClientOutstandings"
+          }
+        }
+      ]
+    }
+  ]
+}

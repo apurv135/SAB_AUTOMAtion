@@ -2,6 +2,18 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario : CAU_002_Garantie_Recu_Modfcatn_D_Une_Garanti-Cloture
+
+Steps:
+1. Update consultation date
+2. Seizure of guarantees received
+3. Validation des garanties recues WKF
+4. Comptabilisation des garanties
+5. Consultation garanties recues
+6. Updating env date to next echeance date
+7. Modification d'une garantie
+8. Comptabilisation des garanties
+9. Consultation garanties recues",
   "versionNumber": 2,
   "steps": [
     {
@@ -79,7 +91,8 @@ Type_de_couverture=3;
 Montant_initial=1.700,00;
 Dossier=156;
 Nature_du_sous_jacent=SFEFDC;
-Valeur=@{number=calculate(751+1)};
+Random=@{number=random(680,999)};
+Valeur=@{number=calculate($Random+1)};
 Valorisation=Détails;
 Valorisation_reelle=2.000,00;
 
@@ -106,7 +119,6 @@ Numero_Dossier_Retrieved=;",
             "devise": "@{var=Devise}",
             "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
             "dossier": "@{var=Dossier}",
-            "emptyVar": "@{var=EmptyVar}",
             "garantie": "@{var=Garantie}",
             "inventaire_Automatique": "@{var=Inventaire_automatique}",
             "montant_Initial": "@{var=EmptyVar}",
@@ -169,7 +181,7 @@ Numero_Dossier_Retrieved=;",
     {
       "type": "section",
       "name": "Consultation garanties recues",
-      "description": "",
+      "description": "Consultation garanties recues",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -189,6 +201,8 @@ Dossier_button=N;",
           "inputs": {
             "beneficiaire": "@{var=Beneficiaire}",
             "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
+            "dossier_Button": "@{var=Dossier_button}",
+            "encours": "@{var=Montant_initial}",
             "etat": "@{var=Etat}",
             "nature_de_Garantie": "@{var=Nature_de_garantie}",
             "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
@@ -272,7 +286,7 @@ Cloture=Oui;",
     {
       "type": "section",
       "name": "Consultation garanties recues",
-      "description": "",
+      "description": "Consultation garanties recues",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -292,6 +306,8 @@ Dossier_button=N;",
           "inputs": {
             "beneficiaire": "@{var=Beneficiaire}",
             "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
+            "dossier_Button": "@{var=Dossier_button}",
+            "encours": "@{var=EmptyVar}",
             "etat": "@{var=Etat}",
             "nature_de_Garantie": "@{var=Nature_de_garantie}",
             "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
