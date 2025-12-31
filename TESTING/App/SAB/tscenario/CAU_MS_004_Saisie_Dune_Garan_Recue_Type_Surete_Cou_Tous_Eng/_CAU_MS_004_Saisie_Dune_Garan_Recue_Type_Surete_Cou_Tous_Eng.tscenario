@@ -1,7 +1,7 @@
 {
   "subType": "Regression Test",
   "timeBased": false,
-  "dataDriven": false,
+  "dataDriven": true,
   "description": "Scenario (Managing Services): CAU004 : Saisie d'une garantie reçue de type Sûreté personnelle couvrant tous les engagements du client
 
 Steps:
@@ -20,31 +20,66 @@ Consultation garanties reçues",
     },
     {
       "type": "section",
-      "name": "Consultation_Date_Compatable",
-      "description": "Consultation_Date_Compatable",
+      "name": "Pre-Requisite for creating guarantees",
+      "description": "Pre-Requisite for creating guarantees",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "EmptyVar=;",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "formatted_date": "CurrentDate",
+                "month": "Month",
+                "year": "Year"
+              }
+            }
+          ]
         },
         {
-          "type": "subscenario",
-          "name": "CLI_Sub_Consultation_Date_Compatable",
-          "stepName": "Consultation_Date_Compatable",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario will update the date of the env to the system date. 
-It will pull the latest date from unix server  and update the same on SAB env.",
-          "inputs": {},
-          "outputs": {
-            "day": "Day",
-            "formatted_date": "CurrentDate",
-            "month": "Month",
-            "year": "Year"
-          }
+          "type": "section",
+          "name": "Changement Agence",
+          "description": "Change of Agence",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date_d_echeance = @{date=after($NewDate, 30)};
+Day_d_echeance=@{date=day($Date_d_echeance)};
+Month_d_echeance=@{date=month($Date_d_echeance)};
+Year_d_echeance=@{date=year($Date_d_echeance)};",
+              "campaign": "",
+              "name": "Handling of dates parameter",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CHG_Sub_Changement_Agence",
+              "stepName": "Changement Agence",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario will change the agence value",
+              "inputs": {},
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
@@ -54,54 +89,41 @@ It will pull the latest date from unix server  and update the same on SAB env.",
       "description": "Received Seizure of guarantees",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Nature_de_garantie=GAGE;
-Amortissement_automatique=Non;
-Inventaire_automatique=Non;
-Devise=EUR;
-Montant_initial=5.000,00;
-Beneficiaire=0012371;
-Donneur_d_ordre=0012371;
-Couverture_tous_engagements=Oui;
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date_d_echeance = @{date=after($NewDate, 30)};
-Day_d_echeance=@{date=day($Date_d_echeance)};
-Month_d_echeance=@{date=month($Date_d_echeance)};
-Year_d_echeance=@{date=year($Date_d_echeance)};
-
-Numero_Dossier_Retrieved=;",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CAU_MS_Sub_Saisie_Des_Garanties_Recues",
-          "stepName": "MS_Sub_Saisie_Des_Garanties_Recues",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario used for client to create  Seizure of guarantees as montant of 5.0000
+          "type": "ddtGrouping",
+          "dataSet": "CAU_MS_004_Saisie_Dune_Garan_Recue_Type_Surete_Cou_Tous_Eng",
+          "name": "Setup",
+          "description": "CAU_MS_004_Saisie_Dune_Garan_Recue_Type_Surete_Cou_Tous_Eng",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CAU_MS_Sub_Saisie_Des_Garanties_Recues",
+              "stepName": "MS_Sub_Saisie_Des_Garanties_Recues",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario used for client to create  Seizure of guarantees as montant of 5.0000
 ",
-          "inputs": {
-            "amortissement_automatique": "@{var=Amortissement_automatique}",
-            "beneficiaire": "@{var=Beneficiaire}",
-            "couverture_tous_engagements": "@{var=Couverture_tous_engagements}",
-            "day": "@{var=Day}",
-            "day_d_echeance": "@{var=Day_d_echeance}",
-            "devise": "@{var=Devise}",
-            "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
-            "garantie": "@{var=EmptyVar}",
-            "inventaire_automatique": "@{var=Inventaire_automatique}",
-            "montant_initial": "@{var=Montant_initial}",
-            "month": "@{var=Month}",
-            "month_d_echeance": "@{var=Month_d_echeance}",
-            "nature_de_Garantie": "@{var=Nature_de_garantie}",
-            "year": "@{var=Year}",
-            "year_d_echeance": "@{var=Year_d_echeance}"
-          },
-          "outputs": {
-            "numero_dossier_Retrieved": "Numero_Dossier_Retrieved"
-          }
+              "inputs": {
+                "amortissement_automatique": "@{var=Amortissement_automatique}",
+                "beneficiaire": "@{var=Beneficiaire}",
+                "couverture_tous_engagements": "@{var=Couverture_tous_engagements}",
+                "day": "@{var=Day}",
+                "day_d_echeance": "@{var=Day_d_echeance}",
+                "devise": "@{var=Devise}",
+                "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
+                "garantie": "@{var=EmptyVar}",
+                "inventaire_automatique": "@{var=Inventaire_automatique}",
+                "montant_initial": "@{var=Montant_initial}",
+                "month": "@{var=Month}",
+                "month_d_echeance": "@{var=Month_d_echeance}",
+                "nature_de_Garantie": "@{var=Nature_de_garantie}",
+                "year": "@{var=Year}",
+                "year_d_echeance": "@{var=Year_d_echeance}"
+              },
+              "outputs": {
+                "numero_dossier_Retrieved": "Numero_Dossier_Retrieved"
+              }
+            }
+          ]
         }
       ]
     },
@@ -132,8 +154,9 @@ Numero_Dossier_Retrieved=;",
           "scenario": "Etat=COMPTABILISE;
 Dossier_button=N;",
           "campaign": "",
-          "name": "Define the input values",
-          "file": ""
+          "name": "Setup data",
+          "file": "",
+          "disabled": true
         },
         {
           "type": "subscenario",
