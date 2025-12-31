@@ -1,0 +1,165 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Pre-Requisite for creating guarantees",
+      "description": "Pre-Requisite for creating guarantees",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "formatted_date": "CurrentDate",
+                "month": "Month",
+                "year": "Year"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Changement Agence",
+          "description": "Change of Agence",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date_d_echeance = @{date=after($NewDate, 30)};
+Day_d_echeance=@{date=day($Date_d_echeance)};
+Month_d_echeance=@{date=month($Date_d_echeance)};
+Year_d_echeance=@{date=year($Date_d_echeance)};",
+              "campaign": "",
+              "name": "Handling of dates parameter",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CHG_Sub_Changement_Agence",
+              "stepName": "Changement Agence",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario will change the agence value",
+              "inputs": {},
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Seizure of guaranties received",
+      "description": "Seizure of guaranties received",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Nature_de_garantie=GAGE;
+Amortissement_automatique=Non;
+Inventaire_automatique=Non;
+Devise=EUR;
+Beneficiaire=0012371;
+Garantie=CAU;
+Donneur_d_ordre=0012371;
+Montant_initial=5000;
+Couverture_tous_engagements=Oui;
+
+Numero_Dossier_Retrieved=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_MS_Sub_Saisie_Des_Garanties_Recues",
+          "stepName": "Saisie_Des_Garanties_Recues",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "amortissement_automatique": "@{var=Amortissement_automatique}",
+            "beneficiaire": "@{var=Beneficiaire}",
+            "couverture_tous_engagements": "@{var=Couverture_tous_engagements}",
+            "day": "@{var=Day}",
+            "day_d_echeance": "@{var=Day_d_echeance}",
+            "devise": "@{var=Devise}",
+            "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
+            "garantie": "@{var=Garantie}",
+            "inventaire_automatique": "@{var=Inventaire_automatique}",
+            "montant_initial": "@{var=Montant_initial}",
+            "month": "@{var=Month}",
+            "month_d_echeance": "@{var=Month_d_echeance}",
+            "nature_de_Garantie": "@{var=Nature_de_garantie}",
+            "year": "@{var=Year}",
+            "year_d_echeance": "@{var=Year_d_echeance}"
+          },
+          "outputs": {
+            "numero_dossier_Retrieved": "Numero_Dossier_Retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Validation of garanties received WKF",
+      "description": "Validation of garanties received WKF",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Validation_Des_Garanties_Recues_WKF",
+          "stepName": "Validation des garanties reçues WKF",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used to validate of guarantees received according to workflow for created dossier number in previous section ",
+          "inputs": {
+            "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Comptabilisation des garanties",
+      "description": "Comptabilisation des garanties",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_MS_Sub_Comptabilisation_Des_Garanties",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}
