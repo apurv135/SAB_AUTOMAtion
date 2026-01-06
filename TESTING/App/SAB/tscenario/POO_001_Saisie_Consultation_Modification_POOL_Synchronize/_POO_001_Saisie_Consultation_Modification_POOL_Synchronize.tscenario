@@ -2,6 +2,22 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "TC : Saisie_Consultation_Modification_POOL_Synchronize
+- Set the application date to current date
+- Set the general parameters for POO
+- Create the dossier type of credit=AMO and type of pret=AUT
+- Create Entring the provisions for created dossier
+- Run the batch for dossier
+- Check the entry in history tab
+- Create pool entry
+- Run the batch Comptabilisation des évènements ENG
+- Run the batch Emission des évènements APP/REV
+- Run the batch Comptabilisation des APP/REV
+- Check the pool event entry in Historique des événements du pool
+- Consult the pool enrtry
+- Modify the pool participant data
+- consult the pool entry for modify data
+- Consult the dossier",
   "versionNumber": 2,
   "steps": [
     {
@@ -12,12 +28,43 @@
     },
     {
       "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Parametrage General",
       "description": "",
       "groupingSteps": [
         {
           "type": "ddtGrouping",
-          "dataSet": "POO_001_Saisie_Consultation_Modification_POOL_Synchronize.xlsx",
+          "dataSet": "Parametrage_General",
           "name": "My Data-Driven Iterator",
           "description": "",
           "groupingSteps": [
@@ -41,7 +88,7 @@ Sous_service = 01;",
             {
               "type": "subscenario",
               "name": "POO_Sub_Parametrage_General",
-              "stepName": "Parametrage General",
+              "stepName": "General Parametrage",
               "application": "SAB",
               "technicalGroup": "SAB",
               "parentDescription": "This subscenario is used to check the general parameters",
@@ -65,12 +112,354 @@ Sous_service = 01;",
     },
     {
       "type": "section",
-      "name": "Saisie des pools",
+      "name": "Saisie de dossier de crédit",
       "description": "",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "---
+          "type": "ddtGrouping",
+          "dataSet": "Saisie_Dossier_Credit",
+          "name": "Saisie de dossier de credit Data-Driven Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Nature_du_credit=AMO;
+Nature_du_pret=AUT;
+Commission=N;
+Apporteurs=N;
+Assurances=Y;
+Simulation=N;
+Echeancier=Y;
+Updation=N;
+
+Montant=15000;
+Devise=EUR;
+Objet=DIVERS;
+Emprunteurs=0000331;
+Code_portefeuille=COIAS1;
+Credit_achete=Oui;
+References_du_client=Dossier CREAMO;
+Code_autorisation=AMO;
+Garant=0000331;
+Garanties=GARBAN;
+Taux1=2;
+Dayplus547=31;
+Monthplus547=12;
+Yearplus547=@{var=Year};
+NextYear=select to_char(trunc(SYSDATE + interval '1' year,'YEAR'),'YYYY') from dual;
+
+Objet_pret=AUTO;
+Remboursement_anticipe=RA;
+Gestio_impayes=IMPCRE;
+Avis_d_echeance=Oui;
+Code_multi_calendrier=CAL001;
+Jours_supplementaires=;
+
+Prix_d_achat=15000;
+
+Numero_de_dossier=;
+Mode_de_remboursement=Constant;
+Nombre_de_periodes=36;
+Periodicite=Mensuelle;
+Type_de_report=N;
+Interets_separes_du_capital=Non;
+Jours_reels=Oui;
+Differe_amortissement=Non;
+Differe_total=Non;
+Nombre_de_periodes_du_differe=;
+Taux3=3;
+Base_de_calcul=2;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date15after = @{date=after($NewDate, 15)};
+DayPlus15=@{date=day($Date15after)};
+MonthPlus15=@{date=month($Date15after)};
+YearPlus15=@{date=year($Date15after)};
+
+Payeur=0000331;
+Mode_de_reglement=CHQ;
+Pourcentage_d_echeance=100;
+Pourcentage_d_amortissement=;
+Pourcentage_d_interets=;
+
+Code_assurance=GEN02;
+
+Assure=0000331;
+Code_TVA2=TVA001;
+Montant_assure=;
+Pourcentage_assure=100;
+Montant_d_assurance=;
+Taux4=12;
+Base2=Capital Initial;
+",
+              "campaign": "",
+              "name": "Define All Variables",
+              "file": "",
+              "disabled": true
+            },
+            {
+              "type": "tsetup",
+              "scenario": "Dayplus547=31;
+Monthplus547=12;
+Yearplus547=@{var=Year};
+
+PreviouYear=@{number=calculate($Year-1)};
+NextYear=@{number=calculate($Year+1)};
+
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date15after = @{date=after($NewDate, 15)};
+DayPlus15=@{date=day($Date15after)};
+MonthPlus15=@{date=month($Date15after)};
+YearPlus15=@{date=year($Date15after)};
+
+Pourcentage_d_amortissement=;
+Pourcentage_d_interets=;
+Jours_supplementaires=;
+Numero_de_dossier=;
+Nombre_de_periodes_du_differe=;
+Montant_assure=;
+Montant_d_assurance=;
+Base2=Capital Initial;
+Garant=;
+Garanties=;
+",
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CRE_Sub_Saisie_De_Dossier_De_Credit",
+              "stepName": "Saisie de dossier de crédit",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Creating an entry for the Credit file based on Credit Type and Loan Type
+ 
+Nature du crédit == Credit Type == AMO
+Nature du Prét == Loan Type- == AUT
+
+Also following needs to be added:
+Assurances
+Echeancier",
+              "inputs": {
+                "apporteurs": "@{var=Apporteurs}",
+                "assurances": "@{var=Assurances}",
+                "assure": "@{var=Assure}",
+                "avis_d_Echeance": "@{var=Avis_d_echeance}",
+                "base2": "@{var=Base2}",
+                "base_de_Calcul": "@{var=Base_de_calcul}",
+                "code_Assurance": "@{var=Code_assurance}",
+                "code_Portefeuille": "@{var=Code_portefeuille}",
+                "code_TVA2": "@{var=Code_TVA2}",
+                "code_autorisation": "@{var=Code_autorisation}",
+                "code_multi_Calendrier": "@{var=Code_multi_calendrier}",
+                "commission": "@{var=Commission}",
+                "credit_Achete": "@{var=Credit_achete}",
+                "day": "@{var=Day}",
+                "day_Au": "@{var=Dayplus547}",
+                "dayplus547": "@{var=Dayplus547}",
+                "dayplusX": "@{var=DayPlus15}",
+                "devise": "@{var=Devise}",
+                "differe_Amortissement": "@{var=Differe_amortissement}",
+                "differe_Total": "@{var=Differe_total}",
+                "echeancier": "@{var=Echeancier}",
+                "emprunteurs": "@{var=Emprunteurs}",
+                "garant": "@{var=Garant}",
+                "garanties": "@{var=Garanties}",
+                "gestion_Impayes": "@{var=Gestio_impayes}",
+                "interets_separes_du_Capital": "@{var=Interets_separes_du_capital}",
+                "jour_Supplementaires": "@{var=Jours_supplementaires}",
+                "jours_Reels": "@{var=Jours_reels}",
+                "mode_de_Reglement": "@{var=Mode_de_reglement}",
+                "mode_de_Remboursement": "@{var=Mode_de_remboursement}",
+                "montant": "@{var=Montant}",
+                "month": "@{var=Month}",
+                "month_Au": "@{var=Monthplus547}",
+                "monthplus547": "@{var=Monthplus547}",
+                "monthplusX": "@{var=MonthPlus15}",
+                "nature_du_Credit": "@{var=Nature_du_credit}",
+                "nature_du_Pret": "@{var=Nature_du_pret}",
+                "next_year": "@{var=NextYear}",
+                "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
+                "objet": "@{var=Objet}",
+                "objet_pret": "@{var=Objet_pret}",
+                "payeur": "@{var=Payeur}",
+                "periodicite": "@{var=Periodicite}",
+                "pourcentage_Assure": "@{var=Pourcentage_assure}",
+                "pourcentage_d_Echeance": "@{var=Pourcentage_d_echeance}",
+                "prix_d_Achat": "@{var=Prix_d_achat}",
+                "reference_du_Client": "@{var=References_du_client}",
+                "remboursement_Anticipe": "@{var=Remboursement_anticipe}",
+                "simulation": "@{var=Simulation}",
+                "taux1": "@{var=Taux1}",
+                "taux3": "@{var=Taux3}",
+                "taux4": "@{var=Taux4}",
+                "type_de_Report": "@{var=Type_de_report}",
+                "updation": "@{var=Updation}",
+                "year": "@{var=PreviouYear}",
+                "year_Au": "@{var=NextYear}",
+                "yearplus547": "@{var=Yearplus547}",
+                "yearplusX": "@{var=YearPlus15}"
+              },
+              "outputs": {
+                "numeroDossier_Retrieved": "Numero_de_dossier"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Saisie des mises à disposition",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Saisie_Disposition",
+          "name": "Saisie disposition Data-Driven Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Nature_du_credit=AMO;
+Nature_du_pret=AUT;
+
+Montant_MAD=15000;
+Beneficiaire=0000331;
+Mode_de_reglement=CHQ;
+Devise_de_reglement=EUR;
+Cours=;
+References_du_reglement=Reglement MAD;
+Avis=Oui;
+Demarrage_du_pret=Oui;
+
+Mode_d_integration=Aucun intérêt;
+
+",
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": "",
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "CRE_Sub_Saisie_Des_Mises_A_Disposition",
+              "stepName": "Saisie des mises à disposition",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Entring the provisions for
+Nature du credit: AMO
+Nature du pret: AUT",
+              "inputs": {
+                "avis": "@{var=Avis}",
+                "beneficiaire": "@{var=Beneficiaire}",
+                "cours": "@{var=Cours}",
+                "day": "@{var=Day}",
+                "demarrage_du_Pret": "@{var=Demarrage_du_pret}",
+                "devise_de_Reglement": "@{var=Devise_de_reglement}",
+                "mode_d_Integration": "@{var=Mode_d_integration}",
+                "mode_de_Reglement": "@{var=Mode_de_reglement}",
+                "montant_MAD": "@{var=Montant_MAD}",
+                "month": "@{var=Month}",
+                "nature_du_Credit": "@{var=Nature_du_credit}",
+                "nature_du_Pret": "@{var=Nature_du_pret}",
+                "numero_de_Dossier": "@{var=Numero_de_dossier}",
+                "references_du_Reglement": "@{var=References_du_reglement}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Traitement des échéances/dossier 1",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
+          "stepName": "Traitement des échéances/dossier 1",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Processing file based on numero de dossier",
+          "inputs": {
+            "dossier_de_Credit": "@{var=Numero_de_dossier}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Historique événements d'un prêt",
+      "description": "Historique événements d'un prêt",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Historique_pret",
+          "name": "Historique pret Data-Driven Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Nature_du_credit=AMO;
+Synthese_du_pret=Y;
+Updation=;
+
+Capital_initial=15.000,00;
+Nombre_d_echeances_echues=000;
+Etat=007;
+
+Date_echeance=;",
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": "",
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
+              "stepName": "Historique événements d'un prêt",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Retrieving loan event history and verifying data for AMO type loan",
+              "inputs": {
+                "capital_Initial": "@{var=Capital_initial}",
+                "emprunteur": "@{var=Emprunteurs}",
+                "etat": "@{var=Etat}",
+                "nature_du_Credit": "@{var=Nature_du_credit}",
+                "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
+                "numero_de_Dossier": "@{var=Numero_de_dossier}",
+                "objet_du_Pret": "@{var=Objet_pret}",
+                "synthese_du_Pret": "@{var=Synthese_du_pret}",
+                "updation": "@{var=Updation}"
+              },
+              "outputs": {
+                "date_Echeance": "Date_echeance"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Saisie des pools",
+      "description": "Pool entry",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Saise_De_Pool",
+          "name": "Saise de pool Data-Driven Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "---
 Agence=1;
 Destinataire=0000017;
 Code_operation=CRE;
@@ -84,32 +473,105 @@ Sous_service=01;
 Type_de_participant=Chef de file;
 Validation_manuelle=Oui;
 Marge_sur_interest=2,000;",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
+              "campaign": "",
+              "name": "",
+              "file": "",
+              "disabled": true
+            },
+            {
+              "type": "tsetup",
+              "scenario": "--
+Numero_du_pool_Retrieved=;
+Marge_sur_interest_Retrieved=;
+PreviouYear=@{number=calculate($Year-1)};",
+              "campaign": "",
+              "name": "",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "POO_Sub_Saisie_Des_Pools",
+              "stepName": "Saisie_Des_Pools",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario is to create pool entry .dossier provided as input
+
+",
+              "inputs": {
+                "agence": "@{var=Agence}",
+                "code_Operation": "@{var=Code_operation}",
+                "day": "@{var=Day}",
+                "destinataire": "@{var=Destinataire}",
+                "marge_sur_Interets": "@{var=Marge_sur_interest}",
+                "mode_de_Reglement": "@{var=Mode_de_reglement}",
+                "month": "@{var=Month}",
+                "numero_de_Participant": "@{var=Numero_de_participant}",
+                "numero_de_dossier": "@{var=Numero_de_dossier}",
+                "part_en_Risque": "@{var=Part_en_risque}",
+                "part_en_Tresorerie": "@{var=Part_en_tresorerie}",
+                "service": "@{var=Service}",
+                "sous_service": "@{var=Sous_service}",
+                "type_de_Participant": "@{var=Type_de_participant}",
+                "type_de_Participant1": "@{var=Type_de_participant1}",
+                "validation_manuelle": "@{var=Validation_manuelle}",
+                "year": "@{var=PreviouYear}"
+              },
+              "outputs": {
+                "numero_de_pool_Retrieved": "Numero_du_pool_Retrieved",
+                "marge_sur_interets_Retrieved": "Marge_sur_interest"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Comptabilisation_Des_Evenements_ENG",
+      "description": "Accounting for Events (ENG)",
+      "groupingSteps": [
         {
           "type": "subscenario",
-          "name": "POO_Sub_Saisie_Des_Pools",
-          "stepName": "Saisie_Des_Pools",
+          "name": "POO_Sub_Comptabilisation_Des_Evenements_ENG",
+          "stepName": "New",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {
-            "agence": "@{var=Agence}",
-            "code_Operation": "@{var=Code_operation}",
-            "destinataire": "@{var=Destinataire}",
-            "marge_sur_Interets": "@{var=Marge_sur_interest}",
-            "mode_de_Reglement": "@{var=Mode_de_reglement}",
-            "numero_de_Participant": "@{var=Numero_de_participant}",
-            "numero_de_dossier": "@{var=NumeroDossier_Retrieved}",
-            "part_en_Risque": "@{var=Part_en_risque}",
-            "part_en_Tresorerie": "@{var=Part_en_tresorerie}",
-            "service": "@{var=Service}",
-            "sous_service": "@{var=Sous_service}",
-            "type_de_Participant": "@{var=Type_de_participant}",
-            "type_de_Participant1": "@{var=Type_de_participant1}",
-            "validation_manuelle": "@{var=Validation_manuelle}"
-          },
+          "parentDescription": "This sub scenario run the accounting batch and performs the accounting of ENG events for POOL data",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Emission_Des_Evenements_APP_REV",
+      "description": "Emission_Des_Events_APP_REV",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "POO_Sub_Emission_Des_Evenements_APP_REV",
+          "stepName": "Emission_Des_Evenements_APP_REV",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario run the accounting batch and generates (emits) APP/REV events for POOL data",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Comptabilisation_Des_APP_REV",
+      "description": "Accounting_For_APP_REV",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "POO_Sub_Comptabilisation_Des_APP_REV",
+          "stepName": "Comptabilisation_Des_APP_REV",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario run the accounting batch and performs the accounting of APP/REV events.",
+          "inputs": {},
           "outputs": {}
         }
       ]
@@ -117,46 +579,205 @@ Marge_sur_interest=2,000;",
     {
       "type": "section",
       "name": "Historique des événements du pool",
-      "description": "",
+      "description": "Historique des événements du pool",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
+          "type": "ddtGrouping",
+          "dataSet": "Historique_Pool",
+          "name": "Historique Data-Driven Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "",
+              "campaign": "",
+              "name": "",
+              "file": "",
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "POO_Sub_Historique_Des_Evenements_Du_Pool",
+              "stepName": "Historique des événements du pool",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Retrieving loan event history and verifying data of pool events after batches",
+              "inputs": {
+                "numero_du_Pool": "@{var=Numero_du_pool_Retrieved}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation des pools1",
+      "description": "Consultation des pools before modification",
+      "groupingSteps": [
         {
-          "type": "subscenario",
-          "name": "POO_Sub_Historique_Des_Evenements_Du_Pool",
-          "stepName": "Historique des événements du pool",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
+          "type": "ddtGrouping",
+          "dataSet": "Consultation_Pool1",
+          "name": "Consultation_Pool Data-Driven Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--
+ChefdeFile=Y
+Marge=Y
+Code_opreration_Check
+Destinataire_Check
+Marge_sur_interets_Check
+Mode_de_reglement_Check
+Montant_de_dossier_Check
+Numero_de_participant_Check
+Numero_du_Pool
+Numero_du_pool_check
+Part_en_risque_Check
+Part_en_tresorerie_Check
+Type_de_participant_Check
+Type_de_participant_Check1
+Validation_manuelle_Check;",
+              "campaign": "",
+              "name": "",
+              "file": "",
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "POO_Sub_Consultation_Des_Pools",
+              "stepName": "Consultation_Des_Pools",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario aims to consult a Pool file after making the provision entry for  all conditions 
+1. Chef de File
+2.Marge de interest 
+3. Participant data ",
+              "inputs": {
+                "chefdeFile": "@{var=ChefdeFile}",
+                "code_opreration_Check": "@{var=Code_opreration_Check}",
+                "destinataire_Check": "@{var=Destinataire_Check}",
+                "marge": "@{var=Marge}",
+                "mode_de_reglement_Check": "@{var=Mode_de_reglement_Check}",
+                "montant_de_dossier_Check": "@{var=Montant_de_dossier_Check}",
+                "montant_de_dossier_Check1": "@{var=Montant_de_dossier_Check1}",
+                "numero_de_participant_Check": "@{var=Numero_de_participant_Check}",
+                "numero_du_Pool": "@{var=Numero_du_pool_Retrieved}",
+                "numero_du_pool_check": "@{var=Numero_du_pool_Retrieved}",
+                "part_en_risque_Check": "@{var=Part_en_risque_Check}",
+                "part_en_tresorerie_Check": "@{var=Part_en_tresorerie_Check}",
+                "type_de_participant_Check": "@{var=Type_de_participant_Check}",
+                "type_de_participant_Check1": "@{var=Type_de_participant_Check1}",
+                "validation_manuelle_Check": "@{var=Validation_manuelle_Check}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
     {
       "type": "section",
       "name": "Modification constitution du pool",
-      "description": "",
+      "description": "Modification constitution du pool",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
+          "type": "ddtGrouping",
+          "dataSet": "Modification_Pool",
+          "name": "Modification_Pool Data-Driven Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "",
+              "campaign": "",
+              "name": "",
+              "file": "",
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "POO_Sub_Modification_Constitution_Du_Pool",
+              "stepName": "Modification constitution du pool",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario aims to modify the pool data for participant .
+Modifying the risk and cash amount in this section
+",
+              "inputs": {
+                "numero_de_pool": "@{var=Numero_du_pool_Retrieved}",
+                "part_en_Risque": "@{var=Part_en_risque1}",
+                "part_en_Tresorerie": "@{var=Part_en_tresorerie1}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation des pools2",
+      "description": "Consultation des pools after modification",
+      "groupingSteps": [
         {
-          "type": "subscenario",
-          "name": "POO_Sub_Modification_Constitution_Du_Pool",
-          "stepName": "Modification constitution du pool",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
+          "type": "ddtGrouping",
+          "dataSet": "Consultation_Pool2",
+          "name": "Consultation_Pool Data-Driven Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--
+ChefdeFile=Y
+Marge=Y
+Code_opreration_Check
+Destinataire_Check
+Marge_sur_interets_Check
+Mode_de_reglement_Check
+Montant_de_dossier_Check
+Numero_de_participant_Check
+Numero_du_Pool
+Numero_du_pool_check
+Part_en_risque_Check
+Part_en_tresorerie_Check
+Type_de_participant_Check
+Type_de_participant_Check1
+Validation_manuelle_Check;",
+              "campaign": "",
+              "name": "",
+              "file": "",
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "POO_Sub_Consultation_Des_Pools",
+              "stepName": "Consultation_Des_Pools",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario aims to consult a Pool file after making the provision entry for  Participant data ",
+              "inputs": {
+                "chefdeFile": "@{var=ChefdeFile}",
+                "code_opreration_Check": "@{var=Code_opreration_Check}",
+                "destinataire_Check": "@{var=Destinataire_Check}",
+                "marge": "@{var=Marge}",
+                "mode_de_reglement_Check": "@{var=Mode_de_reglement_Check}",
+                "montant_de_dossier_Check": "@{var=Montant_de_dossier_Check}",
+                "montant_de_dossier_Check1": "@{var=Montant_de_dossier_Check1}",
+                "numero_de_participant_Check": "@{var=Numero_de_participant_Check}",
+                "numero_du_Pool": "@{var=Numero_du_pool_Retrieved}",
+                "numero_du_pool_check": "@{var=Numero_du_pool_Retrieved}",
+                "part_en_risque_Check": "@{var=Part_en_risque_Check}",
+                "part_en_tresorerie_Check": "@{var=Part_en_tresorerie_Check}",
+                "type_de_participant_Check": "@{var=Type_de_participant_Check}",
+                "type_de_participant_Check1": "@{var=Type_de_participant_Check1}",
+                "validation_manuelle_Check": "@{var=Validation_manuelle_Check}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
@@ -166,108 +787,49 @@ Marge_sur_interest=2,000;",
       "description": "File Consultation",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Checkpool=Y;
+          "type": "ddtGrouping",
+          "dataSet": "Consultation_Dossier",
+          "name": "Consultation de Dossier Data-Driven Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Checkpool=Y;
 Dossier=0005888;
 Check_numero_de_Pool=0000107;
 Check_code_Operation=CRE;
 Check_numerio_de_dossier=
 Check_montant_de_dossier=15.000;
 Check_validation_manuelle=Oui;",
-          "campaign": "",
-          "name": "Define the input variables",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CRE_Sub_Consultation_De_Dossier",
-          "stepName": "Consultation_De_Dossier",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario is used to to consult a file.",
-          "inputs": {
-            "checkAssurances": "@{var=EmptyVar}",
-            "checkCommissions": "@{var=EmptyVar}",
-            "checkCoutsEtTEGInitiaux": "@{var=EmptyVar}",
-            "checkPlan": "@{var=EmptyVar}",
-            "checkPool": "@{var=Checkpool}",
-            "checkPrets": "@{var=EmptyVar}",
-            "check_code_Operation": "@{var=Check_code_Operation}",
-            "check_montant_de_Dossier": "@{var=Check_montant_de_dossier}",
-            "check_numerio_de_Dossier": "@{var=NumeroDossier_Retrieved}",
-            "check_numero_de_Pool": "@{var=Check_numero_de_Pool}",
-            "check_validation_Manuelle": "@{var=Check_validation_manuelle}",
-            "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}",
-            "plan": "@{var=EmptyVar}"
-          },
-          "outputs": {}
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Consultation des pools",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "POO_Sub_Consultation_Des_Pools",
-          "stepName": "Consultation_Des_Pools",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Historique événements d'un prêt",
-      "description": "Historique événements d'un prêt",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Nature_du_credit=AMO;
-Synthese_du_pret=Y;
-Updation=;
-
-Capital_initial=15.000,00;
-Nombre_d_echeances_echues=000;
-Etat=007;
-
-Date_echeance=;",
-          "campaign": "",
-          "name": "Define Input Variables",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
-          "stepName": "Historique événements d'un prêt",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "Retrieving loan event history and verifying data",
-          "inputs": {
-            "capital_Initial": "@{var=Capital_initial}",
-            "emprunteur": "@{var=Emprunteurs}",
-            "etat": "@{var=Etat}",
-            "nature_du_Credit": "@{var=Nature_du_credit}",
-            "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
-            "numero_de_Dossier": "@{var=Numero_de_dossier}",
-            "objet_du_Pret": "@{var=Objet_pret}",
-            "synthese_du_Pret": "@{var=Synthese_du_pret}",
-            "updation": "@{var=Updation}"
-          },
-          "outputs": {
-            "date_Echeance": "Date_echeance"
-          }
+              "campaign": "",
+              "name": "Define the input variables",
+              "file": "",
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "CRE_Sub_Consultation_De_Dossier",
+              "stepName": "Consultation_De_Dossier",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to to consult a file. In this Pool information checked ",
+              "inputs": {
+                "checkAssurances": "@{var=EmptyVar}",
+                "checkCommissions": "@{var=EmptyVar}",
+                "checkCoutsEtTEGInitiaux": "@{var=EmptyVar}",
+                "checkPlan": "@{var=EmptyVar}",
+                "checkPool": "@{var=Checkpool}",
+                "checkPrets": "@{var=EmptyVar}",
+                "check_code_Operation": "@{var=Check_code_Operation}",
+                "check_montant_de_Dossier": "@{var=Check_montant_de_dossier}",
+                "check_numero_de_Pool": "@{var=Numero_du_pool_Retrieved}",
+                "check_validation_Manuelle": "@{var=Check_validation_manuelle}",
+                "numero_de_dossier": "@{var=Numero_de_dossier}",
+                "plan": "@{var=EmptyVar}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     }
