@@ -1,0 +1,82 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Pre-Requisites",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "SQL query to check the configurations",
+          "description": "",
+          "script": "DB_ZMNFFOP0 = SELECT COUNT(*) FROM SABSTD.ZMNFFOP0 WHERE MNFFOPMOD = 'CRR3' AND MNFFOPVAL = 'O';
+
+DB_ZDWHACT0 = SELECT COUNT(*) FROM SABSTD.ZDWHACT0 WHERE DWHACTAPP = 'CLI' AND DWHACTACT = 'O' AND DWHACTETA = 1;
+DB_ZCLIACT0 = SELECT COUNT(*) FROM SABSTD.ZCLIACT0 WHERE CLIACTSU2 = 'DWC' AND CLIACTACT = 'O' AND CLIACTETA = '1';
+
+
+assert '@{var=DB_ZMNFFOP0}' == '1';
+assert '@{var=DB_ZDWHACT0}' == '0';
+assert '@{var=DB_ZCLIACT0}' == '0';"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Extraction Globale Datawarehouse",
+      "description": "Extraction Globale Datawarehouse",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "DWH_Sub_Extraction_Globale_Datawarehouse",
+          "stepName": "Extraction Globale Datawarehouse",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}
