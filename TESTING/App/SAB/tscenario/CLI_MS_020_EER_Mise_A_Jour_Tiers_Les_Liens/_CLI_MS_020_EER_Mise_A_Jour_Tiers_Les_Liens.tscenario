@@ -1,0 +1,153 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login into SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Creation of M Client",
+      "description": "This Section is to Create  Complete Client",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "CLI_MS_020_EER_Mise_A_Jour_Tiers_Les_Liens",
+          "name": "CLI_MS_020_EER_Mise_A_Jour_Tiers_Les_Liens",
+          "description": "This Data Drive Iterator helps to fetch test data for CLI_MS_016_EER_PP_Entre_En_Rel_Comp",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_MS_Entree_A_Relation_Complete",
+              "stepName": "CLI_Sub_MS_Creation_Of_M_Client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create a new client.",
+              "inputs": {
+                "agence": "@{var=Agence}",
+                "anciennete": "@{var=Anciennete}",
+                "apporteur_principal": "@{var=Apporteur_principal}",
+                "canal": "@{var=Canal}",
+                "capacite_juridique": "@{var=Capacite_juridique}",
+                "civilte": "@{var=Civilte}",
+                "code_PCS": "@{var=Code_PCS}",
+                "code_postal": "@{var=Code_postal}",
+                "commune_de_naissance": "@{var=Commune_de_naissance}",
+                "date_dentree_en_relation": "@{var=Date_dentree_en_relation}",
+                "date_effet_day": "@{var=Date_effet_day}",
+                "date_effet_month": "@{var=Date_effet_month}",
+                "date_effet_year": "@{var=Date_effet_year}",
+                "departement_de_naissance": "@{var=Departement_de_naissance}",
+                "email": "@{var=Email}",
+                "langue_de_communication": "@{var=Langue_de_communication}",
+                "localite": "@{var=Localite}",
+                "motif_dentree_en_relation": "@{var=Motif_dentree_en_relation}",
+                "naissance_day": "@{var=Naissance_day}",
+                "naissance_month": "@{var=Naissance_month}",
+                "naissance_year": "@{var=Naissance_year}",
+                "nature_Des_Relation": "@{var=Nature_Des_Relation}",
+                "nom_de_famille": "@{var=Nom_de_famille}",
+                "numero_et_nom_de_la_voie": "@{var=Numero_et_nom_de_la_voie}",
+                "pays": "@{var=Pays}",
+                "pays_de_nationnalite": "@{var=Pays_de_nationnalite}",
+                "pays_de_residence": "@{var=Pays_de_residence}",
+                "portable": "@{var=Portable}",
+                "prenom": "@{var=Prenom}",
+                "profession": "@{var=Profession}",
+                "profession_reglementee": "@{var=Profession_reglementee}",
+                "qualite_du_tiers": "@{var=Qualite_du_tiers}",
+                "responsable_Commercial": "@{var=Responsable_Commercial}",
+                "secteur_geographique": "@{var=Secteur_geographique}",
+                "situation_de_famille": "@{var=Situation_de_famille}",
+                "type_de_contrat": "@{var=Type_de_contrat}"
+              },
+              "outputs": {
+                "identifiant": "Identifiant"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Mise_A_Jour_Tiers",
+      "description": "Mise_A_Jour_Tiers",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "TypeReference=Carne Nationale d'Identité;
+Nature_Des_Relation_update=;
+ReferenceTiers=9809809;
+DropDownHeader1=Mise à jour des données;
+Lien=PERE;
+Group=0000696;
+DropDownHeader2=Les liens;
+
+
+",
+          "campaign": "",
+          "name": "Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Mise_A_Jour_Tiers",
+          "stepName": "Mise_A_Jour_Tiers",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "civilte": "@{var=Civilte}",
+            "customMode": "@{var=EmptyVar}",
+            "groupe": "@{var=Group1}",
+            "identifiant": "@{var=Identifiant}",
+            "index1": "@{var=DropDownHeader1}",
+            "index2": "@{var=DropDownHeader2}",
+            "index3": "@{var=Index3}",
+            "lien": "@{var=Lien1}",
+            "naturedesRelation": "@{var=Nature_Des_Relation}",
+            "referenceTiers": "@{var=ReferenceTiers}",
+            "typeReference": "@{var=TypeReference}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}

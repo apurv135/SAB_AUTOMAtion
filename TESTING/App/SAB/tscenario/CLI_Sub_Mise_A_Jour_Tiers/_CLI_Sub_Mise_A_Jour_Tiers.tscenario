@@ -52,7 +52,8 @@ Updates and Stores third party data.",
     "motif",
     "day",
     "month",
-    "year"
+    "year",
+    "index3"
   ],
   "results": [],
   "steps": [
@@ -79,6 +80,7 @@ if ttool.getVariable('residence') is None:
 --index2=Les liens;
 --customMode=;
 emptyVar=;
+--index3=EMPRUNTEUR;
 ",
       "campaign": "",
       "name": "Define Input Variables",
@@ -93,7 +95,9 @@ lieu_Dit=BOIS DE BELOGNE;
 appartement=LOTUS;
 residence=VILLE PARLE;
 etage=5TH;
-ville=L'ABERGEMENT-CLEMENCIAT;",
+ville=L'ABERGEMENT-CLEMENCIAT;
+group1=;
+lien1=;",
       "campaign": "",
       "name": "Input values for address",
       "file": ""
@@ -205,6 +209,24 @@ ville=L'ABERGEMENT-CLEMENCIAT;",
         {
           "type": "sab",
           "name": "Mise_A_Jour_Tiers_Client_Type_MR_And_Nature_Desr_Relation_PR"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "M & RESEAU DIRECT - TIERS CLIENT ",
+      "condition": "'@{var=civilte}' == 'M'  && '@{var=naturedesRelation}'== 'RESEAU DIRECT - TIERS CLIENT' ",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Les liens is EMPRUNTEUR or CO-EMPRUNTEUR",
+          "condition": "\"@{var=index3}\" == \"EMPRUNTEUR\"",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "New"
+            }
+          ]
         }
       ]
     },
