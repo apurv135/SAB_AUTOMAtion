@@ -1,0 +1,187 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Scenario: DWH_003_Extract° des encours risques BâleII (DW4) (Basel II (DW4) Risk Outstanding Balances Extraction)
+
+Steps:
+1. Login to SAB Application
+2. Consultation_Date_Compatable
+3. Extraction of outstanding risk exposures under Basel II
+4. Verification of records in ZDWHEXP0 table
+5. Verification of field equality between ZDWHEXP0 and ZDWHOPE01
+6. Verification of commitment date for the same PNU transactions",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Extraction of outstanding risk exposures under Basel II",
+      "description": "Batch for Extraction of outstanding risk exposures under Basel II.",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Code_extraction=MENSUE;
+Status = Failure;
+
+
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "tjython",
+          "name": "Jython script to fetch the last date of the previous month",
+          "description": "Jython script to fetch the last date of the previous month",
+          "script": "from datetime import date, timedelta
+
+def previous_month_end_working_day(ref_date=None):
+    if ref_date is None:
+        ref_date = date.today()
+
+    first_day_current_month = ref_date.replace(day=1)
+    last_day_prev_month = first_day_current_month - timedelta(days=1)
+
+    while last_day_prev_month.weekday() >= 5:
+        last_day_prev_month -= timedelta(days=1)
+
+    return last_day_prev_month.strftime(\"%Y%m%d\")  # RETURN STRING
+
+prev_month_end = previous_month_end_working_day()
+print(prev_month_end)
+
+ttool.print(str(prev_month_end))
+ttool.setVariable('Previous_EOM_Date',prev_month_end)
+
+FormattedYear=prev_month_end[2]+prev_month_end[3];
+ttool.setVariable('FormattedYear', FormattedYear);
+
+FormattedMonth=prev_month_end[4]+prev_month_end[5];
+ttool.setVariable('FormattedMonth', FormattedMonth);
+
+FormattedDay=prev_month_end[6]+prev_month_end[7];
+ttool.setVariable('FormattedDay', FormattedDay);
+
+
+
+"
+        },
+        {
+          "type": "subscenario",
+          "name": "DWH_Sub_Extract_Des_Encours_Risques_Bale_II",
+          "stepName": "Extraction of outstanding risk exposures under Basel II",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to run the batch for extraction of outstanding risk exposures.",
+          "inputs": {
+            "code_Extraction": "@{var=Code_extraction}",
+            "day": "@{var=FormattedDay}",
+            "month": "@{var=FormattedMonth}",
+            "year": "@{var=FormattedYear}"
+          },
+          "outputs": {}
+        },
+        {
+          "type": "loop",
+          "name": "This loop is used to check the status of batch job",
+          "description": "This loop is used to check the status of batch job",
+          "condition": "'@{var=Status}' != 'Success'",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "SQL query to check the status of batch job",
+              "description": "",
+              "script": "DB_ZSAUBAT0=SELECT COUNT(*) FROM SABSTD.ZSAUBAT0 WHERE SAUBATETA <> 'T' AND SAUBATLIB = 'Extraction Globale Datawarehouse' AND SAUBATDAT = 1@{var=FormattedYear}@{var=FormattedMonth}@{var=FormattedDay} AND SAUBATUTI = '@{var=_userid}';
+
+assert '@{var=DB_ZSAUBAT0}' == '0';
+",
+              "variableResult": "Status"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Verification of records in ZDWHEXP0 table",
+      "description": "Verification of records in ZDWHEXP0 table",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Verify records in ZDWHEXP0 file/table",
+          "description": "Verify that the ZDWHEXP0 file/table has been populated for the requested extraction date. ",
+          "script": "DB_ZDWHEXP0 = SELECT COUNT(*) FROM SABSTD.ZDWHEXP0 WHERE DWHEXPDTA = @{var=Previous_EOM_Date} AND DWHEXPETA = 1;
+
+assert @{var=DB_ZDWHEXP0} > 0;"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Verification of field equality between ZDWHEXP0 and ZDWHOPE01",
+      "description": "Verification of field equality between ZDWHEXP0 and ZDWHOPE01",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Verification of field equality between ZDWHEXP0 and ZDWHOPE01",
+          "description": "",
+          "script": "DB_ZDWHEXP0_CRE=SELECT COUNT(*) FROM SABSTD.ZDWHEXP0, SABSTD.ZDWHOPE0 WHERE DWHEXPDTA = @{var=Previous_EOM_Date} AND DWHOPEDTX = DWHEXPDTA AND DWHEXPETA = DWHOPEETA AND DWHEXPOPE = 'CRE' AND DWHEXPOPE = DWHOPEOPR AND DWHEXPNAT = DWHOPENAT AND DWHEXPnum = DWHOPENDO AND DWHEXPSEQ = DWHOPESEQ AND (DWHEXPDCR <> DWHOPECRE OR DWHEXPDDI <> DWHOPEDDI);
+
+assert '@{var=DB_ZDWHEXP0_CRE}' == '0';"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Verification of commitment date for the same PNU transactions",
+      "description": "Verification of commitment date must be identical between ZDWHEXP0 and ZDWHOPE0 for the same PNU transactions: ",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "SQL query to verify that the commitment date must be identical between ZDWHEXP0 and ZDWHOPE0 for the same PNU transactions",
+          "description": "SQL query to verify that the commitment date must be identical between ZDWHEXP0 and ZDWHOPE0 for the same PNU transactions.",
+          "script": "DB_ZDWHEXP0_PNU=SELECT COUNT(*) FROM SABSTD.ZDWHEXP0, SABSTD.ZDWHOPE0 WHERE DWHEXPDTA = @{var=Previous_EOM_Date} AND DWHEXPDTA = DWHOPEDTX AND DWHEXPETA = DWHOPEETA AND DWHEXPOPE = 'PNU' AND DWHEXPOPE = DWHOPEOPR AND DWHEXPNAT = DWHOPENAT AND DWHEXPNUM = DWHOPENDO AND DWHEXPSEQ = DWHOPESEQ AND DWHEXPDEN <> DWHOPEENG;
+
+assert '@{var=DB_ZDWHEXP0_PNU}' == '0';"
+        }
+      ]
+    }
+  ]
+}
