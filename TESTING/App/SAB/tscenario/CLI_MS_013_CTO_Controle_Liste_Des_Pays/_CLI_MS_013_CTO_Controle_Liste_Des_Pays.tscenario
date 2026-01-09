@@ -1,0 +1,70 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login into SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Creation of M Client",
+      "description": "This Section is to Create  Complete Client",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "CLI_MS_013_CTO_Controle_Liste_Des_Pays",
+          "name": "CLI_MS_013_CTO_Controle_Liste_Des_Pays",
+          "description": "This Data Drive Iterator helps to fetch test data for CLI_MS_013_CTO_Controle_Liste_Des_Pays",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Saisie Tiers -> Entrée en relation complète",
+              "name": ""
+            },
+            {
+              "type": "sab",
+              "name": "When_Client_Type_M"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

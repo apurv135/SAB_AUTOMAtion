@@ -81,6 +81,41 @@ Year_d_echeance=@{date=year($Date_d_echeance)};",
       "description": "Seizure of guaranties received",
       "groupingSteps": [
         {
+          "type": "ddtGrouping",
+          "dataSet": "CAU_MS_015_GARANTIE_Modification_D_Un_Garantie-Mainlevee",
+          "name": "CAU_MS_015_GARANTIE_Modification_D_Un_Garantie-Mainlevee",
+          "description": "This consist of data set excel for MS test case CAU_MS_015_GARANTIE_Modification_D_Un_Garantie-Mainlevee",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CAU_MS_Sub_Saisie_Des_Garanties_Recues",
+              "stepName": "Saisie_Des_Garanties_Recues",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "amortissement_automatique": "@{var=Amortissement_automatique}",
+                "beneficiaire": "@{var=Beneficiaire}",
+                "couverture_tous_engagements": "@{var=Couverture_tous_engagements}",
+                "day": "@{var=Day}",
+                "day_d_echeance": "@{var=Day_d_echeance}",
+                "devise": "@{var=Devise}",
+                "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
+                "garantie": "@{var=Garantie}",
+                "inventaire_automatique": "@{var=Inventaire_automatique}",
+                "montant_initial": "@{var=Montant_initial}",
+                "month": "@{var=Month}",
+                "month_d_echeance": "@{var=Month_d_echeance}",
+                "nature_de_Garantie": "@{var=Nature_de_garantie}",
+                "year": "@{var=Year}",
+                "year_d_echeance": "@{var=Year_d_echeance}"
+              },
+              "outputs": {
+                "numero_dossier_Retrieved": "Numero_Dossier_Retrieved"
+              }
+            }
+          ]
+        },
+        {
           "type": "tsetup",
           "scenario": "Nature_de_garantie=GAGE;
 Amortissement_automatique=Non;
@@ -95,34 +130,8 @@ Couverture_tous_engagements=Oui;
 Numero_Dossier_Retrieved=;",
           "campaign": "",
           "name": "Define the input values",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CAU_MS_Sub_Saisie_Des_Garanties_Recues",
-          "stepName": "Saisie_Des_Garanties_Recues",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {
-            "amortissement_automatique": "@{var=Amortissement_automatique}",
-            "beneficiaire": "@{var=Beneficiaire}",
-            "couverture_tous_engagements": "@{var=Couverture_tous_engagements}",
-            "day": "@{var=Day}",
-            "day_d_echeance": "@{var=Day_d_echeance}",
-            "devise": "@{var=Devise}",
-            "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
-            "garantie": "@{var=Garantie}",
-            "inventaire_automatique": "@{var=Inventaire_automatique}",
-            "montant_initial": "@{var=Montant_initial}",
-            "month": "@{var=Month}",
-            "month_d_echeance": "@{var=Month_d_echeance}",
-            "nature_de_Garantie": "@{var=Nature_de_garantie}",
-            "year": "@{var=Year}",
-            "year_d_echeance": "@{var=Year_d_echeance}"
-          },
-          "outputs": {
-            "numero_dossier_Retrieved": "Numero_Dossier_Retrieved"
-          }
+          "file": "",
+          "disabled": true
         }
       ]
     },
@@ -142,6 +151,10 @@ Numero_Dossier_Retrieved=;",
             "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
           },
           "outputs": {}
+        },
+        {
+          "type": "tcomment",
+          "comment": "Refer line 30 of CAU_MS_15 (MENU CAUTIONS -> GESTION DES GARANTIES RECUES -> Validation des garanties reçues WKF ) As per scenario we have to click on \"Accepter\" button but in SAB169 environment it is not present."
         }
       ],
       "disabled": true
@@ -154,11 +167,16 @@ Numero_Dossier_Retrieved=;",
         {
           "type": "subscenario",
           "name": "CAU_MS_Sub_Comptabilisation_Des_Garanties",
-          "stepName": "New",
+          "stepName": "Comptabilisation_Des_Garanties",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for run a batch for  accounting for guarantees.",
           "inputs": {},
           "outputs": {}
+        },
+        {
+          "type": "tcomment",
+          "comment": "Post Batch job executed window pop-up is coming. It has to be manually handled."
         }
       ]
     },
@@ -178,9 +196,10 @@ Dossier_button=N;",
         {
           "type": "subscenario",
           "name": "CAU_Sub_Consultation_Garanties_Recues",
-          "stepName": "New",
+          "stepName": "Consultation_Garanties_Recues",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for consultation guarantees received",
           "inputs": {
             "beneficiaire": "@{var=Beneficiaire}",
             "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
@@ -212,6 +231,7 @@ Dossier_button=N;",
           "stepName": "Consultation date comptable 2",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "Updating env date to next echeance date",
           "inputs": {
             "accountingDate": "@{var=Date}"
           },
@@ -239,9 +259,10 @@ Year_nouvelle=2027;",
         {
           "type": "subscenario",
           "name": "CAU_Sub_Modification_D_Une_Garantie",
-          "stepName": "New",
+          "stepName": "Modification d'une garantie",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to modify the warranty",
           "inputs": {
             "action": "@{var=Action}",
             "action_type": "@{var=Action_Type}",
@@ -252,6 +273,12 @@ Year_nouvelle=2027;",
             "year_Nouvelle": "@{var=Year_nouvelle}"
           },
           "outputs": {}
+        },
+        {
+          "type": "tcomment",
+          "comment": "POST Iteration 1 step -> Getting \"Contactez votre administrateur\" error while clicking on Valider button by enetering \"Nouvelle échéance\" date under (MENU CAUTIONS -> GESTION DES GARANTIES RECUES -> Modification d'une garantie.
+
+Waiting for latest build to proceed."
         }
       ]
     },
@@ -271,9 +298,10 @@ Dossier_button=N;",
         {
           "type": "subscenario",
           "name": "CAU_Sub_Consultation_Garanties_Recues",
-          "stepName": "New",
+          "stepName": "Consultation_Garanties_Recues",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for consultation guarantees received",
           "inputs": {
             "beneficiaire": "@{var=Beneficiaire}",
             "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
