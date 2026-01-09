@@ -64,11 +64,19 @@ It will pull the latest date from unix server  and update the same on SAB env.",
           "description": "",
           "script": "DB_ZMNFFOP0 = SELECT COUNT(*) FROM SABSTD.ZMNFFOP0 WHERE MNFFOPMOD = 'CRR3' AND MNFFOPVAL = 'O';
 
+--UPDATE SABSTD.ZDWHACT0 SET DWHACTACT = 'N' WHERE DWHACTAPP = 'CLI' AND DWHACTETA = 1; 
 DB_ZDWHACT0 = SELECT COUNT(*) FROM SABSTD.ZDWHACT0 WHERE DWHACTAPP = 'CLI' AND DWHACTACT = 'O' AND DWHACTETA = 1;
+
+--UPDATE SABSTD.ZCLIACT0 SET CLIACTACT = 'N' WHERE CLIACTSU2 = 'DWC' AND CLIACTETA = 1;
 DB_ZCLIACT0 = SELECT COUNT(*) FROM SABSTD.ZCLIACT0 WHERE CLIACTSU2 = 'DWC' AND CLIACTACT = 'O' AND CLIACTETA = '1';
+"
+        },
+        {
+          "type": "tsql",
+          "name": "Assert the values",
+          "description": "Assert the values",
+          "script": "assert '@{var=DB_ZMNFFOP0}' == '1';
 
-
-assert '@{var=DB_ZMNFFOP0}' == '1';
 assert '@{var=DB_ZDWHACT0}' == '0';
 assert '@{var=DB_ZCLIACT0}' == '0';"
         }
