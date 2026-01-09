@@ -2,6 +2,18 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario: DWH_001_Lancer_Trait_Extract_DWH_Extrct_Cli_Cpt_Mode_Non_Opt
+
+Steps:
+1. Login to the Application
+2.  Consultation date compatable
+3. Pre-Requisites
+4. Extraction Globale Datawarehouse Batch job
+5. SQL queries to count the data in ZDWHxxx0 tables.
+6. SQL queries to verify the content of the fields in the ZDWHxxx0 tables
+7. SQL query to verify the number of Clients extracted in the ZDWHCLI0 table and the number of Accounts extracted in the ZDWHCPT0 table
+8. SQL query below to check for blocking anomalies
+",
   "versionNumber": 2,
   "steps": [
     {
@@ -69,9 +81,8 @@ assert '@{var=DB_ZCLIACT0}' == '0';"
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Status = Failure;
-Today=@{date=_today};
-Date=@{date=eom($Today)};",
+          "scenario": "Code_extraction=MENSUE;
+Status = Failure;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -142,7 +153,13 @@ ttool.setVariable('NextDay', NextDay);"
           "stepName": "Extraction Globale Datawarehouse",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "parentDescription": "This subscenario is used to run the Extraction Globale Datawarehouse batch job",
+          "inputs": {
+            "code_Extraction": "@{var=Code_extraction}",
+            "day": "@{var=PreviousDay}",
+            "month": "@{var=PreviousMonth}",
+            "year": "@{var=PreviousYear}"
+          },
           "outputs": {}
         },
         {
@@ -156,7 +173,8 @@ ttool.setVariable('NextDay', NextDay);"
               "name": "SQL quer y to check the status of batch job",
               "description": "",
               "script": "SELECT COUNT(*) FROM SABSTD.ZSAUBAT0 WHERE SAUBATETA <> 'T' AND SAUBATLIB = 'Extraction Globale Datawarehouse' AND SAUBATDAT = 1@{var=FormattedYear}@{var=Month}@{var=Day} AND SAUBATUTI = '@{var=_userid}';
-",
+
+assert '@{var=DB_ZSAUBAT0}' == '0'",
               "variableResult": "Status"
             }
           ]
@@ -178,8 +196,13 @@ DB_ZDWHOPE0 = SELECT COUNT(*) FROM SABSTD.ZDWHOPE0 WHERE DWHOPEDTX = @{var=Previ
 DB_ZDWHGAR0 = SELECT COUNT(*) FROM SABSTD.ZDWHGAR0 WHERE DWHGARDTX = @{var=Previous_EOM_Date} AND DWHGARETA = 1;
 DB_ZDWHPRO0 = SELECT COUNT(*) FROM SABSTD.ZDWHPRO0 WHERE DWHPRODTX = @{var=Previous_EOM_Date} AND DWHPROETA = 1;
 DB_ZDWHC010 = SELECT COUNT(*) FROM SABSTD.ZDWHC010 WHERE DWHC01DTX = @{var=Previous_EOM_Date} AND DWHC01ETA = 1;
-
-assert @{var=DB_ZDWHCLI0} >0;
+"
+        },
+        {
+          "type": "tsql",
+          "name": "Assert the values",
+          "description": "Assert the values",
+          "script": "assert @{var=DB_ZDWHCLI0} >0;
 assert @{var=DB_ZDWHCPT0} >0;
 assert @{var=DB_ZDWHOPE0} >0;
 assert @{var=DB_ZDWHGAR0} >0;
@@ -233,12 +256,17 @@ assert '@{var=DB_ZDWHCPT0}' == '0';"
           "script": "DB_ZDWHCPT0 = SELECT COUNT(*) FROM SABSTD.ZDWHCPT0 WHERE DWHCPTDTX = @{var=Previous_EOM_Date} AND DWHCPTETA = 1 AND DWHCPTDDM <> 0;
 DB_ZDWHOPE0 = SELECT COUNT(*) FROM SABSTD.ZDWHOPE0 WHERE DWHOPEDTX = @{var=Previous_EOM_Date} AND DWHOPEETA = 1 AND DWHOPEDDI <> 0;
 
-assert @{var=DB_ZDWHCPT0} > 0;
-assert @{var=DB_ZDWHOPE0} > 0;
 
 
 
 "
+        },
+        {
+          "type": "tsql",
+          "name": "Assert the values",
+          "description": "Assert the values",
+          "script": "assert @{var=DB_ZDWHCPT0} > 0;
+assert @{var=DB_ZDWHOPE0} > 0;"
         }
       ]
     },
@@ -260,7 +288,7 @@ Year1After=@{date=year($Date1After)};",
         },
         {
           "type": "tcomment",
-          "comment": "Redmine raised for this: "
+          "comment": "Redmine for this"
         },
         {
           "type": "tsql",
@@ -270,9 +298,14 @@ Year1After=@{date=year($Date1After)};",
 
 DB_ZCOMPTE0=SELECT COUNT(*) FROM (SELECT COMPTECOM, COMPTEOUV, COMPTECLO FROM SABSTD.ZCOMPTE0 WHERE COMPTEETA = '1' AND (COMPTECLO = 0 OR COMPTECLO > 1@{var=PreviousYear}@{var=PreviousMonth}@{var=PreviousDay}) AND COMPTEOUV < 1@{var=Year1After}@{var=Month1After}@{var=Day1After} AND COMPTECOM NOT IN (SELECT DWHCPTCOM FROM SABSTD.ZDWHCPT0 WHERE DWHCPTDTX = @{var=Previous_EOM_Date} AND DWHCPTETA = 1));
 
-assert '@{var=DB_CLIENACLI}' == '0';
-assert @{var=DB_ZCOMPTE0} == 0;
 "
+        },
+        {
+          "type": "tsql",
+          "name": "Assert the values",
+          "description": "Assert the values",
+          "script": "assert '@{var=DB_CLIENACLI}' == '0';
+assert @{var=DB_ZCOMPTE0} == 0;"
         }
       ]
     },

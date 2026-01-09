@@ -2,6 +2,18 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario: DWH_002_Lancer_Trait_Extract_DWH_Extrct_Cli_Cpt_Mode_Optmize
+
+Steps:
+1. Login to the Application
+2.  Consultation date compatable
+3. Pre-Requisites
+4. Extraction Globale Datawarehouse Batch job
+5. SQL queries to count the data in ZDWHxxx0 tables.
+6. SQL queries to verify the content of the fields in the ZDWHxxx0 tables
+7. SQL query to verify the number of Clients extracted in the ZDWHCLI0 table and the number of Accounts extracted in the ZDWHCPT0 table
+8. SQL query below to check for blocking anomalies
+",
   "versionNumber": 2,
   "steps": [
     {
@@ -44,7 +56,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     {
       "type": "section",
       "name": "Pre-Requisites",
-      "description": "",
+      "description": "Pre-Requisites to check the configurations",
       "groupingSteps": [
         {
           "type": "tsql",
@@ -52,31 +64,29 @@ It will pull the latest date from unix server  and update the same on SAB env.",
           "description": "",
           "script": "DB_ZMNFFOP0 = SELECT COUNT(*) FROM SABSTD.ZMNFFOP0 WHERE MNFFOPMOD = 'CRR3' AND MNFFOPVAL = 'O';
 
-UPDATE SABSTD.ZDWHACT0 SET DWHACTACT = 'O' WHERE DWHACTAPP = 'CLI' AND DWHACTETA = 1; 
-DB_ZDWHACT0 = SELECT COUNT(*) FROM SABSTD.ZDWHACT0 WHERE DWHACTAPP = 'CLI' AND DWHACTACT = 'O' AND DWHACTETA = 1;
+--UPDATE SABSTD.ZDWHACT0 SET DWHACTACT = 'O' WHERE DWHACTAPP = 'CLI' AND DWHACTETA = 1; 
+DB_ZDWHACT0 = SELECT COUNT(*) FROM SABSTD.ZDWHACT0 WHERE DWHACTAPP = 'CLI' AND DWHACTACT = 'N' AND DWHACTETA = 1;
 
-UPDATE SABSTD.ZCLIACT0 SET CLIACTACT = 'O' WHERE CLIACTSU2 = 'DWC' AND CLIACTETA = 1;
-DB_ZCLIACT0 = SELECT COUNT(*) FROM SABSTD.ZCLIACT0 WHERE CLIACTSU2 = 'DWC' AND CLIACTACT = 'O' AND CLIACTETA = '1';
-
-
-
-
-assert '@{var=DB_ZMNFFOP0}' == '1';
-assert '@{var=DB_ZDWHACT0}' == '0';
-assert '@{var=DB_ZCLIACT0}' == '0';"
+--UPDATE SABSTD.ZCLIACT0 SET CLIACTACT = 'O' WHERE CLIACTSU2 = 'DWC' AND CLIACTETA = 1;
+DB_ZCLIACT0 = SELECT COUNT(*) FROM SABSTD.ZCLIACT0 WHERE CLIACTSU2 = 'DWC' AND CLIACTACT = 'N' AND CLIACTETA = 1;
+"
         },
         {
           "type": "tsql",
-          "name": "New",
+          "name": "Assert the Values",
           "description": "",
-          "script": "UPDATE SABSTD.ZDWHACT0 SET DWHACTACT = 'N' WHERE DWHACTAPP = 'CLI' AND DWHACTETA = 1; "
+          "script": "assert '@{var=DB_ZMNFFOP0}' == '1';
+
+assert '@{var=DB_ZDWHACT0}' == '0'
+
+assert '@{var=DB_ZCLIACT0}' == '0'"
         }
       ]
     },
     {
       "type": "section",
-      "name": "Extraction Globale Datawarehouse",
-      "description": "Extraction Globale Datawarehouse",
+      "name": "Extraction Globale Datawarehouse Batch job",
+      "description": "Extraction Globale Datawarehouse Batch job",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -154,6 +164,7 @@ ttool.setVariable('NextDay', NextDay);"
           "stepName": "Extraction Globale Datawarehouse",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to run the Extraction Globale Datawarehouse batch job",
           "inputs": {
             "code_Extraction": "@{var=Code_extraction}",
             "day": "@{var=PreviousDay}",
@@ -170,9 +181,13 @@ ttool.setVariable('NextDay', NextDay);"
           "groupingSteps": [
             {
               "type": "tsql",
-              "name": "SQL quer y to check the status of batch job",
+              "name": "SQL query to check the status of batch job",
               "description": "",
-              "script": "SELECT COUNT(*) FROM SABSTD.ZSAUBAT0 WHERE SAUBATETA <> 'T' AND SAUBATLIB = 'Extraction Globale Datawarehouse' AND SAUBATDAT = 1@{var=FormattedYear}@{var=Month}@{var=Day} AND SAUBATUTI = '@{var=_userid}';
+              "script": "DB_ZSAUBAT0=SELECT COUNT(*) FROM SABSTD.ZSAUBAT0 WHERE SAUBATETA <> 'T' AND SAUBATLIB = 'Extraction Globale Datawarehouse' AND SAUBATDAT = 1@{var=FormattedYear}@{var=Month}@{var=Day} AND SAUBATUTI = '@{var=_userid}';
+
+assert '@{var=DB_ZSAUBAT0}' == '0'
+
+
 ",
               "variableResult": "Status"
             }
@@ -196,7 +211,13 @@ DB_ZDWHGAR0 = SELECT COUNT(*) FROM SABSTD.ZDWHGAR0 WHERE DWHGARDTX = @{var=Previ
 DB_ZDWHPRO0 = SELECT COUNT(*) FROM SABSTD.ZDWHPRO0 WHERE DWHPRODTX = @{var=Previous_EOM_Date} AND DWHPROETA = 1;
 DB_ZDWHC010 = SELECT COUNT(*) FROM SABSTD.ZDWHC010 WHERE DWHC01DTX = @{var=Previous_EOM_Date} AND DWHC01ETA = 1;
 
-assert @{var=DB_ZDWHCLI0} >0;
+"
+        },
+        {
+          "type": "tsql",
+          "name": "Assert the results",
+          "description": "Assert the results",
+          "script": "assert @{var=DB_ZDWHCLI0} >0;
 assert @{var=DB_ZDWHCPT0} >0;
 assert @{var=DB_ZDWHOPE0} >0;
 assert @{var=DB_ZDWHGAR0} >0;
@@ -219,7 +240,7 @@ assert @{var=DB_ZDWHC010} >0;"
         {
           "type": "tjython",
           "name": "Verification of the date format in ZDWHCPT0",
-          "description": "",
+          "description": "Verification of the date format in ZDWHCPT0",
           "script": "from datetime import datetime
 
 date_value=ttool.getVariable('DB_DWHCPTDAO');
@@ -250,12 +271,17 @@ assert '@{var=DB_ZDWHCPT0}' == '0';"
           "script": "DB_ZDWHCPT0 = SELECT COUNT(*) FROM SABSTD.ZDWHCPT0 WHERE DWHCPTDTX = @{var=Previous_EOM_Date} AND DWHCPTETA = 1 AND DWHCPTDDM <> 0;
 DB_ZDWHOPE0 = SELECT COUNT(*) FROM SABSTD.ZDWHOPE0 WHERE DWHOPEDTX = @{var=Previous_EOM_Date} AND DWHOPEETA = 1 AND DWHOPEDDI <> 0;
 
-assert @{var=DB_ZDWHCPT0} > 0;
-assert @{var=DB_ZDWHOPE0} > 0;
 
 
 
 "
+        },
+        {
+          "type": "tsql",
+          "name": "Assert the results",
+          "description": "Assert the results",
+          "script": "assert @{var=DB_ZDWHCPT0} > 0;
+assert @{var=DB_ZDWHOPE0} > 0;"
         }
       ]
     },
@@ -277,7 +303,7 @@ Year1After=@{date=year($Date1After)};",
         },
         {
           "type": "tcomment",
-          "comment": "Redmine raised for this"
+          "comment": "Redmine for this"
         },
         {
           "type": "tsql",
@@ -286,10 +312,14 @@ Year1After=@{date=year($Date1After)};",
           "script": "DB_CLIENACLI=SELECT COUNT(*) FROM (SELECT CLIENACLI FROM SABSTD.ZCLIENA0 WHERE CLIENACRE < 1251231 AND CLIENAETB = 1 MINUS (SELECT DWHCLICLI FROM SABSTD.ZDWHCLI0 WHERE DWHCLIDTX = 20251231 AND DWHCLIETB = 1));
 
 DB_ZCOMPTE0=SELECT COUNT(*) FROM (SELECT COMPTECOM, COMPTEOUV, COMPTECLO FROM SABSTD.ZCOMPTE0 WHERE COMPTEETA = '1' AND (COMPTECLO = 0 OR COMPTECLO > 1@{var=PreviousYear}@{var=PreviousMonth}@{var=PreviousDay}) AND COMPTEOUV < 1@{var=Year1After}@{var=Month1After}@{var=Day1After} AND COMPTECOM NOT IN (SELECT DWHCPTCOM FROM SABSTD.ZDWHCPT0 WHERE DWHCPTDTX = @{var=Previous_EOM_Date} AND DWHCPTETA = 1));
-
-assert '@{var=DB_CLIENACLI}' == '0';
-assert @{var=DB_ZCOMPTE0} == 0;
 "
+        },
+        {
+          "type": "tsql",
+          "name": "Assert the results",
+          "description": "Assert the results",
+          "script": "assert '@{var=DB_CLIENACLI}' == '0';
+assert @{var=DB_ZCOMPTE0} == 0;"
         }
       ]
     },
@@ -305,7 +335,7 @@ assert @{var=DB_ZCOMPTE0} == 0;
         {
           "type": "tsql",
           "name": "SQL query below to check for blocking anomalies",
-          "description": "",
+          "description": "SQL query below to check for blocking anomalies",
           "script": "DB_ZDWHANO0 = SELECT COUNT(*) FROM SABSTD.ZDWHANO0, SABSTD.ZSAUMSG0 WHERE SAUMSGLAN = '1' AND DWHANODTX = @{var=Previous_EOM_Date} AND DWHANOETA = 1 AND DWHANOMES = SAUMSGREF;
 
 assert @{var=DB_ZDWHANO0} == 0;"
