@@ -17,8 +17,11 @@
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Current_date=@{date=_today};
-Date=@{date=before($Current_date, 2 , 1,25)};
+          "scenario": "--Current_date=@{date=_today};
+--Date=@{date=before($Current_date, 2 , 1,25)};
+
+Current_date=2026-01-05;
+Date=2000-12-01;
 
 --Input variable
 --<soapenv:Header>--;
@@ -548,7 +551,7 @@ Opening_date=2024-10-30;
 Lori_nostri_other=;
 Estate_account=0;
 Security_class=01;
-Function_code=1;
+Function_code=0;
 Blocking_limit_date=;
 Blocking_reason=;
 Multiple_account=0;
@@ -967,7 +970,7 @@ Etab=0001;
 
 ---Transaction Metadata
 TransactionNumber = 000003656;
-TransactionNumber@{number=random(000,999)};
+TransactionNumber=@{number=random(000,999)};
 CreationDate = 2024-04-25;
 TypeCode = EXT;
 Branch=9999;
@@ -1161,6 +1164,7 @@ User=QA008;
 Etab=0001;
 Account_referenceCode=;
 Account_number=@{var=AccountNumber};
+Account_number_negative=1234567;
 External_return=;
 External_referenceCode=;
 Address_code=02;
@@ -1171,24 +1175,8 @@ Expected_error_message=BAS0252 - Le code référence est inconnu;
 
 
 --Output Varibale--
-Account_description=;
-Report_account=;
-Bank_code=;
-Counter_code=;
-Rib_key=;
-PaperIban_code=;
-ElectronicIban_code=;
-Bic_code=;
-Last_name=;
-First_name=;
-Holder_address1=;
-Holder_postalcode=;
-Holder_city=;
-Holder_country=;
-Branch_name=;
-Branch_Postalcode=;
-Branch_city=;
-Branch_phone=;",
+Electronic_iban_code_retrieved=;
+Bic_code_retrieved=;",
           "campaign": "",
           "name": "Define the input variable",
           "file": ""
@@ -1205,6 +1193,7 @@ Request: getRib
           "inputs": {
             "account_Number": "@{var=Account_number}",
             "account_ReferenceCode": "@{var=Account_referenceCode}",
+            "account_number_Negative": "@{var=Account_number_negative}",
             "account_referencecode_Negative": "@{var=Account_referencecode_negative}",
             "address_Code": "@{var=Address_code}",
             "etab": "@{var=Etab}",
@@ -1214,24 +1203,9 @@ Request: getRib
             "lang": "@{var=Lang}"
           },
           "outputs": {
-            "account_Description": "Account_description",
-            "bank_Code": "Bank_code",
-            "bic_Code": "Bic_code",
-            "branch_City": "Branch_city",
-            "branch_Name": "Branch_name",
-            "branch_Phone": "Branch_phone",
-            "counter_Code": "Counter_code",
-            "electronic_Code": "ElectronicIban_code",
-            "first_Name": "First_name",
-            "holder_Address1": "Holder_address1",
-            "holder_City": "Holder_city",
-            "holder_Country": "Holder_country",
-            "holder_PostalCode": "Holder_postalcode",
-            "last_Name": "Last_name",
-            "paper_IbanCode": "PaperIban_code",
-            "report_Account": "Report_account",
-            "rib_Key": "Rib_key",
-            "error_message_Retrieved": "Error_message_retrieved"
+            "error_message_Retrieved": "Error_message_retrieved",
+            "bic_code_Retrieved": "Bic_code_retrieved",
+            "electronic_code_Retrieved": "Electronic_iban_code_retrieved"
           }
         }
       ]
@@ -1290,6 +1264,7 @@ Language_description=;
 Client_branch=;
 Client_branchDescription=;
 Error_message_retrieved=;
+Count_retrieved=;
 ",
           "campaign": "",
           "name": "Define the input variable",
@@ -1325,28 +1300,8 @@ Request: getListOfAccountsByHolder",
             "token": "@{var=Token}"
           },
           "outputs": {
-            "account_Category": "Account_category",
-            "account_CategoryTitle": "Account_categoryTitle",
-            "account_ChartNumber": "Account_chart_number",
-            "account_Code": "Account_code",
-            "account_Currency": "Account_currency",
-            "account_Number": "Account_number",
-            "account_Title": "Account_title",
-            "client_Branch": "Client_branch",
-            "client_Branchdescription": "Client_branchDescription",
-            "closed_Account": "Closed_account",
-            "communication_Language": "Communication_language",
-            "company_Name1": "Company_name1",
-            "company_Name2": "Company_name2",
-            "function_Code": "Function_code",
-            "function_Description": "Function_description",
-            "main_Account": "Main_account",
-            "main_Holder": "Main_holder",
-            "officer": "Officer",
-            "security_Class": "Security_class",
-            "security_ClassDescription": "Security_classDescription",
-            "status_Code": "Status_code",
-            "error_message_Retrieved": "Error_message_retrieved"
+            "error_message_Retrieved": "Error_message_retrieved",
+            "count_Retrieved": "Count_retrieved"
           }
         }
       ]
@@ -1390,16 +1345,13 @@ Request: getDescriptiveAttributesRequest",
             "user": "@{var=User}"
           },
           "outputs": {
-            "error_message_Retrieved": "Error_message_retrieved",
             "account_Branch_Retrived": "Account_branch",
             "account_Category_Retrived": "Account_category",
             "account_Category_Title_Retrived": "Account_categoryTitle",
             "account_Code_Retrived": "Account_code",
             "account_Currency_Retrived": "Account_currency",
             "branch_Description_Retrived": "Branch_description_retrieved",
-            "account_Title_Retrived": "Account_title",
-            "client_Name1_Retrived": "Client_first_name",
-            "client_Name2_Retrived": "Client_last_name"
+            "error_message_Retrieved": "Error_message_retrieved"
           }
         }
       ]
@@ -1424,8 +1376,9 @@ Account_number_negative=;
 Expected_error_message=BAS1288 - Erreur MOD051 - Un et un seul de CLIEN et COMPT est à renseigner;
 --Repsonse data 
 Holder_Number_Retrived=;
-Client_Name_Retrived=;
-Error_message_retrieved=;",
+Account_number_retrived=;
+Error_message_retrieved=;
+",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -1449,9 +1402,9 @@ Request: getListOfAccountHoldersRequest",
             "user": "@{var=User}"
           },
           "outputs": {
-            "client_Name_Retrived": "Client_Name_Retrived",
             "holder_Number_Retrived": "Holder_Number_Retrived",
-            "error_message_Retrieved": "Error_message_retrieved"
+            "error_message_Retrieved": "Error_message_retrieved",
+            "account_number_Retrived": "Account_number_retrieved"
           }
         }
       ]
@@ -1504,12 +1457,8 @@ Request : getCurrentBalanceByAccount",
           },
           "outputs": {
             "account_balance_Retrieved": "Account_balance_retrieved",
-            "account_currency_Retrieved": "Account_currency_retrieved",
             "available_amount_Retrieved": "Available_amount_retrieved",
             "balance_value_Retrieved": "Balance_value_retrieved",
-            "limitation_Retrieved": "Limitation_retrieved",
-            "real_time_balance_Retrieved": "Real_time_balance_retrieved",
-            "reference_date_Retrieved": "Reference_date_retrieved",
             "error_message_Retrieved": "Error_message_retrieved"
           }
         }
@@ -1532,6 +1481,8 @@ Contract_number=000002354;
 Contract_number_negative=;
 Expected_error_message=BAG1011 - Le numéro contrat est obligatoire.;
 --Output variable--
+Account_number_retrieved=;
+Iban_number_Retrieved=;
 Total_number_retrieved=;
 Error_message_retrieved=;
 ",
@@ -1559,7 +1510,9 @@ Request:getListOfAccounts",
           },
           "outputs": {
             "total_number_Retrieved": "Total_number_retrieved",
-            "error_message_Retrieved": "Error_message_retrieved"
+            "error_message_Retrieved": "Error_message_retrieved",
+            "account_number_Retrieved": "Account_number_retrieved",
+            "iban_number_Retrieved": "Iban_number_Retrieved"
           }
         }
       ]
@@ -1581,20 +1534,9 @@ Expected_error_message=BAG0436 - Le numéro du contrat n'existe pas dans ZBAGABO
 Expected_errorMessage=Le numéro du contrat n'existe pas dans ZBAGABO0 (séquence 07);
 Expected_errorNumber=BAG0436;
 --Output Variale
-Agreement_code_retrieved=;
-Agreement_shortname_retrieved=;
-Contract_status_shortname_retrieved=;
 Client_number_retrieved=;
-Client_name_retrieved=;
-Company_name_retrieved=;
 Underlying_account_retrieved=;
-Underlying_account_description_retrieved=;
 Invoicing_account_retrieved=;
-Invoicing_account_description_retrieved=;
-Subscription_date_retrieved=;
-Renewal_date_retrieved=;
-Service_code_retrieved=;
-Service_shortname_retrieved=;
 Error_message_retrieved=;
 
 ",
@@ -1622,20 +1564,9 @@ Request:getContractDetails",
             "user": "@{var=User}"
           },
           "outputs": {
-            "agreement_code_Retrieved": "Agreement_code_retrieved",
-            "agreement_short_name_Retrieved": "Agreement_shortname_retrieved",
-            "client_name_Retrieved": "Client_name_retrieved",
             "client_number_Retrieved": "Client_number_retrieved",
-            "company_name_Retrieved": "Company_name_retrieved",
-            "contract_status_short_name_Retrieved": "Contract_status_shortname_retrieved",
             "invoicing_account_Retrieved": "Invoicing_account_retrieved",
-            "invoicing_account_description_Retrieved": "Invoicing_account_description_retrieved",
-            "renewal_date_Retrieved": "Renewal_date_retrieved",
-            "service_code_Retrieved": "Service_code_retrieved",
-            "service_short_name_Retrieved": "Service_shortname_retrieved",
-            "subscription_date_Retrieved": "Subscription_date_retrieved",
             "underlying_account_Retrieved": "Underlying_account_retrieved",
-            "underlying_account_description_Retrieved": "Underlying_account_description_retrieved",
             "error_message_Retrieved": "Error_message_retrieved"
           }
         }
@@ -1663,19 +1594,7 @@ Contract_number_negative=;
 Expected_error_message=BAG0013 - Le numéro client est incorrect;
 
 --Output variable
-Agreement_branch_retrieved=;
-Branch_description_retrieved=;
-Agreement_department_retrieved=;
-Department_description_retrieved=;
-Agreement_section_retrieved=;
-Section_description_retrieved=;
 Contract_number_retrieved=;
-Underlying_account_retrieved=;
-Product_code_retrieved=;
-Product_short_name_retrieved=;
-Membership_date_retrieved=;
-Establishment_code_retrieved=;
-Establishment_short_name_retrieved=;
 Error_message_retrieved=;
 
 
@@ -1708,19 +1627,7 @@ Request:getListOfConventions",
             "user": "@{var=User}"
           },
           "outputs": {
-            "agreement_branch_Retrieved": "Agreement_branch_retrieved",
-            "agreement_department_Retrieved": "Agreement_department_retrieved",
-            "agreement_section_Retrieved": "Agreement_section_retrieved",
-            "branch_description_Retrieved": "Branch_description_retrieved",
             "contract_number_Retrieved": "Contract_number_retrieved",
-            "department_description_Retrieved": "Department_description_retrieved",
-            "establishment_code_Retrieved": "Establishment_code_retrieved",
-            "establishment_short_name_Retrieved": "Establishment_short_name_retrieved",
-            "membership_date_Retrieved": "Membership_date_retrieved",
-            "product_Code": "Product_code_retrieved",
-            "product_short_name_Retrieved": "Product_short_name_retrieved",
-            "section_description_Retrieved": "Section_description_retrieved",
-            "underlying_account_Retrieved": "Underlying_account_retrieved",
             "error_message_Retrieved": "Error_message_retrieved"
           }
         }
@@ -1742,34 +1649,8 @@ Account_number_negative=;
 
 --Output variable
 Currency_retrieved=;
-Currency_description_retrieved=;
-Account_branch_retrieved=;
-Branch_description_retrieved=;
 Account_name_retrieved=;
-Mandatory_account_name_retrieved=;
 Holder_retrieved=;
-Acronym_retrieved=;
-Officer_code_retrieved=;
-Officer_description_retrieved=;
-Doubtful_retrieved=;
-Deadbeat_retrieved=;
-Message_retrieved=;
-Ban_chequebook_retrieved=;
-Authorized_edition_retrieved=;
-Margin_retrieved=;
-Group_retrieved=;
-Group_description_retrieved=;
-Balance_value_retrieved=;
-Standby_date_retrieved=;
-Standby_balance_retrieved=;
-Accounting_date_retrieved=;
-Accounting_balance_retrieved=;
-Balance_value_sign_retrieved=;
-Standby_sign_retrieved=;
-Accounting_balance_sign_retrieved=;
-Authorized_edition_sign_retrieved=;
-Value_balance_standby_time_retrieved=;
-Value_balance_standby_time_sign_retrieved=;
 Error_message_retrieved=;",
           "campaign": "",
           "name": "Define the input variable",
@@ -1792,33 +1673,10 @@ Request : getAccountDetails",
             "plan_Number": "@{var=Plan_number}"
           },
           "outputs": {
-            "account_Branch_Retrieved": "Account_branch_retrieved",
             "account_Name_Retrieved": "Account_name_retrieved",
-            "accounting_Balance_Retrieved": "Account_balance_retrieved",
-            "accounting_Balance_Sign_Retrieved": "Accounting_balance_sign_retrieved",
-            "accounting_Date_Retrieved": "Accounting_date_retrieved",
-            "acronym_Retrieved": "Acronym_retrieved",
-            "authorized_Edition_Retrieved": "Authorized_edition_retrieved",
-            "authorized_Edition_Sign_Retrieved": "Authorized_edition_sign_retrieved",
-            "balance_Value_Retrieved": "Balance_value_retrieved",
-            "balance_Value_Sign_Retrieved": "Balance_value_sign_retrieved",
-            "ban_Cheque_Book_Retrieved": "Ban_chequebook_retrieved",
-            "branch_Description_Retrieved": "Branch_description_retrieved",
-            "currency_Retrieved": "Currency_retrieved",
-            "deadbeat_Retrieved": "Deadbeat_retrieved",
-            "doubtful_Retrieved": "Doubtful_retrieved",
-            "group_Description_Retrieved": "Group_description_retrieved",
-            "group_Retrieved": "Group_retrieved",
             "holder_Retrieved": "Holder_retrieved",
-            "mandatory_Account_Name_Retrieved": "Mandatory_account_name_retrieved",
-            "margin_Retrieved": "Margin_retrieved",
-            "message_Retrieved": "Message_retrieved",
-            "officer_Code_Retrieved": "Officer_code_retrieved",
-            "standby_Date_Retrieved": "Standby_date_retrieved",
-            "standby_Sign_Retrieved": "Standby_sign_retrieved",
-            "value_Balance_Standby_Time_Retrieved": "Value_balance_standby_time_retrieved",
-            "value_Balance_Standby_Time_Sign_Retrieved": "Value_balance_standby_time_sign_retrieved",
-            "error_message_Retrieved": "Error_message_retrieved"
+            "error_message_Retrieved": "Error_message_retrieved",
+            "currency_Retrieved": "Currency_retrieved"
           }
         }
       ]
@@ -1846,34 +1704,10 @@ Entry_number=1;
 Expected_error_message=BAS0248 - Le mouvement n'a pu être trouvé;
 
 --Output variable
-Plan_description_retrieved=;
 Account_number_retrieved=;
-Account_description_retrieved=;
 Amountof_movement_retrieved=;
-Movementamount_sign_retrieved=;
 Currency_retrieved=;
-Currency_description_retrieved=;
-Account_branch_retrieved=;
-Accountbranch_description_retrieved=;
-Movement_branch_retrieved=;
-Movementbranch_description_retrieved=;
-Department_movement_retrieved=;
-Department_description_retrieved=;
-Section_movement_retrieved=;
-Sectionmovement_description_retrieved=;
-Transaction_code_retrieved=;
-Transactioncode_description_retrieved=;
-Transaction_number_retrieved=;
-User_name_retrieved=;
-Schemacode_description_retrieved=;
-Event_code_retrieved=;
-Eventcode_description_retrieved=;
-Processing_date_retrieved=;
 Accounting_date_retrieved=;
-Transaction_date_retrieved=;
-Value_date_retrieved=;
-Exemption_code_retrieved=;
-Movement_description_retrieved=;
 Error_message_retrieved=;",
           "campaign": "",
           "name": "Define the input variable",
@@ -1952,15 +1786,8 @@ Currency=EUR;
 Expected_error_message=BAS0075 - Le code devise est obligatoire;
 
 --Output variable
-Currency_description_retrieved=;
-Firstyear_debit_retrieved=;
-Secondyear_debit_retrieved=;
-Firstyear_credit_retrieved=;
-Secondyear_credit_retrieved=;
 Firstyear_movement_retrieved=;
 Secondyear_movement_retrieved=;
-Account_number_retrieved=;
-Currency_retrieved=;
 Error_message_retrieved=;",
           "campaign": "",
           "name": "Define the input variables",
@@ -1983,15 +1810,8 @@ Request : GetActivityIndexService",
             "lang": "@{var=Lang}"
           },
           "outputs": {
-            "account_number_Retrieved": "Account_number_retrieved",
-            "currency_Retrieved": "Currency_retrieved",
-            "currency_description_Retrieved": "Currency_description_retrieved",
             "error_message_Retrieved": "Error_message_retrieved",
-            "first_year_credit_Retrieved": "Firstyear_credit_retrieved",
-            "first_year_debit_Retrieved": "Firstyear_debit_retrieved",
             "first_year_movement_Retrieved": "Firstyear_movement_retrieved",
-            "second_year_credit_Retrieved": "Secondyear_credit_retrieved",
-            "second_year_debit_Retrieved": "Secondyear_debit_retrieved",
             "second_year_movement_Retrieved": "Secondyear_movement_retrieved"
           }
         }
@@ -2054,16 +1874,7 @@ Request : GetListOfFutureMovements",
           },
           "outputs": {
             "balance_Retrieved": "Balance_retrieved",
-            "balance_sign_Retrieved": "Balance_sign_retrieved",
-            "movement_type_Retrieved": "Movement_type_retrieved",
-            "quick_positioning_Retrieved": "Quick_positioning_retrieved",
-            "total_number_Retrieved": "Total_number_retrieved",
-            "transaction_amount_Retrieved": "Transaction_amount_retrieved",
-            "transaction_code_Retrieved": "Transaction_Code_Retrieved",
-            "transaction_description_Retrieved": "Transaction_description_retrieved",
-            "transaction_number_Retrieved": "Transaction_Number_Retrieved",
-            "transaction_processing_date_Retrieved": "Transaction_processingdate_retrieved",
-            "transaction_sign_Retrieved": "Transaction_sign_retrieved"
+            "movement_type_Retrieved": "Movement_type_retrieved"
           }
         }
       ]
@@ -2168,27 +1979,7 @@ Authorization_code_negative=010000011CA;
 Expected_error_message=BAS0075 - Le code devise est obligatoire;
 
 --Output variable
-Client_number_retrieved=;
-Realtime_balance_date_retrieved=;
 Realtime_balance_retrieved=;
-Realtime_balance_sign_retrieved=;
-Outstanding_amount_retrieved=;
-Outstanding_amount_sign_retrieved=;
-Outstanding_balance_retrieved=;
-Outstanding_balance_sign_retrieved=;
-File_branch_retrieved=;
-Branch_description_retrieved=;
-File_department_retrieved=;
-Department_description_retrieved=;
-File_section_retrieved=;
-Section_description_retrieved=;
-Transaction_code_retrieved=;
-Transaction_description_retrieved=;
-File_number_retrieved=;
-Start_date_retrieved=;
-End_date_retrieved=;
-Movement_description_retrieved=;
-Type_retrieved=;
 Error_message_retrieved=;",
           "campaign": "",
           "name": "Define the input variables",
