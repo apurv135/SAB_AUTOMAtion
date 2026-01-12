@@ -91,13 +91,12 @@ It will pull the latest date from unix server  and update the same on SAB env.",
             }
           ]
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
       "name": "Saisie de dossier de crédit",
-      "description": "",
+      "description": "Saisie de dossier de crédit",
       "groupingSteps": [
         {
           "type": "ddtGrouping",
@@ -218,7 +217,7 @@ NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
 Date35after = @{date=after($NewDate, 4)};
 DayPlus35=@{date=day($Date35after)};
 MonthPlus35=@{date=month($Date35after)};
---YearPlus35=@{date=year($Date35after)};
+YearPlus35=@{number=calculate($Year-1)};
 
 Date365after = @{date=after($NewDate, 4)};
 DayPlus365=@{date=day($Date365after)};
@@ -227,11 +226,16 @@ YearPlus365=@{date=year($Date365after)};
 
 Yearplus547=@{date=year($Date365after)};
 
+PreviousDate =@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+DatePrevious=@{date=before($PreviousDate, 365)}
+DayPrevious=@{date=day($DatePrevious)};
+MonthPrevious=@{date=month($DatePrevious)};
 
 PreviousYear=@{number=calculate($Year-1)};
-YearPlus35=@{number=calculate($Year-1)};
-Day_au=31;
-Month_au=12;",
+
+EndOfYear=@{date=eoy($NewDate)};
+Day_au=@{date=day($EndOfYear)};
+Month_au=@{date=month($EndOfYear)};",
               "campaign": "",
               "name": "Define Input Variables",
               "file": ""
@@ -363,13 +367,13 @@ Nature du pret: AUT",
                 "avis": "@{var=Avis}",
                 "beneficiaire": "@{var=Beneficiaire}",
                 "cours": "@{var=Cours}",
-                "day": "@{var=Day}",
+                "day": "@{var=DayPrevious}",
                 "demarrage_du_Pret": "@{var=Demarrage_du_pret}",
                 "devise_de_Reglement": "@{var=Devise_de_reglement}",
                 "mode_d_Integration": "@{var=Mode_d_integration}",
                 "mode_de_Reglement": "@{var=Mode_de_reglement}",
                 "montant_MAD": "@{var=Montant_MAD}",
-                "month": "@{var=Month}",
+                "month": "@{var=MonthPrevious}",
                 "nature_du_Credit": "@{var=Nature_du_credit}",
                 "nature_du_Pret": "@{var=Nature_du_pret}",
                 "numero_de_Dossier": "@{var=Numero_de_dossier}",
