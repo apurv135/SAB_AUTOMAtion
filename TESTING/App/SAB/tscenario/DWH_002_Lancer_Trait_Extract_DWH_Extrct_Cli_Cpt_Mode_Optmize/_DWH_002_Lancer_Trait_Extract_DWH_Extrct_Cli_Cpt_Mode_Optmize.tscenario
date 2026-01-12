@@ -2,6 +2,18 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario: DWH_002_Lancer_Trait_Extract_DWH_Extrct_Cli_Cpt_Mode_Optmize
+
+Steps:
+1. Login to the Application
+2.  Consultation date compatable
+3. Pre-Requisites
+4. Extraction Globale Datawarehouse Batch job
+5. SQL queries to count the data in ZDWHxxx0 tables.
+6. SQL queries to verify the content of the fields in the ZDWHxxx0 tables
+7. SQL query to verify the number of Clients extracted in the ZDWHCLI0 table and the number of Accounts extracted in the ZDWHCPT0 table
+8. SQL query below to check for blocking anomalies
+",
   "versionNumber": 2,
   "steps": [
     {
@@ -9,6 +21,325 @@
       "channel": "SAB",
       "profile": "officer",
       "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Pre-Requisites",
+      "description": "Pre-Requisites to check the configurations",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "SQL query to check the configurations",
+          "description": "",
+          "script": "DB_ZMNFFOP0 = SELECT COUNT(*) FROM SABSTD.ZMNFFOP0 WHERE MNFFOPMOD = 'CRR3' AND MNFFOPVAL = 'O';
+
+--UPDATE SABSTD.ZDWHACT0 SET DWHACTACT = 'O' WHERE DWHACTAPP = 'CLI' AND DWHACTETA = 1; 
+DB_ZDWHACT0 = SELECT COUNT(*) FROM SABSTD.ZDWHACT0 WHERE DWHACTAPP = 'CLI' AND DWHACTACT = 'N' AND DWHACTETA = 1;
+
+--UPDATE SABSTD.ZCLIACT0 SET CLIACTACT = 'O' WHERE CLIACTSU2 = 'DWC' AND CLIACTETA = 1;
+DB_ZCLIACT0 = SELECT COUNT(*) FROM SABSTD.ZCLIACT0 WHERE CLIACTSU2 = 'DWC' AND CLIACTACT = 'N' AND CLIACTETA = 1;
+"
+        },
+        {
+          "type": "tsql",
+          "name": "Assert the Values",
+          "description": "",
+          "script": "assert '@{var=DB_ZMNFFOP0}' == '1';
+
+assert '@{var=DB_ZDWHACT0}' == '0'
+assert '@{var=DB_ZCLIACT0}' == '0'"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Extraction Globale Datawarehouse Batch job",
+      "description": "Extraction Globale Datawarehouse Batch job",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Code_extraction=MENSUE;
+Status = Failure;
+
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "tjython",
+          "name": "Jython script to fetch the working last date of the previous month and next month",
+          "description": "",
+          "script": "from datetime import date, timedelta
+import calendar
+
+def previous_month_end_working_day(ref_date=None):
+    if ref_date is None:
+        ref_date = date.today()
+
+    first_day_current_month = ref_date.replace(day=1)
+    last_day_prev_month = first_day_current_month - timedelta(days=1)
+
+    return last_day_prev_month.strftime(\"%Y%m%d\")  # RETURN STRING
+
+prev_month_end = previous_month_end_working_day()
+print(prev_month_end)
+
+ttool.print(str(prev_month_end))
+ttool.setVariable('Previous_EOM_Date',prev_month_end)
+
+PreviousYear=prev_month_end[2]+prev_month_end[3];
+ttool.setVariable('PreviousYear', PreviousYear);
+
+PreviousMonth=prev_month_end[4]+prev_month_end[5];
+ttool.setVariable('PreviousMonth', PreviousMonth);
+
+PreviousDay=prev_month_end[6]+prev_month_end[7];
+ttool.setVariable('PreviousDay', PreviousDay);
+
+
+# Today's date
+today = date.today()
+
+# Calculate next month and year
+if today.month == 12:
+    year = today.year + 1
+    month = 1
+else:
+    year = today.year
+    month = today.month + 1
+
+# Get last calendar day of next month
+last_day = calendar.monthrange(year, month)[1]
+month_end = date(year, month, last_day)
+
+month_end_str = month_end.strftime(\"%Y%m%d\")
+ttool.print(month_end_str)
+ttool.setVariable('Next_EOM_Date', month_end_str)
+
+NextYear=month_end_str[0]+month_end_str[1]+month_end_str[2]+month_end_str[3];
+ttool.setVariable('NextYear', NextYear);
+
+NextMonth=month_end_str[4]+month_end_str[5];
+ttool.setVariable('NextMonth', NextMonth);
+
+NextDay=month_end_str[6]+month_end_str[7];
+ttool.setVariable('NextDay', NextDay);"
+        },
+        {
+          "type": "subscenario",
+          "name": "DWH_Sub_Extraction_Globale_Datawarehouse",
+          "stepName": "Extraction Globale Datawarehouse",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to run the Extraction Globale Datawarehouse batch job",
+          "inputs": {
+            "code_Extraction": "@{var=Code_extraction}",
+            "day": "@{var=PreviousDay}",
+            "month": "@{var=PreviousMonth}",
+            "year": "@{var=PreviousYear}"
+          },
+          "outputs": {}
+        },
+        {
+          "type": "loop",
+          "name": "This loop is used to check the status of batch job",
+          "description": "This loop is used to check the status of batch job",
+          "condition": "'@{var=Status}' != 'Success'",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "SQL query to check the status of batch job",
+              "description": "",
+              "script": "DB_ZSAUBAT0=SELECT COUNT(*) FROM SABSTD.ZSAUBAT0 WHERE SAUBATETA <> 'T' AND SAUBATLIB = 'Extraction Globale Datawarehouse' AND SAUBATDAT = 1@{var=FormattedYear}@{var=Month}@{var=Day} AND SAUBATUTI = '@{var=_userid}';
+
+assert '@{var=DB_ZSAUBAT0}' == '0'
+
+
+",
+              "variableResult": "Status"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "SQL queries to count the data in ZDWHxxx0 tables.",
+      "description": "SQL queries to count the data in ZDWHxxx0 tables.",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "SQL Counting Queries",
+          "description": "SQL queries to count the data in ZDWHxxx0 tables.",
+          "script": "DB_ZDWHCLI0 = SELECT COUNT(*) FROM SABSTD.ZDWHCLI0 WHERE DWHCLIDTX = @{var=Previous_EOM_Date} AND DWHCLIETB = 1;
+DB_ZDWHCPT0 = SELECT COUNT(*) FROM SABSTD.ZDWHCPT0 WHERE DWHCPTDTX = @{var=Previous_EOM_Date} AND DWHCPTETA = 1;
+DB_ZDWHOPE0 = SELECT COUNT(*) FROM SABSTD.ZDWHOPE0 WHERE DWHOPEDTX = @{var=Previous_EOM_Date} AND DWHOPEETA = 1;
+DB_ZDWHGAR0 = SELECT COUNT(*) FROM SABSTD.ZDWHGAR0 WHERE DWHGARDTX = @{var=Previous_EOM_Date} AND DWHGARETA = 1;
+DB_ZDWHPRO0 = SELECT COUNT(*) FROM SABSTD.ZDWHPRO0 WHERE DWHPRODTX = @{var=Previous_EOM_Date} AND DWHPROETA = 1;
+DB_ZDWHC010 = SELECT COUNT(*) FROM SABSTD.ZDWHC010 WHERE DWHC01DTX = @{var=Previous_EOM_Date} AND DWHC01ETA = 1;
+
+"
+        },
+        {
+          "type": "tsql",
+          "name": "Assert the results",
+          "description": "Assert the results",
+          "script": "assert @{var=DB_ZDWHCLI0} >0;
+assert @{var=DB_ZDWHCPT0} >0;
+assert @{var=DB_ZDWHOPE0} >0;
+assert @{var=DB_ZDWHGAR0} >0;
+assert @{var=DB_ZDWHPRO0} >0;
+assert @{var=DB_ZDWHC010} >0;"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "SQL queries to verify the content of the fields in the ZDWHxxx0 tables",
+      "description": "SQL queries to verify the content of the fields in the ZDWHxxx0 tables",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Verification of the date format in ZDWHCPT0 ",
+          "description": "",
+          "script": "DB_DWHCPTDAO=SELECT DWHCPTDAO FROM SABSTD.ZDWHCPT0 WHERE DWHCPTDTX = @{var=Previous_EOM_Date} AND DWHCPTETA = 1 FETCH FIRST 1 ROW ONLY;"
+        },
+        {
+          "type": "tjython",
+          "name": "Verification of the date format in ZDWHCPT0",
+          "description": "Verification of the date format in ZDWHCPT0",
+          "script": "from datetime import datetime
+
+date_value=ttool.getVariable('DB_DWHCPTDAO');
+
+try:
+    datetime.strptime(date_value, \"%Y%m%d\")
+    ttool.print('Valid YYYYMMDD format')
+except:
+    ttool.print('Invalid YYYYMMDD format')
+"
+        },
+        {
+          "type": "tsql",
+          "name": "Verification of balances",
+          "description": "Verification of balances in ZDWHCPT0 --DWHCPTOPR Balance on the operation date in the account currency
+--DWHCPTCPT Balance on the accounting date in the base currency (institution's currency)
+--DWHCPTVAL Balance on the value date in the base currency (institution's currency)
+--DWHCPTCPC Balance on the accounting date in the account currency
+--DWHCPTCPT must be different from DWHCPTCPC if the account currency DWHCPTDEV is not the institution's currency (base currency)\"",
+          "script": "DB_ZDWHCPT0=SELECT COUNT(*) FROM SABSTD.ZDWHCPT0, SABSTD.ZSOLDE0 WHERE DWHCPTDTX = @{var=Previous_EOM_Date} AND DWHCPTCOM = SOLDECOM AND DWHCPTETA = SOLDEETA AND DWHCPTPLA = SOLDEPLA AND DWHCPTDEV <> 'EUR' AND DWHCPTCPT = DWHCPTCPC AND DWHCPTCPT <> 0;
+
+assert '@{var=DB_ZDWHCPT0}' == '0';"
+        },
+        {
+          "type": "tsql",
+          "name": "Verification of the data feed for DWHCPTDDM (date of last movement on the account) and DWHOPEDDI (date of the last unpaid credit)",
+          "description": "",
+          "script": "DB_ZDWHCPT0 = SELECT COUNT(*) FROM SABSTD.ZDWHCPT0 WHERE DWHCPTDTX = @{var=Previous_EOM_Date} AND DWHCPTETA = 1 AND DWHCPTDDM <> 0;
+DB_ZDWHOPE0 = SELECT COUNT(*) FROM SABSTD.ZDWHOPE0 WHERE DWHOPEDTX = @{var=Previous_EOM_Date} AND DWHOPEETA = 1 AND DWHOPEDDI <> 0;
+
+
+
+
+"
+        },
+        {
+          "type": "tsql",
+          "name": "Assert the results",
+          "description": "Assert the results",
+          "script": "assert @{var=DB_ZDWHCPT0} > 0;
+assert @{var=DB_ZDWHOPE0} > 0;"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "SQL query to verify the number of Clients extracted in the ZDWHCLI0 table and the number of Accounts extracted in the ZDWHCPT0 table",
+      "description": "SQL query to verify the number of customers extracted in the ZDWHCLI0 table and the number of accounts extracted in the ZDWHCPT0 table",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Date=20@{var=PreviousYear}-@{var=PreviousMonth}-@{var=PreviousDay};
+Date1After = @{date=after($Date, 1)};
+Day1After=@{date=day($Date1After)};
+Month1After=@{date=month($Date1After)};
+Year1After=@{date=year($Date1After)};",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "tcomment",
+          "comment": "Redmine for this"
+        },
+        {
+          "type": "tsql",
+          "name": "SQL query to verify the number of Clients extracted in the ZDWHCLI0 table and the number of Accounts extracted in the ZDWHCPT0 table",
+          "description": "SQL query to verify the number of Clients extracted in the ZDWHCLI0 table and the number of Accounts extracted in the ZDWHCPT0 table",
+          "script": "DB_CLIENACLI=SELECT COUNT(*) FROM (SELECT CLIENACLI FROM SABSTD.ZCLIENA0 WHERE CLIENACRE < 1251231 AND CLIENAETB = 1 MINUS (SELECT DWHCLICLI FROM SABSTD.ZDWHCLI0 WHERE DWHCLIDTX = 20251231 AND DWHCLIETB = 1));
+
+DB_ZCOMPTE0=SELECT COUNT(*) FROM (SELECT COMPTECOM, COMPTEOUV, COMPTECLO FROM SABSTD.ZCOMPTE0 WHERE COMPTEETA = '1' AND (COMPTECLO = 0 OR COMPTECLO > 1@{var=PreviousYear}@{var=PreviousMonth}@{var=PreviousDay}) AND COMPTEOUV < 1@{var=Year1After}@{var=Month1After}@{var=Day1After} AND COMPTECOM NOT IN (SELECT DWHCPTCOM FROM SABSTD.ZDWHCPT0 WHERE DWHCPTDTX = @{var=Previous_EOM_Date} AND DWHCPTETA = 1));
+"
+        },
+        {
+          "type": "tsql",
+          "name": "Assert the results",
+          "description": "Assert the results",
+          "script": "assert '@{var=DB_CLIENACLI}' == '0';
+assert @{var=DB_ZCOMPTE0} == 0;"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "SQL query below to check for blocking anomalies",
+      "description": "SQL query below to check for blocking anomalies",
+      "groupingSteps": [
+        {
+          "type": "tcomment",
+          "comment": "Redmine raised for this: 98423"
+        },
+        {
+          "type": "tsql",
+          "name": "SQL query below to check for blocking anomalies",
+          "description": "SQL query below to check for blocking anomalies",
+          "script": "DB_ZDWHANO0 = SELECT COUNT(*) FROM SABSTD.ZDWHANO0, SABSTD.ZSAUMSG0 WHERE SAUMSGLAN = '1' AND DWHANODTX = @{var=Previous_EOM_Date} AND DWHANOETA = 1 AND DWHANOMES = SAUMSGREF;
+
+assert @{var=DB_ZDWHANO0} == 0;"
+        }
+      ]
     }
   ]
 }
