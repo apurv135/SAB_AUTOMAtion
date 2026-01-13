@@ -96,11 +96,17 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     {
       "type": "section",
       "name": "Saisie de dossier de crédit",
-      "description": "",
+      "description": "Saisie de dossier de crédit",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Nature_du_credit=AMO;
+          "type": "ddtGrouping",
+          "dataSet": "Saisie_Dossier_Credit",
+          "name": "Saise de dossier",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Nature_du_credit=AMO;
 Nature_du_pret=AUT;
 Commission=Y;
 Apporteurs=Y;
@@ -139,21 +145,21 @@ Objet_pret=AUTO;
 Remboursement_anticipe=RA;
 Gestio_impayes=IMPCRE;
 Avis_d_echeance=Oui;
-Code_multi_calendrier=CAL001;
+Code_multi_calendrier=;
 Jours_supplementaires=;
 
-Prix_d_achat=15000;
+Prix_d_achat=22000;
 
 Mode_de_remboursement=Constant;
 Nombre_de_periodes=36;
 Periodicite=Mensuelle;
-Type_de_report=N;
+Type_de_report=S;
 Interets_separes_du_capital=Non;
 Jours_reels=Oui;
 Differe_amortissement=Non;
 Differe_total=Non;
 Nombre_de_periodes_du_differe=;
-Taux3=3;
+Taux3=2;
 Base_de_calcul=2;
 
 Payeur=0000002;
@@ -181,12 +187,12 @@ Canal=B2B;
 
 --Input Variables
 NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date35after = @{date=after($NewDate, 35)};
+Date35after = @{date=after($NewDate, 4)};
 DayPlus35=@{date=day($Date35after)};
 MonthPlus35=@{date=month($Date35after)};
-YearPlus35=@{date=year($Date35after)};
+--YearPlus35=@{date=year($Date35after)};
 
-Date365after = @{date=after($NewDate, 35)};
+Date365after = @{date=after($NewDate, 4)};
 DayPlus365=@{date=day($Date365after)};
 MonthPlus365=@{date=month($Date365after)};
 YearPlus365=@{date=year($Date365after)};
@@ -196,226 +202,40 @@ DayPlus547=31;
 MonthPlus547=12;
 
 PreviousYear=@{number=calculate($Year-1)};
+YearPlus35=@{number=calculate($Year-1)};
 Day_au=31;
 Month_au=12;",
-          "campaign": "",
-          "name": "Define Input Variables",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CRE_Sub_Saisie_De_Dossier_De_Credit",
-          "stepName": "Saisie de dossier de crédit",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "Creating an entry for the Credit file based on Credit Type and Loan Type
- 
-Nature du crédit == Credit Type == AMO
-Nature du Prét == Loan Type- == AUT
-
-Also following needs to be added:
-Commission
-Apporteurs
-Assurances",
-          "inputs": {
-            "apporteur": "@{var=Apporteur}",
-            "apporteur_Principal": "@{var=Apporteur_principal}",
-            "apporteurs": "@{var=Apporteurs}",
-            "assurances": "@{var=Assurances}",
-            "assure": "@{var=Assure}",
-            "avis": "@{var=Avis}",
-            "avis_d_Echeance": "@{var=Avis_d_echeance}",
-            "base": "@{var=Base}",
-            "base2": "@{var=Base2}",
-            "base_Reversement": "@{var=Base_reversement}",
-            "base_de_Calcul": "@{var=Base_de_calcul}",
-            "canal": "@{var=Canal}",
-            "code_Assurance": "@{var=Code_assurance}",
-            "code_Commssion": "@{var=Code_commission}",
-            "code_Date": "@{var=Code_date}",
-            "code_Portefeuille": "@{var=Code_portefeuille}",
-            "code_TVA": "@{var=Code_TVA}",
-            "code_TVA2": "@{var=Code_TVA2}",
-            "code_autorisation": "@{var=Code_autorisation}",
-            "code_multi_Calendrier": "@{var=Code_multi_calendrier}",
-            "commission": "@{var=Commission}",
-            "correspondant": "@{var=Correspondant}",
-            "credit_Achete": "@{var=Credit_achete}",
-            "day": "@{var=Day}",
-            "day_Au": "@{var=Day_au}",
-            "dayplus35": "@{var=DayPlus35}",
-            "dayplus365": "@{var=DayPlus365}",
-            "dayplus547": "@{var=DayPlus547}",
-            "delai_Recouvrement": "@{var=Delai_recouvrement}",
-            "delai_recouvrement_Type": "@{var=Delai_recouvrement_type}",
-            "devise": "@{var=Devise}",
-            "differe_Amortissement": "@{var=Differe_amortissement}",
-            "differe_Total": "@{var=Differe_total}",
-            "emprunteurs": "@{var=Emprunteurs}",
-            "garant": "@{var=Garant}",
-            "garanties": "@{var=Garanties}",
-            "gestion_Impayes": "@{var=Gestio_impayes}",
-            "grant": "@{var=Garant}",
-            "interets_separes_du_Capital": "@{var=Interets_separes_du_capital}",
-            "jour_Supplementaires": "@{var=Jours_supplementaires}",
-            "jours_Reel": "@{var=Jours_reel}",
-            "jours_Reels": "@{var=Jours_reels}",
-            "mode_de_Reglement": "@{var=Mode_de_reglement}",
-            "mode_de_Remboursement": "@{var=Mode_de_remboursement}",
-            "montant": "@{var=Montant}",
-            "month": "@{var=Month}",
-            "month_Au": "@{var=Month_au}",
-            "monthplus35": "@{var=MonthPlus35}",
-            "monthplus365": "@{var=MonthPlus365}",
-            "monthplus547": "@{var=MonthPlus547}",
-            "nature_du_Credit": "@{var=Nature_du_credit}",
-            "nature_du_Pret": "@{var=Nature_du_pret}",
-            "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
-            "numCpt": "@{var=NumCpt}",
-            "objet": "@{var=Objet}",
-            "objet_Pret": "@{var=Objet_pret}",
-            "objet_pret": "@{var=Objet_pret}",
-            "payeur": "@{var=Payeur}",
-            "periodicite": "@{var=Periodicite}",
-            "pourcentage_Assure": "@{var=Pourcentage_assure}",
-            "pourcentage_d_Echeance": "@{var=Pourcentage_d_echeance}",
-            "prix_d_Achat": "@{var=Prix_d_achat}",
-            "provisionnee": "@{var=Provisionnee}",
-            "reference_du_Client": "@{var=References_du_client}",
-            "remboursement_Anticipe": "@{var=Remboursement_anticipe}",
-            "simulation": "@{var=Simulation}",
-            "taux1": "@{var=Taux1}",
-            "taux2": "@{var=Taux2}",
-            "taux3": "@{var=Taux3}",
-            "taux4": "@{var=Taux4}",
-            "type_de_Report": "@{var=Type_de_report}",
-            "updation": "@{var=Updation}",
-            "year": "@{var=PreviousYear}",
-            "year_Au": "@{var=Yearplus547}",
-            "yearplus35": "@{var=YearPlus35}",
-            "yearplus365": "@{var=YearPlus365}",
-            "yearplus547": "@{var=Yearplus547}"
-          },
-          "outputs": {
-            "numeroDossier_Retrieved": "Numero_de_dossier",
-            "numero_Dossier_Retrieved": "Numero_de_dossier"
-          }
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Saisie de dossier de crédit AMO",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "ddtGrouping",
-          "dataSet": "Saisie_Dossier_Credit",
-          "name": "Saisie de dossier de credit Data-Driven Iterator",
-          "description": "",
-          "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "Nature_du_credit=AMO;
-Nature_du_pret=AUT;
-Commission=N;
-Apporteurs=N;
-Assurances=Y;
-Simulation=N;
-Echeancier=Y;
-Updation=N;
-
-Montant=15000;
-Devise=EUR;
-Objet=DIVERS;
-Emprunteurs=0000002;
-Code_portefeuille=COIAS1;
-Credit_achete=Oui;
-References_du_client=Dossier CREAMO;
-Code_autorisation=AMO;
-Garant=0000331;
-Garanties=GARBAN;
-Taux1=2;
-Dayplus547=31;
-Monthplus547=12;
-Yearplus547=@{var=Year};
-NextYear=select to_char(trunc(SYSDATE + interval '1' year,'YEAR'),'YYYY') from dual;
-
-Objet_pret=AUTO;
-Remboursement_anticipe=RA;
-Gestio_impayes=IMPCRE;
-Avis_d_echeance=Oui;
-Code_multi_calendrier=CAL001;
-Jours_supplementaires=;
-
-Prix_d_achat=15000;
-
-Numero_de_dossier=;
-Mode_de_remboursement=Constant;
-Nombre_de_periodes=36;
-Periodicite=Mensuelle;
-Type_de_report=N;
-Interets_separes_du_capital=Non;
-Jours_reels=Oui;
-Differe_amortissement=Non;
-Differe_total=Non;
-Nombre_de_periodes_du_differe=;
-Taux3=3;
-Base_de_calcul=2;
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date15after = @{date=after($NewDate, 15)};
-DayPlus15=@{date=day($Date15after)};
-MonthPlus15=@{date=month($Date15after)};
-YearPlus15=@{date=year($Date15after)};
-
-Payeur=0000331;
-Mode_de_reglement=CHQ;
-Pourcentage_d_echeance=100;
-Pourcentage_d_amortissement=;
-Pourcentage_d_interets=;
-
-Code_assurance=GEN02;
-
-Assure=0000331;
-Code_TVA2=TVA001;
-Montant_assure=;
-Pourcentage_assure=100;
-Montant_d_assurance=;
-Taux4=12;
-Base2=Capital Initial;
-",
               "campaign": "",
-              "name": "Define All Variables",
+              "name": "Define Input Variables O",
               "file": "",
               "disabled": true
             },
             {
               "type": "tsetup",
-              "scenario": "Dayplus547=31;
-Monthplus547=12;
-Yearplus547=@{var=Year};
+              "scenario": "--Input Variables
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date35after = @{date=after($NewDate, 4)};
+DayPlus35=@{date=day($Date35after)};
+MonthPlus35=@{date=month($Date35after)};
+YearPlus35=@{number=calculate($Year-1)};
+
+Date365after = @{date=after($NewDate, 4)};
+DayPlus365=@{date=day($Date365after)};
+MonthPlus365=@{date=month($Date365after)};
+YearPlus365=@{date=year($Date365after)};
+
+Yearplus547=@{date=year($Date365after)};
+
+PreviousDate =@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+DatePrevious=@{date=before($NewDate, 365)};
+DayPrevious=@{date=day($DatePrevious)};
+MonthPrevious=@{date=month($DatePrevious)};
 
 PreviousYear=@{number=calculate($Year-1)};
-NextYear=@{number=calculate($Year+1)};
 
-
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date15after = @{date=after($NewDate, 15)};
-DayPlus15=@{date=day($Date15after)};
-MonthPlus15=@{date=month($Date15after)};
-YearPlus15=@{date=year($Date15after)};
-
-Pourcentage_d_amortissement=;
-Pourcentage_d_interets=;
-Jours_supplementaires=;
-Numero_de_dossier=;
-Nombre_de_periodes_du_differe=;
-Montant_assure=;
-Montant_d_assurance=;
-Base2=Capital Initial;
-Garant=;
-Garanties=;
-",
+EndOfYear=@{date=eoy($NewDate)};
+Day_au=@{date=day($EndOfYear)};
+Month_au=@{date=month($EndOfYear)};",
               "campaign": "",
               "name": "Define Input Variables",
               "file": ""
@@ -432,76 +252,96 @@ Nature du crédit == Credit Type == AMO
 Nature du Prét == Loan Type- == AUT
 
 Also following needs to be added:
-Assurances
-Echeancier",
+Commission
+Apporteurs
+Assurances",
               "inputs": {
+                "apporteur": "@{var=Apporteur}",
+                "apporteur_Principal": "@{var=Apporteur_principal}",
                 "apporteurs": "@{var=Apporteurs}",
                 "assurances": "@{var=Assurances}",
                 "assure": "@{var=Assure}",
+                "avis": "@{var=Avis}",
                 "avis_d_Echeance": "@{var=Avis_d_echeance}",
+                "base": "@{var=Base}",
                 "base2": "@{var=Base2}",
+                "base_Reversement": "@{var=Base_reversement}",
                 "base_de_Calcul": "@{var=Base_de_calcul}",
+                "canal": "@{var=Canal}",
                 "code_Assurance": "@{var=Code_assurance}",
+                "code_Commssion": "@{var=Code_commission}",
+                "code_Date": "@{var=Code_date}",
                 "code_Portefeuille": "@{var=Code_portefeuille}",
+                "code_TVA": "@{var=Code_TVA}",
                 "code_TVA2": "@{var=Code_TVA2}",
                 "code_autorisation": "@{var=Code_autorisation}",
                 "code_multi_Calendrier": "@{var=Code_multi_calendrier}",
                 "commission": "@{var=Commission}",
+                "correspondant": "@{var=Correspondant}",
                 "credit_Achete": "@{var=Credit_achete}",
-                "day": "@{var=Day}",
-                "day_Au": "@{var=Dayplus547}",
-                "dayplus547": "@{var=Dayplus547}",
-                "dayplusX": "@{var=DayPlus15}",
+                "day": "@{var=DayPrevious}",
+                "day_Au": "@{var=Day_au}",
+                "dayplus35": "@{var=DayPlus35}",
+                "dayplus365": "@{var=DayPlus365}",
+                "dayplus547": "@{var=Day_au}",
+                "delai_Recouvrement": "@{var=Delai_recouvrement}",
+                "delai_recouvrement_Type": "@{var=Delai_recouvrement_type}",
                 "devise": "@{var=Devise}",
                 "differe_Amortissement": "@{var=Differe_amortissement}",
                 "differe_Total": "@{var=Differe_total}",
-                "echeancier": "@{var=Echeancier}",
                 "emprunteurs": "@{var=Emprunteurs}",
                 "garant": "@{var=Garant}",
                 "garanties": "@{var=Garanties}",
                 "gestion_Impayes": "@{var=Gestio_impayes}",
+                "grant": "@{var=Garant}",
                 "interets_separes_du_Capital": "@{var=Interets_separes_du_capital}",
                 "jour_Supplementaires": "@{var=Jours_supplementaires}",
+                "jours_Reel": "@{var=Jours_reel}",
                 "jours_Reels": "@{var=Jours_reels}",
                 "mode_de_Reglement": "@{var=Mode_de_reglement}",
                 "mode_de_Remboursement": "@{var=Mode_de_remboursement}",
                 "montant": "@{var=Montant}",
-                "month": "@{var=Month}",
-                "month_Au": "@{var=Monthplus547}",
-                "monthplus547": "@{var=Monthplus547}",
-                "monthplusX": "@{var=MonthPlus15}",
+                "month": "@{var=MonthPrevious}",
+                "month_Au": "@{var=Month_au}",
+                "monthplus35": "@{var=MonthPlus35}",
+                "monthplus365": "@{var=MonthPlus365}",
+                "monthplus547": "@{var=Month_au}",
                 "nature_du_Credit": "@{var=Nature_du_credit}",
                 "nature_du_Pret": "@{var=Nature_du_pret}",
-                "next_year": "@{var=NextYear}",
                 "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
+                "numCpt": "@{var=NumCpt}",
                 "objet": "@{var=Objet}",
+                "objet_Pret": "@{var=Objet_pret}",
                 "objet_pret": "@{var=Objet_pret}",
                 "payeur": "@{var=Payeur}",
                 "periodicite": "@{var=Periodicite}",
                 "pourcentage_Assure": "@{var=Pourcentage_assure}",
                 "pourcentage_d_Echeance": "@{var=Pourcentage_d_echeance}",
                 "prix_d_Achat": "@{var=Prix_d_achat}",
+                "provisionnee": "@{var=Provisionnee}",
                 "reference_du_Client": "@{var=References_du_client}",
                 "remboursement_Anticipe": "@{var=Remboursement_anticipe}",
                 "simulation": "@{var=Simulation}",
                 "taux1": "@{var=Taux1}",
+                "taux2": "@{var=Taux2}",
                 "taux3": "@{var=Taux3}",
                 "taux4": "@{var=Taux4}",
                 "type_de_Report": "@{var=Type_de_report}",
                 "updation": "@{var=Updation}",
                 "year": "@{var=PreviousYear}",
-                "year_Au": "@{var=NextYear}",
-                "yearplus547": "@{var=Yearplus547}",
-                "yearplusX": "@{var=YearPlus15}"
+                "year_Au": "@{var=Yearplus547}",
+                "yearplus35": "@{var=YearPlus35}",
+                "yearplus365": "@{var=YearPlus365}",
+                "yearplus547": "@{var=Yearplus547}"
               },
               "outputs": {
-                "numeroDossier_Retrieved": "Numero_de_dossier"
+                "numeroDossier_Retrieved": "Numero_de_dossier",
+                "numero_Dossier_Retrieved": "Numero_de_dossier"
               }
             }
           ]
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
@@ -527,18 +367,18 @@ Nature du pret: AUT",
                 "avis": "@{var=Avis}",
                 "beneficiaire": "@{var=Beneficiaire}",
                 "cours": "@{var=Cours}",
-                "day": "@{var=Day}",
+                "day": "@{var=DayPrevious}",
                 "demarrage_du_Pret": "@{var=Demarrage_du_pret}",
                 "devise_de_Reglement": "@{var=Devise_de_reglement}",
                 "mode_d_Integration": "@{var=Mode_d_integration}",
                 "mode_de_Reglement": "@{var=Mode_de_reglement}",
                 "montant_MAD": "@{var=Montant_MAD}",
-                "month": "@{var=Month}",
+                "month": "@{var=MonthPrevious}",
                 "nature_du_Credit": "@{var=Nature_du_credit}",
                 "nature_du_Pret": "@{var=Nature_du_pret}",
                 "numero_de_Dossier": "@{var=Numero_de_dossier}",
                 "references_du_Reglement": "@{var=References_du_reglement}",
-                "year": "@{var=Year}"
+                "year": "@{var=PreviousYear}"
               },
               "outputs": {}
             }
