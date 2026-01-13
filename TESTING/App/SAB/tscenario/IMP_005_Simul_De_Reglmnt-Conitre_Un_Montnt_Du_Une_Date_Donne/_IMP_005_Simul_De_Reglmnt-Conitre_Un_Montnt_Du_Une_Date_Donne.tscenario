@@ -542,61 +542,96 @@ Nature du pret: IMO",
     },
     {
       "type": "section",
-      "name": "Historique événements d'un prêt 1",
-      "description": "Loan Event History 1",
+      "name": "Historique événements d'un prêt",
+      "description": "Historique événements d'un prêt",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Nature_du_credit=AMO;
-Synthese_du_pret=Y;
-Updation=;
-
-Capital_initial=15.000,00;
-Nombre_d_echeances_echues=000;
-Etat=007;
-
-Date_echeance=;",
-          "campaign": "",
-          "name": "Define Input Variables",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
-          "stepName": "Historique événements d'un prêt 1",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "Retrieving loan event history and verifying data",
-          "inputs": {
-            "capital_Initial": "@{var=Capital_initial}",
-            "emprunteur": "@{var=Emprunteurs}",
-            "etat": "@{var=Etat}",
-            "nature_du_Credit": "@{var=Nature_du_credit}",
-            "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
-            "numero_de_Dossier": "@{var=Numero_de_dossier}",
-            "objet_du_Pret": "@{var=Objet_pret}",
-            "synthese_du_Pret": "@{var=Synthese_du_pret}",
-            "updation": "@{var=Updation}"
-          },
-          "outputs": {
-            "date_Echeance": "Date_echeance"
-          }
+          "type": "ddtGrouping",
+          "dataSet": "Historique_pret",
+          "name": "Historique pret Data-Driven Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Date_echeance=;
+",
+              "campaign": "",
+              "name": "Define the input variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
+              "stepName": "Historique événements d'un prêt",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Retrieving loan event history and verifying data for AMO type loan",
+              "inputs": {
+                "capital_Initial": "@{var=Capital_initial}",
+                "emprunteur": "@{var=Identifiant}",
+                "etat": "@{var=Etat}",
+                "nature_du_Credit": "@{var=Nature_du_credit}",
+                "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
+                "numero_de_Dossier": "@{var=Numero_dossier_Retrieved}",
+                "objet_du_Pret": "@{var=Objet_pret}",
+                "synthese_du_Pret": "@{var=Synthese_du_pret}",
+                "updation": "@{var=Updation}"
+              },
+              "outputs": {
+                "date_Echeance": "Date_echeance"
+              }
+            }
+          ]
         }
       ]
     },
     {
       "type": "section",
       "name": "Saisie d'un impayé",
-      "description": "Saisie d'un impayé",
+      "description": "Records a missed payment/default",
       "groupingSteps": [
         {
-          "type": "subscenario",
-          "name": "PRO_Sub_Saisie_D_Un_Impaye",
-          "stepName": "Saisie d'un impayé",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
+          "type": "ddtGrouping",
+          "dataSet": "Saisie_impaye",
+          "name": "Saisie impaye Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Annotation=IMP;
+Nature_de_limpaye=IMP;
+Nature_de_lecheance=IMP;
+Numero_decheance=001;
+Code_incident=20;
+Code_contrepartie=CTP;
+
+",
+              "campaign": "",
+              "name": "Define the input variable",
+              "file": "",
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "PRO_Sub_Saisie_D_Un_Impaye",
+              "stepName": "Saisie_D_Un_Impaye",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to log and manage unpaid transactions in a financial application so that the institution can follow up with customers and ensure recovery.",
+              "inputs": {
+                "annotation": "@{var=Annotation}",
+                "code_Contrepartie": "@{var=Code_contrepartie}",
+                "code_Incident": "@{var=Code_incident}",
+                "nature_de_lecheance": "@{var=Nature_de_lecheance}",
+                "nature_de_limpaye": "@{var=Nature_de_limpaye}",
+                "numero_Decheance": "@{var=Numero_decheance}",
+                "numero_de_Dossier": "@{var=Numero_dossier_Retrieved}"
+              },
+              "outputs": {
+                "numero_de_dossier_Retrieved": "Numero_de_dossier"
+              }
+            }
+          ]
         }
       ]
     },
@@ -606,13 +641,31 @@ Date_echeance=;",
       "description": "Historique des statuts",
       "groupingSteps": [
         {
-          "type": "subscenario",
-          "name": "IMP_Sub_Historique_Des_Statuts",
-          "stepName": "Historique des statuts",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
+          "type": "ddtGrouping",
+          "dataSet": "Historique_statuts",
+          "name": "Historique des statuts",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Historique_Des_Statuts",
+              "stepName": "Historique_Des_Statuts",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to view the complete history of status changes for an unpaid file. It shows when the file moved from one recovery status to another, who made the change, the date, and the applied procedure, ensuring traceability and audit control.",
+              "inputs": {
+                "code_Gestionnaire": "@{var=Code_gestionnaire}",
+                "code_Procedure": "@{var=Code_procedure}",
+                "code_Statu": "@{var=Code_statut}",
+                "date_echeance_Retrieved": "@{var=Date_echeance}",
+                "identifiant": "@{var=Identifiant}",
+                "mode_de_Reglement": "@{var=Mode_de_reglement}",
+                "nbre_decheances_impayees": "@{var=Nbre_decheances_impayees}",
+                "numero_de_dossier_Retrieved": "@{var=Numero_dossier_Retrieved}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
@@ -622,13 +675,42 @@ Date_echeance=;",
       "description": "Simulation de règlement",
       "groupingSteps": [
         {
-          "type": "subscenario",
-          "name": "IMP_Sub_Simulation_De_Reglement",
-          "stepName": "New",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
+          "type": "ddtGrouping",
+          "dataSet": "Simulation_reglement",
+          "name": "Simulation de règlement",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "NewDate=@{date=convertfromto($Date_echeance,dd/MM/yyyy,output)};
+Date5after = @{date=after($NewDate, 35)};
+DayPlus5=@{date=day($Date5after)};
+MonthPlus5=@{date=month($Date5after)};
+YearPlus5=@{date=year($Date5after)};
+",
+              "campaign": "",
+              "name": "Define the input variable",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Simulation_De_Reglement",
+              "stepName": "Simulation de règlement",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to simulate the settlement.",
+              "inputs": {
+                "agence": "@{var=Agence}",
+                "code_Operation": "@{var=Code_operation}",
+                "dayplus5": "@{var=DayPlus5}",
+                "monthplus5": "@{var=MonthPlus5}",
+                "numero_Dossier": "@{var=Numero_dossier_Retrieved}",
+                "numero_de_Pret": "@{var=Numero_de_pret}",
+                "yearplus5": "@{var=YearPlus5}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
@@ -638,13 +720,26 @@ Date_echeance=;",
       "description": "Gestion de l'historique",
       "groupingSteps": [
         {
-          "type": "subscenario",
-          "name": "IMP_Sub_Gestion_De_L_Historique",
-          "stepName": "Gestion de l'historique",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
+          "type": "ddtGrouping",
+          "dataSet": "Historique_statuts ",
+          "name": "Gestion de l'historique",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Gestion_De_L_Historique",
+              "stepName": "Gestion de l'historique",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "code_Procedure": "@{var=Code_procedure }",
+                "code_Statut": "@{var=Code_statut}",
+                "identifiant": "@{var=Identifiant}",
+                "numero_de_Dossier": "@{var=Numero_dossier_Retrieved}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     }
