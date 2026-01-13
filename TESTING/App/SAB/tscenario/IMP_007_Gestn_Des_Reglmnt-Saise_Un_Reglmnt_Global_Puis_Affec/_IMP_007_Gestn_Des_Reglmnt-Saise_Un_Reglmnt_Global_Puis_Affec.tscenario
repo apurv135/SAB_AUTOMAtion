@@ -526,7 +526,7 @@ Nature du pret: IMO",
     },
     {
       "type": "section",
-      "name": "Historique événements d'un prêt",
+      "name": "Historique événements d'un prêt 1",
       "description": "Historique événements d'un prêt",
       "groupingSteps": [
         {
@@ -615,7 +615,7 @@ Date_echeance=16/02/2026;",
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario run the batch processes deadlines or files.",
           "inputs": {
-            "dossier_de_Credit": "@{var=NumeroDossier_Retrieved}"
+            "dossier_de_Credit": "@{var=Numero_dossier_Retrieved}"
           },
           "outputs": {}
         }
@@ -623,45 +623,38 @@ Date_echeance=16/02/2026;",
     },
     {
       "type": "section",
-      "name": "Historique événements d'un prêt",
-      "description": "Fetch Loan Event History",
+      "name": "Historique événements d'un prêt 2",
+      "description": "Historique événements d'un prêt",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "N_pret=003;
-Type_De_evenement1=MAD;
-Type_De_evenement2=INT;
-Type_De_evenement3=CAP;
-Montant_amortisse1=2.500,00;
-Montant_echeance1=2.500,00;
-Updation=N;",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
-          "stepName": "Historique événements d'un prêt",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "Retrieve loan event history where nature du credit and nature du pret is BILL.",
-          "inputs": {
-            "montant_Amortisse1": "@{var=Montant_amortisse1}",
-            "montant_Echeance1": "@{var=Montant_echeance1}",
-            "montant_d_Amortissement": "@{var=Montant_amortisse1}",
-            "montant_d_Amortissement3": "@{var=Montant_amortisse1}",
-            "montant_d_Eheance": "@{var=Montant_echeance1}",
-            "montant_d_Eheance3": "@{var=Montant_echeance1}",
-            "n_Pret": "@{var=N_pret}",
-            "nature_du_Credit": "@{var=Nature_Du_credit}",
-            "numero_de_Dossier": "@{var=NumeroDossier_Retrieved}",
-            "type_de_Evenement1": "@{var=Type_De_evenement1}",
-            "type_de_Evenement2": "@{var=Type_De_evenement2}",
-            "type_de_Evenement3": "@{var=Type_De_evenement3}",
-            "updation": "@{var=Updation}"
-          },
-          "outputs": {}
+          "type": "ddtGrouping",
+          "dataSet": "Historique_pret2",
+          "name": "Historique pret Data-Driven Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
+              "stepName": "Historique événements d'un prêt",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Retrieving loan event history and verifying data for AMO type loan",
+              "inputs": {
+                "capital_Initial": "@{var=Capital_initial}",
+                "emprunteur": "@{var=Identifiant}",
+                "etat": "@{var=Etat}",
+                "nature_du_Credit": "@{var=Nature_du_credit}",
+                "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
+                "numero_de_Dossier": "@{var=Numero_dossier_Retrieved}",
+                "objet_du_Pret": "@{var=Objet_pret}",
+                "synthese_du_Pret": "@{var=Synthese_du_pret}",
+                "updation": "@{var=Updation}"
+              },
+              "outputs": {
+                "date_Echeance": "Date_echeance"
+              }
+            }
+          ]
         }
       ]
     },
@@ -671,8 +664,14 @@ Updation=N;",
       "description": "Records a missed payment/default",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Annotation=IMP;
+          "type": "ddtGrouping",
+          "dataSet": "Saisie_impaye",
+          "name": "Saisie impaye Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Annotation=IMP;
 Nature_de_limpaye=IMP;
 Nature_de_lecheance=IMP;
 Numero_decheance=001;
@@ -680,29 +679,32 @@ Code_incident=20;
 Code_contrepartie=CTP;
 
 ",
-          "campaign": "",
-          "name": "Define the input variable",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "PRO_Sub_Saisie_D_Un_Impaye",
-          "stepName": "Saisie_D_Un_Impaye",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario is used to log and manage unpaid transactions in a financial application so that the institution can follow up with customers and ensure recovery.",
-          "inputs": {
-            "annotation": "@{var=Annotation}",
-            "code_Contrepartie": "@{var=Code_contrepartie}",
-            "code_Incident": "@{var=Code_incident}",
-            "nature_de_lecheance": "@{var=Nature_de_lecheance}",
-            "nature_de_limpaye": "@{var=Nature_de_limpaye}",
-            "numero_Decheance": "@{var=Numero_decheance}",
-            "numero_de_Dossier": "@{var=Numero_de_dossier}"
-          },
-          "outputs": {
-            "numero_de_dossier_Retrieved": "Numero_de_dossier"
-          }
+              "campaign": "",
+              "name": "Define the input variable",
+              "file": "",
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "PRO_Sub_Saisie_D_Un_Impaye",
+              "stepName": "Saisie_D_Un_Impaye",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to log and manage unpaid transactions in a financial application so that the institution can follow up with customers and ensure recovery.",
+              "inputs": {
+                "annotation": "@{var=Annotation}",
+                "code_Contrepartie": "@{var=Code_contrepartie}",
+                "code_Incident": "@{var=Code_incident}",
+                "nature_de_lecheance": "@{var=Nature_de_lecheance}",
+                "nature_de_limpaye": "@{var=Nature_de_limpaye}",
+                "numero_Decheance": "@{var=Numero_decheance}",
+                "numero_de_Dossier": "@{var=Numero_dossier_Retrieved}"
+              },
+              "outputs": {
+                "numero_de_dossier_Retrieved": "Numero_de_dossier"
+              }
+            }
+          ]
         }
       ]
     },
@@ -742,8 +744,68 @@ Nbre_decheances_impayees=001;
             "identifiant": "@{var=Identifiant}",
             "mode_de_Reglement": "@{var=Mode_de_reglement}",
             "nbre_decheances_impayees": "@{var=Nbre_decheances_impayees}",
-            "numero_de_dossier_Retrieved": "@{var=Numero_de_dossier}"
+            "numero_de_dossier_Retrieved": "@{var=Numero_dossier_Retrieved}"
           },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Gestion des règlements",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IMP_SUB_Gestion_Des_Reglements",
+          "stepName": "Gestion_Des_Reglements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenrios used for settlement the payment for unpaid debt . Genrated reglement number saved for further process",
+          "inputs": {},
+          "outputs": {}
+        },
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Gestion_reglements",
+          "name": "Gestion des règlements Iterator",
+          "description": "",
+          "groupingSteps": []
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation des règlements",
+      "description": "Consultation_Of_Regulations",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Code_affection_check=AFF;
+Conterpartie_check=CTP;
+Mode_de_reglement_check=CHQ;
+N_reglement=66;
+Numero_du_payeur_check=0010484;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IMP_Sub_Consultation_Des_Reglements",
+          "stepName": "Consultation_Des_Reglements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used to consult the credit file after payment settlement .
+As input numero du reglement provided and then data verification done",
+          "inputs": {},
           "outputs": {}
         }
       ]
