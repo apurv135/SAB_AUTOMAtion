@@ -2,6 +2,22 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "TC07 : Gestn_Des_Reglmnt-Saise_Un_Reglmnt_Global_Puis_Affec
+- Set system date to current date .
+- Create a client PAT 
+- Create account for client.
+- Add money in account .
+- Create a credit file.
+- Create a entry of provision 
+- Run the batch for dossier .
+- Check entry for dossier in history and fetch date echeance.
+- Set system date to date echeance .
+- Run the batch for dossier .
+- Check entry for dossier in history.
+- Create entry of unpaid debt.
+- Check unpaid entry in history 
+- Make entry in payment management.
+- Consult the payment entry",
   "versionNumber": 2,
   "steps": [
     {
@@ -20,8 +36,8 @@
       "groupingSteps": [
         {
           "type": "section",
-          "name": "Consultation date comptable",
-          "description": "Consultation date comptable 1",
+          "name": "Consultation date comptable 1",
+          "description": "Consultation date comptable",
           "groupingSteps": [
             {
               "type": "tsetup",
@@ -57,67 +73,14 @@ CurrentDate=;",
           "description": "Client Creation of MR type",
           "groupingSteps": [
             {
-              "type": "tsetup",
-              "scenario": "--Input Variables
-Civilte=MR;
-Nature_Des_Relation=TIERS CLIENT;
-
-Agence=0001;
-Responsable_Commercial=PAT;
-Date_dentree_en_relation=@{var=CurrentDate};
-Motif_dentree_en_relation=SPONTANEE;
-
-Nom_de_famille=MICHEL;
-Prenom=DUPON;
-
-Raison_social=@{var=EmptyVar};
-Suite_De_La_Raison_Social=@{var=EmptyVar};
-SIREN=@{var=EmptyVar};
-Sigle_Usuel=@{var=EmptyVar};
-Code_APE=@{var=EmptyVar};
-Code_juridique=@{var=EmptyVar};
-Numero_et_nom_de_la_voie=1233 lavoizine;
-Code_postal=01001;
-Localite= L'ABERGEMENT-CLEMENCIAT;
-Numero_de_registre=@{var=EmptyVar};
-Nom_de_registre=@{var=EmptyVar};
-Langue_de_communication=@{var=EmptyVar};
-
-
-Pays_de_Residence=FR;
-Qualite_de_tiers=PAR;
-Pay_de_naissance=FR;
-Commune_de_naissance=LANFAINS;
-Portable=@{var=EmptyVar};
-Cotation_interne=@{var=EmptyVar};
-
-
-Categorie_De_Tiers=@{var=EmptyVar};
-Capital_Social_Entite=@{var=EmptyVar};
-Devise_Entite=@{var=EmptyVar};
-Identifiant_Dirigeant=@{var=EmptyVar};
-
-Commune_de_naissance=LANFAINS;
-
-
-
---Telephone
-Indicatif_pays=@{var=EmptyVar};
-Coordonnee=@{var=EmptyVar};
-OptIn=@{var=EmptyVar};
-
-Pays_de_residence=@{var=EmptyVar};
-Cotation_interne=@{var=EmptyVar};
-
-Centre_interet=1;
-Profession=004;
-
-Categorie_de_tiers=@{var=EmptyVar};
-Capital_Social_Entite=@{var=EmptyVar};
-Devise_Entite=@{var=EmptyVar};
-Identifiant_Dirigeant=@{var=EmptyVar};
-
---Output Variable
+              "type": "ddtGrouping",
+              "dataSet": "Client_Creation",
+              "name": "Client Creation",
+              "description": "",
+              "groupingSteps": [
+                {
+                  "type": "tsetup",
+                  "scenario": "--Output Variable
 Numero_EtNom_De_La_Voie=;
 Identifiant=;
 NumVoie=;
@@ -143,57 +106,58 @@ CodeProfession=;
 
 
 ",
-              "campaign": "",
-              "name": "Define the input values",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "CLI_Sub_Entree_A_Relation_Complete",
-              "stepName": "Creation of MR type of client",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create MR type of client.",
-              "inputs": {
-                "agence": "@{var=Agence}",
-                "capitalsocialEntite": "@{var=Capital_Social_Entite}",
-                "centre_interet": "@{var=Centre_interet}",
-                "civilte": "@{var=Civilte}",
-                "codeAPE": "@{var=Code_APE}",
-                "codeJuridique": "@{var=Code_juridique}",
-                "codePostal": "@{var=Code_postal}",
-                "commune_de_naissance": "@{var=Commune_de_naissance}",
-                "cotationInterne": "@{var=Cotation_interne}",
-                "date_dentree_en_relation": "@{var=Date_dentree_en_relation}",
-                "deviseEntite": "@{var=Devise_Entite}",
-                "identifiantDirigeant": "@{var=Identifiant_Dirigeant}",
-                "languedeCommunication": "@{var=Langue_de_communication}",
-                "localite": "@{var=Localite}",
-                "motifdentreeenRelation": "@{var=Motif_dentree_en_relation}",
-                "naturedesRelation": "@{var=Nature_Des_Relation}",
-                "nomDeFamille": "@{var=Nom_de_famille}",
-                "nomDeRegistre": "@{var=Nom_de_registre}",
-                "nsecurite_Social": "@{var=Centre_interet}",
-                "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
-                "numerodeRegistre": "@{var=Nom_de_registre}",
-                "paydeNaissance": "@{var=Pay_de_naissance}",
-                "paysResidence": "@{var=Pays_de_Residence}",
-                "prenom": "@{var=Prenom}",
-                "profession": "@{var=Profession}",
-                "qualiteTiers": "@{var=Qualite_de_tiers}",
-                "raisonSocial": "@{var=Raison_social}",
-                "responsableCommercial": "@{var=Responsable_Commercial}",
-                "sigleUsuel": "@{var=Sigle_Usuel}",
-                "siren": "@{var=SIREN}",
-                "suiteRaisonSocial": "@{var=Suite_De_La_Raison_Social}",
-                "typeIdentifiant": "@{var=EmptyVar}"
-              },
-              "outputs": {
-                "identifiant": "Identifiant"
-              }
+                  "campaign": "",
+                  "name": "Define the input values",
+                  "file": ""
+                },
+                {
+                  "type": "subscenario",
+                  "name": "CLI_Sub_Entree_A_Relation_Complete",
+                  "stepName": "Creation of MR type of client",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create MR type of client.",
+                  "inputs": {
+                    "agence": "@{var=Agence}",
+                    "capitalsocialEntite": "@{var=Capital_Social_Entite}",
+                    "centre_interet": "@{var=Centre_interet}",
+                    "civilte": "@{var=Civilte}",
+                    "codeAPE": "@{var=Code_APE}",
+                    "codeJuridique": "@{var=Code_juridique}",
+                    "codePostal": "@{var=Code_postal}",
+                    "commune_de_naissance": "@{var=Commune_de_naissance}",
+                    "cotationInterne": "@{var=Cotation_interne}",
+                    "date_dentree_en_relation": "@{var=CurrentDate}",
+                    "deviseEntite": "@{var=Devise_Entite}",
+                    "identifiantDirigeant": "@{var=Identifiant_Dirigeant}",
+                    "languedeCommunication": "@{var=Langue_de_communication}",
+                    "localite": "@{var=Localite}",
+                    "motifdentreeenRelation": "@{var=Motif_dentree_en_relation}",
+                    "naturedesRelation": "@{var=Nature_Des_Relation}",
+                    "nomDeFamille": "@{var=Nom_de_famille}",
+                    "nomDeRegistre": "@{var=Nom_de_registre}",
+                    "nsecurite_Social": "@{var=Centre_interet}",
+                    "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
+                    "numerodeRegistre": "@{var=Nom_de_registre}",
+                    "paydeNaissance": "@{var=Pay_de_naissance}",
+                    "paysResidence": "@{var=Pays_de_Residence}",
+                    "prenom": "@{var=Prenom}",
+                    "profession": "@{var=Profession}",
+                    "qualiteTiers": "@{var=Qualite_de_tiers}",
+                    "raisonSocial": "@{var=Raison_social}",
+                    "responsableCommercial": "@{var=Responsable_Commercial}",
+                    "sigleUsuel": "@{var=Sigle_Usuel}",
+                    "siren": "@{var=SIREN}",
+                    "suiteRaisonSocial": "@{var=Suite_De_La_Raison_Social}",
+                    "typeIdentifiant": "@{var=EmptyVar}"
+                  },
+                  "outputs": {
+                    "identifiant": "Identifiant"
+                  }
+                }
+              ]
             }
-          ],
-          "disabled": true
+          ]
         },
         {
           "type": "section",
@@ -201,12 +165,14 @@ CodeProfession=;
           "description": "Account Creation",
           "groupingSteps": [
             {
-              "type": "tsetup",
-              "scenario": "--Input Variables
-Code_Compte=CAV;
-Compte_Principal=Oui;
-
---Output Variables
+              "type": "ddtGrouping",
+              "dataSet": "Account_Creation",
+              "name": "Account Creation",
+              "description": "",
+              "groupingSteps": [
+                {
+                  "type": "tsetup",
+                  "scenario": "--Output Variables
 Plan=;
 Numcpt=;
 Titulaire=;
@@ -226,57 +192,54 @@ CptPrincp=;
 InterditBanc=;
 Num_Cli=;
 
---Check Variables
-Check_Compte_Plan=001;
-Check_Rubrique=251190;
-Check_Num_Titulaires=@{var=Identifiant};
 ",
-              "campaign": "",
-              "name": "Define the input values",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "CLI_Sub_Creation_Clients_Comptes",
-              "stepName": "Creation of CAV type Client",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This sub scenario aims to update values on screen for Creation_Clients_Comptes screen flow to create a new account.",
-              "inputs": {
-                "check_compte_plan": "@{var=Check_Compte_Plan}",
-                "check_num_titulaires": "@{var=Check_Num_Titulaires}",
-                "check_rubrique": "@{var=Check_Rubrique}",
-                "client": "@{var=Identifiant}",
-                "code_compte": "@{var=Code_Compte}",
-                "compte_principal": "@{var=Compte_Principal}",
-                "day": "@{var=Day}",
-                "empty_var": "@{var=EmptyVar}",
-                "month": "@{var=Month}",
-                "year": "@{var=Year}"
-              },
-              "outputs": {
-                "rubrique": "Rubrique",
-                "agence": "Agence",
-                "classec": "Classec",
-                "codfonct": "Codfonct",
-                "interditbanc": "InterditBanc",
-                "titulaire": "Titulaire",
-                "codecpt": "Codecpt",
-                "abragence": "Abragence",
-                "devise": "Devise",
-                "abrclasse": "Abrclasse",
-                "num_cli": "Num_Cli",
-                "cptmultiple": "CptMultiple",
-                "plan": "Plan",
-                "cptprincp": "CptPrincp",
-                "lorinos": "Lorinos",
-                "respcpt": "Respcpt",
-                "numcpt": "Numcpt",
-                "succession": "Succession"
-              }
+                  "campaign": "",
+                  "name": "Define the input values",
+                  "file": ""
+                },
+                {
+                  "type": "subscenario",
+                  "name": "CLI_Sub_Creation_Clients_Comptes",
+                  "stepName": "Creation of CAV type Client",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This sub scenario aims to update values on screen for Creation_Clients_Comptes screen flow to create a new account.",
+                  "inputs": {
+                    "check_compte_plan": "@{var=Check_Compte_Plan}",
+                    "check_num_titulaires": "@{var=Identifiant}",
+                    "check_rubrique": "@{var=Check_Rubrique}",
+                    "client": "@{var=Identifiant}",
+                    "code_compte": "@{var=Code_Compte}",
+                    "compte_principal": "@{var=Compte_Principal}",
+                    "day": "@{var=Day}",
+                    "empty_var": "@{var=EmptyVar}",
+                    "month": "@{var=Month}",
+                    "year": "@{var=Year}"
+                  },
+                  "outputs": {
+                    "rubrique": "Rubrique",
+                    "agence": "Agence",
+                    "classec": "Classec",
+                    "codfonct": "Codfonct",
+                    "interditbanc": "InterditBanc",
+                    "titulaire": "Titulaire",
+                    "codecpt": "Codecpt",
+                    "abragence": "Abragence",
+                    "devise": "Devise",
+                    "abrclasse": "Abrclasse",
+                    "num_cli": "Num_Cli",
+                    "cptmultiple": "CptMultiple",
+                    "plan": "Plan",
+                    "cptprincp": "CptPrincp",
+                    "lorinos": "Lorinos",
+                    "respcpt": "Respcpt",
+                    "succession": "Succession",
+                    "numcpt": "Numcpt"
+                  }
+                }
+              ]
             }
-          ],
-          "disabled": true
+          ]
         }
       ]
     },
@@ -286,31 +249,31 @@ Check_Num_Titulaires=@{var=Identifiant};
       "description": "Add money into Account",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Montant=120;",
-          "campaign": "",
-          "name": "Define the input variables",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CHG_Sub_Add_Money",
-          "stepName": "Add money into Account",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {
-            "compte": "@{var=Numcpt}",
-            "montant": "@{var=Montant}"
-          },
-          "outputs": {}
+          "type": "ddtGrouping",
+          "dataSet": "Account_Creation",
+          "name": "Add money into account",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CHG_Sub_Add_Money",
+              "stepName": "Add money into Account",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "compte": "@{var=Numcpt}",
+                "montant": "@{var=Montant}"
+              },
+              "outputs": {}
+            }
+          ]
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
       "name": "Saisie de dossier de crédit",
-      "description": "",
+      "description": "Saisie de dossier de crédit",
       "groupingSteps": [
         {
           "type": "ddtGrouping",
@@ -320,8 +283,7 @@ Check_Num_Titulaires=@{var=Identifiant};
           "groupingSteps": [
             {
               "type": "tsetup",
-              "scenario": "Identifiant=0010486;
-Numcpt=010010486CA;
+              "scenario": "
 NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
 Date35after = @{date=after($NewDate, 35)};
 DayPlus35=@{date=day($Date35after)};
@@ -388,7 +350,7 @@ Assurances",
                 "day_Au": "@{var=Day_au}",
                 "dayplus35": "@{var=DayPlus35}",
                 "dayplus365": "@{var=DayPlus365}",
-                "dayplus547": "@{var=Dayplus547}",
+                "dayplus547": "@{var=DayPlus547}",
                 "delai_Recouvrement": "@{var=Delai_recouvrement}",
                 "delai_recouvrement_Type": "@{var=Delai_recouvrement_type}",
                 "devise": "@{var=Devise}",
@@ -411,11 +373,11 @@ Assurances",
                 "month_Au": "@{var=Month_au}",
                 "monthplus35": "@{var=MonthPlus35}",
                 "monthplus365": "@{var=MonthPlus365}",
-                "monthplus547": "@{var=Monthplus547}",
+                "monthplus547": "@{var=MonthPlus547}",
                 "nature_du_Credit": "@{var=Nature_du_credit}",
                 "nature_du_Pret": "@{var=Nature_du_pret}",
                 "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
-                "numCpt": "@{var=NumCpt}",
+                "numCpt": "@{var=Numcpt}",
                 "objet": "@{var=Objet}",
                 "objet_Pret": "@{var=Objet_pret}",
                 "objet_pret": "@{var=Objet_pret}",
@@ -448,8 +410,7 @@ Assurances",
             }
           ]
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
@@ -462,15 +423,6 @@ Assurances",
           "name": "Saisie Disposition Iterator",
           "description": "",
           "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "Numero_dossier_Retrieved=0005918;
-Identifiant=0010486;
-",
-              "campaign": "",
-              "name": "Define Input Variables",
-              "file": ""
-            },
             {
               "type": "subscenario",
               "name": "CRE_Sub_Saisie_Des_Mises_A_Disposition",
@@ -501,13 +453,12 @@ Nature du pret: IMO",
             }
           ]
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
       "name": "Traitement des échéances/dossier 1",
-      "description": "",
+      "description": "Traitement des échéances/dossier 1",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -521,8 +472,7 @@ Nature du pret: IMO",
           },
           "outputs": {}
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
@@ -540,12 +490,9 @@ Nature du pret: IMO",
               "scenario": "--
 Date_echeance=;
 
---delete 
-Numero_dossier_Retrieved=0005918;
-Identifiant=0010486;
 ",
               "campaign": "",
-              "name": "",
+              "name": "Define the input variable",
               "file": ""
             },
             {
@@ -572,29 +519,20 @@ Identifiant=0010486;
             }
           ]
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
-      "name": "Consultation date comptable to Date_echeance",
+      "name": "Consultation date comptable 2",
       "description": "Set enviorement date to Date echeance",
       "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "--Input Variables
-Date_echeance=16/02/2026;",
-          "campaign": "",
-          "name": "Define Input Variables",
-          "file": ""
-        },
         {
           "type": "subscenario",
           "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
           "stepName": "Consultation Date Comptable Modification to 71",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "Set enviorement date to the system date +71",
+          "parentDescription": "Set enviorement date to the to Date echeance fetch from history section",
           "inputs": {
             "accountingDate": "@{var=Date_echeance}"
           },
@@ -670,21 +608,6 @@ Date_echeance=16/02/2026;",
           "description": "",
           "groupingSteps": [
             {
-              "type": "tsetup",
-              "scenario": "Annotation=IMP;
-Nature_de_limpaye=IMP;
-Nature_de_lecheance=IMP;
-Numero_decheance=001;
-Code_incident=20;
-Code_contrepartie=CTP;
-
-",
-              "campaign": "",
-              "name": "Define the input variable",
-              "file": "",
-              "disabled": true
-            },
-            {
               "type": "subscenario",
               "name": "PRO_Sub_Saisie_D_Un_Impaye",
               "stepName": "Saisie_D_Un_Impaye",
@@ -711,73 +634,82 @@ Code_contrepartie=CTP;
     {
       "type": "section",
       "name": "Historique des statuts",
-      "description": "",
+      "description": "Historique des statuts",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Numero_de_dossier=0004567;
-Identifiant=0010288;
-Date_dentree_dans_le_statut=22/12/2025;
-Code_statut=STATU1;
-Code_procedure=RECO;
-Code_gestionnaire=BO4;
-Mode_de_reglement=CHQ;
-Nbre_decheances_impayees=001;
-
-",
-          "campaign": "",
-          "name": "Define the input variable",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "IMP_Sub_Historique_Des_Statuts",
-          "stepName": "Historique_Des_Statuts",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario is used to view the complete history of status changes for an unpaid file. It shows when the file moved from one recovery status to another, who made the change, the date, and the applied procedure, ensuring traceability and audit control.",
-          "inputs": {
-            "code_Gestionnaire": "@{var=Code_gestionnaire}",
-            "code_Procedure": "@{var=Code_procedure}",
-            "code_Statu": "@{var=Code_statut}",
-            "date_echeance_Retrieved": "@{var=Date_dentree_dans_le_statut}",
-            "identifiant": "@{var=Identifiant}",
-            "mode_de_Reglement": "@{var=Mode_de_reglement}",
-            "nbre_decheances_impayees": "@{var=Nbre_decheances_impayees}",
-            "numero_de_dossier_Retrieved": "@{var=Numero_dossier_Retrieved}"
-          },
-          "outputs": {}
+          "type": "ddtGrouping",
+          "dataSet": "Historique_des_statuts",
+          "name": "Historique des statuts Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Historique_Des_Statuts",
+              "stepName": "Historique_Des_Statuts",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to view the complete history of status changes for an unpaid file. It shows when the file moved from one recovery status to another, who made the change, the date, and the applied procedure, ensuring traceability and audit control.",
+              "inputs": {
+                "code_Gestionnaire": "@{var=Code_gestionnaire}",
+                "code_Procedure": "@{var=Code_procedure}",
+                "code_Statu": "@{var=Code_statut}",
+                "identifiant": "@{var=Identifiant}",
+                "mode_de_Reglement": "@{var=Mode_de_reglement}",
+                "nbre_decheances_impayees": "@{var=Nbre_decheances_impayees}",
+                "numero_de_dossier_Retrieved": "@{var=Numero_dossier_Retrieved}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
     {
       "type": "section",
       "name": "Gestion des règlements",
-      "description": "",
+      "description": "Gestion des règlements",
       "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "IMP_SUB_Gestion_Des_Reglements",
-          "stepName": "Gestion_Des_Reglements",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenrios used for settlement the payment for unpaid debt . Genrated reglement number saved for further process",
-          "inputs": {},
-          "outputs": {}
-        },
         {
           "type": "ddtGrouping",
           "dataSet": "Gestion_reglements",
           "name": "Gestion des règlements Iterator",
           "description": "",
-          "groupingSteps": []
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "N_reglement=;",
+              "campaign": "",
+              "name": "Define the input variable",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "IMP_SUB_Gestion_Des_Reglements",
+              "stepName": "Gestion_Des_Reglements",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenrios used for settlement the payment for unpaid debt . Genrated reglement number saved for further process",
+              "inputs": {
+                "agence_Beneficiare": "@{var=Agence_beneficiare}",
+                "code_Affection": "@{var=Code_affection}",
+                "code_Operation": "@{var=Code_operation}",
+                "conterpartie": "@{var=Conterpartie}",
+                "day": "@{var=Day}",
+                "devise": "@{var=Devise}",
+                "devise_de_Echeances": "@{var=Devise_de_echeances}",
+                "mode_de_Reglement": "@{var=Mode_de_reglement}",
+                "montant_du_Reglement": "@{var=Montant_du_reglement}",
+                "month": "@{var=Month}",
+                "numero_de_Dossier": "@{var=Numero_dossier_Retrieved}",
+                "numero_de_Pret": "@{var=Numero_de_pret}",
+                "payeur": "@{var=Identifiant}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {
+                "numero_de_reglement_Retrieved": "N_reglement"
+              }
+            }
+          ]
         }
       ]
     },
@@ -787,26 +719,29 @@ Nbre_decheances_impayees=001;
       "description": "Consultation_Of_Regulations",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Code_affection_check=AFF;
-Conterpartie_check=CTP;
-Mode_de_reglement_check=CHQ;
-N_reglement=66;
-Numero_du_payeur_check=0010484;",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "IMP_Sub_Consultation_Des_Reglements",
-          "stepName": "Consultation_Des_Reglements",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario used to consult the credit file after payment settlement .
+          "type": "ddtGrouping",
+          "dataSet": "Consultation_Des_Reglements",
+          "name": "Consultation_Des_Reglements Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Consultation_Des_Reglements",
+              "stepName": "Consultation_Des_Reglements",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario used to consult the credit file after payment settlement .
 As input numero du reglement provided and then data verification done",
-          "inputs": {},
-          "outputs": {}
+              "inputs": {
+                "code_affection_Check": "@{var=Code_affection_check}",
+                "conterpartie_Check": "@{var=Conterpartie_check}",
+                "mode_de_reglement_Check": "@{var=Mode_de_reglement_check}",
+                "n_reglement": "@{var=N_reglement}",
+                "numero_du_payeur_Check": "@{var=Identifiant}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     }
