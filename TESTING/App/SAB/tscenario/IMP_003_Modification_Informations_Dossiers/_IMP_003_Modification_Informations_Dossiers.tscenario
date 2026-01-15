@@ -196,8 +196,7 @@ Num_Cli=;
                     "compte_principal": "@{var=Compte_Principal}",
                     "day": "@{var=Day}",
                     "empty_var": "@{var=EmptyVar}",
-                    "month": "@{var=Month}",
-                    "year": "@{var=Year}"
+                    "month": "@{var=Month}"
                   },
                   "outputs": {
                     "rubrique": "Rubrique",
@@ -326,7 +325,7 @@ Assurances",
                 "commission": "@{var=Commission}",
                 "correspondant": "@{var=Correspondant}",
                 "credit_Achete": "@{var=Credit_achete}",
-                "day": "@{var=Day}",
+                "day": "@{var=DayPlus2}",
                 "day_Au": "@{var=Day_au}",
                 "dayplus35": "@{var=DayPlus40}",
                 "delai_Recouvrement": "@{var=Delai_recouvrement}",
@@ -347,7 +346,7 @@ Assurances",
                 "mode_de_Reglement": "@{var=Mode_de_reglement}",
                 "mode_de_Remboursement": "@{var=Mode_de_remboursement}",
                 "montant": "@{var=Montant}",
-                "month": "@{var=Month}",
+                "month": "@{var=MonthPlus2}",
                 "month_Au": "@{var=Month_au}",
                 "monthplus35": "@{var=MonthPlus40}",
                 "nature_du_Credit": "@{var=Nature_du_credit}",
@@ -373,7 +372,7 @@ Assurances",
                 "taux4": "@{var=Taux4}",
                 "type_de_Report": "@{var=Type_de_report}",
                 "updation": "@{var=Updation}",
-                "year": "@{var=Year}",
+                "year": "@{var=YearPlus2}",
                 "year_Au": "@{var=Year_au}",
                 "yearplus35": "@{var=YearPlus40}"
               },
@@ -548,7 +547,7 @@ Nature du pret: IMO",
       "groupingSteps": [
         {
           "type": "ddtGrouping",
-          "dataSet": "Historique_pret",
+          "dataSet": "Historique_pret1",
           "name": "Historique pret Data-Driven Iterator",
           "description": "",
           "groupingSteps": [
@@ -646,6 +645,68 @@ Nature du pret: IMO",
                 "identifiant": "@{var=Identifiant}",
                 "mode_de_Reglement": "@{var=Mode_de_reglement}",
                 "numero_de_dossier_Retrieved": "@{var=Numero_dossier_Retrieved}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Modification informations dossiers",
+      "description": "Modification informations dossiers",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Modification_Informations_Dossiers",
+          "name": "Modification informations dossiers",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Modification_Informations_Dossiers",
+              "stepName": "Modification informations dossiers",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to allow authorized users to update and correct key information of an unpaid recovery file",
+              "inputs": {
+                "code_Operation": "@{var=Code_operation}",
+                "code_Procedure": "@{var=Code_procedure }",
+                "code_Signalement": "@{var=Code_signalement }",
+                "code_Statut": "@{var=Code_statut }",
+                "gestionnaire_du_Dossier": "@{var=Gestionnaire_du_dossier }",
+                "numero_de_Dossier": "@{var=Numero_dossier_Retrieved}",
+                "numero_de_pret_Contrat": "@{var=Numero_de_pret_contrat }"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Gestion de l'historique",
+      "description": "Gestion de l'historique",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Historique_statuts",
+          "name": "Gestion de l'historique",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Gestion_De_L_Historique",
+              "stepName": "Gestion de l'historique",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "code_Procedure": "@{var=Code_procedure }",
+                "code_Statut": "@{var=Code_statut}",
+                "identifiant": "@{var=Identifiant}",
+                "numero_de_Dossier": "@{var=Numero_dossier_Retrieved}"
               },
               "outputs": {}
             }
