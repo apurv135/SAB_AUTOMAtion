@@ -1,0 +1,100 @@
+{
+  "type": "subscenario",
+  "description": "The user opens the menu and submenu (MENU AGENCE -> MENU CLIENT -> MENU GESTION DES CLIENTS -> Consultation Clients - Comptes)
+Consult the data.",
+  "versionNumber": 2,
+  "parameters": [
+    "plan",
+    "compte",
+    "check_plan",
+    "check_numcpt",
+    "check_rubrique",
+    "check_agence",
+    "check_classec",
+    "check_succession",
+    "check_codfonct",
+    "check_interditbanc",
+    "check_lorinos",
+    "check_mandataire",
+    "check_num_cli",
+    "check_codecpt",
+    "comptes",
+    "check_respcpt",
+    "check_devise",
+    "check_cptprincp",
+    "check_raison_sociale",
+    "check_montant",
+    "check_commentaires",
+    "check_etat",
+    "check_code_relation",
+    "check_ref_interne",
+    "check_ref_procuration",
+    "emptyVar",
+    "code_Fonctionnement",
+    "libelle_Fonctionnement",
+    "day",
+    "month",
+    "year",
+    "check_cptmultiple",
+    "numCli"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU AGENCE -> Consultation Clients - Comptes",
+      "name": "Open Menu"
+    },
+    {
+      "type": "if",
+      "name": "When Accounts",
+      "condition": "'@{var=comptes}' == 'Comptes'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Client_Type_CAV_And_Accounts"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Agents",
+      "condition": "'@{var=comptes}' != 'Comptes' && '@{var=comptes}'!= 'Cloture' && '@{var=comptes}'!= 'GPC'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Client_Type_CAV_And_Agents"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Cloture",
+      "condition": "'@{var=comptes}' == 'Cloture'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "When_Account_Is_Cloture"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When GPC",
+      "condition": "'@{var=comptes}' == 'GPC'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Client_Type_CAV_And_GPC"
+        }
+      ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "Consultation Clients - Comptes -> MENU AGENCE",
+      "name": ""
+    }
+  ]
+}
