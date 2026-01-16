@@ -1,0 +1,110 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login SAB application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Simulation de dossier de crédit",
+      "description": "In this subscenario create Credit File via simulation.",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Montant_Du_Pret=15000;
+Devise=EUR;
+Nature_De_Pret=CSM;
+Numero_De_Client=0011510;
+Mode_de_remboursement=Constant;
+Nombre_de_periodes=36;
+Periodicite=Mensuelle;
+OU_Code_date=02;
+Jour_De_echeance=02;
+Type_de_report=S;
+Interets_separes_du_capital=Non;
+Jours_reels=Non;
+Taux=2;
+NumSimu=;",
+          "campaign": "",
+          "name": "Define the Variables",
+          "file": "",
+          "disabled": true
+        },
+        {
+          "type": "ddtGrouping",
+          "dataSet": "CRE_MS_001_Simulation_De_Dossier_De_Credit",
+          "name": "CRE_MS_001_Simulation_De_Dossier_De_Credit",
+          "description": "This dataset hold input values of CRE_MS_001_Simulation_de_dossier_de_credit",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CRE_MS_Sub_Simulation_De_Dossier_De_Credit",
+              "stepName": "MS_Simulation_De_Dossier_De_Credit",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "In this sub-scenario, we are creating a Credit File through simulation, where the nature du prêt is CSM and a Plan has been created.
+
+Reason for the new sub-scenario:
+The sub-scenario created in R&D covers complete credit file creation, including Assurances, Prêts, Payeur, etc. However, our functional flow is different, and the Plan module is not covered in R&D. Therefore, this additional sub-scenario has been created.",
+              "inputs": {
+                "devise": "@{var=Devise}",
+                "interets_separes_du_capital": "@{var=Interets_separes_du_capital}",
+                "jour_De_echeance": "@{var=Jour_De_echeance}",
+                "jours_reels": "@{var=Jours_reels}",
+                "mode_de_remboursement": "@{var=Mode_de_remboursement}",
+                "montant_Du_Pret": "@{var=Montant_Du_Pret}",
+                "nature_De_Pret": "@{var=Nature_De_Pret}",
+                "nombre_de_periodes": "@{var=Nombre_de_periodes}",
+                "numero_De_Client": "@{var=Numero_De_Client}",
+                "ou_code_date": "@{var=OU_Code_date}",
+                "periodicite": "@{var=Periodicite}",
+                "taux": "@{var=Taux}",
+                "type_de_report": "@{var=Type_de_report}"
+              },
+              "outputs": {
+                "numSimu": "NumSimu"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
