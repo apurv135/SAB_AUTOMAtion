@@ -1,0 +1,492 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "authorisation_Control",
+    "authorisation_Control_flag",
+    "branch",
+    "creation_Date",
+    "currency",
+    "customised_Commission",
+    "customMode",
+    "customSwitch",
+    "department",
+    "description1",
+    "etab",
+    "execution_Date",
+    "fullModeSwitch",
+    "inward_Flow",
+    "lang",
+    "ordering_Account",
+    "ordering_Bic",
+    "ordering_Client",
+    "ordering_Iban",
+    "ordering_Name",
+    "ordering_Reference_code",
+    "outward_Flow",
+    "outward_Forced_flow",
+    "receiver_Account",
+    "receiver_Bic",
+    "receiver_Client",
+    "receiver_Iban",
+    "receiver_Name",
+    "receiver_Reference_code",
+    "receiving_Department",
+    "reference",
+    "reference_Code",
+    "reference_Description",
+    "reference_Short_name",
+    "report",
+    "section",
+    "status_Code",
+    "top_Bic",
+    "top_Exemption",
+    "top_Transaction_control",
+    "transaction_Amount",
+    "transaction_Number",
+    "type_Code",
+    "standing_Order",
+    "description12",
+    "execution_Date2",
+    "ordering_Name2",
+    "receiver_Name2",
+    "reference2",
+    "reference_Code2",
+    "reference_Description2",
+    "reference_Short_name2",
+    "status_Code2",
+    "transaction_Amount2",
+    "maturity_Date",
+    "transaction_Code",
+    "status_Code3",
+    "maximum_Amount",
+    "maximum_execution_Date",
+    "maximum_maturity_Date",
+    "maximum_Record",
+    "minimum_Amount",
+    "minimum_maturity_Date",
+    "minimum_execution_Date",
+    "ordering_iban_Negative",
+    "SCT_expected_ErrorMessage",
+    "currency_Negative",
+    "SCT_detail_expected_ErrorMessage",
+    "ordering_account_Negative",
+    "transaction_number_Negative",
+    "update_standingorder_expected_error_message_Retrieved",
+    "transferorder_expected_error_Message",
+    "ordering_Client2",
+    "delete_sepa_credit_transfer_expected_error_Message"
+  ],
+  "results": [
+    "amount_Retrieved",
+    "creation_date_Retrieved",
+    "execution_date_Retrieved",
+    "maturity_date_Retrieved",
+    "report_Retrieved",
+    "status_code_Retrieved",
+    "transaction_number_Retrieved",
+    "type_description_Retrieved",
+    "delete_status_code_Retrieved",
+    "ordering_name_Retrieved",
+    "receiver_name_Retrieved",
+    "SCT_error_message_Retrieved",
+    "SCT_detail_error_message_Retrieved",
+    "transfer_order_error_message_Retrieved",
+    "update_standingorder_error_message_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "subscenario",
+      "name": "FWK_Sub_Custom_Mode_Selection",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {
+        "customMode": "@{var=customMode}"
+      },
+      "outputs": {
+        "fullModeSwitch": "fullModeSwitch",
+        "customSwitch": "customSwitch"
+      }
+    },
+    {
+      "type": "section",
+      "name": "Custom Mode",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Custom Mode - Create SEPA Creedit",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'C' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "Flow is Positive",
+              "condition": "'@{config=webservicesflow}' == 'Positive'  || '@{config=webservicesflow}' == 'Negative'  ",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Create_Sepa_Credit_Transfer_Request",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "EuropeanPayment"
+                  },
+                  "binding": {
+                    "binding": "EuropeanPaymentPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "createSepaCreditTransfer"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Flow is Negative",
+              "condition": "'@{config=webservicesflow}' == 'Negative'  ",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Create_Sepa_Credit_Transfer_Request1",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "EuropeanPayment"
+                  },
+                  "binding": {
+                    "binding": "EuropeanPaymentPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "createSepaCreditTransfer"
+                  }
+                },
+                {
+                  "type": "tsql",
+                  "name": "Validation of error message",
+                  "description": "",
+                  "script": "assert @{var=SCT_error_message_Retrieved} == @{var=SCT_expected_ErrorMessage}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Custom Mode - Retrieve SEPA Credit",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'R' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "section",
+              "name": "Get Sepa Credit Transfer Detail",
+              "description": "",
+              "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "Flow is Positive",
+                  "condition": "'@{config=webservicesflow}' == 'Positive'",
+                  "groupingSteps": [
+                    {
+                      "type": "tsoap",
+                      "name": "Get_Sepa_Credit_Transfer_Detail",
+                      "connexionData": {
+                        "channelSwitch": {
+                          "channel": "SAB",
+                          "profile": "officer",
+                          "name": "",
+                          "isActivated": true
+                        },
+                        "isChannelSwitch": true
+                      },
+                      "wsdl": {
+                        "application": "trans",
+                        "name": "EuropeanPayment"
+                      },
+                      "binding": {
+                        "binding": "EuropeanPaymentPortTypeSoapBinding"
+                      },
+                      "action": {
+                        "operation": "getSepaCreditTransferDetail"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "Flow is Negative",
+                  "condition": "'@{config=webservicesflow}' == 'Negative'",
+                  "groupingSteps": [
+                    {
+                      "type": "tsoap",
+                      "name": "Get_Sepa_Credit_Transfer_Detail1",
+                      "connexionData": {
+                        "channelSwitch": {
+                          "channel": "SAB",
+                          "profile": "officer",
+                          "name": "",
+                          "isActivated": true
+                        },
+                        "isChannelSwitch": true
+                      },
+                      "wsdl": {
+                        "application": "trans",
+                        "name": "EuropeanPayment"
+                      },
+                      "binding": {
+                        "binding": "EuropeanPaymentPortTypeSoapBinding"
+                      },
+                      "action": {
+                        "operation": "getSepaCreditTransferDetail"
+                      }
+                    },
+                    {
+                      "type": "tsql",
+                      "name": "Validation of Error Message",
+                      "description": "",
+                      "script": "assert @{var=SCT_detail_error_message_Retrieved} == @{var=SCT_detail_expected_ErrorMessage}"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "name": "Get List of Transfer Orders",
+              "description": "",
+              "groupingSteps": [
+                {
+                  "type": "if",
+                  "name": "Flow is Positive",
+                  "condition": "'@{config=webservicesflow}' == 'Positive'",
+                  "groupingSteps": [
+                    {
+                      "type": "tsoap",
+                      "name": "Get_List_Of_Transfer_Orders",
+                      "connexionData": {
+                        "channelSwitch": {
+                          "channel": "SAB",
+                          "profile": "officer",
+                          "name": "",
+                          "isActivated": true
+                        },
+                        "isChannelSwitch": true
+                      },
+                      "wsdl": {
+                        "application": "trans",
+                        "name": "EuropeanPayment"
+                      },
+                      "binding": {
+                        "binding": "EuropeanPaymentPortTypeSoapBinding"
+                      },
+                      "action": {
+                        "operation": "getListOfTransferOrders"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "Flow is Negative",
+                  "condition": "'@{config=webservicesflow}' == 'Negative'",
+                  "groupingSteps": [
+                    {
+                      "type": "tsoap",
+                      "name": "Get_List_Of_Transfer_Orders1",
+                      "connexionData": {
+                        "channelSwitch": {
+                          "channel": "SAB",
+                          "profile": "officer",
+                          "name": "",
+                          "isActivated": true
+                        },
+                        "isChannelSwitch": true
+                      },
+                      "wsdl": {
+                        "application": "trans",
+                        "name": "EuropeanPayment"
+                      },
+                      "binding": {
+                        "binding": "EuropeanPaymentPortTypeSoapBinding"
+                      },
+                      "action": {
+                        "operation": "getListOfTransferOrders"
+                      }
+                    },
+                    {
+                      "type": "tsql",
+                      "name": "Validation of Error Message",
+                      "description": "",
+                      "script": "assert @{var=transfer_order_error_message_Retrieved} == @{var=transferorder_expected_error_Message}"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Custom Mode - Update SEPA Credit",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'U' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "Flow is Positive",
+              "condition": "'@{config=webservicesflow}' == 'Positive'",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Update_Standing_Order_Request",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "EuropeanPayment"
+                  },
+                  "binding": {
+                    "binding": "EuropeanPaymentPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "updateStandingOrder"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Flow is Negative",
+              "condition": "'@{config=webservicesflow}' == 'Negative'",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Update_Standing_Order_Request1",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "EuropeanPayment"
+                  },
+                  "binding": {
+                    "binding": "EuropeanPaymentPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "updateStandingOrder"
+                  }
+                },
+                {
+                  "type": "tsql",
+                  "name": "Validation of Error Message",
+                  "description": "",
+                  "script": "assert @{var=update_standingorder_error_message_Retrieved} == @{var=update_standingorder_expected_error_message_Retrieved}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Custom Mode - Delete SEPA Credit",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'D' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "Flow is Positive",
+              "condition": "'@{config=webservicesflow}' == 'Positive'",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Delete_Sepa_Credit_Transfer",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "EuropeanPayment"
+                  },
+                  "binding": {
+                    "binding": "EuropeanPaymentPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "deleteSepaCreditTransfer"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Flow is Negative",
+              "condition": "'@{config=webservicesflow}' == 'Negative'",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Delete_Sepa_Credit_Transfer1",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "EuropeanPayment"
+                  },
+                  "binding": {
+                    "binding": "EuropeanPaymentPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "deleteSepaCreditTransfer"
+                  }
+                },
+                {
+                  "type": "tsql",
+                  "name": "Validation of Error Message",
+                  "description": "",
+                  "script": "assert @{var=delete_sepa_credit_transfer_error_message_Retrieved} == @{var=delete_sepa_credit_transfer_expected_error_Message}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

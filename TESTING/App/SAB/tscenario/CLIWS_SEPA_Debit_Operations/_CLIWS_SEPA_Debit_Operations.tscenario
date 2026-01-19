@@ -1,0 +1,255 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "authorisation_Control",
+    "authorisation_Control_flag",
+    "branch",
+    "creation_Date",
+    "creditor_Identifier",
+    "currency",
+    "department",
+    "etab",
+    "inward_Flow",
+    "lang",
+    "mandate_Code",
+    "mandate_Type",
+    "maturity_Date",
+    "ordering_Account",
+    "ordering_Address1",
+    "ordering_Address2",
+    "ordering_Address3",
+    "ordering_Address4",
+    "ordering_address_building_Name",
+    "ordering_address_building_Number",
+    "ordering_address_country_Subdivision",
+    "ordering_address_district_Name",
+    "ordering_address_Department",
+    "ordering_address_Floor",
+    "ordering_address_mail_Box",
+    "ordering_address_postal_Code",
+    "ordering_address_Room",
+    "ordering_address_street_Name",
+    "ordering_address_sub_Department",
+    "ordering_address_town_location_Name",
+    "ordering_address_town_Name",
+    "ordering_Client_name",
+    "ordering_Name",
+    "outward_Flow",
+    "outward_Forced_flow",
+    "receiver_Address1",
+    "receiver_Address2",
+    "receiver_address_building_Name",
+    "receiver_address_building_Number",
+    "receiver_address_country_Subdivision",
+    "receiver_address_Department",
+    "receiver_address_district_Name",
+    "receiver_address_Floor",
+    "receiver_address_mail_Box",
+    "receiver_address_postal_Code",
+    "receiver_address_Room",
+    "receiver_address_street_Name",
+    "receiver_address_sub_Department",
+    "receiver_address_town_location_Name",
+    "receiver_address_town_Name",
+    "receiver_Bic",
+    "receiver_Client_name",
+    "receiver_Iban",
+    "receiver_Name",
+    "receiving_Department",
+    "reference",
+    "reference_Code",
+    "reference_Description",
+    "reference_Short_name",
+    "section",
+    "signature_Date",
+    "status_Code",
+    "top_Bic",
+    "top_Error",
+    "top_Exemption",
+    "top_Transaction_control",
+    "transaction_Amount",
+    "type_Code",
+    "transaction_Type",
+    "standing_Order",
+    "customMode",
+    "currency_Negative",
+    "SDD_expected_error_message",
+    "ordering_account_Negative",
+    "SDD_expected_error_Message"
+  ],
+  "results": [
+    "creation_date_Retrieved",
+    "transaction_number_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "subscenario",
+      "name": "FWK_Sub_Custom_Mode_Selection",
+      "stepName": "New",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {
+        "customMode": "@{var=customMode}"
+      },
+      "outputs": {
+        "customSwitch": "customSwitch",
+        "fullModeSwitch": "fullModeSwitch"
+      }
+    },
+    {
+      "type": "section",
+      "name": "Custom Mode",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Custom Mode - Create SEPA Debit",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'C' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "Flow is Positive",
+              "condition": "true",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Create_Sepa_Direct_Debit",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "EuropeanPayment"
+                  },
+                  "binding": {
+                    "binding": "EuropeanPaymentPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "createSepaDirectDebit"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Flow is Negative",
+              "condition": "true",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Create_Sepa_Direct_Debit1",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "EuropeanPayment"
+                  },
+                  "binding": {
+                    "binding": "EuropeanPaymentPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "createSepaDirectDebit"
+                  }
+                },
+                {
+                  "type": "tsql",
+                  "name": "Validation of Error Message",
+                  "description": "",
+                  "script": "assert @{var=SDD_error_message_Retrieved} == @{var=SDD_expected_error_Message}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Custom Mode - Retrieve SEPA Debit",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'U' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "Flow is Positive",
+              "condition": "'@{config=webservicesflow}' == 'Positive'",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Get_Sepa_Direct_Debit_Detail",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "EuropeanPayment"
+                  },
+                  "binding": {
+                    "binding": "EuropeanPaymentPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "getSepaDirectDebitDetail"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Flow is Negative",
+              "condition": "'@{config=webservicesflow}' == 'Negative'
+ ",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Get_Sepa_Direct_Debit_Detail1",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "EuropeanPayment"
+                  },
+                  "binding": {
+                    "binding": "EuropeanPaymentPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "getSepaDirectDebitDetail"
+                  }
+                },
+                {
+                  "type": "tsql",
+                  "name": "Validation of Error Message",
+                  "description": "",
+                  "script": "assert @{var=SDD_error_message_Retrieved} == @{var=SDD_expected_error_message}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
