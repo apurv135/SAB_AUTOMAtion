@@ -1,0 +1,420 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Client Creation Back date",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Client_Creation",
+          "name": "Client Creation",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Output Variable
+Numero_EtNom_De_La_Voie=;
+Identifiant=;
+NumVoie=;
+CodePostal=;
+CodeProfession=;
+PreviousYear=@{number=calculate($Year-6)};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Client_Creation_On_Back_Date",
+              "stepName": "Client Creation on back date",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "agence": "@{var=Agence}",
+                "centre_interet": "@{var=Centre_interet}",
+                "civilte": "@{var=Civilte}",
+                "codePostal": "@{var=Code_postal}",
+                "codepostal": "@{var=Code_postal}",
+                "commune_de_naissance": "@{var=Commune_de_naissance}",
+                "day": "@{var=Day}",
+                "localite": "@{var=Localite}",
+                "month": "@{var=Month}",
+                "motifdentreeenRelation": "@{var=Motif_dentree_en_relation}",
+                "naturedesRelation": "@{var=Nature_Des_Relation}",
+                "nomDeFamille": "@{var=Nom_de_famille}",
+                "nsecurite_Social": "@{var=Centre_interet}",
+                "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie }",
+                "paydeNaissance": "@{var=Pay_de_naissance}",
+                "paysResidence": "@{var=Pays_de_Residence}",
+                "prenom": "@{var=Prenom}",
+                "profession": "@{var=Profession}",
+                "qualiteTiers": "@{var=Qualite_de_tiers}",
+                "responsableCommercial": "@{var=Responsable_Commercial}",
+                "typeIdentifiant": "@{var=EmptyVar}",
+                "year": "@{var=PreviousYear}"
+              },
+              "outputs": {
+                "identifiant": "Identifiant"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Account Creation",
+      "description": "Account Creation",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Account_Creation",
+          "name": "Account Creation",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Output Variables
+Plan=;
+Numcpt=;
+Titulaire=;
+Codecpt=;
+Rubrique=;
+Agence=;
+Abragence=;
+Devise=;
+Lorinos=;
+Classec=;
+Abrclasse=;
+Succession=;
+Codfonct=;
+CptMultiple=;
+Respcpt=;
+CptPrincp=;
+InterditBanc=;
+Num_Cli=;
+
+",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Creation_Clients_Comptes",
+              "stepName": "Creation of CAV type Client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario aims to update values on screen for Creation_Clients_Comptes screen flow to create a new account.",
+              "inputs": {
+                "check_compte_plan": "@{var=Check_Compte_Plan}",
+                "check_num_titulaires": "@{var=Identifiant}",
+                "check_rubrique": "@{var=Check_Rubrique}",
+                "client": "@{var=Identifiant}",
+                "code_compte": "@{var=Code_Compte}",
+                "compte_principal": "@{var=Compte_Principal}",
+                "day": "@{var=Day}",
+                "empty_var": "@{var=EmptyVar}",
+                "month": "@{var=Month}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {
+                "rubrique": "Rubrique",
+                "agence": "Agence",
+                "classec": "Classec",
+                "codfonct": "Codfonct",
+                "interditbanc": "InterditBanc",
+                "titulaire": "Titulaire",
+                "codecpt": "Codecpt",
+                "abragence": "Abragence",
+                "devise": "Devise",
+                "abrclasse": "Abrclasse",
+                "num_cli": "Num_Cli",
+                "cptmultiple": "CptMultiple",
+                "plan": "Plan",
+                "cptprincp": "CptPrincp",
+                "lorinos": "Lorinos",
+                "respcpt": "Respcpt",
+                "numcpt": "Numcpt",
+                "succession": "Succession"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Updating env date to previous date",
+      "description": "Updating env date to previous date",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Previous_date=@{var=Day}/@{var=Month}/@{number=calculate($Year-6)};
+PreviousYear=@{number=calculate($Year-5)};",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Consultation date comptable 2",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Updating env date to next echeance date",
+          "inputs": {
+            "accountingDate": "@{var=Previous_date}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Mise_A_Jour_Tiers",
+      "description": "This section updates the value of client for some fields",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Mise_Jour_Tiers",
+          "name": "Mise_A_Jour_Tiers",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Mise_A_Jour_Tiers",
+              "stepName": "End of relationship",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to update the end of relationship status",
+              "inputs": {
+                "": "@{var=}",
+                "civilte": "@{var=Civilte}",
+                "customMode": "@{var=CustomMode}",
+                "day": "@{var=Day}",
+                "evenement_de_mise_jour": "@{var=Evenement_de_mis_jour}",
+                "identifiant": "@{var=Identifiant}",
+                "index1": "@{var=Index1}",
+                "index2": "@{var=Index2}",
+                "languageCommunication_Update": "@{var=EmptyVar}",
+                "langue_de_communication1": "@{var=EmptyVar}",
+                "mise_a_jour_des_donnees1": "@{var=EmptyVar}",
+                "mise_a_jour_des_donnees2": "@{var=EmptyVar}",
+                "month": "@{var=Month}",
+                "motif": "@{var=Motif}",
+                "naturedesRelation": "@{var=Nature_Des_Relation}",
+                "year": "@{var=PreviousYear}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Compte Cloture",
+      "description": "Account closure",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Compte_Cloture",
+          "name": "Compte Cloture",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CPT_Sub_Cloture_Compte",
+              "stepName": "Sub_Cloture_Compte",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to close the client account.",
+              "inputs": {
+                "motif_de_Cloture": "@{var=Motif_de_cloture}",
+                "numCpt": "@{var=Numcpt}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Parametrage_Des_Delais_De_Conservation_Des_Donnees",
+      "description": "Parametrage_Des_Delais_De_Conservation_Des_Donnees",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Compte_Cloture",
+          "name": "Update Depth date",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "GDPR_Sub_Parametrage_Des_Delais_De_Conservation_Des_Donnees",
+              "stepName": "Parametrage_Des_Delais_De_Conservation_Des_Donnees",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "nombre": "@{var=Nombre}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "EU3 8490 PREPARATION ENVOI",
+      "description": "Scheduler Task- « EU3 – PREPARATION ENVOI EUP »",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Preparation_Envoi",
+          "name": "PREPARATION ENVOI",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Batch_Execution",
+              "stepName": "8490 EU3 PREPARATION ENVOI",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub-scenario executes batch 8490 EU3 PREPARATION ENVOI for SEPA direct debit payment initiation, where Processing Code is JOURB1 i.e. it is a kind of operation perfomed on daily basis.",
+              "inputs": {
+                "code_Traitement": "@{var=Code_Traitement}",
+                "numero_D_Option": "@{var=Numero_d_option}",
+                "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
+                "periodicite_Controler": "@{var=Periodicite_Controler}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "New Section",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "[Files]=rejected.csv , nonProspect.csv, RejectedLOG.txt, Report.csv;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "loop",
+          "name": "My Statement",
+          "variableCurrentElement": "File",
+          "condition": "true",
+          "array": "Files",
+          "groupingSteps": [
+            {
+              "type": "tdownfile",
+              "name": "New",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "/data/sab/sabcore/SABSTD/fichiers_externes/PDE/Etab1/tmpPDE",
+              "variablePath": "path",
+              "criteria": {
+                "fileContent": "0011888",
+                "nameContent": "@{var=File}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

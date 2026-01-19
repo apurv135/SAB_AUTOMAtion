@@ -1,0 +1,766 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Scenario: IMP_005_Simulation_de_reglement-Connaitre_un_montant_du_a_une_date_donnee
+
+Steps:
+1. Login to SAB Application
+2. Consultation_Date_Compatable
+3. Client Creation
+4. Account Creation
+5. Add money into Account
+6. Saisie de dossier de crédit
+7. Saisie des mises à disposition
+8. Traitement des échéances/dossier 1
+9. Historique événements d'un prêt
+10. Update Consultation date comptable
+11. Traitement des échéances/dossier 2
+12. Historique événements d'un prêt 2
+13. Saisie d'un impayé
+14. Historique des statuts
+15. Simulation de règlement
+16. Gestion de l'historique",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation date comptable",
+          "description": "Consultation date comptable 1",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation date comptable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Updating env date to system date. ",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Client Creation",
+          "description": "Client Creation of MR type",
+          "groupingSteps": [
+            {
+              "type": "ddtGrouping",
+              "dataSet": "Client_Creation",
+              "name": "Client Creation",
+              "description": "",
+              "groupingSteps": [
+                {
+                  "type": "tsetup",
+                  "scenario": "--Output Variable
+Numero_EtNom_De_La_Voie=;
+Identifiant=;
+NumVoie=;
+CodePostal=;
+CodeProfession=;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+",
+                  "campaign": "",
+                  "name": "Define the input values",
+                  "file": ""
+                },
+                {
+                  "type": "subscenario",
+                  "name": "CLI_Sub_Entree_A_Relation_Complete",
+                  "stepName": "Creation of MR type of client",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create MR type of client.",
+                  "inputs": {
+                    "agence": "@{var=Agence}",
+                    "capitalsocialEntite": "@{var=Capital_Social_Entite}",
+                    "centre_interet": "@{var=Centre_interet}",
+                    "civilte": "@{var=Civilte}",
+                    "codeAPE": "@{var=Code_APE}",
+                    "codeJuridique": "@{var=Code_juridique}",
+                    "codePostal": "@{var=Code_postal}",
+                    "commune_de_naissance": "@{var=Commune_de_naissance}",
+                    "cotationInterne": "@{var=Cotation_interne}",
+                    "date_dentree_en_relation": "@{var=CurrentDate}",
+                    "deviseEntite": "@{var=Devise_Entite}",
+                    "identifiantDirigeant": "@{var=Identifiant_Dirigeant}",
+                    "languedeCommunication": "@{var=Langue_de_communication}",
+                    "localite": "@{var=Localite}",
+                    "motifdentreeenRelation": "@{var=Motif_dentree_en_relation}",
+                    "naturedesRelation": "@{var=Nature_Des_Relation}",
+                    "nomDeFamille": "@{var=Nom_de_famille}",
+                    "nomDeRegistre": "@{var=Nom_de_registre}",
+                    "nsecurite_Social": "@{var=Centre_interet}",
+                    "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
+                    "numerodeRegistre": "@{var=Nom_de_registre}",
+                    "paydeNaissance": "@{var=Pay_de_naissance}",
+                    "paysResidence": "@{var=Pays_de_Residence}",
+                    "prenom": "@{var=Prenom}",
+                    "profession": "@{var=Profession}",
+                    "qualiteTiers": "@{var=Qualite_de_tiers}",
+                    "raisonSocial": "@{var=Raison_social}",
+                    "responsableCommercial": "@{var=Responsable_Commercial}",
+                    "sigleUsuel": "@{var=Sigle_Usuel}",
+                    "siren": "@{var=SIREN}",
+                    "suiteRaisonSocial": "@{var=Suite_De_La_Raison_Social}",
+                    "typeIdentifiant": "@{var=EmptyVar}"
+                  },
+                  "outputs": {
+                    "identifiant": "Identifiant"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Account Creation",
+          "description": "Account Creation",
+          "groupingSteps": [
+            {
+              "type": "ddtGrouping",
+              "dataSet": "Account_Creation",
+              "name": "Account Creation",
+              "description": "",
+              "groupingSteps": [
+                {
+                  "type": "tsetup",
+                  "scenario": "--Output Variables
+Plan=;
+Numcpt=;
+Titulaire=;
+Codecpt=;
+Rubrique=;
+Agence=;
+Abragence=;
+Devise=;
+Lorinos=;
+Classec=;
+Abrclasse=;
+Succession=;
+Codfonct=;
+CptMultiple=;
+Respcpt=;
+CptPrincp=;
+InterditBanc=;
+Num_Cli=;
+
+",
+                  "campaign": "",
+                  "name": "Define the input values",
+                  "file": ""
+                },
+                {
+                  "type": "subscenario",
+                  "name": "CLI_Sub_Creation_Clients_Comptes",
+                  "stepName": "Creation of CAV type Client",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This sub scenario aims to update values on screen for Creation_Clients_Comptes screen flow to create a new account.",
+                  "inputs": {
+                    "check_compte_plan": "@{var=Check_Compte_Plan}",
+                    "check_num_titulaires": "@{var=Identifiant}",
+                    "check_rubrique": "@{var=Check_Rubrique}",
+                    "client": "@{var=Identifiant}",
+                    "code_compte": "@{var=Code_Compte}",
+                    "compte_principal": "@{var=Compte_Principal}",
+                    "day": "@{var=Day}",
+                    "empty_var": "@{var=EmptyVar}",
+                    "month": "@{var=Month}",
+                    "year": "@{var=Year}"
+                  },
+                  "outputs": {
+                    "rubrique": "Rubrique",
+                    "agence": "Agence",
+                    "classec": "Classec",
+                    "codfonct": "Codfonct",
+                    "interditbanc": "InterditBanc",
+                    "titulaire": "Titulaire",
+                    "codecpt": "Codecpt",
+                    "abragence": "Abragence",
+                    "devise": "Devise",
+                    "abrclasse": "Abrclasse",
+                    "num_cli": "Num_Cli",
+                    "cptmultiple": "CptMultiple",
+                    "plan": "Plan",
+                    "cptprincp": "CptPrincp",
+                    "lorinos": "Lorinos",
+                    "respcpt": "Respcpt",
+                    "numcpt": "Numcpt",
+                    "succession": "Succession"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Add money into Account",
+      "description": "Add money into Account",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Account_Creation",
+          "name": "Add money into account",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CHG_Sub_Add_Money",
+              "stepName": "Add money into Account",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "compte": "@{var=Numcpt}",
+                "montant": "@{var=Montant}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Saisie de dossier de crédit",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Saisie_Dossier_Credit",
+          "name": "Saisie_Dossier Credit",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date35after = @{date=after($NewDate, 35)};
+DayPlus35=@{date=day($Date35after)};
+MonthPlus35=@{date=month($Date35after)};
+YearPlus35=@{date=year($Date35after)};
+
+Date365after = @{date=after($NewDate, 35)};
+DayPlus365=@{date=day($Date365after)};
+MonthPlus365=@{date=month($Date365after)};
+YearPlus365=@{date=year($Date365after)};
+
+Yearplus547=@{date=year($Date365after)};
+
+EndOfYear=@{date=eoy($NewDate)};
+Day_au=@{date=day($EndOfYear)};
+Month_au=@{date=month($EndOfYear)};
+DayPlus547=@{date=day($EndOfYear)};
+MonthPlus547=@{date=month($EndOfYear)};
+Numero_dossier_Retrieved=;",
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CRE_Sub_Saisie_De_Dossier_De_Credit",
+              "stepName": "Saisie de dossier de crédit",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Creating an entry for the Credit file based on Credit Type and Loan Type
+ 
+Nature du crédit == Credit Type == AMO
+Nature du Prét == Loan Type- == AUT
+
+Also following needs to be added:
+Commission
+Apporteurs
+Assurances",
+              "inputs": {
+                "apporteur": "@{var=Apporteur}",
+                "apporteur_Principal": "@{var=Apporteur_principal}",
+                "apporteurs": "@{var=Apporteurs}",
+                "assurances": "@{var=Assurances}",
+                "assure": "@{var=Assure}",
+                "avis": "@{var=Avis}",
+                "avis_d_Echeance": "@{var=Avis_d_echeance}",
+                "base": "@{var=Base}",
+                "base2": "@{var=Base2}",
+                "base_Reversement": "@{var=Base_reversement}",
+                "base_de_Calcul": "@{var=Base_de_calcul}",
+                "canal": "@{var=Canal}",
+                "code_Assurance": "@{var=Code_assurance}",
+                "code_Commssion": "@{var=Code_commission}",
+                "code_Date": "@{var=Code_date}",
+                "code_Portefeuille": "@{var=Code_portefeuille}",
+                "code_TVA": "@{var=Code_TVA}",
+                "code_TVA2": "@{var=Code_TVA2}",
+                "code_autorisation": "@{var=Code_autorisation}",
+                "code_multi_Calendrier": "@{var=Code_multi_calendrier}",
+                "commission": "@{var=Commission}",
+                "correspondant": "@{var=Correspondant}",
+                "credit_Achete": "@{var=Credit_achete}",
+                "day": "@{var=Day}",
+                "day_Au": "@{var=Day_au}",
+                "dayplus35": "@{var=DayPlus35}",
+                "dayplus365": "@{var=DayPlus365}",
+                "dayplus547": "@{var=DayPlus547}",
+                "delai_Recouvrement": "@{var=Delai_recouvrement}",
+                "delai_recouvrement_Type": "@{var=Delai_recouvrement_type}",
+                "devise": "@{var=Devise}",
+                "differe_Amortissement": "@{var=Differe_amortissement}",
+                "differe_Total": "@{var=Differe_total}",
+                "emprunteurs": "@{var=Identifiant}",
+                "garant": "@{var=Identifiant}",
+                "garanties": "@{var=Garanties}",
+                "gestion_Impayes": "@{var=Gestio_impayes}",
+                "grant": "@{var=Garant}",
+                "identifiant": "@{var=Identifiant}",
+                "interets_separes_du_Capital": "@{var=Interets_separes_du_capital}",
+                "jour_Supplementaires": "@{var=Jours_supplementaires}",
+                "jours_Reel": "@{var=Jours_reel}",
+                "jours_Reels": "@{var=Jours_reels}",
+                "mode_de_Reglement": "@{var=Mode_de_reglement}",
+                "mode_de_Remboursement": "@{var=Mode_de_remboursement}",
+                "montant": "@{var=Montant}",
+                "month": "@{var=Month}",
+                "month_Au": "@{var=Month_au}",
+                "monthplus35": "@{var=MonthPlus35}",
+                "monthplus365": "@{var=MonthPlus365}",
+                "monthplus547": "@{var=MonthPlus547}",
+                "nature_du_Credit": "@{var=Nature_du_credit}",
+                "nature_du_Pret": "@{var=Nature_du_pret}",
+                "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
+                "numCpt": "@{var=Numcpt}",
+                "objet": "@{var=Objet}",
+                "objet_Pret": "@{var=Objet_pret}",
+                "objet_pret": "@{var=Objet_pret}",
+                "payeur": "@{var=Identifiant}",
+                "periodicite": "@{var=Periodicite}",
+                "pourcentage_Assure": "@{var=Pourcentage_assure}",
+                "pourcentage_d_Echeance": "@{var=Pourcentage_d_echeance}",
+                "prix_d_Achat": "@{var=Prix_d_achat}",
+                "provisionnee": "@{var=Provisionnee}",
+                "reference_du_Client": "@{var=References_du_client}",
+                "remboursement_Anticipe": "@{var=Remboursement_anticipe}",
+                "simulation": "@{var=Simulation}",
+                "taux": "@{var=Taux1}",
+                "taux1": "@{var=Taux1}",
+                "taux2": "@{var=Taux2}",
+                "taux3": "@{var=Taux3}",
+                "taux4": "@{var=Taux4}",
+                "type_de_Report": "@{var=Type_de_report}",
+                "updation": "@{var=Updation}",
+                "year": "@{var=Year}",
+                "year_Au": "@{var=Yearplus547}",
+                "yearplus35": "@{var=YearPlus35}",
+                "yearplus365": "@{var=YearPlus365}",
+                "yearplus547": "@{var=Yearplus547}"
+              },
+              "outputs": {
+                "numero_Dossier_Retrieved": "Numero_de_dossier",
+                "numeroDossier_Retrieved": "Numero_dossier_Retrieved"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Saisie des mises à disposition",
+      "description": "Entry of the provisions.",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Saisie_Disposition",
+          "name": "Saisie des mises à disposition",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CRE_Sub_Saisie_Des_Mises_A_Disposition",
+              "stepName": "Saisie des mises à disposition",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Entring the provisions for
+Nature du credit: AMO
+Nature du pret: IMO",
+              "inputs": {
+                "avis": "@{var=Avis}",
+                "beneficiaire": "@{var=Identifiant}",
+                "cours": "@{var=Cours}",
+                "day": "@{var=Day}",
+                "demarrage_du_Pret": "@{var=Demarrage_du_pret}",
+                "devise_de_Reglement": "@{var=Devise_de_reglement}",
+                "mode_d_Integration": "@{var=Mode_d_integration}",
+                "mode_de_Reglement": "@{var=Mode_de_reglement}",
+                "montant_MAD": "@{var=Montant_MAD}",
+                "month": "@{var=Month}",
+                "nature_du_Credit": "@{var=Nature_du_credit}",
+                "nature_du_Pret": "@{var=Nature_du_pret}",
+                "numero_de_Dossier": "@{var=Numero_dossier_Retrieved}",
+                "references_du_Reglement": "@{var=References_du_reglement}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Traitement des échéances/dossier 1",
+      "description": "Processing of deadlines/file 1",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
+          "stepName": "Traitement des échéances/dossier 1",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Processing file based on numero de dossier",
+          "inputs": {
+            "dossier_de_Credit": "@{var=Numero_dossier_Retrieved}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Historique événements d'un prêt",
+      "description": "Historique événements d'un prêt",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Historique_pret",
+          "name": "Historique pret Data-Driven Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Date_echeance=;
+",
+              "campaign": "",
+              "name": "Define the input variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
+              "stepName": "Historique événements d'un prêt",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Retrieving loan event history and verifying data for AMO type loan",
+              "inputs": {
+                "capital_Initial": "@{var=Capital_initial}",
+                "emprunteur": "@{var=Identifiant}",
+                "etat": "@{var=Etat}",
+                "nature_du_Credit": "@{var=Nature_du_credit}",
+                "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
+                "numero_de_Dossier": "@{var=Numero_dossier_Retrieved}",
+                "objet_du_Pret": "@{var=Objet_pret}",
+                "synthese_du_Pret": "@{var=Synthese_du_pret}",
+                "updation": "@{var=Updation}"
+              },
+              "outputs": {
+                "date_Echeance": "Date_echeance"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation date comptable",
+      "description": "Consultation date comptable",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Consultation date comptable 2",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Updating env date to echeance date",
+          "inputs": {
+            "accountingDate": "@{var=Date_echeance}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Traitement des échéances/dossier 1",
+      "description": "Processing of deadlines/file 1",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
+          "stepName": "Traitement des échéances/dossier 1",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Processing file based on numero de dossier",
+          "inputs": {
+            "dossier_de_Credit": "@{var=Numero_dossier_Retrieved}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Historique événements d'un prêt",
+      "description": "Historique événements d'un prêt",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Historique_pret1",
+          "name": "Historique pret Data-Driven Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Date_echeance1=;
+",
+              "campaign": "",
+              "name": "Define the input variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
+              "stepName": "Historique événements d'un prêt",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Retrieving loan event history and verifying data for AMO type loan",
+              "inputs": {
+                "capital_Initial": "@{var=Capital_initial}",
+                "emprunteur": "@{var=Identifiant}",
+                "etat": "@{var=Etat}",
+                "nature_du_Credit": "@{var=Nature_du_credit}",
+                "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
+                "numero_de_Dossier": "@{var=Numero_dossier_Retrieved}",
+                "objet_du_Pret": "@{var=Objet_pret}",
+                "synthese_du_Pret": "@{var=Synthese_du_pret}",
+                "updation": "@{var=Updation}"
+              },
+              "outputs": {
+                "date_Echeance": "Date_echeance1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Saisie d'un impayé",
+      "description": "Records a missed payment/default",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Saisie_impaye",
+          "name": "Saisie impaye Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Annotation=IMP;
+Nature_de_limpaye=IMP;
+Nature_de_lecheance=IMP;
+Numero_decheance=001;
+Code_incident=20;
+Code_contrepartie=CTP;
+
+",
+              "campaign": "",
+              "name": "Define the input variable",
+              "file": "",
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "PRO_Sub_Saisie_D_Un_Impaye",
+              "stepName": "Saisie_D_Un_Impaye",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to log and manage unpaid transactions in a financial application so that the institution can follow up with customers and ensure recovery.",
+              "inputs": {
+                "annotation": "@{var=Annotation}",
+                "code_Contrepartie": "@{var=Code_contrepartie}",
+                "code_Incident": "@{var=Code_incident}",
+                "nature_de_lecheance": "@{var=Nature_de_lecheance}",
+                "nature_de_limpaye": "@{var=Nature_de_limpaye}",
+                "numero_Decheance": "@{var=Numero_decheance}",
+                "numero_de_Dossier": "@{var=Numero_dossier_Retrieved}"
+              },
+              "outputs": {
+                "numero_de_dossier_Retrieved": "Numero_de_dossier"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Historique des statuts",
+      "description": "Historique des statuts",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Historique_statuts",
+          "name": "Historique des statuts",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Historique_Des_Statuts",
+              "stepName": "Historique_Des_Statuts",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to view the complete history of status changes for an unpaid file. It shows when the file moved from one recovery status to another, who made the change, the date, and the applied procedure, ensuring traceability and audit control.",
+              "inputs": {
+                "code_Gestionnaire": "@{var=Code_gestionnaire}",
+                "code_Procedure": "@{var=Code_procedure}",
+                "code_Statu": "@{var=Code_statut}",
+                "identifiant": "@{var=Identifiant}",
+                "mode_de_Reglement": "@{var=Mode_de_reglement}",
+                "nbre_decheances_impayees": "@{var=Nbre_decheances_impayees}",
+                "numero_de_dossier_Retrieved": "@{var=Numero_dossier_Retrieved}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Simulation de règlement",
+      "description": "Simulation de règlement",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Simulation_reglement",
+          "name": "Simulation de règlement",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "NewDate=@{date=convertfromto($Date_echeance,dd/MM/yyyy,output)};
+Date5after = @{date=after($NewDate, 5)};
+DayPlus5=@{date=day($Date5after)};
+MonthPlus5=@{date=month($Date5after)};
+YearPlus5=@{date=year($Date5after)};
+",
+              "campaign": "",
+              "name": "Define the input variable",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Simulation_De_Reglement",
+              "stepName": "Simulation de règlement",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to simulate the settlement.",
+              "inputs": {
+                "agence": "@{var=Agence}",
+                "code_Operation": "@{var=Code_operation}",
+                "dayplus5": "@{var=DayPlus5}",
+                "identifiant": "@{var=Identifiant}",
+                "monthplus5": "@{var=MonthPlus5}",
+                "numero_Dossier": "@{var=Numero_dossier_Retrieved}",
+                "numero_de_Pret": "@{var=Numero_de_pret}",
+                "yearplus5": "@{var=YearPlus5}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Gestion de l'historique",
+      "description": "Gestion de l'historique",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Historique_statuts",
+          "name": "Gestion de l'historique",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Gestion_De_L_Historique",
+              "stepName": "Gestion de l'historique",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "code_Procedure": "@{var=Code_procedure }",
+                "code_Statut": "@{var=Code_statut}",
+                "identifiant": "@{var=Identifiant}",
+                "numero_de_Dossier": "@{var=Numero_dossier_Retrieved}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

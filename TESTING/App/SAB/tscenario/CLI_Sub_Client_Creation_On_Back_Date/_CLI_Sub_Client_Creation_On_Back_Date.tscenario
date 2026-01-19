@@ -1,0 +1,255 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "agence",
+    "budget",
+    "capaciteJur",
+    "centre_interet",
+    "civilte",
+    "codePostal",
+    "codepostal",
+    "commune_de_naissance",
+    "day",
+    "existence_de_Charges",
+    "forme",
+    "existence_des_Revenus",
+    "localite",
+    "montant_du_Revenu",
+    "month",
+    "motifdentreeenRelation",
+    "naturedesRelation",
+    "nomDeFamille",
+    "nsecurite_Social",
+    "numeroEtNomDeLaVoie",
+    "numVoie",
+    "paydeNaissance",
+    "paysNat",
+    "paysResidence",
+    "prenom",
+    "profession",
+    "qualiteTiers",
+    "reference_Budget",
+    "responsableCommercial",
+    "typeIdentifiant",
+    "type_de_Revenue",
+    "year"
+  ],
+  "results": [
+    "identifiant"
+  ],
+  "steps": [
+    {
+      "type": "tjython",
+      "name": "This code is used to set the default values for Budget",
+      "description": "",
+      "script": "if ttool.getVariable('reference_Budget') is None:
+\tttool.setVariable('reference_Budget' , '2025')
+if ttool.getVariable('existence_de_Charges') is None:
+\tttool.setVariable('existence_de_Charges' , 'NON')
+if ttool.getVariable('existence_des_Revenus') is None:
+\tttool.setVariable('existence_des_Revenus' , 'OUI')
+if ttool.getVariable('montant_du_Revenu') is None:
+\tttool.setVariable('montant_du_Revenu' , '5000')
+if ttool.getVariable('type_de_Revenue') is None:
+\tttool.setVariable('type_de_Revenue' , 'REVENU')
+if ttool.getVariable('budget') is None:
+\tttool.setVariable('budget' , 'N')\t"
+    },
+    {
+      "type": "if",
+      "name": "Structure Address is Disabled",
+      "condition": "'@{config=StructureAddress}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Menu Saisie Tiers -> Entrée en relation complète",
+          "name": "Open Menu"
+        },
+        {
+          "type": "sab",
+          "name": "1"
+        },
+        {
+          "type": "if",
+          "name": "Budget needed",
+          "condition": "'@{var=budget}' == 'Y'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "2"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Budget not needed",
+          "condition": "'@{var=budget}' == 'N'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "3"
+            }
+          ]
+        },
+        {
+          "type": "sab",
+          "name": "4"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "  MENU DECLARATIONS REGLEMENTAIRES > MENU IFU > GESTION IFU > Agrégation des compteurs",
+          "name": "Close Menu"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Structure Address is Enabled",
+      "condition": "'@{config=StructureAddress}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CLI_Str_Adr_Retrieve_Gestion_Norme_Adresses_32_38",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {
+            "norme_Retrieved": "norme"
+          }
+        },
+        {
+          "type": "if",
+          "name": "Norm 32",
+          "description": "If by default Norme 32 is getting displayed in the application",
+          "condition": "'@{var=norme}'=='Norme 32'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Saisie Tiers -> Entrée en relation complète",
+              "name": ""
+            },
+            {
+              "type": "tsetup",
+              "scenario": "code_Pays=FR;
+nom_de_Voie=BELLEVILLE;
+boite_Postale=CS;
+lieu_Dit=BOIS DE BELOGNE;
+appartement=LOTUS;
+residence=VILLE PARLE;
+etage=5TH;
+ville=L'ABERGEMENT-CLEMENCIAT;",
+              "campaign": "",
+              "name": "Define the input values for address",
+              "file": ""
+            },
+            {
+              "type": "sab",
+              "name": "When_Clnt_Type_MR_Nature_Des_Rltn_Is_TIERS_CLIENT_STRE"
+            },
+            {
+              "type": "if",
+              "name": "Budget needed in 32",
+              "condition": "'@{var=budget}' == 'Y'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "When_Clnt_Type_MR_Nature_Des_Rltn_Is_TIERS_CLIENT_STRE1"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Budget not needed in 32",
+              "condition": "'@{var=budget}' == 'N'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "When_Clnt_Type_MR_Nature_Des_Rltn_Is_TIERS_CLIENT_STRE2"
+                }
+              ]
+            },
+            {
+              "type": "sab",
+              "name": "When_Clnt_Type_MR_Nature_Des_Rltn_Is_TIERS_CLIENT_STRE3"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Entrée en relation complète -> Menu Saisie Tiers",
+              "name": "Close Menu"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Norm 38",
+          "description": "If by default Norme 38 is getting displayed in the application ",
+          "condition": "'@{var=norme}'=='Norme 38'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Saisie Tiers -> Entrée en relation complète",
+              "name": "Open Menu"
+            },
+            {
+              "type": "tsetup",
+              "scenario": "code_Pays=FR;
+nom_de_Voie=BELLEVILLE;
+boite_Postale=CS;
+lieu_Dit=BOIS DE BELOGNE;
+appartement=LOTUS;
+residence=VILLE PARLE;
+etage=5TH;
+ville=L'ABERGEMENT-CLEMENCIAT;",
+              "campaign": "",
+              "name": "Define the input values for address",
+              "file": ""
+            },
+            {
+              "type": "sab",
+              "name": "When_Clnt_Type_MR_Nature_Des_Rltn_Is_TIERS_CLIENT_STRA"
+            },
+            {
+              "type": "if",
+              "name": "Budget needed in 38",
+              "condition": "'@{var=budget}' == 'Y'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "When_Clnt_Type_MR_Nature_Des_Rltn_Is_TIERS_CLIENT_STR32A1"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Budget not needed in 38",
+              "condition": "'@{var=budget}' == 'N'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "When_Clnt_Type_MR_Nature_Des_Rltn_Is_TIERS_CLIENT_STR32A2"
+                }
+              ]
+            },
+            {
+              "type": "sab",
+              "name": "When_Clnt_Type_MR_Nature_Des_Rltn_Is_TIERS_CLIENT_STR32A4"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Entrée en relation complète -> Menu Saisie Tiers",
+              "name": "Close Menu"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
