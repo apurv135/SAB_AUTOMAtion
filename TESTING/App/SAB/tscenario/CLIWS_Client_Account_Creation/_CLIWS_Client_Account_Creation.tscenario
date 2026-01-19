@@ -17,11 +17,11 @@
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "--Current_date=@{date=_today};
---Date=@{date=before($Current_date, 2 , 1,25)};
+          "scenario": "Current_date=@{date=_today};
+Date=@{date=before($Current_date, 2 , 1,25)};
 
-Current_date=2026-01-05;
-Date=2000-12-01;
+--Current_date=2026-01-05;
+--Date=2000-12-01;
 
 --Input variable
 --<soapenv:Header>--;
@@ -1308,56 +1308,6 @@ Request: getListOfAccountsByHolder",
     },
     {
       "type": "section",
-      "name": "Get_Descriptive_Attributes",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "---Header Section
-Lang=1;
-User=QA008;
-Etab=0001;
---Request data
-Account_chart_number=001;
-Account_number=010000529CA;
-Account_number_negative=110000520CA;
-Error_message_retrieved=;
-Expected_error_message=BAS0089 - Le compte est inconnu;",
-          "campaign": "",
-          "name": "Define the input variables",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CLIWS_Sub_Get_Descriptive_Attributes",
-          "stepName": "Get_Descriptive_Attributes",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub-scenario is used to fetch attribute of client and account number
-Request: getDescriptiveAttributesRequest",
-          "inputs": {
-            "account_Chart_Number": "@{var=Account_chart_number}",
-            "account_Number": "@{var=Account_number}",
-            "account_number_Negative": "@{var=Account_number_negative}",
-            "etab": "@{var=Etab}",
-            "expected_ErrorMessage": "@{var=Expected_error_message}",
-            "lang": "@{var=Lang}",
-            "user": "@{var=User}"
-          },
-          "outputs": {
-            "account_Branch_Retrived": "Account_branch",
-            "account_Category_Retrived": "Account_category",
-            "account_Category_Title_Retrived": "Account_categoryTitle",
-            "account_Code_Retrived": "Account_code",
-            "account_Currency_Retrived": "Account_currency",
-            "branch_Description_Retrived": "Branch_description_retrieved",
-            "error_message_Retrieved": "Error_message_retrieved"
-          }
-        }
-      ]
-    },
-    {
-      "type": "section",
       "name": "Get List Of Account Holders",
       "description": "",
       "groupingSteps": [
@@ -1405,6 +1355,56 @@ Request: getListOfAccountHoldersRequest",
             "holder_Number_Retrived": "Holder_Number_Retrived",
             "error_message_Retrieved": "Error_message_retrieved",
             "account_number_Retrived": "Account_number_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get_Descriptive_Attributes",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "---Header Section
+Lang=1;
+User=QA008;
+Etab=0001;
+--Request data
+Account_chart_number=001;
+Account_number=010000529CA;
+Account_number_negative=110000520CA;
+Error_message_retrieved=;
+Expected_error_message=BAS0089 - Le compte est inconnu;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_Descriptive_Attributes",
+          "stepName": "Get_Descriptive_Attributes",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to fetch attribute of client and account number
+Request: getDescriptiveAttributesRequest",
+          "inputs": {
+            "account_Chart_Number": "@{var=Account_chart_number}",
+            "account_Number": "@{var=Account_number}",
+            "account_number_Negative": "@{var=Account_number_negative}",
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "lang": "@{var=Lang}",
+            "user": "@{var=User}"
+          },
+          "outputs": {
+            "account_Branch_Retrived": "Account_branch",
+            "account_Category_Retrived": "Account_category",
+            "account_Category_Title_Retrived": "Account_categoryTitle",
+            "account_Code_Retrived": "Account_code",
+            "account_Currency_Retrived": "Account_currency",
+            "branch_Description_Retrived": "Branch_description_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved"
           }
         }
       ]
@@ -2746,6 +2746,445 @@ Req: getListOfProducts",
             "product_code6_Retrieved": "Product_code6_retrieved",
             "product_code7_Retrieved": "Product_code7_retrieved",
             "error_message_Retrieved": "Error_message_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "SEPA Credit Transfer Crud Operation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+CustomMode=C;
+
+--Input Variable
+Lang=1;
+User=QA018;
+Etab=0001;
+
+Transaction_number=3097;
+Transaction_number2=000003656;
+Transaction_number_negative=9999;
+
+Creation_date=2026-01-13;
+Creation_date2=2024-04-25;
+
+Type_code=EXT;
+Transaction_code=A0V;
+Branch=9999;
+Department=MP;
+Section=MP;
+
+Inward_flow=FLUX_ESAB;
+Ordering_reference_code=;
+
+Ordering_account=000001EUR01;
+Ordering_account_negative=010001400XX;
+
+Ordering_client=;
+Ordering_client2=0000068;
+
+Ordering_iban=FR531558956941000001EUR0161;
+Ordering_iban_negative=FR951336900001FAKEACCOUNT52;
+Ordering_bic=BOCEFRPPXXX;
+
+Receiver_reference_code=EX;
+Receiver_account=;
+Receiver_client=;
+
+Receiver_iban=FR7611425002002599999993501;
+Receiver_bic=CEPAFRPP142;
+
+Transaction_amount=43;
+Transaction_amount2=23;
+
+Currency=EUR;
+Currency_negative=XXXX;
+
+Maturity_date=2025-12-22;
+
+Execution_date=2025-12-22;
+Execution_date2=2024-04-25;
+
+Status_code=002;
+Status_code2=002;
+Sttaus_code3=001;
+
+Description1=A0V UNITAIRE EXTERNE VIA WS;
+Description12=TEST A0V WS;
+
+Report=S;
+Customised_commission=0;
+Authorisation_control=1;
+Top_exemption=1;
+
+Outward_forced_flow=0;
+Outward_flow=;
+
+Ordering_name=Ordering Name 1;
+Ordering_name2=SALHI NEDRA;
+
+Receiver_name=Receveiver Name 1;
+Receiver_name2=ABID MIRAL;
+
+Receiving_department=1;
+Top_transaction_control=4;
+Top_bic=0;
+Authorisation_control_flag=2;
+
+Reference_code=TXID;
+Reference_code2=ENDID;
+
+Reference_description=DESCRIPTION 30 MAXXXXXXXXX FIN;
+Reference_description2=REF;
+
+Reference_short_name=SN 12MAX FIN;
+Reference_short_name2=ER2;
+
+Reference=REF TXID 35 MAYXXXXXXXXXXXXXXXX FIN;
+Reference2=122;
+
+Standing_order=0;
+Status_code3=009;
+
+Minimum_execution_date=2025-01-01;
+Maximum_execution_date=2026-12-31;
+Minimum_maturity_date=2025-01-31;
+Maximum_maturity_date=2026-12-31;
+Standing_order=0;
+Minimum_amount=0;
+Maximum_amount=1000;
+Maximum_record=10;
+
+SCT_expected_error_message=EUP8006 - Le code IBAN est incorrect;
+SCT_detail_expected_error_message=BAS2016 - La devise n'existe pas.;\t
+Update_standingorder_expected_error_message=EUP0077 - Opération non trouvée;
+Transfer_order_expected_error_message=EUP0022 - Le compte est incorrect;
+Delete_SCT_expected_error_message=EUP0077 - Opération non trouvée;
+
+--Output variable
+Transaction_number_retrieved=;
+Creation_date_retrieved=;
+Amount_retrieved=;
+Maturity_date_retrieved=;
+Execution_date_retrieved=;
+Report_retrieved=;
+Type_description_retrieved=;
+Status_code_retrieved=;
+Delete_status_code_retrieved=;
+Ordering_name_retrieved=;
+Receiver_name_retrieved=;
+SCT_error_message_retrieved=;
+SCT_detail_error_message_retrieved=;
+Transfer_order_error_message_retrieved=;
+Update_standingorder_error_message_retrieved=;
+Transfer_order_error_message_retrieved=;
+SCT_detail_error_message_retrieved=;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_SEPA_Operations",
+          "stepName": "SEPA_Credit_Operation",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "SCT_detail_expected_ErrorMessage": "@{var=SCT_detail_expected_error_message}",
+            "SCT_expected_ErrorMessage": "@{var=SCT_expected_error_message}",
+            "authorisation_Control": "@{var=Authorisation_control}",
+            "authorisation_Control_flag": "@{var=Authorisation_control_flag}",
+            "branch": "@{var=Branch}",
+            "creation_Date": "@{var=Creation_date}",
+            "currency": "@{var=Currency}",
+            "currency_Negative": "@{var=Currency_negative}",
+            "customMode": "@{var=CustomMode}",
+            "customised_Commission": "@{var=Customised_commission}",
+            "delete_SCT_expected_error_Message": "@{var=Delete_SCT_expected_error_message}",
+            "department": "@{var=Department}",
+            "description1": "@{var=Description1}",
+            "description12": "@{var=Description12}",
+            "etab": "@{var=Etab}",
+            "execution_Date": "@{var=Execution_date}",
+            "execution_Date2": "@{var=Execution_date2}",
+            "inward_Flow": "@{var=Inward_flow}",
+            "lang": "@{var=Lang}",
+            "maturity_Date": "@{var=Maturity_date}",
+            "maximum_Amount": "@{var=Maximum_amount}",
+            "maximum_Record": "@{var=Maximum_record}",
+            "maximum_execution_Date": "@{var=Maximum_execution_date}",
+            "maximum_maturity_Date": "@{var=Maximum_maturity_date}",
+            "minimum_Amount": "@{var=Minimum_amount}",
+            "minimum_execution_Date": "@{var=Minimum_execution_date}",
+            "minimum_maturity_Date": "@{var=Minimum_maturity_date}",
+            "ordering_Account": "@{var=Ordering_account}",
+            "ordering_Bic": "@{var=Ordering_bic}",
+            "ordering_Client": "@{var=Ordering_client}",
+            "ordering_Client2": "@{var=Ordering_client2}",
+            "ordering_Iban": "@{var=Ordering_iban}",
+            "ordering_Name": "@{var=Ordering_name}",
+            "ordering_Name2": "@{var=Ordering_name2}",
+            "ordering_Reference_code": "@{var=Ordering_reference_code}",
+            "ordering_account_Negative": "@{var=Ordering_account_negative}",
+            "ordering_iban_Negative": "@{var=Ordering_iban_negative}",
+            "outward_Flow": "@{var=Outward_flow}",
+            "outward_Forced_flow": "@{var=Outward_forced_flow}",
+            "receiver_Account": "@{var=Receiver_account}",
+            "receiver_Bic": "@{var=Receiver_bic}",
+            "receiver_Client": "@{var=Receiver_client}",
+            "receiver_Iban": "@{var=Receiver_iban}",
+            "receiver_Name": "@{var=Receiver_name}",
+            "receiver_Name2": "@{var=Receiver_name2}",
+            "receiver_Reference_code": "@{var=Receiver_reference_code}",
+            "receiving_Department": "@{var=Receiving_department}",
+            "reference": "@{var=Reference}",
+            "reference2": "@{var=Reference2}",
+            "reference_Code": "@{var=Reference_code}",
+            "reference_Code2": "@{var=Reference_code2}",
+            "reference_Description": "@{var=Reference_description}",
+            "reference_Description2": "@{var=Reference_description2}",
+            "reference_Short_name": "@{var=Reference_short_name}",
+            "reference_Short_name2": "@{var=Reference_short_name2}",
+            "report": "@{var=Report}",
+            "section": "@{var=Section}",
+            "standing_Order": "@{var=Standing_order}",
+            "status_Code": "@{var=Status_code}",
+            "status_Code2": "@{var=Status_code2}",
+            "status_Code3": "@{var=Status_code3}",
+            "top_Bic": "@{var=Top_bic}",
+            "top_Exemption": "@{var=Top_exemption}",
+            "top_Transaction_control": "@{var=Top_transaction_control}",
+            "transaction_Amount": "@{var=Transaction_amount}",
+            "transaction_Amount2": "@{var=Transaction_amount2}",
+            "transaction_Code": "@{var=Transaction_code}",
+            "transaction_Number": "@{var=Transaction_number}",
+            "transaction_number_Negative": "@{var=Transaction_number_negative}",
+            "transferorder_expected_error_Message": "@{var=Transfer_order_expected_error_message}",
+            "type_Code": "@{var=Type_code}",
+            "update_standingorder_expected_error_message_Retrieved": "@{var=Update_standingorder_expected_error_message}"
+          },
+          "outputs": {
+            "amount_Retrieved": "Amount_retrieved",
+            "creation_date_Retrieved": "Creation_date_retrieved",
+            "execution_date_Retrieved": "Execution_date_retrieved",
+            "maturity_date_Retrieved": "Maturity_date_retrieved",
+            "report_Retrieved": "Report_retrieved",
+            "status_code_Retrieved": "Status_code_retrieved",
+            "transaction_number_Retrieved": "Transaction_number_retrieved",
+            "type_description_Retrieved": "Type_description_retrieved",
+            "delete_status_code_Retrieved": "Delete_status_code_Retrieved",
+            "ordering_name_Retrieved": "Ordering_name_retrieved",
+            "receiver_name_Retrieved": "Receiver_name_retrieved",
+            "SCT_error_message_Retrieved": "SCT_error_message_retrieved",
+            "SCT_detail_error_message_Retrieved": "SCT_detail_error_message_retrieved",
+            "transfer_order_error_message_Retrieved": "Transfer_order_error_message_retrieved",
+            "update_standingorder_error_message_Retrieved": "Update_standingorder_error_message_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "SEPA Direct Debit Crud Operations",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "CustomMode=;
+
+Lang=1;
+Token=;
+User=QA024;
+Etab=0001;
+
+Creation_date=20251217;
+Type_code=EXT;
+Branch=9999;
+Department=MP;
+Section=MP;
+Inward_flow=FLUX_ESAB;
+
+Ordering_account=000001EUR01;
+Ordering_account_negative=;
+Receiver_iban=FR7611425002002599999993501;
+Receiver_bic=CEPAFRPP142;
+Transaction_amount=42.00;
+Currency=EUR;
+Currency_negative=XXXX;
+Maturity_date=20251222;
+Status_code=002;
+
+Ordering_address1=Adresse non structurée 1;
+Ordering_address2=Adresse non structurée 2;
+Ordering_address3=Adresse non structurée 3;
+Ordering_address4=Adresse non structurée 4;
+
+Receiver_address1=Adresse non structurée 1;
+Receiver_address2=Adresse non structurée 2;
+
+Transaction_type=2;
+Outward_forced_flow=1;
+Outward_flow=ISOALL6;
+
+Receiver_name=MR RECEIVER NAME;
+Ordering_name=MR ORDERING NAME;
+
+Reference_code=REFMAN;
+Reference_description=TEST REF MANDAT;
+Reference_short_name=TREFMAN;
+Reference=MDT_35_CAR_MAXXXXXXXXXX_20251218001;
+
+Receiving_department=1;
+Authorisation_control_flag=1;
+Top_exemption=1;
+Authorisation_control=1;
+Top_transaction_control=4;
+Top_bic=1;
+Top_error=0;
+
+Receiver_client_name=MR RECEIVER NAME;
+Ordering_client_name=MR ORDERING NAME;
+
+Creditor_identifier=FR02ZZZ001235;
+Signature_date=20231130;
+Mandate_code=MA1;
+Mandate_type=AL1;
+
+Standing_order=0;
+
+Receiver_address_department=DEPARTEMENT SUR 70 CARACTERES MAXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX FIN;
+Receiver_address_sub_department=SUB DEPARTEMENT SUR 70 CARACTERES MAXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX FIN;
+Receiver_address_street_name=STREET NAME SUR 70 CARACTERES MAXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX FIN;
+Receiver_address_building_number=BNB 16 MAXXX FIN;
+Receiver_address_building_name=BNM 35 MAXXXXXXXXXXXXXXXXXXXXXX FIN;
+Receiver_address_floor=FLR 70 MAXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX FIN;
+Receiver_address_mail_box=PBX 16 MAXXX FIN;
+Receiver_address_room=ROOM 70 MAXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX FIN;
+Receiver_address_postal_code=PST 16 MAXXX FIN;
+Receiver_address_town_name=TOWNNAME 35 MAXXXXXXXXXXXXXXXXX FIN;
+Receiver_address_town_location_name=TOWNLN 35 MAXXXXXXXXXXXXXXXXXXX FIN;
+Receiver_address_district_name=DNM 35 MAXXXXXXXXXXXXXXXXXXXXXX FIN;
+Receiver_address_country_subdivision=CSD 35 MAXXXXXXXXXXXXXXXXXXXXXX FIN;
+
+Ordering_address_department=DEPARTEMENT SUR 70 CARACTERES MAXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX FIN;
+Ordering_address_sub_department=SUB DEPARTEMENT SUR 70 CARACTERES MAXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX FIN;
+Ordering_address_street_name=STREET NAME SUR 70 CARACTERES MAXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX FIN;
+Ordering_address_building_number=BNB 16 MAXXX FIN;
+Ordering_address_building_name=BNM 35 MAXXXXXXXXXXXXXXXXXXXXXX FIN;
+Ordering_address_floor=FLR 70 MAXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX FIN;
+Ordering_address_mail_box=PBX 16 MAXXX FIN;
+Ordering_address_room=ROOM 70 MAXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX FIN;
+Ordering_address_postal_code=PST 16 MAXXX FIN;
+Ordering_address_town_name=TOWNNAME 35 MAXXXXXXXXXXXXXXXXX FIN;
+Ordering_address_town_location_name=TOWNLN 35 MAXXXXXXXXXXXXXXXXXXX FIN;
+Ordering_address_district_name=DNM 35 MAXXXXXXXXXXXXXXXXXXXXXX FIN;
+Ordering_address_country_subdivision=CSD 35 MAXXXXXXXXXXXXXXXXXXXXXX FIN;
+
+SDD_details_expected_error_message=BAS2016 - La devise n'existe pas.;
+SDD_create_expected_error_message=EUP0046 - Le donneur d'ordre est obligatoire;
+
+Transaction_number_retrieved=;
+Creation_date_retrieved=;
+Amount_retrieved=;
+Maturity_date_retrieved=;
+Execution_date_retrieved=;
+Report_retrieved=;
+SDD_details_error_message_retrieved=;
+SDD_create_error_message_retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_SEPA_Debit_Operations",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "SDD_expected_error_Message": "@{var=SDD_create_expected_error_message}",
+            "SDD_expected_error_message": "@{var=SDD_details_expected_error_message}",
+            "authorisation_Control": "@{var=Authorisation_control}",
+            "authorisation_Control_flag": "@{var=Authorisation_control_flag}",
+            "branch": "@{var=Branch}",
+            "creation_Date": "@{var=Creation_date}",
+            "creditor_Identifier": "@{var=Creditor_identifier}",
+            "currency": "@{var=Currency}",
+            "currency_Negative": "@{var=Currency_negative}",
+            "customMode": "@{var=CustomMode}",
+            "department": "@{var=Department}",
+            "etab": "@{var=Etab}",
+            "inward_Flow": "@{var=Inward_flow}",
+            "lang": "@{var=Lang}",
+            "mandate_Code": "@{var=Mandate_code}",
+            "mandate_Type": "@{var=Mandate_type}",
+            "maturity_Date": "@{var=Maturity_date}",
+            "ordering_Account": "@{var=Ordering_account}",
+            "ordering_Address1": "@{var=Ordering_address1}",
+            "ordering_Address2": "@{var=Ordering_address2}",
+            "ordering_Address3": "@{var=Ordering_address3}",
+            "ordering_Address4": "@{var=Ordering_address4}",
+            "ordering_Client_name": "@{var=Ordering_client_name}",
+            "ordering_Name": "@{var=Ordering_name}",
+            "ordering_account_Negative": "@{var=Ordering_account_negative}",
+            "ordering_address_Department": "@{var=Ordering_address_department}",
+            "ordering_address_Floor": "@{var=Ordering_address_floor}",
+            "ordering_address_Room": "@{var=Ordering_address_room}",
+            "ordering_address_building_Name": "@{var=Ordering_address_building_name}",
+            "ordering_address_building_Number": "@{var=Ordering_address_building_number}",
+            "ordering_address_country_Subdivision": "@{var=Ordering_address_country_subdivision}",
+            "ordering_address_district_Name": "@{var=Ordering_address_district_name}",
+            "ordering_address_mail_Box": "@{var=Ordering_address_mail_box}",
+            "ordering_address_postal_Code": "@{var=Ordering_address_postal_code}",
+            "ordering_address_street_Name": "@{var=Ordering_address_street_name}",
+            "ordering_address_sub_Department": "@{var=Ordering_address_sub_department}",
+            "ordering_address_town_Name": "@{var=Ordering_address_town_name}",
+            "ordering_address_town_location_Name": "@{var=Ordering_address_town_location_name}",
+            "outward_Flow": "@{var=Outward_flow}",
+            "outward_Forced_flow": "@{var=Outward_forced_flow}",
+            "receiver_Address1": "@{var=Receiver_address1}",
+            "receiver_Address2": "@{var=Receiver_address2}",
+            "receiver_Bic": "@{var=Receiver_bic}",
+            "receiver_Client_name": "@{var=Receiver_client_name}",
+            "receiver_Iban": "@{var=Receiver_iban}",
+            "receiver_Name": "@{var=Receiver_name}",
+            "receiver_address_Department": "@{var=Receiver_address_department}",
+            "receiver_address_Floor": "@{var=Receiver_address_floor}",
+            "receiver_address_Room": "@{var=Receiver_address_room}",
+            "receiver_address_building_Name": "@{var=Receiver_address_building_name}",
+            "receiver_address_building_Number": "@{var=Receiver_address_building_number}",
+            "receiver_address_country_Subdivision": "@{var=Receiver_address_country_subdivision}",
+            "receiver_address_district_Name": "@{var=Receiver_address_district_name}",
+            "receiver_address_mail_Box": "@{var=Receiver_address_mail_box}",
+            "receiver_address_postal_Code": "@{var=Receiver_address_postal_code}",
+            "receiver_address_street_Name": "@{var=Receiver_address_street_name}",
+            "receiver_address_sub_Department": "@{var=Receiver_address_sub_department}",
+            "receiver_address_town_Name": "@{var=Receiver_address_town_name}",
+            "receiver_address_town_location_Name": "@{var=Receiver_address_town_location_name}",
+            "receiving_Department": "@{var=Receiving_department}",
+            "reference": "@{var=Reference}",
+            "reference_Code": "@{var=Reference_code}",
+            "reference_Description": "@{var=Reference_description}",
+            "reference_Short_name": "@{var=Reference_short_name}",
+            "section": "@{var=Section}",
+            "signature_Date": "@{var=Signature_date}",
+            "standing_Order": "@{var=Standing_order}",
+            "status_Code": "@{var=Status_code}",
+            "top_Bic": "@{var=Top_bic}",
+            "top_Error": "@{var=Top_error}",
+            "top_Exemption": "@{var=Top_exemption}",
+            "top_Transaction_control": "@{var=Top_transaction_control}",
+            "transaction_Amount": "@{var=Transaction_amount}",
+            "transaction_Type": "@{var=Transaction_type}",
+            "type_Code": "@{var=Type_code}"
+          },
+          "outputs": {
+            "creation_date_Retrieved": "Creation_date_retrieved",
+            "transaction_number_Retrieved": "Transaction_number_retrieved"
           }
         }
       ]
