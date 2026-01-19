@@ -75,7 +75,7 @@
     "update_standingorder_expected_error_message_Retrieved",
     "transferorder_expected_error_Message",
     "ordering_Client2",
-    "delete_sepa_credit_transfer_expected_error_Message"
+    "delete_SCT_expected_error_Message"
   ],
   "results": [
     "amount_Retrieved",
@@ -117,7 +117,7 @@
         {
           "type": "if",
           "name": "Custom Mode - Create SEPA Creedit",
-          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'C' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'C' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N') ||  ('@{var=customMode}' == 'U' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')   || ('@{var=customMode}' == 'R' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')  || ('@{var=customMode}' == 'D' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
           "groupingSteps": [
             {
               "type": "if",
@@ -480,7 +480,8 @@
                   "type": "tsql",
                   "name": "Validation of Error Message",
                   "description": "",
-                  "script": "assert @{var=delete_sepa_credit_transfer_error_message_Retrieved} == @{var=delete_sepa_credit_transfer_expected_error_Message}"
+                  "script": "assert @{var=delete_SCT_error_message_Retrieved} == @{var=delete_SCT_expected_error_Message}
+                        "
                 }
               ]
             }
