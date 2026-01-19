@@ -2,6 +2,22 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario: GDPR_003_Rejection_Of_Cli_Due_To_Existing_Data_In_Other_App
+
+Steps:
+1. Login to SAB Application
+2. Consultation_Date_Compatable
+3. Gest Faconniers Par Groupe Carte
+4. Client Creation Back date
+5. Updating env date to previous date
+6. Account Creation
+7. Gestion des contrats carte
+8. Client Closure
+9. Compte Closure
+10. Consultation_Date_Compatable
+11. Setting Data Retention Periods
+12. EU3 8490 PREPARATION ENVOI
+13. Download file from Server",
   "versionNumber": 2,
   "steps": [
     {
@@ -43,8 +59,48 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     },
     {
       "type": "section",
+      "name": "Gest Faconniers Par Groupe Carte",
+      "description": "Gest Faconniers Par Groupe Carte",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Groupe_Carte",
+          "name": "Gest Faconniers Par Groupe Carte",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "AccountingDate = ;",
+              "campaign": "",
+              "name": "Define input variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CAR_Sub_Gest_Faconniers_Par_Groupe_Carte",
+              "stepName": "Creation of card by manufacturer",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "The aim of this subscenario is to get card to be supplied by the manufacturer, therefore we set Attribution du numéro de carte par le façonnier as Oui, Envoi automatique as Oui and Retour automatique as Non.",
+              "inputs": {
+                "attributionDuNumero": "@{var=AttributionDuNumero}",
+                "codeFaconnier": "@{var=CodeFaconnier}",
+                "envoiAutoMatique": "@{var=EnvoiAutoMatique}",
+                "groupeCarte": "@{var=GroupeCarte}",
+                "retourAutoMatique": "@{var=RetourAutoMatique}"
+              },
+              "outputs": {
+                "retrieveUpdatedAccountingDate": "AccountingDate"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Client Creation Back date",
-      "description": "",
+      "description": "Client Creation Back date",
       "groupingSteps": [
         {
           "type": "ddtGrouping",
@@ -90,6 +146,7 @@ PreviousYear=@{number=calculate($Year-6)};
               "stepName": "Client Creation on back date",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to create on the back date.",
               "inputs": {
                 "agence": "@{var=Agence}",
                 "centre_interet": "@{var=Centre_interet}",
@@ -233,134 +290,42 @@ Num_Cli=;
     },
     {
       "type": "section",
-      "name": "Saisie de dossier de crédit",
-      "description": "Saisie de dossier de crédit",
+      "name": "Gestion des contrats carte",
+      "description": "Gestion des contrats carte",
       "groupingSteps": [
         {
           "type": "ddtGrouping",
-          "dataSet": "Saisie_Dossier_Credit",
-          "name": "Saisie_Dossier Credit",
+          "dataSet": "Contrats_Carte",
+          "name": "Gestion des contrats carte",
           "description": "",
           "groupingSteps": [
             {
               "type": "tsetup",
-              "scenario": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date35after = @{date=after($NewDate, 35)};
-DayPlus35=@{date=day($Date35after)};
-MonthPlus35=@{date=month($Date35after)};
-YearPlus35=@{date=year($Date35after)};
-
-Date365after = @{date=after($NewDate, 35)};
-DayPlus365=@{date=day($Date365after)};
-MonthPlus365=@{date=month($Date365after)};
-YearPlus365=@{date=year($Date365after)};
-
-Yearplus547=@{date=year($Date365after)};
-
-EndOfYear=@{date=eoy($NewDate)};
-Day_au=@{date=day($EndOfYear)};
-Month_au=@{date=month($EndOfYear)};
-DayPlus547=@{date=day($EndOfYear)};
-MonthPlus547=@{date=month($EndOfYear)};
-Numero_dossier_Retrieved=;",
+              "scenario": "EtatDeCarte = ENREGISTREE;
+CustomMode = C;
+CodeCarte = GOLD;
+LibelleCarte = GOLD M;
+RetrieveNumContratCarte = ;",
               "campaign": "",
-              "name": "Define Input Variables",
+              "name": "Define input variables",
               "file": ""
             },
             {
               "type": "subscenario",
-              "name": "CRE_Sub_Saisie_De_Dossier_De_Credit",
-              "stepName": "Saisie de dossier de crédit",
+              "name": "CAR_Sub_Gestion_Cartes",
+              "stepName": "Gestion des contrats carte",
               "application": "SAB",
               "technicalGroup": "SAB",
-              "parentDescription": "Creating an entry for the Credit file based on Credit Type and Loan Type
- 
-Nature du crédit == Credit Type == AMO
-Nature du Prét == Loan Type == IMO",
+              "parentDescription": "The aim of this subscenario is to establish card contract management by applying for a credit card with the Card code GOLD and providing the account number for which the card application is being made.",
               "inputs": {
-                "apporteur": "@{var=Apporteur}",
-                "apporteur_Principal": "@{var=Apporteur_principal}",
-                "apporteurs": "@{var=Apporteurs}",
-                "assurances": "@{var=Assurances}",
-                "assure": "@{var=Assure}",
-                "avis": "@{var=Avis}",
-                "avis_d_Echeance": "@{var=Avis_d_echeance}",
-                "base": "@{var=Base}",
-                "base2": "@{var=Base2}",
-                "base_Reversement": "@{var=Base_reversement}",
-                "base_de_Calcul": "@{var=Base_de_calcul}",
-                "canal": "@{var=Canal}",
-                "code_Assurance": "@{var=Code_assurance}",
-                "code_Commssion": "@{var=Code_commission}",
-                "code_Date": "@{var=Code_date}",
-                "code_Portefeuille": "@{var=Code_portefeuille}",
-                "code_TVA": "@{var=Code_TVA}",
-                "code_TVA2": "@{var=Code_TVA2}",
-                "code_autorisation": "@{var=Code_autorisation}",
-                "code_multi_Calendrier": "@{var=Code_multi_calendrier}",
-                "commission": "@{var=Commission}",
-                "correspondant": "@{var=Correspondant}",
-                "credit_Achete": "@{var=Credit_achete}",
-                "day": "@{var=Day}",
-                "day_Au": "@{var=Day_au}",
-                "dayplus35": "@{var=DayPlus35}",
-                "dayplus365": "@{var=DayPlus365}",
-                "dayplus547": "@{var=DayPlus547}",
-                "delai_Recouvrement": "@{var=Delai_recouvrement}",
-                "delai_recouvrement_Type": "@{var=Delai_recouvrement_type}",
-                "devise": "@{var=Devise}",
-                "differe_Amortissement": "@{var=Differe_amortissement}",
-                "differe_Total": "@{var=Differe_total}",
-                "emprunteurs": "@{var=Identifiant}",
-                "garant": "@{var=Identifiant}",
-                "garanties": "@{var=Garanties}",
-                "gestion_Impayes": "@{var=Gestio_impayes}",
-                "grant": "@{var=Garant}",
-                "identifiant": "@{var=Identifiant}",
-                "interets_separes_du_Capital": "@{var=Interets_separes_du_capital}",
-                "jour_Supplementaires": "@{var=Jours_supplementaires}",
-                "jours_Reel": "@{var=Jours_reel}",
-                "jours_Reels": "@{var=Jours_reels}",
-                "mode_de_Reglement": "@{var=Mode_de_reglement}",
-                "mode_de_Remboursement": "@{var=Mode_de_remboursement}",
-                "montant": "@{var=Montant}",
-                "month": "@{var=Month}",
-                "month_Au": "@{var=Month_au}",
-                "monthplus35": "@{var=MonthPlus35}",
-                "monthplus365": "@{var=MonthPlus365}",
-                "monthplus547": "@{var=MonthPlus547}",
-                "nature_du_Credit": "@{var=Nature_du_credit}",
-                "nature_du_Pret": "@{var=Nature_du_pret}",
-                "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
-                "numCpt": "@{var=Numcpt}",
-                "objet": "@{var=Objet}",
-                "objet_Pret": "@{var=Objet_pret}",
-                "objet_pret": "@{var=Objet_pret}",
-                "payeur": "@{var=Identifiant}",
-                "periodicite": "@{var=Periodicite}",
-                "pourcentage_Assure": "@{var=Pourcentage_assure}",
-                "pourcentage_d_Echeance": "@{var=Pourcentage_d_echeance}",
-                "prix_d_Achat": "@{var=Prix_d_achat}",
-                "provisionnee": "@{var=Provisionnee}",
-                "reference_du_Client": "@{var=References_du_client}",
-                "remboursement_Anticipe": "@{var=Remboursement_anticipe}",
-                "simulation": "@{var=Simulation}",
-                "taux": "@{var=Taux1}",
-                "taux1": "@{var=Taux1}",
-                "taux2": "@{var=Taux2}",
-                "taux3": "@{var=Taux3}",
-                "taux4": "@{var=Taux4}",
-                "type_de_Report": "@{var=Type_de_report}",
-                "updation": "@{var=Updation}",
-                "year": "@{var=Year}",
-                "year_Au": "@{var=Yearplus547}",
-                "yearplus35": "@{var=YearPlus35}",
-                "yearplus365": "@{var=YearPlus365}",
-                "yearplus547": "@{var=Yearplus547}"
+                "attributionDuNumero": "@{var=AttributionDuNumero}",
+                "codeCarte": "@{var=CodeCarte}",
+                "compte": "@{var=Numcpt}",
+                "customMode": "@{var=CustomMode}",
+                "libelleCarte": "@{var=LibelleCarte}"
               },
               "outputs": {
-                "numero_Dossier_Retrieved": "Numero_de_dossier",
-                "numeroDossier_Retrieved": "Numero_dossier_Retrieved"
+                "retrieveNumContratCarte": "RetrieveNumContratCarte"
               }
             }
           ]
@@ -369,7 +334,7 @@ Nature du Prét == Loan Type == IMO",
     },
     {
       "type": "section",
-      "name": "Mise_A_Jour_Tiers",
+      "name": "Client Closure",
       "description": "This section updates the value of client for some fields",
       "groupingSteps": [
         {
@@ -388,7 +353,7 @@ Nature du Prét == Loan Type == IMO",
               "inputs": {
                 "": "@{var=}",
                 "civilte": "@{var=Civilte}",
-                "customMode": "@{var=CustomMode}",
+                "customMode": "@{var=EmptyVar}",
                 "day": "@{var=Day}",
                 "evenement_de_mise_jour": "@{var=Evenement_de_mis_jour}",
                 "identifiant": "@{var=Identifiant}",
@@ -463,8 +428,8 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     },
     {
       "type": "section",
-      "name": "Parametrage_Des_Delais_De_Conservation_Des_Donnees",
-      "description": "Parametrage_Des_Delais_De_Conservation_Des_Donnees",
+      "name": "Setting Data Retention Periods",
+      "description": "Parametrage Des Delais De Conservation Des Donnees",
       "groupingSteps": [
         {
           "type": "ddtGrouping",
@@ -478,6 +443,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
               "stepName": "Parametrage_Des_Delais_De_Conservation_Des_Donnees",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is for Setting the Data Retention Periods for CLI and CPT application.",
               "inputs": {
                 "nombre": "@{var=Nombre}"
               },
@@ -512,6 +478,42 @@ It will pull the latest date from unix server  and update the same on SAB env.",
                 "periodicite_Controler": "@{var=Periodicite_Controler}"
               },
               "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download file from Server",
+      "description": "Download file from Server",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "[Files]=Rejected1.csv, Report.csv, PourEpuration.csv ;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "loop",
+          "name": "This loop is used to download multiple files",
+          "description": "This loop is used to download multiple files",
+          "variableCurrentElement": "File",
+          "condition": "true",
+          "array": "Files",
+          "groupingSteps": [
+            {
+              "type": "tdownfile",
+              "name": "Download file from Server to check the client is not p",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "/data/sab/sabcore/SABSTD/fichiers_externes/PDE/Etab1/tmpPDE",
+              "variablePath": "path",
+              "criteria": {
+                "fileContent": "@{var=Identifiant}",
+                "nameContent": "@{var=File}"
+              }
             }
           ]
         }
