@@ -2,6 +2,19 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario: GDPR_002_Rejection_Of_Client_Due_To_Open_Closed_Accounts
+
+Steps:
+1. Login to SAB Application
+2. Consultation_Date_Compatable
+3. Client Creation Back date
+4. Updating env date to previous date
+5. Client Creation
+6. Consultation_Date_Compatable
+7. Compte Closure
+8. Setting Data Retention Periods
+9. EU3 8490 PREPARATION ENVOI
+10. Download file from Server",
   "versionNumber": 2,
   "steps": [
     {
@@ -90,6 +103,7 @@ PreviousYear=@{number=calculate($Year-6)};
               "stepName": "Client Creation on back date",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to create on the back date",
               "inputs": {
                 "agence": "@{var=Agence}",
                 "centre_interet": "@{var=Centre_interet}",
@@ -233,7 +247,7 @@ PreviousYear=@{number=calculate($Year-5)};",
     },
     {
       "type": "section",
-      "name": "Mise_A_Jour_Tiers",
+      "name": "Client Closure",
       "description": "This section updates the value of client for some fields",
       "groupingSteps": [
         {
@@ -342,6 +356,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
               "stepName": "Parametrage_Des_Delais_De_Conservation_Des_Donnees",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is for Setting the Data Retention Periods for CLI and CPT application.",
               "inputs": {
                 "nombre": "@{var=Nombre}"
               },
@@ -383,32 +398,33 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     },
     {
       "type": "section",
-      "name": "New Section",
-      "description": "",
+      "name": "Download file from Server",
+      "description": "Download file from Server",
       "groupingSteps": [
         {
           "type": "tsetup",
           "scenario": "[Files]=rejected.csv , nonProspect.csv, RejectedLOG.txt, Report.csv;",
           "campaign": "",
-          "name": "",
+          "name": "Define the input variables",
           "file": ""
         },
         {
           "type": "loop",
-          "name": "My Statement",
+          "name": "This loop is used to download multiple files",
+          "description": "This loop is used to download multiple files",
           "variableCurrentElement": "File",
           "condition": "true",
           "array": "Files",
           "groupingSteps": [
             {
               "type": "tdownfile",
-              "name": "New",
-              "description": "",
+              "name": "Download Files",
+              "description": "Download Files",
               "server": "bes",
               "remoteFilePath": "/data/sab/sabcore/SABSTD/fichiers_externes/PDE/Etab1/tmpPDE",
               "variablePath": "path",
               "criteria": {
-                "fileContent": "0011888",
+                "fileContent": "@{var=Identifiant}",
                 "nameContent": "@{var=File}"
               }
             }
