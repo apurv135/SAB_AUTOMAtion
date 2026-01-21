@@ -1,0 +1,91 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Database validation",
+      "description": "This section is used to fetch the current date from the database and change the format of the date",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Fetching_Date",
+          "description": "Fetching the current date ",
+          "script": "DATEDUJOUR=SELECT DGI701REX from SABSTD.ZDGI7010;"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Daily Deposit job",
+      "description": "Daily Deposit job",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "DGI_Sub_Depot_Journalier",
+          "stepName": "Depot_Journalier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to check the daily deposit batch job",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Database validation 2",
+      "description": "This section is used to check the date and compare the date between two date so as to check that the process is completed or not.",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Status=Failure;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "loop",
+          "name": "Execute this loop until OUVRE_SUIVANT date is updated",
+          "condition": "'@{var=Status}' != 'Success'",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "Fetching_Date",
+              "description": "This XScript is used to check the current date after running the depot journalier job and this date should be greated than the previous date",
+              "script": "OUVRE_SUIVANT=SELECT DGI701REX FROM SABSTD.ZDGI7010;
+
+assert @{var=DATEDUJOUR} < @{var=OUVRE_SUIVANT};
+
+",
+              "variableResult": "Status"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Database_validation_NoChange",
+      "description": "This section is used to check the end result by checking the database",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "To check End result",
+          "description": "To check End result as 0 because of no modification",
+          "script": "DB_Result=select count(*) from SABSTD.ZDGI7FC0 and SAB_MBR = 'D0001ENCOU';
+
+assert '@{var=DB_Result}' == '0'"
+        }
+      ]
+    }
+  ]
+}
