@@ -1,0 +1,167 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Sceanrio 005: DGI__005_Validation_PURE
+\t
+1. Login to SAB Application
+2. Consultation Date Compatable
+3. SQL query to check the current period and saves the start date of the period in a variable
+4. Run FICOM 2 Valid Entrees PURE batch job
+5. Wait till job status is Terminé
+6. Run SQL query to to check if the process has been completed 
+7. Download ART_ACC_INI_600.csv file from Server
+8. Download ART_CPT_INI_600.csv file from server
+",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;
+CurrentDate=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "DB_DGI601REX",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "SQL query to check the current period and saves the start date of the period in a variable",
+      "description": "SQL query to check the current period and saves the start date of the period in a variable",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "SQL query to verify that the current period is active and store the start date",
+          "description": "SQL query to verify that the current period is active and store the start date",
+          "script": "DB_ZDGI7GS0_D = SELECT DGI7GSDT1 FROM SABSTD.ZDGI7GS0 WHERE DGI7GSCDF = 'D';"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "FICOM 2 Valid Entrees PURE",
+      "description": "FICOM 2 Valid Entrees PURE",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "File1=;
+File2=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "DGI_Sub_FICOM_2_Valid_Entrees_PURE",
+          "stepName": "FICOM_2_Valid_Entrees_PURE",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to run the FICOM 2_Valid_Entrees_PURE batch job and fetch file names",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "DB Validation to check if the process has been completed ",
+      "description": "DB Validation to check if the process has been completed ",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Status=Failure;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "tsql",
+          "name": "SQL query to to check if the process has been completed ",
+          "description": "",
+          "script": "DB_ZDGI7GS0_Updated=SELECT COUNT(*) FROM SABSTD.ZDGI7GS0 WHERE DGI7GSCDF = 'D' AND DGI7GSDT1 > @{var=DB_ZDGI7GS0_D};
+
+assert '@{var=DB_ZDGI7GS0_Updated}' == '1';",
+          "variableResult": "Status"
+        },
+        {
+          "type": "loop",
+          "name": "Loop to check if the processing is completed",
+          "condition": "'@{var=Status}' != 'Success'",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "SQL query to to check if the process has been completed ",
+              "description": "",
+              "script": "DB_ZDGI7GS0_D_1=SELECT DGI7GSDT1 FROM SABSTD.ZDGI7GS0 WHERE DGI7GSCDF = 'D';
+
+assert @{var=DB_ZDGI7GS0_D} < @{var=DB_ZDGI7GS0_D_1};
+",
+              "variableResult": "Status"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download File from Server",
+      "description": "Download File from Server",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Server_path=/data/sab/sabcore/SABSTD/fichiers_externes",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "tdownfile",
+          "name": "ART_CLI_FICOM2.csv File Download",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=Server_path}",
+          "variablePath": "path",
+          "fileName": "@{var=File1}"
+        },
+        {
+          "type": "tdownfile",
+          "name": "ART_ACC_FICOM2.csv File Downaload",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=Server_path}",
+          "variablePath": "path",
+          "fileName": "@{var=File2}"
+        }
+      ]
+    }
+  ]
+}
