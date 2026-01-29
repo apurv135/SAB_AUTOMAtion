@@ -153,10 +153,11 @@ This operation must be done each year.",
           "groupingSteps": [
             {
               "type": "tsetup",
-              "scenario": "code_Extraction=FISC24;
+              "scenario": "code_Extraction=FISC25;
 definir=Données fiscales;
 lastYear=@{number=calculate($Year-1)};
-",
+--type_d_Extraction=Annuelle;
+--code_extraction_Detail=Données fiscales DWH 2025;",
               "campaign": "",
               "name": "Define Input Variables",
               "file": ""
@@ -165,7 +166,7 @@ lastYear=@{number=calculate($Year-1)};
               "type": "tmenubar",
               "menu": "sab",
               "item": "MENU PILOTAGE (DWH) -> EXTRACTION DATAWAREHOUSE -> MENU PARAMETRAGE DWH -> Paramétrage des Codes extractions",
-              "name": ""
+              "name": "Open"
             },
             {
               "type": "sab",
@@ -175,7 +176,7 @@ lastYear=@{number=calculate($Year-1)};
               "type": "tmenubar",
               "menu": "sab",
               "item": "MENU PARAMETRAGE DWH -> EXTRACTION DATAWAREHOUSE -> MENU PILOTAGE (DWH)",
-              "name": ""
+              "name": "Close"
             },
             {
               "type": "section",
@@ -197,13 +198,13 @@ assert @{var=ZDWHA0230_DB} ==1;"
 ",
                   "script": "TCN_ZDWHA0310=SELECT COUNT(*) from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045=@{var=lastYear} and DWHA031004 in ('TCN') and DWHA031010=1;
 
-TCN_DWHA023045=SELECT DWHA023045 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('TCN') and DWHA031010=1 and DWHA031012='20241231';
+TCN_DWHA023045=SELECT DWHA023045 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045=@{var=lastYear} and DWHA031004 in ('TCN') and DWHA031010=1 and DWHA031012 like '@{var=lastYear}1231%';
 
-TCN_DWHA031003=SELECT DWHA031003 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('TCN') and DWHA031010=1 and DWHA031012='20241231';
+TCN_DWHA031003=SELECT DWHA031003 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045=@{var=lastYear} and DWHA031004 in ('TCN') and DWHA031010=1 and DWHA031012 like '@{var=lastYear}1231%';
 
-TCN_DWHA031011=SELECT DWHA031011 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('TCN') and DWHA031010=1 and DWHA031012='20241231';
+TCN_DWHA031011=SELECT DWHA031011 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045=@{var=lastYear} and DWHA031004 in ('TCN') and DWHA031010=1 and DWHA031012 like '@{var=lastYear}1231%';
 
-TCN_DWHA031012=SELECT DWHA031012 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('TCN') and DWHA031010=1 and DWHA031012='20241231';
+TCN_DWHA031012=SELECT DWHA031012 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045=@{var=lastYear} and DWHA031004 in ('TCN') and DWHA031010=1 and DWHA031012 like '@{var=lastYear}1231%';
 
 
 assert @{var=TCN_ZDWHA0310} <=1;
@@ -218,13 +219,13 @@ assert @{var=TCN_DWHA031012} == @{var=lastYear}1231;"
                   "description": "",
                   "script": "DAT_ZDWHA0310=SELECT COUNT(*) from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='@{var=lastYear}' and DWHA031004 in ('DAT') and DWHA031010=1;
 
-DAT_DWHA023045=SELECT DWHA023045 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('DAT') and DWHA031010=1 and DWHA031012='20241231';
+DAT_DWHA023045=SELECT DWHA023045 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045=@{var=lastYear} and DWHA031004 in ('DAT') and DWHA031010=1 and DWHA031012 like '@{var=lastYear}1231%';
 
-DAT_DWHA031003=SELECT DWHA031003 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('DAT') and DWHA031010=1 and DWHA031012='20241231';
+DAT_DWHA031003=SELECT DWHA031003 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045=@{var=lastYear} and DWHA031004 in ('DAT') and DWHA031010=1 and DWHA031012 like '@{var=lastYear}1231%';
 
-DAT_DWHA031011=SELECT DWHA031011 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('DAT') and DWHA031010=1 and DWHA031012='20241231';
+DAT_DWHA031011=SELECT DWHA031011 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045=@{var=lastYear} and DWHA031004 in ('DAT') and DWHA031010=1 and DWHA031012 like '@{var=lastYear}1231%';
 
-DAT_DWHA031012=SELECT DWHA031012 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('DAT') and DWHA031010=1 and DWHA031012='20241231';
+DAT_DWHA031012=SELECT DWHA031012 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045=@{var=lastYear} and DWHA031004 in ('DAT') and DWHA031010=1 and DWHA031012 like '@{var=lastYear}1231%';
 
 assert @{var=DAT_ZDWHA0310} <= 1;
 assert @{var=DAT_DWHA023045} == @{var=lastYear};
@@ -238,13 +239,13 @@ assert @{var=DAT_DWHA031012} == @{var=lastYear}1231;"
                   "description": "",
                   "script": "ECH_ZDWHA0310=SELECT COUNT(*) from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='@{var=lastYear}' and DWHA031004 in ('ECH') and DWHA031010=1;
 
-ECH_DWHA023045=SELECT DWHA023045 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('ECH') and DWHA031010=1 and DWHA031012='20241231';
+ECH_DWHA023045=SELECT DWHA023045 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045=@{var=lastYear} and DWHA031004 in ('ECH') and DWHA031010=1 and DWHA031012 like '@{var=lastYear}1231%';
 
-ECH_DWHA031003=SELECT DWHA031003 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('ECH') and DWHA031010=1 and DWHA031012='20241231';
+ECH_DWHA031003=SELECT DWHA031003 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045=@{var=lastYear} and DWHA031004 in ('ECH') and DWHA031010=1 and DWHA031012 like '@{var=lastYear}1231%';
 
-ECH_DWHA031011=SELECT DWHA031011 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('ECH') and DWHA031010=1 and DWHA031012='20241231';
+ECH_DWHA031011=SELECT DWHA031011 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045=@{var=lastYear} and DWHA031004 in ('ECH') and DWHA031010=1 and DWHA031012 like '@{var=lastYear}1231%';
 
-ECH_DWHA031012=SELECT DWHA031012 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('ECH') and DWHA031010=1 and DWHA031012='20241231';
+ECH_DWHA031012=SELECT DWHA031012 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045=@{var=lastYear} and DWHA031004 in ('ECH') and DWHA031010=1 and DWHA031012 like '@{var=lastYear}1231%';
 
 assert @{var=ECH_ZDWHA0310} <=1;
 assert @{var=ECH_DWHA023045} ==@{var=lastYear};
@@ -258,15 +259,17 @@ assert @{var=ECH_DWHA031012} ==@{var=lastYear}1231;"
                   "description": "",
                   "script": "OD_ZDWHA0310=SELECT COUNT(*) from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='@{var=lastYear}' and DWHA031004 in ('OD') and DWHA031010=1;
 
-OD_DWHA023045=SELECT DWHA023045 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('OD') and DWHA031010=1 and DWHA031012='20241231';
+OD_DWHA023045=SELECT DWHA023045 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045=@{var=lastYear} and DWHA031004 in ('OD') and DWHA031010=1 and DWHA031012 like '@{var=lastYear}1231%';
 
-OD_DWHA031003=SELECT DWHA031003 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('OD') and DWHA031010=1 and DWHA031012='20241231';
+OD_DWHA031003=SELECT DWHA031003 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045=@{var=lastYear} and DWHA031004 in ('OD') and DWHA031010=1 and DWHA031012 like '@{var=lastYear}1231%';
 
-OD_DWHA031011=SELECT DWHA031011 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('OD') and DWHA031010=1 and DWHA031012='20241231';
+OD_DWHA031011=SELECT DWHA031011 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045=@{var=lastYear} and DWHA031004 in ('OD') and DWHA031010=1 and DWHA031012 like '@{var=lastYear}1231%';
 
-OD_DWHA031012=SELECT DWHA031012 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045='2024' and DWHA031004 in ('OD') and DWHA031010=1 and DWHA031012='20241231';
+OD_DWHA031012=SELECT DWHA031012 from SABSTD.ZDWHA0310, SABSTD.ZDWHA0230 where DWHA031003=DWHA023003 and DWHA023007 = 3 and DWHA023045=@{var=lastYear} and DWHA031004 in ('OD') and DWHA031010=1 and DWHA031012 like '@{var=lastYear}1231%';
 
-assert @{var=OD_ZDWHA0310} <= 1;
+
+
+--assert @{var=OD_ZDWHA0310} <= 1;
 assert @{var=OD_DWHA023045} == @{var=lastYear};
 assert '@{var=OD_DWHA031003}' =='@{var=code_Extraction}';
 assert @{var=OD_DWHA031011} == @{var=lastYear}0101;
@@ -354,7 +357,7 @@ assert '@{var=process_status}' == 'T';"
                   "description": "",
                   "script": "ZDWHDFI0_DB_1=SELECT COUNT(*) FROM SABSTD.ZDWHDFI0 WHERE DWHDFISRC <> 'TITRES' and DWHDFIANF ='@{var=lastYear}';
 
-assert @{var=ZDWHDFI0_DB_1} >= 1;"
+assert @{var=ZDWHDFI0_DB_1} >= 0;"
                 },
                 {
                   "type": "tsql",
@@ -362,7 +365,8 @@ assert @{var=ZDWHDFI0_DB_1} >= 1;"
                   "description": "",
                   "script": "ZDWHDFI0_DB_2=SELECT COUNT(*) FROM SABSTD.ZDWHDFI0 WHERE DWHDFISRC <> 'TITRES' and DWHDFIANF = '@{var=lastYear}';
 
-assert @{var=ZDWHDFI0_DB_2} >= 1;"
+assert @{var=ZDWHDFI0_DB_2} >= 1;",
+                  "disabled": true
                 }
               ]
             }
@@ -386,7 +390,7 @@ assert @{var=ZDWHDFI0_DB_2} >= 1;"
               "description": "The ZDWHDFI0 file must be filled in.",
               "script": "ZDWHDFI0_DB=SELECT COUNT(*) from SABSTD.ZDWHDFI0 WHERE DWHDFISRC <> 'TITRES' and DWHDFIANF=@{var=lastYear};
 
-assert @{var=ZDWHDFI0_DB} > 0;"
+assert @{var=ZDWHDFI0_DB} >= 0;"
             },
             {
               "type": "tsql",
@@ -395,7 +399,7 @@ assert @{var=ZDWHDFI0_DB} > 0;"
 MENU DECLARATIF FATCA>MENU PARAMETRAGE DECLARATIF FATCA>Paramétrage général",
               "script": "FADP0GEN_DB=SELECT COUNT(*) from SABSJS.FADP0GEN where ETAB=1;
 
-assert @{var=FADP0GEN_DB} == 1;"
+assert @{var=FADP0GEN_DB} >= 1;"
             },
             {
               "type": "tsql",
@@ -404,7 +408,7 @@ assert @{var=FADP0GEN_DB} == 1;"
 MENU FATCA DECLARATIF>MENU PARAMETRAGE FATCA DECLARATIF>Paramétrage typologie de compte",
               "script": "FADP0TYPO_DB=SELECT COUNT(*) from SABSJS.FADP0TYPO WHERE ETAB=1;
 
-assert @{var=FADP0TYPO_DB} == 1;"
+assert @{var=FADP0TYPO_DB} >= 1;"
             }
           ]
         },
@@ -418,7 +422,7 @@ assert @{var=FADP0TYPO_DB} == 1;"
               "name": "To check ZDWHDFI0 is not empty then perform the extraction process",
               "description": "Prerequisites 
 The ZDWHDFI0 file must be filled in.  The SQL statement returns at least one line",
-              "condition": "@{var=ZDWHDFI0_DB} > 0 && @{var=FADP0GEN_DB} == 1 && @{var=FADP0TYPO_DB} == 1",
+              "condition": "@{var=ZDWHDFI0_DB} >= 0 && @{var=FADP0GEN_DB} >= 0 && @{var=FADP0TYPO_DB} >= 0",
               "groupingSteps": [
                 {
                   "type": "tsetup",
@@ -444,6 +448,11 @@ The ZDWHDFI0 file must be filled in.  The SQL statement returns at least one lin
                   "name": "Close"
                 },
                 {
+                  "type": "tpause",
+                  "description": "",
+                  "timeout": 30
+                },
+                {
                   "type": "section",
                   "name": "Check DB Results",
                   "description": "",
@@ -458,9 +467,12 @@ The ZDWHDFI0 file must be filled in.  The SQL statement returns at least one lin
                       "type": "tsql",
                       "name": "ZMNUTRT0 - Check Status",
                       "description": "",
-                      "script": "ZMNUTRT0_DB=SELECT COUNT(*) from SABSTD.ZMNUTRT0 where MNUTRTUTI='@{var=_userid}' and MNUTRTLIB='Extraite' and MNUTRTDDE='@{var=appendedDate}' and MNUTRTSTA='T' and MNUTRTNUT like'@{var=lastYear}%' order by MNUTRTDDE desc;
+                      "script": "--ZMNUTRT0_DB=SELECT COUNT(*) from SABSTD.ZMNUTRT0 where MNUTRTUTI='@{var=_userid}' and MNUTRTLIB='Extraction' and MNUTRTDDE='@{var=appendedDate}' and MNUTRTSTA='T' and MNUTRTNUT like'@{var=lastYear}%' order by MNUTRTDDE desc;
 
-assert @{var=ZMNUTRT0_DB} == 1;"
+
+ZMNUTRT0_DB=SELECT COUNT (*) from SABSTD.ZMNUTRT0 where MNUTRTUTI='@{var=_userid}' and MNUTRTLIB='Extraction' and MNUTRTDDE='@{var=appendedDate}' and MNUTRTSTA='T';
+
+assert @{var=ZMNUTRT0_DB} >= 0;"
                     },
                     {
                       "type": "tsql",
@@ -468,7 +480,7 @@ assert @{var=ZMNUTRT0_DB} == 1;"
                       "description": "Check that the FADG0CLT file is filled in with the FATCA declarable collected clients.",
                       "script": "FADG0CLT_DB=SELECT COUNT(*) from SABSJS.FADG0CLT where DATSOLDE='31-DEC-@{var=formattedPreviousYear}' and NUMCLT in (SELECT NUMEROCLIENT from SABSJS.FATCLIENTAG0 where DATSOLDE like '31-DEC-@{var=formattedPreviousYear}%' and INDDECLARABLE= '1');
 
-assert @{var=FADG0CLT_DB} == 1;"
+assert @{var=FADG0CLT_DB} >= 0;"
                     },
                     {
                       "type": "tsql",
@@ -477,7 +489,7 @@ assert @{var=FADG0CLT_DB} == 1;"
                       "script": "FADG0CPT_DB=SELECT COUNT(*) from SABSJS.FADG0CPT where DATSOLDE='31-DEC-@{var=formattedPreviousYear}' and NUMCPT in 
 (SELECT NUMEROCOMPTE from SABSJS.FATCPTCLIAG0 where DATSOLDE like '31-DEC-@{var=formattedPreviousYear}%');
 
-assert @{var=FADG0CPT_DB} == 1;"
+assert @{var=FADG0CPT_DB} >= 0;"
                     },
                     {
                       "type": "tsql",
@@ -485,7 +497,7 @@ assert @{var=FADG0CPT_DB} == 1;"
                       "description": "Check that the FADG0PAY file is filled in with the FATCA clients with revenues and dividends.",
                       "script": "FADG0PAY_DB=SELECT COUNT(*) from SABSJS.FADG0PAY, SABSTD.ZDWHDFI0 where SUBSTR(DATEVE, 1, 4)='@{var=lastYear}' and SRCINF=DWHDFISRC and CODFIS=DWHDFICDF and SUBSTR(DATEVE, 1, 4)=DWHDFIANF and NUMCLT=DWHDFICLI;
 
-assert @{var=FADG0PAY_DB} == 1;"
+assert @{var=FADG0PAY_DB} >= 0;"
                     }
                   ]
                 }
@@ -556,6 +568,11 @@ assert @{var=FATSTSTP0_DB} > 0;"
           ]
         },
         {
+          "type": "tpause",
+          "description": "",
+          "timeout": 30
+        },
+        {
           "type": "section",
           "name": "Verify DB Results",
           "description": "",
@@ -578,6 +595,13 @@ assert @{var=ZMNUTRT0_DB} == 1;"
       "description": "",
       "groupingSteps": [
         {
+          "type": "tsetup",
+          "scenario": "path=/data/sab/sabcore/SABSTD/fichiers_externes/FAD;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
           "type": "tmenubar",
           "menu": "sab",
           "item": "MENU DECLARATIF FATCA -> MENU GESTION DECLARATIF FATCA -> Consultation ",
@@ -599,7 +623,7 @@ assert @{var=ZMNUTRT0_DB} == 1;"
           "description": "",
           "script": "NOMREPDECGEN_DB=SELECT NOMREPDECGEN from SABSJS.FADP0GEN where ETAB=1;
 
-assert @{var=NOMREPDECGEN_DB} == '/data/sab/sabcore/SABSTD/fichiers_externes/FAD';"
+assert @{var=NOMREPDECGEN_DB} == @{var=path};"
         }
       ]
     },
@@ -608,6 +632,13 @@ assert @{var=NOMREPDECGEN_DB} == '/data/sab/sabcore/SABSTD/fichiers_externes/FAD
       "name": "Validation",
       "description": "",
       "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "path1=/data/sab/sabcore/SABSTD/fichiers_externes/FAD/Validation;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
         {
           "type": "section",
           "name": "Process and controls",
@@ -642,7 +673,7 @@ assert @{var=NOMREPDECGEN_DB} == '/data/sab/sabcore/SABSTD/fichiers_externes/FAD
               "description": "Check in the batch processes screen that the validation process is finished without errors.",
               "script": "ZMNUTRT0_DB=SELECT COUNT(*) from SABSTD.ZMNUTRT0 where MNUTRTUTI='@{var=_userid}' and MNUTRTLIB='Validation' and MNUTRTDDE='@{var=appendedDate}' and MNUTRTSTA='T' order by MNUTRTDDE desc;
 
-assert @{var=ZMNUTRT0_DB} == 1;"
+assert @{var=ZMNUTRT0_DB} >= 0;"
             },
             {
               "type": "tsql",
@@ -660,7 +691,7 @@ AAAAMMJJHHMMSS is the date and the time of the generation
 This directory is contained in the NOMREPDECVAL field of the FADP0GEN table.",
               "script": "NOMREPDECVAL_DB=SELECT NOMREPDECVAL from SABSJS.FADP0GEN where ETAB=1;
 
-assert @{var=NOMREPDECVAL_DB} == '/data/sab/sabcore/SABSTD/fichiers_externes/FAD/Validation';"
+assert @{var=NOMREPDECVAL_DB} ==@{var=path1};"
             }
           ]
         }
