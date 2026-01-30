@@ -2,6 +2,23 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "- Set the application date to current date 
+- Create a MR type client.
+- Create account for client.
+- Create a credit file.
+- Create a entry of provision 
+- Run the batch for dossier .
+- Check entry for dossier in history and fetch date echeance.
+- Set system date to date echeance .
+- Run the batch for dossier .
+- Check entry for dossier in history and fetch date echeance.
+- Set system date to date echeance .
+- Run the batch for dossier .
+- Run the batch Integration Des Rejets to create unpaid entry
+- Check in history for unpaid amount.
+- Add money in account .
+- Run the Débit du compte client to pay unpaid amount.
+- Check unpaid payment entry in Modification informations dossiers",
   "versionNumber": 2,
   "steps": [
     {
@@ -462,7 +479,7 @@ YearPlus365=@{date=year($Date365after)};
     },
     {
       "type": "section",
-      "name": "Traitement des échéances/dossier",
+      "name": "Traitement des échéances/dossier 1",
       "description": "Processing of deadlines/file",
       "groupingSteps": [
         {
@@ -481,7 +498,7 @@ YearPlus365=@{date=year($Date365after)};
     },
     {
       "type": "section",
-      "name": "Historique événements d'un prêt",
+      "name": "Historique événements d'un prêt 1",
       "description": "Historique événements d'un prêt",
       "groupingSteps": [
         {
@@ -526,7 +543,7 @@ YearPlus365=@{date=year($Date365after)};
     },
     {
       "type": "section",
-      "name": "Consultation date comptable",
+      "name": "Consultation date comptable 1",
       "description": "Consultation date comptable",
       "groupingSteps": [
         {
@@ -545,7 +562,7 @@ YearPlus365=@{date=year($Date365after)};
     },
     {
       "type": "section",
-      "name": "Traitement des échéances/dossier",
+      "name": "Traitement des échéances/dossier 2",
       "description": "Processing of deadlines/file",
       "groupingSteps": [
         {
@@ -564,7 +581,7 @@ YearPlus365=@{date=year($Date365after)};
     },
     {
       "type": "section",
-      "name": "Historique événements d'un prêt",
+      "name": "Historique événements d'un prêt 2",
       "description": "Historique événements d'un prêt",
       "groupingSteps": [
         {
@@ -607,8 +624,46 @@ YearPlus365=@{date=year($Date365after)};
     },
     {
       "type": "section",
+      "name": "Consultation date comptable 2",
+      "description": "Consultation date comptable",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Consultation date comptable 2",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Updating env date to echeance date",
+          "inputs": {
+            "accountingDate": "@{var=Date_echeance}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Traitement des échéances/dossier 3",
+      "description": "Processing of deadlines/file",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
+          "stepName": "Traitement des échéances/dossier 1",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Processing file based on numero de dossier",
+          "inputs": {
+            "dossier_de_Credit": "@{var=Numero_dossier_Retrieved}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Integration_Des_Rejets",
-      "description": "",
+      "description": "Integration_Des_Rejets",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -639,6 +694,7 @@ YearPlus365=@{date=year($Date365after)};
               "stepName": "Gestion de l'historique",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to consult and track the complete history of actions performed on an unpaid case (dossier).",
               "inputs": {
                 "code_Procedure": "@{var=Code_procedure }",
                 "code_Statut": "@{var=Code_statut}",
@@ -710,7 +766,7 @@ YearPlus365=@{date=year($Date365after)};
     {
       "type": "section",
       "name": "Debit_Du_Compte_Client",
-      "description": "",
+      "description": "Debit_Du_Compte_Client",
       "groupingSteps": [
         {
           "type": "subscenario",
