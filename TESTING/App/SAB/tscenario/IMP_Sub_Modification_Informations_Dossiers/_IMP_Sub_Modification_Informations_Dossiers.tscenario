@@ -21,14 +21,55 @@
   ],
   "steps": [
     {
+      "type": "tjython",
+      "name": "Set Default Values",
+      "description": "",
+      "script": "if ttool.getVariable('consulter') is None:
+\tttool.setVariable('consulter', 'N')
+"
+    },
+    {
       "type": "tmenubar",
       "menu": "sab",
       "item": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES -> Modification informations dossiers",
       "name": ""
     },
     {
-      "type": "sab",
-      "name": "Modification_Informations_Dossiers"
+      "type": "if",
+      "name": "Consulter button is not present",
+      "condition": "'@{var=consulter}'  == 'N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Modification_Informations_Dossiers"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Consulter button is present",
+      "condition": "'@{var=consulter}'  == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Modification_Informations_Dossiers1"
+        },
+        {
+          "type": "if",
+          "name": "Montant_impaye2 is present",
+          "condition": "'@{var=montant_impaye2}' == 'Y'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Modification_Informations_Dossiers11"
+            }
+          ]
+        },
+        {
+          "type": "sab",
+          "name": "Modification_Informations_Dossiers111"
+        }
+      ]
     },
     {
       "type": "tmenubar",

@@ -77,7 +77,9 @@ Various type of information can be checked:
     "check_numero_de_Pool",
     "check_validation_Manuelle",
     "checkPool",
-    "numero_de_dossier"
+    "numero_de_dossier",
+    "etat",
+    "impaye"
   ],
   "results": [
     "numero_de_Dossier"
@@ -88,6 +90,13 @@ Various type of information can be checked:
       "menu": "sab",
       "item": "MENU CREDIT -> MENU GESTION DES CREDITS -> Consultation de Dossier",
       "name": "Open"
+    },
+    {
+      "type": "tjython",
+      "name": "Set Default values",
+      "description": "",
+      "script": "if ttool.getVariable('impaye') is None:
+\tttool.setVariable('impaye', 'N')"
     },
     {
       "type": "if",
@@ -179,6 +188,17 @@ Various type of information can be checked:
         {
           "type": "sab",
           "name": "Check_Pool"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When impayee is true",
+      "condition": "'@{var=impaye}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Impaye"
         }
       ]
     },
