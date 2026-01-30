@@ -504,10 +504,16 @@ assert @{var=FADG0PAY_DB} >= 0;"
               ]
             },
             {
-              "type": "tsql",
-              "name": "New",
-              "description": "",
-              "script": "DWHANODTX_DB= SELECT
+              "type": "if",
+              "name": "To check ZDWHDFI0 is empty ",
+              "description": "To check ZDWHDFI0 is empty , if empty need to raise redmine",
+              "condition": "@{var=ZDWHDFI0_DB} == 0",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "DWHANODT table data fetch",
+                  "description": "",
+                  "script": "DWHANODTX_DB= SELECT
     COUNT(*)
 FROM
     sabstd.zdwhano0,
@@ -524,7 +530,9 @@ WHERE
 ORDER BY
     dwhanodtx DESC;
 
-assert @{var=FADP0TYPO_DB} >= 1;"
+assert @{var=DWHANODTX_DB} >= 1;"
+                }
+              ]
             }
           ]
         }
