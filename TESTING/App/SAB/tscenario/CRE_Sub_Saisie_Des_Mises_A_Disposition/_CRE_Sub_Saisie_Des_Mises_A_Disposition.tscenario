@@ -4,7 +4,9 @@
 
 Entry of provisions is based on 'Nature du credit' and 'Nature du pret':
 1. Nature du credit: AMO or OUV
-2. Nature du pret: AUT /CSM /CA2 / IMO",
+2. Nature du pret: AUT /CSM /CA2 / IMO
+
+In IMO condition refrencesbancaries created to validated beneficiaries .",
   "versionNumber": 2,
   "parameters": [
     "avis",
@@ -22,7 +24,8 @@ Entry of provisions is based on 'Nature du credit' and 'Nature du pret':
     "numero_de_Dossier",
     "references_du_Reglement",
     "year",
-    "warning"
+    "warning",
+    "refrencesbancaries"
   ],
   "results": [],
   "steps": [
@@ -31,7 +34,9 @@ Entry of provisions is based on 'Nature du credit' and 'Nature du pret':
       "name": "This script is used to set the default value",
       "description": "",
       "script": "if ttool.getVariable('warning') is None:
-\tttool.setVariable('warning', 'Y')"
+\tttool.setVariable('warning', 'Y')
+if ttool.getVariable('refrencesbancaries') is None:
+\tttool.setVariable('refrencesbancaries', 'N')\t"
     },
     {
       "type": "tmenubar",
@@ -88,7 +93,22 @@ Entry of provisions is based on 'Nature du credit' and 'Nature du pret':
           "groupingSteps": [
             {
               "type": "sab",
-              "name": "Saisie_Des_Mises_Disposition_IMO"
+              "name": "Saisie_Des_Mises_Disposition_IMO_1"
+            },
+            {
+              "type": "if",
+              "name": "My Statement",
+              "condition": "'@{var=refrencesbancaries}' == 'Y'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_Des_Mises_Disposition_IMO_2"
+                }
+              ]
+            },
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Mises_Disposition_IMO_3"
             }
           ]
         }
