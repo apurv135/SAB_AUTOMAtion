@@ -79,12 +79,20 @@ Here dayplusX, monthplusX, yearplusX, dayplusY, monthplusY, yearplusY, dayplusZ,
     "monthplusZ",
     "yearplusZ",
     "sens_Amortissement",
-    "montant_Amortissement"
+    "montant_Amortissement",
+    "autorization"
   ],
   "results": [
     "retrieveDossierCreConf"
   ],
   "steps": [
+    {
+      "type": "tjython",
+      "name": "This script is used to set the default value",
+      "description": "",
+      "script": "if ttool.getVariable('autorization') is None:
+\tttool.setVariable('autorization', 'N')"
+    },
     {
       "type": "subscenario",
       "name": "FWK_Sub_Custom_Mode_Selection",
@@ -155,8 +163,26 @@ if __name__ == \"__main__\":
                   "condition": "'@{var=ligne_Echeance}' != 'Oui'",
                   "groupingSteps": [
                     {
-                      "type": "sab",
-                      "name": "Entering_Customer_Authorizations"
+                      "type": "if",
+                      "name": "Autorization is not present",
+                      "condition": "'@{var=autorization}' == 'N'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Entering_Customer_Authorizations"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "if",
+                      "name": "Autorization is  present",
+                      "condition": "'@{var=autorization}' == 'Y'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Entering_Customer_Authorizations1"
+                        }
+                      ]
                     }
                   ]
                 },
