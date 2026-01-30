@@ -607,7 +607,175 @@ YearPlus365=@{date=year($Date365after)};
       "type": "section",
       "name": "Intégration des rejets",
       "description": "Intégration des rejets",
-      "groupingSteps": []
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "IMP_Sub_Integration_Des_Rejets",
+          "stepName": "Integration_Des_Rejets",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for run the  batch for Processing of Rejections",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Gestion de l'historique",
+      "description": "Gestion de l'historique",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Modification_Informations_Dossiers",
+          "name": "Gestion de l'historique",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Gestion_De_L_Historique",
+              "stepName": "Gestion de l'historique",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to consult and track the complete history of actions performed on an unpaid case (dossier).",
+              "inputs": {
+                "code_Procedure": "@{var=Code_procedure }",
+                "code_Statut": "@{var=Code_statut}",
+                "identifiant": "@{var=Identifiant}",
+                "numero_de_Dossier": "@{var=Numero_dossier_Retrieved}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Traitement Par Dossier",
+      "description": "Traitement Par Dossier",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "IMP_Sub_Traitement_Par_Dossier",
+          "stepName": "Traitement_Par_Dossier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to manage unpaid amounts (impayés) for a single customer file (dossier)",
+          "inputs": {
+            "numero_de_dossier": "@{var=Numero_dossier_Retrieved}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Modification informations dossiers",
+      "description": "Modification informations dossiers",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Modification_Informations_Dossiers",
+          "name": "Modification informations dossiers",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Modification_Informations_Dossiers",
+              "stepName": "Modification informations dossiers",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to allow authorized users to update and correct key information of an unpaid recovery file",
+              "inputs": {
+                "code_Operation": "@{var=Code_operation}",
+                "code_Procedure": "@{var=Code_procedure }",
+                "code_Signalement": "@{var=Code_signalement }",
+                "code_Statut": "@{var=Code_statut }",
+                "gestionnaire_du_Dossier": "@{var=Gestionnaire_du_dossier }",
+                "numero_de_Dossier": "@{var=Numero_dossier_Retrieved}",
+                "numero_de_pret_Contrat": "@{var=Numero_de_pret_contrat }"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Modification informations dossiers",
+      "description": "Modification informations dossiers",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Modification_Informations_Dossiers1",
+          "name": "Modification informations dossiers",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Modification_Informations_Dossiers",
+              "stepName": "Modification informations dossiers",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to allow authorized users to update and correct key information of an unpaid recovery file",
+              "inputs": {
+                "code_Operation": "@{var=Code_operation}",
+                "code_Procedure": "@{var=Code_procedure }",
+                "code_Signalement": "@{var=Code_signalement }",
+                "code_Statut": "@{var=Code_statut }",
+                "consulter": "@{var=Consulter}",
+                "gestionnaire_du_Dossier": "@{var=Gestionnaire_du_dossier }",
+                "montant_impaye": "@{var=Montant_impaye}",
+                "montant_impaye2": "@{var=Montant_impaye2}",
+                "n_echeance": "@{var=N_echeance }",
+                "numero_de_Dossier": "@{var=Numero_dossier_Retrieved}",
+                "numero_de_pret_Contrat": "@{var=Numero_de_pret_contrat }"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation de Dossier",
+      "description": "File Consultation",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Consultation_Dossier",
+          "name": "Consultation de Dossier Data-Driven Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CRE_Sub_Consultation_De_Dossier",
+              "stepName": "Consultation_De_Dossier",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to to consult a file. In this Pool information checked ",
+              "inputs": {
+                "checkAssurances": "@{var=EmptyVar}",
+                "checkCommissions": "@{var=EmptyVar}",
+                "checkCoutsEtTEGInitiaux": "@{var=EmptyVar}",
+                "checkPlan": "@{var=EmptyVar}",
+                "checkPool": "@{var=Checkpool}",
+                "checkPrets": "@{var=EmptyVar}",
+                "check_code_Operation": "@{var=Check_code_Operation}",
+                "check_montant_de_Dossier": "@{var=Check_montant_de_dossier}",
+                "check_numero_de_Pool": "@{var=Numero_du_pool_Retrieved}",
+                "check_validation_Manuelle": "@{var=Check_validation_manuelle}",
+                "numero_de_dossier": "@{var=Numero_de_dossier}",
+                "plan": "@{var=EmptyVar}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
     }
   ]
 }
