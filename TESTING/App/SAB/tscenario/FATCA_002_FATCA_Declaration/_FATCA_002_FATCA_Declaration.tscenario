@@ -422,7 +422,7 @@ assert @{var=FADP0TYPO_DB} >= 1;"
               "name": "To check ZDWHDFI0 is not empty then perform the extraction process",
               "description": "Prerequisites 
 The ZDWHDFI0 file must be filled in.  The SQL statement returns at least one line",
-              "condition": "@{var=ZDWHDFI0_DB} >= 0 && @{var=FADP0GEN_DB} >= 0 && @{var=FADP0TYPO_DB} >= 0",
+              "condition": "@{var=ZDWHDFI0_DB} >= 1 && @{var=FADP0GEN_DB} >= 0 && @{var=FADP0TYPO_DB} >= 0",
               "groupingSteps": [
                 {
                   "type": "tsetup",
@@ -487,7 +487,7 @@ assert @{var=FADG0CLT_DB} >= 0;"
                       "name": "FADG0CPT - Check DB",
                       "description": "Check that the FADG0CPT file is filled in with the accounts of the FATCA collected clients which are declarable.",
                       "script": "FADG0CPT_DB=SELECT COUNT(*) from SABSJS.FADG0CPT where DATSOLDE='31-DEC-@{var=formattedPreviousYear}' and NUMCPT in 
-(SELECT NUMEROCOMPTE from SABSJS.FATCPTCLIAG0 where DATSOLDE like '31-DEC-@{var=formattedPreviousYear}%');
+(SELECT TRIM(NUMEROCOMPTE) from SABSJS.FATCPTCLIAG0 where DATSOLDE like '31-DEC-@{var=formattedPreviousYear}%');
 
 assert @{var=FADG0CPT_DB} >= 0;"
                     },
@@ -500,6 +500,37 @@ assert @{var=FADG0CPT_DB} >= 0;"
 assert @{var=FADG0PAY_DB} >= 0;"
                     }
                   ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "To check ZDWHDFI0 is empty ",
+              "description": "To check ZDWHDFI0 is empty , if empty need to raise redmine",
+              "condition": "@{var=ZDWHDFI0_DB} == 0",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "DWHANODT table data fetch",
+                  "description": "",
+                  "script": "DWHANODTX_DB= SELECT
+    COUNT(*)
+FROM
+    sabstd.zdwhano0,
+    sabstd.zsaumsg0
+WHERE
+        dwhanodtx = 20121031
+    AND dwhanoeta = 1
+    AND dwhanomes = saumsgref
+    AND saumsglan = 1
+    AND dwhanofic = 'ZDWHDFI0'
+    AND ( dwhanocle LIKE '%*%'
+          AND dwhanomes NOT LIKE 'DWH0275%'
+          AND dwhanomes NOT LIKE 'DWH0282%' )
+ORDER BY
+    dwhanodtx DESC;
+
+assert @{var=DWHANODTX_DB} >= 1;"
                 }
               ]
             }
