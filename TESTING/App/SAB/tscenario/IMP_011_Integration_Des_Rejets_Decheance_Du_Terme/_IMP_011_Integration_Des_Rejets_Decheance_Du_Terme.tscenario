@@ -2,6 +2,30 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario: IMP_011_Integration_Des_Rejets_Decheance_Du_Terme 
+
+Steps: 
+1. Login to SAB Application
+2. Consultation date comptable
+3. Client Creation
+4. Account Creation
+5. Saisie de dossier de crédit
+6. Saisie des mises à disposition
+7. Creating the Autorisation
+8. Traitement des échéances/dossier
+9. Historique événements d'un prêt
+10. Consultation date comptable
+11. Traitement des échéances/dossier
+12. Historique événements d'un prêt
+13. Consultation date comptable
+14. Traitement des échéances/dossier
+15. Intégration des rejets
+16. Gestion de l'historique
+17. Traitement Par Dossier
+18. Modification informations dossiers
+19. Modification informations dossiers
+20. Consultation de Dossier
+",
   "versionNumber": 2,
   "steps": [
     {
@@ -271,8 +295,8 @@ Numero_dossier_Retrieved=;",
               "technicalGroup": "SAB",
               "parentDescription": "Creating an entry for the Credit file based on Credit Type and Loan Type
  
-Nature du crédit == Credit Type == AMO
-Nature du Prét == Loan Type == IMO",
+Credit Type == AMO
+Loan Type == IMO",
               "inputs": {
                 "apporteur": "@{var=Apporteur}",
                 "apporteur_Principal": "@{var=Apporteur_principal}",
@@ -597,9 +621,49 @@ YearPlus365=@{date=year($Date365after)};
                 "synthese_du_Pret": "@{var=Synthese_du_pret}",
                 "updation": "@{var=Updation}"
               },
-              "outputs": {}
+              "outputs": {
+                "date_Echeance": "Date_echeance"
+              }
             }
           ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation date comptable",
+      "description": "Consultation date comptable",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Consultation date comptable 2",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Updating env date to echeance date",
+          "inputs": {
+            "accountingDate": "@{var=Date_echeance}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Traitement des échéances/dossier",
+      "description": "Processing of deadlines/file",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
+          "stepName": "Traitement des échéances/dossier 1",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Processing file based on numero de dossier",
+          "inputs": {
+            "dossier_de_Credit": "@{var=Numero_dossier_Retrieved}"
+          },
+          "outputs": {}
         }
       ]
     },
@@ -627,7 +691,7 @@ YearPlus365=@{date=year($Date365after)};
       "groupingSteps": [
         {
           "type": "ddtGrouping",
-          "dataSet": "Modification_Informations_Dossiers",
+          "dataSet": "Gestion_Historique",
           "name": "Gestion de l'historique",
           "description": "",
           "groupingSteps": [
@@ -642,6 +706,7 @@ YearPlus365=@{date=year($Date365after)};
                 "code_Procedure": "@{var=Code_procedure }",
                 "code_Statut": "@{var=Code_statut}",
                 "identifiant": "@{var=Identifiant}",
+                "nombre_des_echeances_Impayees": "@{var=Nombre_des_echeances_impayees}",
                 "numero_de_Dossier": "@{var=Numero_dossier_Retrieved}"
               },
               "outputs": {}
@@ -762,13 +827,11 @@ YearPlus365=@{date=year($Date365after)};
                 "checkCommissions": "@{var=EmptyVar}",
                 "checkCoutsEtTEGInitiaux": "@{var=EmptyVar}",
                 "checkPlan": "@{var=EmptyVar}",
-                "checkPool": "@{var=Checkpool}",
+                "checkPool": "@{var=EmptyVar}",
                 "checkPrets": "@{var=EmptyVar}",
-                "check_code_Operation": "@{var=Check_code_Operation}",
-                "check_montant_de_Dossier": "@{var=Check_montant_de_dossier}",
-                "check_numero_de_Pool": "@{var=Numero_du_pool_Retrieved}",
-                "check_validation_Manuelle": "@{var=Check_validation_manuelle}",
-                "numero_de_dossier": "@{var=Numero_de_dossier}",
+                "etat": "@{var=Etat}",
+                "impaye": "@{var=Impaye}",
+                "numero_de_dossier": "@{var=Numero_dossier_Retrieved}",
                 "plan": "@{var=EmptyVar}"
               },
               "outputs": {}
