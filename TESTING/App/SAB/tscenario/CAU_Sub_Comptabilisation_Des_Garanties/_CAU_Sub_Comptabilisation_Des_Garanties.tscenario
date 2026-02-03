@@ -2,9 +2,18 @@
   "type": "subscenario",
   "description": "This sub scenario used for run a batch for  accounting for guarantees. Batch consider all the valid dossier ",
   "versionNumber": 2,
-  "parameters": [],
+  "parameters": [
+    "unix"
+  ],
   "results": [],
   "steps": [
+    {
+      "type": "tjython",
+      "name": "This jython script is used to set the default values",
+      "description": "",
+      "script": "if ttool.getVariable('unix') is None:
+\tttool.setVariable('unix', 'Y')"
+    },
     {
       "type": "tmenubar",
       "menu": "sab",
@@ -13,7 +22,33 @@
     },
     {
       "type": "sab",
-      "name": "Comptabilisation_Des_Garanties"
+      "name": "Comptabilisation_Des_Garanties1"
+    },
+    {
+      "type": "if",
+      "name": "Unix is Y",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Comptabilisation_Des_Garanties"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Unix is N",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Comptabilisation_Des_Garanties2"
+        }
+      ]
+    },
+    {
+      "type": "sab",
+      "name": "Comptabilisation_Des_Garanties11"
     },
     {
       "type": "tmenubar",
