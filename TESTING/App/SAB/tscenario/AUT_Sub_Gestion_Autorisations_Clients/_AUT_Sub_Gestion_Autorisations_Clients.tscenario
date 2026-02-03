@@ -80,7 +80,8 @@ Here dayplusX, monthplusX, yearplusX, dayplusY, monthplusY, yearplusY, dayplusZ,
     "yearplusZ",
     "sens_Amortissement",
     "montant_Amortissement",
-    "autorization"
+    "autorization",
+    "taux_de_Couverture"
   ],
   "results": [
     "retrieveDossierCreConf"
@@ -91,7 +92,9 @@ Here dayplusX, monthplusX, yearplusX, dayplusY, monthplusY, yearplusY, dayplusZ,
       "name": "This script is used to set the default value",
       "description": "",
       "script": "if ttool.getVariable('autorization') is None:
-\tttool.setVariable('autorization', 'N')"
+\tttool.setVariable('autorization', 'N')
+if ttool.getVariable('grant') is None:
+\tttool.setVariable('grant', 'N')"
     },
     {
       "type": "subscenario",
@@ -490,29 +493,59 @@ if __name__ == \"__main__\":
           "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'D' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
           "groupingSteps": [
             {
-              "type": "tmenubar",
-              "menu": "sab",
-              "item": "MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Saisie des autorisations clients",
-              "name": "Saisie des autorisations clients"
+              "type": "if",
+              "name": "Garantie is present",
+              "condition": "'@{var=grant}' == 'Y'",
+              "groupingSteps": [
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Saisie des autorisations clients",
+                  "name": "Saisie des autorisations clients"
+                },
+                {
+                  "type": "sab",
+                  "name": "New"
+                },
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "MENU GESTION AUTORISATIONS CLIENTS -> MENU AUTORISATIONS CLIENTS -> MENU BASE",
+                  "name": "Closing Menu"
+                }
+              ]
             },
             {
-              "type": "sab",
-              "name": "Saisie_Des_Autorisations_Clients_Supprimer"
-            },
-            {
-              "type": "tpause",
-              "description": "",
-              "timeout": 5
-            },
-            {
-              "type": "sab",
-              "name": "Saisie_Des_Autorisations_Clients_Supprimer1"
-            },
-            {
-              "type": "tmenubar",
-              "menu": "sab",
-              "item": "MENU GESTION AUTORISATIONS CLIENTS -> MENU AUTORISATIONS CLIENTS -> MENU BASE",
-              "name": "Closing Menu"
+              "type": "if",
+              "name": "Garantie not present ",
+              "condition": "'@{var=grant}' == 'N'",
+              "groupingSteps": [
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Saisie des autorisations clients",
+                  "name": "Saisie des autorisations clients"
+                },
+                {
+                  "type": "sab",
+                  "name": "Saisie_Des_Autorisations_Clients_Supprimer"
+                },
+                {
+                  "type": "tpause",
+                  "description": "",
+                  "timeout": 5
+                },
+                {
+                  "type": "sab",
+                  "name": "Saisie_Des_Autorisations_Clients_Supprimer1"
+                },
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "MENU GESTION AUTORISATIONS CLIENTS -> MENU AUTORISATIONS CLIENTS -> MENU BASE",
+                  "name": "Closing Menu"
+                }
+              ]
             }
           ]
         }
