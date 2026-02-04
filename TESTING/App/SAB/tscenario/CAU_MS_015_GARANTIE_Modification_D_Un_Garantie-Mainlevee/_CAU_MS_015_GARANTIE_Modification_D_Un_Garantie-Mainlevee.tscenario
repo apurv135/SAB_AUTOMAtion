@@ -16,6 +16,65 @@
       "description": "Pre-Requisite for creating guarantees",
       "groupingSteps": [
         {
+          "type": "tjython",
+          "name": "This code will help to get the current month , day and year.",
+          "description": "This code will help to get the current month , day and year.",
+          "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool",
+          "disabled": true
+        },
+        {
+          "type": "tjython",
+          "name": "This code will help to get the system date.",
+          "description": "This code will help to get the system date.",
+          "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool",
+          "disabled": true
+        },
+        {
+          "type": "tsetup",
+          "scenario": "--Action=Modifications diverses;
+--Modifications_diverses=Oui;
+--Montant_estime=5.000,00;
+--Numero_Dossier_Retrieved=0000113;
+Day=@{var=day};
+Month=@{var=month};
+Year=@{var=year};",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
           "type": "section",
           "name": "Consultation_Date_Compatable",
           "description": "Consultation_Date_Compatable",
@@ -156,8 +215,7 @@ Numero_Dossier_Retrieved=;",
           "type": "tcomment",
           "comment": "Refer line 30 of CAU_MS_15 (MENU CAUTIONS -> GESTION DES GARANTIES RECUES -> Validation des garanties reçues WKF ) As per scenario we have to click on \"Accepter\" button but in SAB169 environment it is not present."
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
@@ -172,11 +230,22 @@ Numero_Dossier_Retrieved=;",
           "technicalGroup": "SAB",
           "parentDescription": "This sub scenario used for run a batch for  accounting for guarantees.",
           "inputs": {},
-          "outputs": {}
+          "outputs": {},
+          "disabled": true
         },
         {
           "type": "tcomment",
           "comment": "Post Batch job executed window pop-up is coming. It has to be manually handled."
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Comptabilisation_Des_Garanties",
+          "stepName": "Comptabilisation_Des_Garanties",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for run a batch for  accounting for guarantees.",
+          "inputs": {},
+          "outputs": {}
         }
       ]
     },
