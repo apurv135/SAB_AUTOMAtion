@@ -63,7 +63,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
           "type": "tsql",
           "name": "SQL query to verify that the current period is active and store the start date",
           "description": "SQL query to verify that the current period is active and store the start date",
-          "script": "DB_ZDGI6GS0_R = SELECT DGI6GSDT1 FROM SABSTD.ZDGI6GS0 WHERE DGI6GSCDF = 'R';"
+          "script": "DB_ZDGI6GS0_D = SELECT DGI6GSDT1 FROM SABSTD.ZDGI6GS0 WHERE DGI6GSCDF = 'D';"
         }
       ]
     },
@@ -97,15 +97,6 @@ It will pull the latest date from unix server  and update the same on SAB env.",
           "file": ""
         },
         {
-          "type": "tsql",
-          "name": "SQL query to to check if the process has been completed ",
-          "description": "",
-          "script": "DB_ZDGI6GS0_Updated=SELECT COUNT(*) FROM SABSTD.ZDGI6GS0 WHERE DGI6GSCDF = 'D' AND DGI6GSDT1 > @{var=DB_ZDGI6GS0_R};
-
-assert '@{var=DB_ZDGI6GS0_Updated}' == '1';",
-          "variableResult": "Status"
-        },
-        {
           "type": "loop",
           "name": "Loop to check if the processing is completed",
           "condition": "'@{var=Status}' != 'Success'",
@@ -114,13 +105,22 @@ assert '@{var=DB_ZDGI6GS0_Updated}' == '1';",
               "type": "tsql",
               "name": "SQL query to to check if the process has been completed ",
               "description": "",
-              "script": "DB_ZDGI6GS0_D=SELECT DGI6GSDT1 FROM SABSTD.ZDGI6GS0 WHERE DGI6GSCDF = 'D';
+              "script": "DB_ZDGI6GS0_D_Updated=SELECT DGI6GSDT1 FROM SABSTD.ZDGI6GS0 WHERE DGI6GSCDF = 'D';
 
-assert @{var=DB_ZDGI6GS0_R} < @{var=DB_ZDGI6GS0_D};
+assert @{var=DB_ZDGI6GS0_D} < @{var=DB_ZDGI6GS0_D_Updated};
 ",
               "variableResult": "Status"
             }
           ]
+        },
+        {
+          "type": "tsql",
+          "name": "SQL query to to check if the process has been completed ",
+          "description": "",
+          "script": "DB_ZDGI6GS0_Count=SELECT COUNT(*) FROM SABSTD.ZDGI6GS0 WHERE DGI6GSCDF = 'D' AND DGI6GSDT1 > @{var=DB_ZDGI6GS0_D};
+
+assert '@{var=DB_ZDGI6GS0_Count}' == '1';",
+          "variableResult": "Status"
         }
       ]
     },

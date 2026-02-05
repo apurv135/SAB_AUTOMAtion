@@ -1,0 +1,127 @@
+{
+  "type": "subscenario",
+  "description": "This sub scenario used to processes where banks collect, structure, and export data related to their partners—these partners can be customers, counterparties, or institutions.
+As output different csv files generated in below folders:
+- Garanties              
+- Instruments            
+- Intervenants           
+- Relations",
+  "versionNumber": 2,
+  "parameters": [],
+  "results": [],
+  "steps": [
+    {
+      "type": "tjython",
+      "name": "Get date in format - '1AAMMJJ'  ",
+      "description": "Formatted date for DB",
+      "script": "from datetime import datetime, timedelta
+
+# Get current date
+today = datetime.today()
+
+# Format the year as YY
+formatted_year = today.strftime(\"%y\")
+formatted_prev_year = (datetime.today()-timedelta(days=365)).strftime(\"%y\")
+ttool.setVariable('formattedYear', formatted_year)
+ttool.setVariable('formattedPreviousYear', formatted_prev_year)
+
+# Format the date as YYMMDD
+formatted_date = today.strftime(\"%y%m%d\")
+
+# Add '1' at the beginning
+final_date = \"1\" + formatted_date
+
+print(\"final_date\",final_date)
+ttool.setVariable('appendedDate', final_date)"
+    },
+    {
+      "type": "tsql",
+      "name": "Fetch Extraction_ANACREDIT batch status before",
+      "description": "",
+      "script": "ZSAUBAT0_DB_1=select count(*) from sabstd.zsaubat0 where saubatuti='@{var=_userid}'  and saubatdat='@{var=appendedDate}' and saubatlib LIKE '%Extraction%' ;"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU DECLARATIONS REGLEMENTAIRES->MENU ANACREDIT->MENU GESTION ANACREDIT->Extraction Partenaire",
+      "name": "Open the menu"
+    },
+    {
+      "type": "sab",
+      "name": "Extraction_Partenaire_01"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU Extraction Partenaire",
+      "name": ""
+    },
+    {
+      "type": "sab",
+      "name": "Extraction_Partenaire_02"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU Extraction Partenaire",
+      "name": ""
+    },
+    {
+      "type": "sab",
+      "name": "Extraction_Partenaire_03"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU Extraction Partenaire",
+      "name": ""
+    },
+    {
+      "type": "sab",
+      "name": "Extraction_Partenaire_04"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU Extraction Partenaire",
+      "name": ""
+    },
+    {
+      "type": "sab",
+      "name": "Extraction_Partenaire_05"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU Extraction Partenaire",
+      "name": ""
+    },
+    {
+      "type": "sab",
+      "name": "Extraction_Partenaire_06"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU Extraction Partenaire",
+      "name": "Close the menu"
+    },
+    {
+      "type": "loop",
+      "name": "Check Extraction_ANACREDIT batch status after",
+      "condition": "'@{var=Status}' != 'Success'",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Check DWH batch status after",
+          "description": "Fetch DWH batch count after batch execution from UI",
+          "script": "ZSAUBAT0_DB_2=select count(*) from sabstd.zsaubat0 where saubatuti='@{var=_userid}'  and saubatdat='@{var=appendedDate}' and saubatlib LIKE '%Extraction%' ;
+
+assert @{var=ZSAUBAT0_DB_2} > @{var=ZSAUBAT0_DB_1};
+",
+          "variableResult": "Status"
+        }
+      ]
+    }
+  ]
+}

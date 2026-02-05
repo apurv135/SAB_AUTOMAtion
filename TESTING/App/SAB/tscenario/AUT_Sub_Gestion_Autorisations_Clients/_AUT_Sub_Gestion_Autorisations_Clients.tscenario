@@ -21,6 +21,7 @@ We have different conditions
    --LIM (Limit)
    --Compte (Client Account)
    --CAU (Caution Personnelle) which means Personal Guarantee.
+       - Delete Guarantee
    --Renouveler (Renew)
 
 Also, we have to define Start Date and End date in the Sceanarios where Start Date is Current date mostly. For End Date we have used the function \"@{date=after($NewDate, X)}\" to get the date after X days. Then we retrieve the Day, Month and Year seperately and call in our subsceanrios in dayplusX, monthplusX, yearplusX variables.
@@ -79,12 +80,24 @@ Here dayplusX, monthplusX, yearplusX, dayplusY, monthplusY, yearplusY, dayplusZ,
     "monthplusZ",
     "yearplusZ",
     "sens_Amortissement",
-    "montant_Amortissement"
+    "montant_Amortissement",
+    "autorization",
+    "taux_de_Couverture",
+    "grant"
   ],
   "results": [
     "retrieveDossierCreConf"
   ],
   "steps": [
+    {
+      "type": "tjython",
+      "name": "This script is used to set the default value",
+      "description": "",
+      "script": "if ttool.getVariable('autorization') is None:
+\tttool.setVariable('autorization', 'N')
+if ttool.getVariable('grant') is None:
+\tttool.setVariable('grant', 'N')"
+    },
     {
       "type": "subscenario",
       "name": "FWK_Sub_Custom_Mode_Selection",
@@ -155,8 +168,26 @@ if __name__ == \"__main__\":
                   "condition": "'@{var=ligne_Echeance}' != 'Oui'",
                   "groupingSteps": [
                     {
-                      "type": "sab",
-                      "name": "Entering_Customer_Authorizations"
+                      "type": "if",
+                      "name": "Autorization is not present",
+                      "condition": "'@{var=autorization}' == 'N'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Entering_Customer_Authorizations"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "if",
+                      "name": "Autorization is  present",
+                      "condition": "'@{var=autorization}' == 'Y'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Entering_Customer_Authorizations1"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -417,6 +448,17 @@ if __name__ == \"__main__\":
               ]
             },
             {
+              "type": "if",
+              "name": "Code autorisation is Compte",
+              "condition": "'@{var=code_Autorisation}' == 'Compte'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Consultation_Autorisations_Clients_Compte"
+                }
+              ]
+            },
+            {
               "type": "tmenubar",
               "menu": "sab",
               "item": "MENU GESTION AUTORISATIONS CLIENTS -> MENU AUTORISATIONS CLIENTS -> MENU BASE",
@@ -453,29 +495,59 @@ if __name__ == \"__main__\":
           "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'D' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
           "groupingSteps": [
             {
-              "type": "tmenubar",
-              "menu": "sab",
-              "item": "MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Saisie des autorisations clients",
-              "name": "Saisie des autorisations clients"
+              "type": "if",
+              "name": "Garantie is present",
+              "condition": "'@{var=grant}' == 'Y'",
+              "groupingSteps": [
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Saisie des autorisations clients",
+                  "name": "Saisie des autorisations clients"
+                },
+                {
+                  "type": "sab",
+                  "name": "Deleting_Authrisation_With_Garantie"
+                },
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "MENU GESTION AUTORISATIONS CLIENTS -> MENU AUTORISATIONS CLIENTS -> MENU BASE",
+                  "name": "Closing Menu"
+                }
+              ]
             },
             {
-              "type": "sab",
-              "name": "Saisie_Des_Autorisations_Clients_Supprimer"
-            },
-            {
-              "type": "tpause",
-              "description": "",
-              "timeout": 5
-            },
-            {
-              "type": "sab",
-              "name": "Saisie_Des_Autorisations_Clients_Supprimer1"
-            },
-            {
-              "type": "tmenubar",
-              "menu": "sab",
-              "item": "MENU GESTION AUTORISATIONS CLIENTS -> MENU AUTORISATIONS CLIENTS -> MENU BASE",
-              "name": "Closing Menu"
+              "type": "if",
+              "name": "Garantie not present ",
+              "condition": "'@{var=grant}' == 'N'",
+              "groupingSteps": [
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Saisie des autorisations clients",
+                  "name": "Saisie des autorisations clients"
+                },
+                {
+                  "type": "sab",
+                  "name": "Saisie_Des_Autorisations_Clients_Supprimer"
+                },
+                {
+                  "type": "tpause",
+                  "description": "",
+                  "timeout": 5
+                },
+                {
+                  "type": "sab",
+                  "name": "Saisie_Des_Autorisations_Clients_Supprimer1"
+                },
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "MENU GESTION AUTORISATIONS CLIENTS -> MENU AUTORISATIONS CLIENTS -> MENU BASE",
+                  "name": "Closing Menu"
+                }
+              ]
             }
           ]
         }

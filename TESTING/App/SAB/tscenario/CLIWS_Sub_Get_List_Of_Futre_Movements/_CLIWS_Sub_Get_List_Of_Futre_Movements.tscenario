@@ -1,0 +1,53 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is used to Get List of Future Movements
+Request : GetListOfFutureMovements",
+  "versionNumber": 2,
+  "parameters": [
+    "account_Number",
+    "etab",
+    "lang",
+    "quick_Positioningreference",
+    "reference_Code",
+    "start_Position",
+    "token",
+    "user",
+    "account_number_Negative"
+  ],
+  "results": [
+    "balance_Retrieved",
+    "movement_type_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{config=webservicesflow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_List_Of_Future_Movements",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "sab",
+            "name": "AccountKeepingService"
+          },
+          "binding": {
+            "binding": "AccountKeepingPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getListOfFutureMovements"
+          }
+        }
+      ]
+    }
+  ]
+}
