@@ -2,7 +2,7 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
-  "description": "Sceanrio 005: DGI__005_Validation_PURE
+  "description": "Sceanrio 010: DGI__0010_Validation_PURE
 \t
 1. Login to SAB Application
 2. Consultation Date Compatable
@@ -62,7 +62,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
           "type": "tsql",
           "name": "SQL query to verify that the current period is active and store the start date",
           "description": "SQL query to verify that the current period is active and store the start date",
-          "script": "DB_ZDGI7GS0_D = SELECT DGI7GSDT1 FROM SABSTD.ZDGI7GS0 WHERE DGI7GSCDF = 'D';"
+          "script": "DB_ZDGI7GS0_D=SELECT DGI7GSDT1 FROM SABSTD.ZDGI7GS0 WHERE DGI7GSCDF = 'D';"
         }
       ]
     },
@@ -104,15 +104,6 @@ File2=;",
           "file": ""
         },
         {
-          "type": "tsql",
-          "name": "SQL query to to check if the process has been completed ",
-          "description": "",
-          "script": "DB_ZDGI7GS0_Updated=SELECT COUNT(*) FROM SABSTD.ZDGI7GS0 WHERE DGI7GSCDF = 'D' AND DGI7GSDT1 > @{var=DB_ZDGI7GS0_D};
-
-assert '@{var=DB_ZDGI7GS0_Updated}' == '1';",
-          "variableResult": "Status"
-        },
-        {
           "type": "loop",
           "name": "Loop to check if the processing is completed",
           "condition": "'@{var=Status}' != 'Success'",
@@ -128,6 +119,15 @@ assert @{var=DB_ZDGI7GS0_D} < @{var=DB_ZDGI7GS0_D_1};
               "variableResult": "Status"
             }
           ]
+        },
+        {
+          "type": "tsql",
+          "name": "SQL query to to check if the process has been completed ",
+          "description": "",
+          "script": "DB_ZDGI7GS0_Updated=SELECT COUNT(*) FROM SABSTD.ZDGI7GS0 WHERE DGI7GSCDF = 'D' AND DGI7GSDT1 > @{var=DB_ZDGI7GS0_D};
+
+assert '@{var=DB_ZDGI7GS0_Updated}' == '1';",
+          "variableResult": "Status"
         }
       ]
     },
