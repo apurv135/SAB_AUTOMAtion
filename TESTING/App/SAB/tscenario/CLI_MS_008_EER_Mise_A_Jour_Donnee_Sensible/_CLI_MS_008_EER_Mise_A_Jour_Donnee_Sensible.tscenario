@@ -12,37 +12,6 @@
     },
     {
       "type": "section",
-      "name": "Consultation_Date_Compatable",
-      "description": "Consultation_Date_Compatable",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "EmptyVar=;",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CLI_Sub_Consultation_Date_Compatable",
-          "stepName": "Consultation_Date_Compatable",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario will update the date of the env to the system date. 
-It will pull the latest date from unix server  and update the same on SAB env.",
-          "inputs": {},
-          "outputs": {
-            "day": "Day",
-            "month": "Month",
-            "year": "Year",
-            "": "CurrentDate",
-            "formatted_date": "CurrentDate"
-          }
-        }
-      ]
-    },
-    {
-      "type": "section",
       "name": "Creation of M Client",
       "description": "This Section is to Create  Complete Client",
       "groupingSteps": [
@@ -52,6 +21,61 @@ It will pull the latest date from unix server  and update the same on SAB env.",
           "name": "CLI_MS_008_EER_Mise_A_Jour_Donnee_Sensible",
           "description": "This Data Drive Iterator helps to fetch test data for CLI_MS_008_EER_Mise_A_Jour_Donnee_Sensible",
           "groupingSteps": [
+            {
+              "type": "tjython",
+              "name": "This code will help to get the current month , day and year.",
+              "description": "This code will help to get the current month , day and year.",
+              "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+            },
+            {
+              "type": "tjython",
+              "name": "This code will help to get the system date.",
+              "description": "This code will help to get the system date.",
+              "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+            },
+            {
+              "type": "tsetup",
+              "scenario": "Day= @{var=day};
+Month=@{var=month};
+Year=@{var=year};
+EmptyVar=;
+CurrentDate=;",
+              "campaign": "",
+              "name": "Handling of dates parameter",
+              "file": ""
+            },
             {
               "type": "subscenario",
               "name": "CLI_Sub_MS_Entree_A_Relation_Complete",
@@ -73,10 +97,12 @@ It will pull the latest date from unix server  and update the same on SAB env.",
                 "date_effet_day": "@{var=Date_effet_day}",
                 "date_effet_month": "@{var=Date_effet_month}",
                 "date_effet_year": "@{var=Date_effet_year}",
+                "day": "@{var=Day}",
                 "departement_de_naissance": "@{var=Departement_de_naissance}",
                 "email": "@{var=Email}",
                 "langue_de_communication": "@{var=Langue_de_communication}",
                 "localite": "@{var=Localite}",
+                "month": "@{var=Month}",
                 "motif_dentree_en_relation": "@{var=Motif_dentree_en_relation}",
                 "naissance_day": "@{var=Naissance_day}",
                 "naissance_month": "@{var=Naissance_month}",
@@ -95,10 +121,14 @@ It will pull the latest date from unix server  and update the same on SAB env.",
                 "responsable_Commercial": "@{var=Responsable_Commercial}",
                 "secteur_geographique": "@{var=Secteur_geographique}",
                 "situation_de_famille": "@{var=Situation_de_famille}",
-                "type_de_contrat": "@{var=Type_de_contrat}"
+                "type_de_contrat": "@{var=Type_de_contrat}",
+                "year": "@{var=Year}"
               },
               "outputs": {
-                "identifiant": "Identifiant"
+                "identifiant": "Identifiant",
+                "day": "Day",
+                "month": "Month",
+                "year": "Year"
               }
             }
           ]
@@ -111,162 +141,44 @@ It will pull the latest date from unix server  and update the same on SAB env.",
       "description": "Mise_A_Jour_Tiers",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "--Input Variables
-Mise_A_Jour_Des_Donnees1=L'état civil;
-Mise_A_Jour_Des_Donnees2=Les pièces justificatives;
-Code=DNA;
-Donnee=Date de naissance;
-Etape=L'état civil;
-Operation=Mise à jour;
-Donnee_Sensible=oui;",
-          "campaign": "",
-          "name": "Input Variables for Mise A Jour Tiers",
-          "file": ""
-        },
-        {
           "type": "tmenubar",
           "menu": "sab",
           "item": "Menu Saisie Tiers -> Mise à jour tiers",
-          "name": ""
+          "name": "Login the menu"
         },
         {
           "type": "sab",
-          "name": "Mise_A_Jour_Tiers"
+          "name": "Mise_A_Jour_Donnee_Sensible_Cas_Acceptation"
         },
         {
           "type": "tmenubar",
           "menu": "sab",
-          "item": "Mise à jour tiers -> Menu Saisie Tiers",
-          "name": ""
-        }
-      ],
-      "disabled": true
-    },
-    {
-      "type": "section",
-      "name": "Mise_A_Jour_Tiers",
-      "description": "Mise_A_Jour_Tiers",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "TypeReference=Carne Nationale d'Identité;
-Nature_Des_Relation_update=;
-ReferenceTiers=9809809;
-DropDownHeader1=Mise à jour des données;
-Lien=PERE;
-Group=0000696;
-DropDownHeader2=Les liens;
-
-",
-          "campaign": "",
-          "name": "Input Variables",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CLI_Sub_Mise_A_Jour_Tiers",
-          "stepName": "Mise_A_Jour_Tiers",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {
-            "civilte": "@{var=Civilte}",
-            "customMode": "@{var=EmptyVar}",
-            "groupe": "@{var=Group}",
-            "identifiant": "@{var=Identifiant}",
-            "index1": "@{var=DropDownHeader1}",
-            "index2": "@{var=DropDownHeader2}",
-            "lien": "@{var=Lien}",
-            "naturedesRelation": "@{var=Nature_Des_Relation}",
-            "referenceTiers": "@{var=ReferenceTiers}",
-            "typeReference": "@{var=TypeReference}"
-          },
-          "outputs": {}
+          "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
+          "name": "Close menu"
         }
       ]
     },
     {
       "type": "section",
-      "name": "Process Center - Validation and Consultation of client",
-      "description": "Process Center - Validation and Consultation of client",
+      "name": "Consultation_Tiers",
+      "description": "Consultation_Tiers",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "--Verify Variables
-Civilte=MR;
-Sigle_usuel=DEXION;
-Pays_naissance=FR;
-Pays_nationnalite=FR;
-Situation_de_la_famille=CÉLIBATAIRE;
-Capacite_juridique=MAJEUR CAPABLE;
-Nbre_personnes_charges=3;
-Lieu_de_naissance=CLASSIFICAT° MÉTROPOLE;
-Langue_communication=FRANCAIS;
-Forme=Entrepreneur individuel;
-Identite_destinataire=DEXION SARL;
-Ville_de_registre=L'ABERGEMENT-CLEMENCIAT;
-Secteur_geoghraphique=EUR;
-Activite=> OU = À 750 MILLIONS D'EUROS;
-Status= Statut : Attente pour validation;
-Motif=;
-CodeAgence=0001;
-Libelle_pays_naissance=;
-Motif=SPONTANEE;
-Produits_et_prestations=OUI;
-Categorie_De_Tiers=EI;
-Secteur_dactivite=SER;
-Capital_Social=100;
-Devise=EUR;
-
-
-
-",
-          "campaign": "",
-          "name": "Verify values from Process Center - Consulation du Tiers",
-          "file": "Verify values from Process Center - Consulation du Tiers"
-        },
-        {
           "type": "subscenario",
-          "name": "CLI_Sub_Process_Center",
-          "stepName": "CLI_Sub_Process_Center_MR",
+          "name": "CLI_Sub_Consultation_Tiers",
+          "stepName": "New",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
-            "activite": "@{var=Activite}",
-            "capacite_juridique": "@{var=Capacite_juridique}",
-            "capitalSocial": "@{var=Capital_Social}",
-            "categorieDeTiers": "@{var=Categorie_De_Tiers}",
             "civilte": "@{var=Civilte}",
-            "codeAPE": "@{var=EmptyVar}",
-            "codePostal": "@{var=EmptyVar}",
-            "codeagence": "@{var=CodeAgence}",
-            "cotationInterne": "@{var=EmptyVar}",
-            "currency": "@{var=Capital_Social_Entite}",
-            "devise": "@{var=Devise}",
-            "forme": "@{var=Forme}",
-            "identifiant": "@{var=Identifiant}",
-            "language_de_Communication": "@{var=Langue_communication}",
-            "lieu_de_Naissance": "@{var=Lieu_de_naissance}",
-            "localite": "@{var=EmptyVar}",
-            "modificationTiers": "Validation de MAJ Tiers",
-            "motif": "@{var=Motif_dentree_en_relation}",
-            "nbre_personnes_charges": "@{var=Nbre_personnes_charges}",
-            "numero_de_registre": "@{var=EmptyVar}",
-            "numeroetNomdelaVoie": "@{var=EmptyVar}",
-            "paydeNaissance": "@{var=Pays_naissance}",
-            "paydeNationalite": "@{var=Pays_nationnalite}",
-            "paysResidence": "@{var=EmptyVar}",
-            "produitsPrestations": "@{var=Produits_et_prestations}",
-            "qualiteTiers": "@{var=EmptyVar}",
-            "raisionSociale": "@{var=Raison_social}",
-            "responsbaleCommercial": "@{var=Responsable_Commercial}",
-            "secteur_geoghraphique": "@{var=Secteur_geoghraphique}",
-            "secteurdActivite": "@{var=Secteur_dactivite}",
-            "sigleUsuel": "@{var=Sigle_usuel}",
-            "situation_de_la_famille": "@{var=Situation_de_la_famille}",
-            "ville_de_registre": "@{var=Ville_de_registre}"
+            "consultationDesDonnees": "@{var=Consultation_des_donnees}",
+            "consultationDesDonnees1": "@{var=Consultation_des_donnees1}",
+            "consultationDesDonnees2": "@{var=Consultation_des_donnees2}",
+            "identifiant": "@{var=Identifiant}"
           },
-          "outputs": {}
+          "outputs": {
+            "identifiant": "Identifiant"
+          }
         }
       ]
     }
