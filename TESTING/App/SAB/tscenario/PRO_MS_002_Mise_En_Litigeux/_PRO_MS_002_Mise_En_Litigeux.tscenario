@@ -1,0 +1,192 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Pre-requisite",
+      "description": "This section contains date setup and declaration of global variable",
+      "groupingSteps": [
+        {
+          "type": "tjython",
+          "name": "This code will help to get the current month , day and year.",
+          "description": "This code will help to get the current month , day and year.",
+          "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+        },
+        {
+          "type": "tjython",
+          "name": "This code will help to get the system date.",
+          "description": "This code will help to get the system date.",
+          "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+        },
+        {
+          "type": "tsetup",
+          "scenario": "--Action=Modifications diverses;
+--Modifications_diverses=Oui;
+--Montant_estime=5.000,00;
+--Numero_Dossier_Retrieved=0000113;
+Day_estimation=@{var=day};
+Month_estimation=@{var=month};
+Year_estimation=@{var=year};
+Nouveau_responsable=CNA;
+Redacteur=LEB;
+Statut_impaye=DDT;
+Code_motif=DDT;
+Date_du_motif=@{var=formatted_date};
+Num_client=0010548;\t
+Motif=;
+--Nouveau_Res=MCH;
+--Code_Redact=BO3;
+--Statut_Impaye=DECHEA;
+--Code_Modif=SUREND;
+--Valid=Y;
+--Enregistrer=N;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Mise en litigieux d'un client",
+      "description": "A client is being sued.",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "SUB_MS_Mise_En_Litigieux_Dun_Client",
+          "stepName": "SUB_MS_Mise_En_Litigieux_Dun_Client",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
+      "description": "Section for Dispute Registration",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Set variables
+",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
+          "stepName": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "sub scenario used to register the dispute ,where modif code will be MCH",
+          "inputs": {
+            "code_Modif": "@{var=Code_Modif}",
+            "code_Redact": "@{var=Code_Redact}",
+            "day": "@{var=Day}",
+            "enregistrer": "@{var=Enregistrer}",
+            "identifiant": "@{var=Identifiant}",
+            "month": "@{var=Month}",
+            "nouveau_Res": "@{var=Nouveau_Res}",
+            "statut_Impaye": "@{var=Statut_Impaye}",
+            "valid": "@{var=Valid}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation créances douteuses",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "PRO_Sub_Consultation_Creances_Douteuses",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Comptabilisation des provisions",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Comptabilisation_Des_Provisions",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Comptabilisation Des Declassements",
+      "description": "Comptabilisation Des Declassements",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "PRO_Sub_Comptabilisation_Des_Declassements",
+          "stepName": "Comptabilisation_Des_Declassements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenrio used to run batch job for accounting for declassifications",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}
