@@ -16,50 +16,45 @@
       "description": "Section for Dispute Registration",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "--Set variables
-Nouveau_Res=MCH;
-Code_Redact=BO3;
-Statut_Impaye=DECHEA;
-Code_Modif=SUREND;
-Valid=Y;
-Enregistrer=N;
-MS_Identifiant=0010623;
-Nouveau_Res_MS=CNA;
-Code_Redact_MS=LEB;
-Statut_Impaye_MS=DDT;
-Code_Modif_MS=DDT;
-
---Date Variables
+          "type": "ddtGrouping",
+          "dataSet": "PRO_MS_001_Placing_A_Client_In_Litigation",
+          "name": "My Data-Driven Iterator for PRO_MS_001_Placing_A_Client_In_Litigation",
+          "description": "PRO_MS_001_Placing_A_Client_In_Litigation",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Date Variables
 
 Today=@{date=_today};
 Day= @{date=day($Today)};
 Month=@{date=month($Today)};
 Year=@{date=year($Today)};
 Formatted_Date=@{var=Today|_DATE[dd/MM/yyyy]};",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
-          "stepName": "MS_Sub_Enregistrement_Mise_En_Litigieux",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {
-            "code_Modif": "@{var=Code_Modif_MS}",
-            "code_Redact": "@{var=Code_Redact_MS}",
-            "day": "@{var=Day}",
-            "enregistrer": "@{var=Enregistrer}",
-            "identifiant": "@{var=MS_Identifiant}",
-            "month": "@{var=Month}",
-            "nouveau_Res": "@{var=Nouveau_Res_MS}",
-            "statut_Impaye": "@{var=Statut_Impaye_MS}",
-            "valid": "@{var=Valid}",
-            "year": "@{var=Year}"
-          },
-          "outputs": {}
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
+              "stepName": "MS_Sub_Enregistrement_Mise_En_Litigieux",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "code_Modif": "@{var=Code_Modif_MS}",
+                "code_Redact": "@{var=Code_Redact_MS}",
+                "day": "@{var=Day}",
+                "enregistrer": "@{var=Enregistrer}",
+                "identifiant": "@{var=MS_Identifiant}",
+                "month": "@{var=Month}",
+                "nouveau_Res": "@{var=Nouveau_Res_MS}",
+                "statut_Impaye": "@{var=Statut_Impaye_MS}",
+                "valid": "@{var=Valid}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
