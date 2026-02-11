@@ -1,0 +1,142 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to the application"
+    },
+    {
+      "type": "section",
+      "name": "Remboursement anticipé",
+      "description": "Early repayment",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Remboursement_total=Non;
+Calcul_d_interets=Non;
+Base_de_calcul=Capital restant dû;
+Code_gestion_du_remboursement_anticipe=RA;
+Montant_du_remboursement_anticipe=1200;
+Code_motif_du_remboursement_anticipe=CLIENT;
+Date_du_remboursement=@{var=Date_echeance};
+Numero_de_dossier=0011898;
+Payeur=0000331;
+Mode_de_reglement=CHQ;
+evise_de_reglement=EUR;
+Cours=;
+Pourcentage_d_echeance=100;
+Day=02;
+Month=03;
+Year=2026;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Remboursement_Anticipe",
+          "stepName": "Remboursement anticipé",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Performing early repayment",
+          "inputs": {
+            "base_de_calcul": "@{var=Base_de_calcul}",
+            "calcul_d_interests": "@{var=Calcul_d_interets}",
+            "code_motif_du_remb_anti": "@{var=Code_motif_du_remboursement_anticipe}",
+            "day": "@{var=Day}",
+            "dayplusX": "@{var=DayPlus15}",
+            "devise_de_reglement": "@{var=Devise_de_reglement}",
+            "dossier": "@{var=Numero_de_dossier}",
+            "mode_de_reglement": "@{var=Mode_de_reglement}",
+            "montant": "@{var=Montant_du_remboursement_anticipe}",
+            "month": "@{var=Month}",
+            "monthplusX": "@{var=MonthPlus15}",
+            "payeur": "@{var=Payeur}",
+            "pourcentage_echeance": "@{var=Pourcentage_d_echeance}",
+            "remboursement_total": "@{var=Remboursement_total}",
+            "year": "@{var=Year}",
+            "yearplusX": "@{var=YearPlus15}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Traitement des échéances/dossier 3",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
+          "stepName": "Traitement des échéances/dossier 3",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Processing file based on numero de dossier",
+          "inputs": {
+            "dossier_de_Credit": "@{var=Numero_de_dossier}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Historique événements d'un prêt 3",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Nature_du_credit=AMO;
+Synthese_du_pret=N;
+Updation=;
+
+Type_d_evenement=RAP;
+Montant_d_echeance=1.200,00;
+Montant_d_amortissement=1.200,00;
+Montant_des_Interets=;
+Montant_de_commission=;
+Montant_d_assurance=;
+Statut_d_evenement=;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
+          "stepName": "Historique événements d'un prêt 3",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Retrieving loan event history and verifying data",
+          "inputs": {
+            "capital_Initial": "@{var=Capital_initial}",
+            "date_Echeance": "@{var=Date_echeance}",
+            "emprunteur": "@{var=Emprunteurs}",
+            "etat": "@{var=Etat}",
+            "montant_d_Amortissement": "@{var=Montant_d_amortissement}",
+            "montant_d_Assurance": "@{var=Montant_d_assurance}",
+            "montant_d_Eheance": "@{var=Montant_d_echeance}",
+            "montant_de_Commission": "@{var=Montant_de_commission}",
+            "montant_des_Interets": "@{var=Montant_des_Interets}",
+            "nature_du_Credit": "@{var=Nature_du_credit}",
+            "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
+            "numero_de_Dossier": "@{var=Numero_de_dossier}",
+            "objet_du_Pret": "@{var=Objet_pret}",
+            "statut_d_Evenement": "@{var=Statut_d_evenement}",
+            "synthese_du_Pret": "@{var=Synthese_du_pret}",
+            "type_d_Evenent": "@{var=Type_d_evenement}",
+            "type_d_evenement": "@{var=Type_d_evenement}",
+            "updation": "@{var=Updation}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}

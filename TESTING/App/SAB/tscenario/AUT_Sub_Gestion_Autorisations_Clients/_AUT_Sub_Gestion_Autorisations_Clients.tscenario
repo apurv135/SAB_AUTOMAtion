@@ -295,6 +295,45 @@ if __name__ == \"__main__\":
                       ]
                     }
                   ]
+                },
+                {
+                  "type": "if",
+                  "name": "Code autorisation is LGE",
+                  "condition": "'@{var=code_Autorisation}' == \"LGE\"",
+                  "groupingSteps": [
+                    {
+                      "type": "if",
+                      "name": "Second Code autorisation is EQU",
+                      "condition": "'@{var=code_Autorisation2}' == 'EQU'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Setting_Up_A_Non-basic_Authorization_Line1"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "if",
+                      "name": "Second Code autorisation is Compte",
+                      "description": "16th Scenario",
+                      "condition": "'@{var=code_Autorisation2}' == 'Compte'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Cash_Facility_Setting_Up_And_Processing2"
+                        },
+                        {
+                          "type": "tpause",
+                          "description": "",
+                          "timeout": 10
+                        },
+                        {
+                          "type": "sab",
+                          "name": "Cash_Facility_Setting_Up_And_Processing11"
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },

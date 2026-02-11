@@ -20,7 +20,8 @@
           "scenario": "EmptyVar=;",
           "campaign": "",
           "name": "",
-          "file": ""
+          "file": "",
+          "disabled": true
         },
         {
           "type": "subscenario",
@@ -39,7 +40,8 @@ It will pull the latest date from unix server  and update the same on SAB env.",
             "formatted_date": "CurrentDate"
           }
         }
-      ]
+      ],
+      "disabled": true
     },
     {
       "type": "section",
@@ -64,15 +66,61 @@ It will pull the latest date from unix server  and update the same on SAB env.",
       "description": "",
       "groupingSteps": [
         {
+          "type": "tjython",
+          "name": "This code will help to get the current month , day and year.",
+          "description": "This code will help to get the current month , day and year.",
+          "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+        },
+        {
+          "type": "tjython",
+          "name": "This code will help to get the system date.",
+          "description": "This code will help to get the system date.",
+          "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+        },
+        {
           "type": "tsetup",
-          "scenario": "Action=Modifications diverses;
-Modifications_diverses=Oui;
-Montant_estime=5.000,00;
-Numero_Dossier_Retrieved=0000113;",
+          "scenario": "--Action=Modifications diverses;
+--Modifications_diverses=Oui;
+--Montant_estime=5.000,00;
+--Numero_Dossier_Retrieved=0000113;
+Day_estimation=@{var=day};
+Month_estimation=@{var=month};
+Year_estimation=@{var=year};",
           "campaign": "",
           "name": "Define the input variables",
-          "file": "",
-          "disabled": true
+          "file": ""
         },
         {
           "type": "ddtGrouping",
@@ -95,6 +143,25 @@ Numero_Dossier_Retrieved=0000113;",
                 "month_Estimation": "@{var=Month}",
                 "year_Estimation": "@{var=Year}"
               },
+              "outputs": {},
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "CAU_Sub_Modification_D_Une_Garantie",
+              "stepName": "Modification d'une garantie",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to modify the warranty",
+              "inputs": {
+                "action": "@{var=Action}",
+                "day_Estimation": "@{var=Day_estimation}",
+                "dossier": "@{var=Numero_Dossier_Retrieved}",
+                "modifications_Diverses": "@{var=Modifications_diverses}",
+                "montant_Estime": "@{var=Montant_estime}",
+                "month_Estimation": "@{var=Month_estimation}",
+                "year_Estimation": "@{var=Year_estimation}"
+              },
               "outputs": {}
             }
           ]
@@ -109,15 +176,14 @@ Numero_Dossier_Retrieved=0000113;",
         {
           "type": "tsetup",
           "scenario": "Dossier_button=Y;
-Montant_estime=5.000,00;
-Action=Modifications diverses;
-Modifications_diverses=Oui;
-Numero_Dossier_Retrieved=0000113;
-Devise=EUR;",
+--Montant_estime=5.000,00;
+--Action=Modifications diverses;
+--Modifications_diverses=Oui;
+--Numero_Dossier_Retrieved=0000113;
+--Devise=EUR;",
           "campaign": "",
           "name": "Define the input values",
-          "file": "",
-          "disabled": true
+          "file": ""
         },
         {
           "type": "subscenario",
@@ -127,6 +193,24 @@ Devise=EUR;",
           "technicalGroup": "SAB",
           "inputs": {
             "dossier_Button": "@{var=Dossier_button}",
+            "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
+          },
+          "outputs": {},
+          "disabled": true
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Consultation_Garanties_Recues",
+          "stepName": "Consultation_Garanties_Recues",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for consultation guarantees received",
+          "inputs": {
+            "date_Estimee": "@{var=Date}",
+            "date_Historisation": "@{var=Date}",
+            "devise": "@{var=Devise}",
+            "dossier_Button": "@{var=Dossier_button}",
+            "montant_Estime": "@{var=Montant_estime}",
             "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
           },
           "outputs": {}

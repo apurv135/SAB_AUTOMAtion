@@ -39,7 +39,8 @@ It will pull the latest date from unix server  and update the same on SAB env.",
             "formatted_date": "CurrentDate"
           }
         }
-      ]
+      ],
+      "disabled": true
     },
     {
       "type": "section",
@@ -60,17 +61,62 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     },
     {
       "type": "section",
-      "name": "Modification d'une garantie",
-      "description": "Modification d'une garantie",
+      "name": "MS_Modification d'une garantie",
+      "description": "",
       "groupingSteps": [
         {
+          "type": "tjython",
+          "name": "This code will help to get the current month , day and year.",
+          "description": "This code will help to get the current month , day and year.",
+          "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+        },
+        {
+          "type": "tjython",
+          "name": "This code will help to get the system date.",
+          "description": "This code will help to get the system date.",
+          "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+        },
+        {
           "type": "tsetup",
-          "scenario": "Action=Prorogation;
-Prorogation=Oui;
-Day_nouvelle=25;
-Month_nouvelle=10;
-Year_nouvelle=2033;
-Numero_Dossier_Retrieved=0000113;",
+          "scenario": "--Action=Modifications diverses;
+--Modifications_diverses=Oui;
+--Montant_estime=5.000,00;
+--Numero_Dossier_Retrieved=0000113;
+Day_nouvelle=@{var=day};
+Month_nouvelle=@{var=month};
+Year_nouvelle=@{var=year};",
           "campaign": "",
           "name": "Define the input variables",
           "file": "",
@@ -80,7 +126,7 @@ Numero_Dossier_Retrieved=0000113;",
           "type": "ddtGrouping",
           "dataSet": "CAU_MS_014_Garantie_Recue_Modific_D_Un_Garantie_Prorogation",
           "name": "CAU_MS_014_Garantie_Recue_Modific_D_Un_Garantie_Prorogation",
-          "description": "",
+          "description": "CAU_MS_014_Garantie_Recue_Modific_D_Un_Garantie_Prorogation",
           "groupingSteps": [
             {
               "type": "subscenario",
@@ -105,14 +151,27 @@ Numero_Dossier_Retrieved=0000113;",
     },
     {
       "type": "section",
-      "name": "MS_Comptabilisation des garanties",
-      "description": "MS_Comptabilisation des garanties",
+      "name": "Accounting for guaranties",
+      "description": "Accounting for guaranties",
       "groupingSteps": [
         {
           "type": "subscenario",
-          "name": "CAU_Sub_MS_Comptabilisation_Des_Garanties",
-          "stepName": "CAU_Sub_MS_Comptabilisation_Des_Garanties",
-          "application": "sab",
+          "name": "CAU_MS_Sub_Comptabilisation_Des_Garanties",
+          "stepName": "MS_Sub_Comptabilisation_Des_Garanties",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for run a batch for  accounting for guarantees.",
+          "inputs": {},
+          "outputs": {},
+          "disabled": true
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Comptabilisation_Des_Garanties",
+          "stepName": "Comptabilisation_Des_Garanties",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for run a batch for  accounting for guarantees.",
           "inputs": {},
           "outputs": {}
         }
@@ -120,30 +179,29 @@ Numero_Dossier_Retrieved=0000113;",
     },
     {
       "type": "section",
-      "name": "Consultation garanties recues",
-      "description": "",
+      "name": "Consultation of guaranties received",
+      "description": "Consultation of guaranties received",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Etat=COMPTABILISE;
-Encourse=1.500,00;
-Dossier_button=N;",
+          "scenario": "--Etat=COMPTABILISE;
+--Dossier_button=Y;",
           "campaign": "",
           "name": "Define the input values",
-          "file": ""
+          "file": "",
+          "disabled": true
         },
         {
           "type": "subscenario",
           "name": "CAU_Sub_Consultation_Garanties_Recues",
-          "stepName": "Consultation_Garanties_Recues",
+          "stepName": "CAU_Sub_Consultation_Garanties_Recues",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario used for consultation guarantees received",
           "inputs": {
             "beneficiaire": "@{var=Beneficiaire}",
             "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
             "dossier_Button": "@{var=Dossier_button}",
-            "encours": "@{var=Encourse}",
+            "encours": "@{var=Montant_initial}",
             "etat": "@{var=Etat}",
             "nature_de_Garantie": "@{var=Nature_de_garantie}",
             "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"

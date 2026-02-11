@@ -43,7 +43,52 @@ It will pull the latest date from unix server  and update the same on SAB env.",
             "day": "Day"
           }
         }
-      ]
+      ],
+      "disabled": true
+    },
+    {
+      "type": "tjython",
+      "name": "This code will help to get the current month , day and year.",
+      "description": "This code will help to get the current month , day and year.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    Day = current_date.strftime(\"%d\")
+    Month = current_date.strftime(\"%m\")
+    Year = current_date.strftime(\"%Y\")
+    return Day, Month, Year
+
+# Example usage
+if __name__ == \"__main__\":
+    Day, Month, Year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", Day)        # Print the day
+    print(\"Month:\", Month)    # Print the month
+    print(\"Year:\", Year)      # Print the year
+    ttool.setVariable('Day', Day)  # Set the variable in your tool
+    ttool.setVariable('Month', Month)  # Set the variable in your tool
+    ttool.setVariable('Year', Year)  # Set the variable in your tool"
+    },
+    {
+      "type": "tjython",
+      "name": "This code will help to get the system date.",
+      "description": "This code will help to get the system date.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
     },
     {
       "type": "section",
@@ -55,14 +100,15 @@ It will pull the latest date from unix server  and update the same on SAB env.",
           "dataSet": "CLI_MS_017_EER_Creation_Consultation_Modification_Clients_Co",
           "name": "CLI_MS_017_EER_Creation_Consultation_Modification_Clients_Co",
           "description": "",
-          "groupingSteps": []
+          "groupingSteps": [],
+          "disabled": true
         },
         {
           "type": "tsetup",
           "scenario": "--Input Variables
---Code_Compte=CAV;
---Client=0004311;
---Compte_Principal=Non;
+Code_Compte=CAV;
+Client=0014245;
+Compte_Principal=Oui;
 
 --Output Variables
 Plan=;
@@ -95,7 +141,7 @@ Check_Num_Titulaires=0015013;
         },
         {
           "type": "subscenario",
-          "name": "CLI_Sub_MS_Creation_Clients_Comptes",
+          "name": "CLI_Sub_Creation_Clients_Comptes",
           "stepName": "Creation of CAV type Client",
           "application": "SAB",
           "technicalGroup": "SAB",
@@ -124,14 +170,57 @@ Check_Num_Titulaires=0015013;
             "devise": "Devise",
             "abrclasse": "Abrclasse",
             "num_cli": "Num_Cli",
+            "cptmultiple": "CptMultiple",
             "plan": "Plan",
             "cptprincp": "CptPrincp",
             "lorinos": "Lorinos",
             "respcpt": "Respcpt",
             "numcpt": "Numcpt",
-            "succession": "Succession",
-            "cptmultiple": "CptMultiple"
+            "succession": "Succession"
           }
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_MS_Creation_Clients_Comptes",
+          "stepName": "Creation of CAV type Client",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario aims to update values on screen for Creation_Clients_Comptes screen flow to create a new client.",
+          "inputs": {
+            "check_compte_plan": "@{var=Check_Compte_Plan}",
+            "check_num_titulaires": "@{var=Check_Num_Titulaires}",
+            "check_rubrique": "@{var=Check_Rubrique}",
+            "client": "@{var=Client}",
+            "code_Compte": "@{var=Code_Compte}",
+            "code_compte": "@{var=Code_Compte}",
+            "compte_principal": "@{var=Compte_Principal}",
+            "day": "@{var=Day}",
+            "empty_var": "@{var=EmptyVar}",
+            "month": "@{var=Month}",
+            "num_cli": "@{var=Client}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {
+            "rubrique": "Rubrique",
+            "agence": "Agence",
+            "classec": "Classec",
+            "codfonct": "Codfonct",
+            "interditbanc": "InterditBanc",
+            "titulaire": "Titulaire",
+            "codecpt": "Codecpt",
+            "abragence": "Abragence",
+            "devise": "Devise",
+            "abrclasse": "Abrclasse",
+            "num_cli": "Num_Cli",
+            "plan": "Plan",
+            "lorinos": "Lorinos",
+            "respcpt": "Respcpt",
+            "numcpt": "Numcpt",
+            "succession": "Succession",
+            "cptmultiple": "CptMultiple",
+            "cptprincp": "CptPrincp"
+          },
+          "disabled": true
         }
       ]
     },

@@ -16,6 +16,74 @@
       "description": "Pre-Requisite for creating guarantees",
       "groupingSteps": [
         {
+          "type": "tjython",
+          "name": "This code will help to get the current month , day and year.",
+          "description": "This code will help to get the current month , day and year.",
+          "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+        },
+        {
+          "type": "tjython",
+          "name": "This code will help to get the system date.",
+          "description": "This code will help to get the system date.",
+          "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+        },
+        {
+          "type": "tsetup",
+          "scenario": "--Action=Modifications diverses;
+--Modifications_diverses=Oui;
+--Montant_estime=5.000,00;
+--Numero_Dossier_Retrieved=0000113;
+Day=@{var=day};
+Month=@{var=month};
+Year=@{var=year};
+
+NewDate=@{date=convertfromto($formatted_date,dd/MM/yyyy,output)};
+Date_d_echeance = @{date=after($NewDate, 1825)};
+Day_d_echeance=@{date=day($Date_d_echeance)};
+Month_d_echeance=@{date=month($Date_d_echeance)};
+Year_d_echeance=@{date=year($Date_d_echeance)};
+
+Date_nouvelle = @{date=after($NewDate, 20)};
+Day_nouvelle=@{date=day($Date_nouvelle)};
+Month_nouvelle=@{date=month($Date_nouvelle)};
+Year_nouvelle=@{date=year($Date_nouvelle)};",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
           "type": "section",
           "name": "Consultation_Date_Compatable",
           "description": "Consultation_Date_Compatable",
@@ -43,7 +111,8 @@ It will pull the latest date from unix server  and update the same on SAB env.",
                 "year": "Year"
               }
             }
-          ]
+          ],
+          "disabled": true
         },
         {
           "type": "section",
@@ -52,14 +121,11 @@ It will pull the latest date from unix server  and update the same on SAB env.",
           "groupingSteps": [
             {
               "type": "tsetup",
-              "scenario": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date_d_echeance = @{date=after($NewDate, 30)};
-Day_d_echeance=@{date=day($Date_d_echeance)};
-Month_d_echeance=@{date=month($Date_d_echeance)};
-Year_d_echeance=@{date=year($Date_d_echeance)};",
+              "scenario": "",
               "campaign": "",
               "name": "Handling of dates parameter",
-              "file": ""
+              "file": "",
+              "disabled": true
             },
             {
               "type": "subscenario",
@@ -80,6 +146,31 @@ Year_d_echeance=@{date=year($Date_d_echeance)};",
       "name": "Seizure of guaranties received",
       "description": "Seizure of guaranties received",
       "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Nature_de_garantie=GAGE;
+Amortissement_automatique=Non;
+Inventaire_automatique=Non;
+Devise=EUR;
+Beneficiaire=0012371;
+Garantie=CAU;
+Donneur_d_ordre=0012371;
+Montant_initial=5000;
+Couverture_tous_engagements=Oui;
+Etat=COMPTABILISE;
+Dossier_button=Y;
+--Action=Main levée;
+--Action_Type=MS_Main levée;
+--Main_levee=Oui;
+--Day_nouvelle=31;
+--Month_nouvelle=12;
+--Year_nouvelle=2027;
+Numero_Dossier_Retrieved=0000275;
+",
+          "campaign": "",
+          "name": "Dry_run",
+          "file": ""
+        },
         {
           "type": "ddtGrouping",
           "dataSet": "CAU_MS_015_GARANTIE_Modification_D_Un_Garantie-Mainlevee",
@@ -137,30 +228,6 @@ Numero_Dossier_Retrieved=;",
     },
     {
       "type": "section",
-      "name": "Validation of garanties received WKF",
-      "description": "Validation of garanties received WKF",
-      "groupingSteps": [
-        {
-          "type": "subscenario",
-          "name": "CAU_Sub_Validation_Des_Garanties_Recues_WKF",
-          "stepName": "Validation des garanties reçues WKF",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario used to validate of guarantees received according to workflow for created dossier number in previous section ",
-          "inputs": {
-            "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
-          },
-          "outputs": {}
-        },
-        {
-          "type": "tcomment",
-          "comment": "Refer line 30 of CAU_MS_15 (MENU CAUTIONS -> GESTION DES GARANTIES RECUES -> Validation des garanties reçues WKF ) As per scenario we have to click on \"Accepter\" button but in SAB169 environment it is not present."
-        }
-      ],
-      "disabled": true
-    },
-    {
-      "type": "section",
       "name": "Comptabilisation des garanties",
       "description": "Comptabilisation des garanties",
       "groupingSteps": [
@@ -172,11 +239,24 @@ Numero_Dossier_Retrieved=;",
           "technicalGroup": "SAB",
           "parentDescription": "This sub scenario used for run a batch for  accounting for guarantees.",
           "inputs": {},
-          "outputs": {}
+          "outputs": {},
+          "disabled": true
         },
         {
           "type": "tcomment",
           "comment": "Post Batch job executed window pop-up is coming. It has to be manually handled."
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Comptabilisation_Des_Garanties",
+          "stepName": "Comptabilisation_Des_Garanties",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for run a batch for  accounting for guarantees.",
+          "inputs": {
+            "unix": "N"
+          },
+          "outputs": {}
         }
       ]
     },
@@ -188,7 +268,7 @@ Numero_Dossier_Retrieved=;",
         {
           "type": "tsetup",
           "scenario": "Etat=COMPTABILISE;
-Dossier_button=N;",
+Dossier_button=Y;",
           "campaign": "",
           "name": "Setup data",
           "file": ""
@@ -215,32 +295,6 @@ Dossier_button=N;",
     },
     {
       "type": "section",
-      "name": "Updating Consultation date comptable",
-      "description": "Updating Consultation date comptable",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Date=22/03/2026;",
-          "campaign": "",
-          "name": "Define the input variables",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
-          "stepName": "Consultation date comptable 2",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "Updating env date to next echeance date",
-          "inputs": {
-            "accountingDate": "@{var=Date}"
-          },
-          "outputs": {}
-        }
-      ]
-    },
-    {
-      "type": "section",
       "name": "Modification d'une garantie",
       "description": "Modification d'une garantie",
       "groupingSteps": [
@@ -249,9 +303,9 @@ Dossier_button=N;",
           "scenario": "Action=Main levée;
 Action_Type=MS_Main levée;
 Main_levee=Oui;
-Day_nouvelle=31;
-Month_nouvelle=12;
-Year_nouvelle=2027;",
+--Day_nouvelle=31;
+--Month_nouvelle=12;
+--Year_nouvelle=2027;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
