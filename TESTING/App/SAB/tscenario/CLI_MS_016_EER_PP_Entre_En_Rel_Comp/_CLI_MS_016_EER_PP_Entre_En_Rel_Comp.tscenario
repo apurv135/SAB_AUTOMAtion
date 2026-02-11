@@ -18,82 +18,6 @@ A. Pre-requisites
     },
     {
       "type": "section",
-      "name": "Consultation_Date_Compatable",
-      "description": "Consultation_Date_Compatable",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "EmptyVar=;",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CLI_Sub_Consultation_Date_Compatable",
-          "stepName": "Consultation_Date_Compatable",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario will update the date of the env to the system date. 
-It will pull the latest date from unix server  and update the same on SAB env.",
-          "inputs": {},
-          "outputs": {
-            "day": "Day",
-            "month": "Month",
-            "year": "Year",
-            "": "CurrentDate",
-            "formatted_date": "CurrentDate"
-          }
-        }
-      ],
-      "disabled": true
-    },
-    {
-      "type": "tjython",
-      "name": "This code will help to get the current month , day and year.",
-      "description": "This code will help to get the current month , day and year.",
-      "script": "from datetime import datetime
-
-def get_system_date():
-    # Get current date
-    current_date = datetime.now()
-    # Extract day, month, and year
-    Day = current_date.strftime(\"%d\")
-    Month = current_date.strftime(\"%m\")
-    Year = current_date.strftime(\"%Y\")
-    return Day, Month, Year
-
-# Example usage
-if __name__ == \"__main__\":
-    Day, Month, Year = get_system_date()  # Get day, month, and year
-    print(\"Day:\", Day)        # Print the day
-    print(\"Month:\", Month)    # Print the month
-    print(\"Year:\", Year)      # Print the year
-    ttool.setVariable('Day', Day)  # Set the variable in your tool
-    ttool.setVariable('Month', Month)  # Set the variable in your tool
-    ttool.setVariable('Year', Year)  # Set the variable in your tool"
-    },
-    {
-      "type": "tjython",
-      "name": "This code will help to get the system date.",
-      "description": "This code will help to get the system date.",
-      "script": "from datetime import datetime
-
-def get_system_date():
-    # Get current date
-    current_date = datetime.now()
-    # Format date as dd/mm/yyyy
-    formatted_date = current_date.strftime(\"%d/%m/%Y\")
-    return formatted_date
-
-# Example usage
-if __name__ == \"__main__\":
-    formatted_date = get_system_date()  # Call the function to get the formatted date
-    print(formatted_date)  # Print the formatted date
-    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
-    },
-    {
-      "type": "section",
       "name": "Creation of M Client",
       "description": "This Section is to Create  Complete Client",
       "groupingSteps": [
@@ -103,61 +27,6 @@ if __name__ == \"__main__\":
           "name": "CLI_MS_016_EER_PP_Entre_En_Rel_Comp",
           "description": "This Data Drive Iterator helps to fetch test data for CLI_MS_016_EER_PP_Entre_En_Rel_Comp",
           "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "Day= @{var=day};
-Month=@{var=month};
-Year=@{var=year};
-EmptyVar=;
-CurrentDate=;",
-              "campaign": "",
-              "name": "Handling of dates parameter",
-              "file": ""
-            },
-            {
-              "type": "tjython",
-              "name": "This code will help to get the current month , day and year.",
-              "description": "This code will help to get the current month , day and year.",
-              "script": "from datetime import datetime
-
-def get_system_date():
-    # Get current date
-    current_date = datetime.now()
-    # Extract day, month, and year
-    day = current_date.strftime(\"%d\")
-    month = current_date.strftime(\"%m\")
-    year = current_date.strftime(\"%Y\")
-    return day, month, year
-
-# Example usage
-if __name__ == \"__main__\":
-    day, month, year = get_system_date()  # Get day, month, and year
-    print(\"Day:\", day)        # Print the day
-    print(\"Month:\", month)    # Print the month
-    print(\"Year:\", year)      # Print the year
-    ttool.setVariable('day', day)  # Set the variable in your tool
-    ttool.setVariable('month', month)  # Set the variable in your tool
-    ttool.setVariable('year', year)  # Set the variable in your tool"
-            },
-            {
-              "type": "tjython",
-              "name": "This code will help to get the system date.",
-              "description": "This code will help to get the system date.",
-              "script": "from datetime import datetime
-
-def get_system_date():
-    # Get current date
-    current_date = datetime.now()
-    # Format date as dd/mm/yyyy
-    formatted_date = current_date.strftime(\"%d/%m/%Y\")
-    return formatted_date
-
-# Example usage
-if __name__ == \"__main__\":
-    formatted_date = get_system_date()  # Call the function to get the formatted date
-    print(formatted_date)  # Print the formatted date
-    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
-            },
             {
               "type": "subscenario",
               "name": "CLI_Sub_MS_Entree_A_Relation_Complete",
@@ -175,14 +44,15 @@ if __name__ == \"__main__\":
                 "code_PCS": "@{var=Code_PCS}",
                 "code_postal": "@{var=Code_postal}",
                 "commune_de_naissance": "@{var=Commune_de_naissance}",
-                "date_dentree_en_relation": "@{var=Date_dentree_en_relation}",
                 "date_effet_day": "@{var=Date_effet_day}",
                 "date_effet_month": "@{var=Date_effet_month}",
                 "date_effet_year": "@{var=Date_effet_year}",
+                "day": "@{var=Day}",
                 "departement_de_naissance": "@{var=Departement_de_naissance}",
                 "email": "@{var=Email}",
                 "langue_de_communication": "@{var=Langue_de_communication}",
                 "localite": "@{var=Localite}",
+                "month": "@{var=Month}",
                 "motif_dentree_en_relation": "@{var=Motif_dentree_en_relation}",
                 "naissance_day": "@{var=Naissance_day}",
                 "naissance_month": "@{var=Naissance_month}",
@@ -201,10 +71,14 @@ if __name__ == \"__main__\":
                 "responsable_Commercial": "@{var=Responsable_Commercial}",
                 "secteur_geographique": "@{var=Secteur_geographique}",
                 "situation_de_famille": "@{var=Situation_de_famille}",
-                "type_de_contrat": "@{var=Type_de_contrat}"
+                "type_de_contrat": "@{var=Type_de_contrat}",
+                "year": "@{var=Year}"
               },
               "outputs": {
-                "identifiant": "Identifiant"
+                "identifiant": "Identifiant",
+                "day": "Day",
+                "month": "Month",
+                "year": "Year"
               }
             }
           ]
