@@ -1,0 +1,85 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login into Application"
+    },
+    {
+      "type": "section",
+      "name": "PRO_Affectation_Des_Provisions_Auto",
+      "description": "PRO_Affectation_Des_Provisions_Auto",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "PRO_Sub_Affectation_Des_Provisions_Auto",
+          "stepName": "PRO_Sub_Affectation_Des_Provisions_Auto",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "PRO_Comptabilisation_des_provisions",
+      "description": "PRO_Comptabilisation_des_provisions",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Comptabilisation_Des_Provisions",
+          "stepName": "MS_Sub_Comptabilisation_Des_Provisions",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "PRO_MS_Sub_Enregist_Repechage_Client_Content",
+      "description": "PRO_MS_Sub_Enregist_Repechage_Client_Content",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "NumCli_MS=0010193;
+Code_Motif_MS=PASACT;
+Flag=Y;
+
+--Date Variables
+Today=@{date=_today};
+Day= @{date=day($Today)};
+Month=@{date=month($Today)};
+Year=@{date=year($Today)};
+Formatted_Date=@{var=Today|_DATE[dd/MM/yyyy]};",
+          "campaign": "",
+          "name": "Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "PRO_Sub_Enregist_Repechage_Client_Content",
+          "stepName": "PRO_MS_Sub_Enregist_Repechage_Client_Content",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "code_Motif": "@{var=Code_Motif_MS}",
+            "day": "@{var=Day}",
+            "flag": "@{var=Flag}",
+            "month": "@{var=Month}",
+            "numCli": "@{var=NumCli_MS}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}

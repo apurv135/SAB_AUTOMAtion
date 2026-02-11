@@ -12,14 +12,19 @@
     },
     {
       "type": "section",
-      "name": "Pre-requisite",
-      "description": "This section contains date setup and declaration of global variable",
+      "name": "OLD",
+      "description": "",
       "groupingSteps": [
         {
-          "type": "tjython",
-          "name": "This code will help to get the current month , day and year.",
-          "description": "This code will help to get the current month , day and year.",
-          "script": "from datetime import datetime
+          "type": "section",
+          "name": "Pre-requisite",
+          "description": "This section contains date setup and declaration of global variable",
+          "groupingSteps": [
+            {
+              "type": "tjython",
+              "name": "This code will help to get the current month , day and year.",
+              "description": "This code will help to get the current month , day and year.",
+              "script": "from datetime import datetime
 
 def get_system_date():
     # Get current date
@@ -39,12 +44,12 @@ if __name__ == \"__main__\":
     ttool.setVariable('day', day)  # Set the variable in your tool
     ttool.setVariable('month', month)  # Set the variable in your tool
     ttool.setVariable('year', year)  # Set the variable in your tool"
-        },
-        {
-          "type": "tjython",
-          "name": "This code will help to get the system date.",
-          "description": "This code will help to get the system date.",
-          "script": "from datetime import datetime
+            },
+            {
+              "type": "tjython",
+              "name": "This code will help to get the system date.",
+              "description": "This code will help to get the system date.",
+              "script": "from datetime import datetime
 
 def get_system_date():
     # Get current date
@@ -58,10 +63,10 @@ if __name__ == \"__main__\":
     formatted_date = get_system_date()  # Call the function to get the formatted date
     print(formatted_date)  # Print the formatted date
     ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
-        },
-        {
-          "type": "tsetup",
-          "scenario": "--Action=Modifications diverses;
+            },
+            {
+              "type": "tsetup",
+              "scenario": "--Action=Modifications diverses;
 --Modifications_diverses=Oui;
 --Montant_estime=5.000,00;
 --Numero_Dossier_Retrieved=0000113;
@@ -81,27 +86,115 @@ Motif=;
 --Code_Modif=SUREND;
 --Valid=Y;
 --Enregistrer=N;",
-          "campaign": "",
-          "name": "Define the input variables",
-          "file": ""
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Mise en litigieux d'un client",
-      "description": "A client is being sued.",
-      "groupingSteps": [
+              "campaign": "",
+              "name": "Define the input variables",
+              "file": ""
+            }
+          ]
+        },
         {
-          "type": "subscenario",
-          "name": "SUB_MS_Mise_En_Litigieux_Dun_Client",
-          "stepName": "SUB_MS_Mise_En_Litigieux_Dun_Client",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
+          "type": "section",
+          "name": "Mise en litigieux d'un client",
+          "description": "A client is being sued.",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "SUB_MS_Mise_En_Litigieux_Dun_Client",
+              "stepName": "SUB_MS_Mise_En_Litigieux_Dun_Client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {},
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
+          "description": "Section for Dispute Registration",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Set variables
+",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
+              "stepName": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "sub scenario used to register the dispute ,where modif code will be MCH",
+              "inputs": {
+                "code_Modif": "@{var=Code_Modif}",
+                "code_Redact": "@{var=Code_Redact}",
+                "day": "@{var=Day}",
+                "enregistrer": "@{var=Enregistrer}",
+                "identifiant": "@{var=Identifiant}",
+                "month": "@{var=Month}",
+                "nouveau_Res": "@{var=Nouveau_Res}",
+                "statut_Impaye": "@{var=Statut_Impaye}",
+                "valid": "@{var=Valid}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Consultation créances douteuses",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "PRO_Sub_Consultation_Creances_Douteuses",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {},
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Comptabilisation des provisions",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Comptabilisation_Des_Provisions",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {},
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Comptabilisation Des Declassements",
+          "description": "Comptabilisation Des Declassements",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "PRO_Sub_Comptabilisation_Des_Declassements",
+              "stepName": "Comptabilisation_Des_Declassements",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenrio used to run batch job for accounting for declassifications",
+              "inputs": {},
+              "outputs": {}
+            }
+          ]
         }
-      ]
+      ],
+      "disabled": true
     },
     {
       "type": "section",
@@ -111,29 +204,96 @@ Motif=;
         {
           "type": "tsetup",
           "scenario": "--Set variables
-",
+Nouveau_Res=MCH;
+Code_Redact=BO3;
+Statut_Impaye=DECHEA;
+Code_Modif=SUREND;
+Valid=Y;
+Enregistrer=N;
+MS_Identifiant=0012505;
+Nouveau_Res_MS=CNA;
+Code_Redact_MS=LEB;
+Statut_Impaye_MS=DDT;
+Code_Modif_MS=DDT;
+
+--Date Variables
+
+Today=@{date=_today};
+Day= @{date=day($Today)};
+Month=@{date=month($Today)};
+Year=@{date=year($Today)};
+Formatted_Date=@{var=Today|_DATE[dd/MM/yyyy]};",
           "campaign": "",
           "name": "Define the input values",
-          "file": ""
+          "file": "",
+          "disabled": true
         },
         {
           "type": "subscenario",
           "name": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
-          "stepName": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
+          "stepName": "MS_Sub_Enregistrement_Mise_En_Litigieux",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "sub scenario used to register the dispute ,where modif code will be MCH",
           "inputs": {
-            "code_Modif": "@{var=Code_Modif}",
-            "code_Redact": "@{var=Code_Redact}",
+            "code_Modif": "@{var=Code_Modif_MS}",
+            "code_Redact": "@{var=Code_Redact_MS}",
             "day": "@{var=Day}",
             "enregistrer": "@{var=Enregistrer}",
-            "identifiant": "@{var=Identifiant}",
+            "identifiant": "@{var=MS_Identifiant}",
             "month": "@{var=Month}",
-            "nouveau_Res": "@{var=Nouveau_Res}",
-            "statut_Impaye": "@{var=Statut_Impaye}",
+            "nouveau_Res": "@{var=Nouveau_Res_MS}",
+            "statut_Impaye": "@{var=Statut_Impaye_MS}",
             "valid": "@{var=Valid}",
             "year": "@{var=Year}"
+          },
+          "outputs": {},
+          "disabled": true
+        },
+        {
+          "type": "ddtGrouping",
+          "dataSet": "PRO_MS_002_Placing_A_Client_In_Litigation",
+          "name": "My Data-Driven Iterator for PRO_MS_002_Placing_A_Client_In_Litigation",
+          "description": "PRO_MS_001_Placing_A_Client_In_Litigation",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
+              "stepName": "MS_Sub_Enregistrement_Mise_En_Litigieux",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "code_Modif": "@{var=Code_Modif_MS}",
+                "code_Redact": "@{var=Code_Redact_MS}",
+                "day": "@{var=Day}",
+                "enregistrer": "@{var=Enregistrer}",
+                "identifiant": "@{var=MS_Identifiant}",
+                "month": "@{var=Month}",
+                "nouveau_Res": "@{var=Nouveau_Res_MS}",
+                "statut_Impaye": "@{var=Statut_Impaye_MS}",
+                "valid": "@{var=Valid}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "PRO_Sub_Consultation_Creances_Douteuses",
+      "description": "PRO_Sub_Consultation_Creances_Douteuses",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "PRO_Sub_Consultation_Creances_Douteuses",
+          "stepName": "MS_PRO_Sub_Consultation_Creances_Douteuses",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "currentDate": "@{var=Formatted_Date}",
+            "motif": "@{var=Code_Modif_MS}",
+            "numCli": "@{var=MS_Identifiant}"
           },
           "outputs": {}
         }
@@ -141,29 +301,13 @@ Motif=;
     },
     {
       "type": "section",
-      "name": "Consultation créances douteuses",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "subscenario",
-          "name": "PRO_Sub_Consultation_Creances_Douteuses",
-          "stepName": "New",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Comptabilisation des provisions",
-      "description": "",
+      "name": "PRO_Comptabilisation_des_provisions",
+      "description": "PRO_Comptabilisation_des_provisions",
       "groupingSteps": [
         {
           "type": "subscenario",
           "name": "FWK_Sub_Comptabilisation_Des_Provisions",
-          "stepName": "New",
+          "stepName": "MS_Sub_Comptabilisation_Des_Provisions",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {},
@@ -173,16 +317,15 @@ Motif=;
     },
     {
       "type": "section",
-      "name": "Comptabilisation Des Declassements",
-      "description": "Comptabilisation Des Declassements",
+      "name": "PRO_Comptabilisation_des_déclassements",
+      "description": "PRO_Comptabilisation_des_déclassements",
       "groupingSteps": [
         {
           "type": "subscenario",
           "name": "PRO_Sub_Comptabilisation_Des_Declassements",
-          "stepName": "Comptabilisation_Des_Declassements",
+          "stepName": "MS_PRO_Sub_Comptabilisation_Des_Declassements",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This sub scenrio used to run batch job for accounting for declassifications",
           "inputs": {},
           "outputs": {}
         }
