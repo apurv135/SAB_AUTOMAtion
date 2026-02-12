@@ -17,9 +17,9 @@
       "groupingSteps": [
         {
           "type": "ddtGrouping",
-          "dataSet": "PRO_MS_001_Placing_A_Client_In_Litigation",
-          "name": "My Data-Driven Iterator for PRO_MS_001_Placing_A_Client_In_Litigation",
-          "description": "PRO_MS_001_Placing_A_Client_In_Litigation",
+          "dataSet": "PRO_MS_001_005_Placing_A_Client_In_Litigation_And_Reclassifi",
+          "name": "PRO_MS_001_005_Placing_A_Client_In_Litigation_And_Reclassifi",
+          "description": "My Data-Driven Iterator for PRO_MS_001_005_Placing_A_Client_In_Litigation_And_Reclassification_Back_To_Active",
           "groupingSteps": [
             {
               "type": "subscenario",
@@ -95,6 +95,53 @@
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "PRO_MS_Sub_Enregist_Repechage_Client_Content",
+      "description": "PRO_MS_Sub_Enregist_Repechage_Client_Content",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "NumCli_MS=0010857;
+Code_Motif_MS=PASACT;
+Flag=Y;
+
+--Date Variables
+Today=@{date=_today};
+Day= @{date=day($Today)};
+Month=@{date=month($Today)};
+Year=@{date=year($Today)};
+Formatted_Date=@{var=Today|_DATE[dd/MM/yyyy]};",
+          "campaign": "",
+          "name": "Input Variables",
+          "file": "",
+          "disabled": true
+        },
+        {
+          "type": "tjython",
+          "name": "Set Flag value to 'Y' from 'N'",
+          "description": "",
+          "script": "ttool.setVariable('Flag', 'Y')
+"
+        },
+        {
+          "type": "subscenario",
+          "name": "PRO_Sub_Enregist_Repechage_Client_Content",
+          "stepName": "PRO_MS_Sub_Enregist_Repechage_Client_Content",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "code_Motif": "@{var=Code_Motif_MS}",
+            "day": "@{var=Day}",
+            "flag": "@{var=Flag}",
+            "month": "@{var=Month}",
+            "numCli": "@{var=MS_Identifiant}",
+            "year": "@{var=Year}"
+          },
           "outputs": {}
         }
       ]
