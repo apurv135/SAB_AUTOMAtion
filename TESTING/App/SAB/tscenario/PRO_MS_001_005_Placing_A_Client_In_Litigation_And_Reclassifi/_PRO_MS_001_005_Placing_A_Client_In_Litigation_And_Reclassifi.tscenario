@@ -11,6 +11,31 @@
       "name": "Login into application"
     },
     {
+      "type": "tsql",
+      "name": "Fetching Client Number",
+      "description": "",
+      "script": "MS_Identifiant=select distinct(CREPAYNCL) from SAB169.zcrepay0 where exists (select 1 from SAB169.zcrepre0 where   
+creprecta = 7 and crepredos = crepaydos and crepaypre = creprepre)  
+and not exists (select 1 from SAB169.zprocco0 where proccocli = crepayncl) FETCH FIRST 1 ROW ONLY;"
+    },
+    {
+      "type": "tjython",
+      "name": "Fetching Client ID",
+      "description": "",
+      "script": "def ebcdic_hex_to_string(hex_string, encoding=\"cp037\"):
+    # Convert hex string to bytearray manually
+    byte_data = bytearray()
+    for i in range(0, len(hex_string), 2):
+        byte_data.append(int(hex_string[i:i+2], 16))
+    # Decode using EBCDIC codec
+    return byte_data.decode(encoding)
+hex_value = ttool.getVariable(\"MS_Identifiant\")
+result = ebcdic_hex_to_string(hex_value)
+ 
+print(result)
+ttool.setVariable('MS_Identifiant', result)"
+    },
+    {
       "type": "section",
       "name": "PRO_Sub_Enregistrement_Mise_En_Contentieux",
       "description": "Section for Legal Registration",
