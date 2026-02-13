@@ -20,7 +20,7 @@ and not exists (select 1 from SAB169.zprocco0 where proccocli = crepayncl) FETCH
     },
     {
       "type": "tjython",
-      "name": "New",
+      "name": "Script to fetch CLinet num",
       "description": "",
       "script": "def ebcdic_hex_to_string(hex_string, encoding=\"cp037\"):
     # Convert hex string to bytearray manually
@@ -36,253 +36,10 @@ print(result)
 ttool.setVariable('MS_Identifiant', result)"
     },
     {
-      "type": "tjython",
-      "name": "New",
-      "description": "",
-      "script": "value = \"@{var=MS_Identifiant}\"
-
-print(\"RAW VALUE:\", value)",
-      "disabled": true
-    },
-    {
-      "type": "section",
-      "name": "OLD",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "section",
-          "name": "Pre-requisite",
-          "description": "This section contains date setup and declaration of global variable",
-          "groupingSteps": [
-            {
-              "type": "tjython",
-              "name": "This code will help to get the current month , day and year.",
-              "description": "This code will help to get the current month , day and year.",
-              "script": "from datetime import datetime
-
-def get_system_date():
-    # Get current date
-    current_date = datetime.now()
-    # Extract day, month, and year
-    day = current_date.strftime(\"%d\")
-    month = current_date.strftime(\"%m\")
-    year = current_date.strftime(\"%Y\")
-    return day, month, year
-
-# Example usage
-if __name__ == \"__main__\":
-    day, month, year = get_system_date()  # Get day, month, and year
-    print(\"Day:\", day)        # Print the day
-    print(\"Month:\", month)    # Print the month
-    print(\"Year:\", year)      # Print the year
-    ttool.setVariable('day', day)  # Set the variable in your tool
-    ttool.setVariable('month', month)  # Set the variable in your tool
-    ttool.setVariable('year', year)  # Set the variable in your tool"
-            },
-            {
-              "type": "tjython",
-              "name": "This code will help to get the system date.",
-              "description": "This code will help to get the system date.",
-              "script": "from datetime import datetime
-
-def get_system_date():
-    # Get current date
-    current_date = datetime.now()
-    # Format date as dd/mm/yyyy
-    formatted_date = current_date.strftime(\"%d/%m/%Y\")
-    return formatted_date
-
-# Example usage
-if __name__ == \"__main__\":
-    formatted_date = get_system_date()  # Call the function to get the formatted date
-    print(formatted_date)  # Print the formatted date
-    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
-            },
-            {
-              "type": "tsetup",
-              "scenario": "--Action=Modifications diverses;
---Modifications_diverses=Oui;
---Montant_estime=5.000,00;
---Numero_Dossier_Retrieved=0000113;
-Day_estimation=@{var=day};
-Month_estimation=@{var=month};
-Year_estimation=@{var=year};
-Nouveau_responsable=CNA;
-Redacteur=LEB;
-Statut_impaye=DDT;
-Code_motif=DDT;
-Date_du_motif=@{var=formatted_date};
-Num_client=0010548;\t
-Motif=;
---Nouveau_Res=MCH;
---Code_Redact=BO3;
---Statut_Impaye=DECHEA;
---Code_Modif=SUREND;
---Valid=Y;
---Enregistrer=N;",
-              "campaign": "",
-              "name": "Define the input variables",
-              "file": ""
-            }
-          ]
-        },
-        {
-          "type": "section",
-          "name": "Mise en litigieux d'un client",
-          "description": "A client is being sued.",
-          "groupingSteps": [
-            {
-              "type": "subscenario",
-              "name": "SUB_MS_Mise_En_Litigieux_Dun_Client",
-              "stepName": "SUB_MS_Mise_En_Litigieux_Dun_Client",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "inputs": {},
-              "outputs": {}
-            }
-          ]
-        },
-        {
-          "type": "section",
-          "name": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
-          "description": "Section for Dispute Registration",
-          "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "--Set variables
-",
-              "campaign": "",
-              "name": "Define the input values",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
-              "stepName": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "sub scenario used to register the dispute ,where modif code will be MCH",
-              "inputs": {
-                "code_Modif": "@{var=Code_Modif}",
-                "code_Redact": "@{var=Code_Redact}",
-                "day": "@{var=Day}",
-                "enregistrer": "@{var=Enregistrer}",
-                "identifiant": "@{var=Identifiant}",
-                "month": "@{var=Month}",
-                "nouveau_Res": "@{var=Nouveau_Res}",
-                "statut_Impaye": "@{var=Statut_Impaye}",
-                "valid": "@{var=Valid}",
-                "year": "@{var=Year}"
-              },
-              "outputs": {}
-            }
-          ]
-        },
-        {
-          "type": "section",
-          "name": "Consultation créances douteuses",
-          "description": "",
-          "groupingSteps": [
-            {
-              "type": "subscenario",
-              "name": "PRO_Sub_Consultation_Creances_Douteuses",
-              "stepName": "New",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "inputs": {},
-              "outputs": {}
-            }
-          ]
-        },
-        {
-          "type": "section",
-          "name": "Comptabilisation des provisions",
-          "description": "",
-          "groupingSteps": [
-            {
-              "type": "subscenario",
-              "name": "FWK_Sub_Comptabilisation_Des_Provisions",
-              "stepName": "New",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "inputs": {},
-              "outputs": {}
-            }
-          ]
-        },
-        {
-          "type": "section",
-          "name": "Comptabilisation Des Declassements",
-          "description": "Comptabilisation Des Declassements",
-          "groupingSteps": [
-            {
-              "type": "subscenario",
-              "name": "PRO_Sub_Comptabilisation_Des_Declassements",
-              "stepName": "Comptabilisation_Des_Declassements",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This sub scenrio used to run batch job for accounting for declassifications",
-              "inputs": {},
-              "outputs": {}
-            }
-          ]
-        }
-      ],
-      "disabled": true
-    },
-    {
       "type": "section",
       "name": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
       "description": "Section for Dispute Registration",
       "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "--Set variables
-Nouveau_Res=MCH;
-Code_Redact=BO3;
-Statut_Impaye=DECHEA;
-Code_Modif=SUREND;
-Valid=Y;
-Enregistrer=N;
-MS_Identifiant=0012505;
-Nouveau_Res_MS=CNA;
-Code_Redact_MS=LEB;
-Statut_Impaye_MS=DDT;
-Code_Modif_MS=DDT;
-
---Date Variables
-
-Today=@{date=_today};
-Day= @{date=day($Today)};
-Month=@{date=month($Today)};
-Year=@{date=year($Today)};
-Formatted_Date=@{var=Today|_DATE[dd/MM/yyyy]};",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": "",
-          "disabled": true
-        },
-        {
-          "type": "subscenario",
-          "name": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
-          "stepName": "MS_Sub_Enregistrement_Mise_En_Litigieux",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {
-            "code_Modif": "@{var=Code_Modif_MS}",
-            "code_Redact": "@{var=Code_Redact_MS}",
-            "day": "@{var=Day}",
-            "enregistrer": "@{var=Enregistrer}",
-            "identifiant": "@{var=MS_Identifiant}",
-            "month": "@{var=Month}",
-            "nouveau_Res": "@{var=Nouveau_Res_MS}",
-            "statut_Impaye": "@{var=Statut_Impaye_MS}",
-            "valid": "@{var=Valid}",
-            "year": "@{var=Year}"
-          },
-          "outputs": {},
-          "disabled": true
-        },
         {
           "type": "ddtGrouping",
           "dataSet": "PRO_MS_002_Placing_A_Client_In_Dispute_Status",
@@ -295,6 +52,7 @@ Formatted_Date=@{var=Today|_DATE[dd/MM/yyyy]};",
               "stepName": "MS_Sub_Enregistrement_Mise_En_Litigieux",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is to make the client disputed",
               "inputs": {
                 "code_Modif": "@{var=Code_Modif_MS}",
                 "code_Redact": "@{var=Code_Redact_MS}",
@@ -324,6 +82,7 @@ Formatted_Date=@{var=Today|_DATE[dd/MM/yyyy]};",
           "stepName": "MS_PRO_Sub_Consultation_Creances_Douteuses",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is uses to enquire the doubtful data.",
           "inputs": {
             "currentDate": "@{var=Formatted_Date}",
             "motif": "@{var=Code_Modif_MS}",
@@ -344,6 +103,7 @@ Formatted_Date=@{var=Today|_DATE[dd/MM/yyyy]};",
           "stepName": "MS_Sub_Comptabilisation_Des_Provisions",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This menu is used to account for doubtful debts—that is, money owed by customers that might not be paid. Under this menu, the system allows you to record provisions, which are amounts set aside to cover potential losses from these risky debts. This ensures the company’s financial statements reflect the risk realistically, reducing reported profits if needed, and helps track debts that are in dispute or under legal recovery. Essentially, it’s the tool for recognizing and accounting for potential losses on unpaid customer amounts.",
           "inputs": {},
           "outputs": {}
         }
@@ -360,6 +120,7 @@ Formatted_Date=@{var=Today|_DATE[dd/MM/yyyy]};",
           "stepName": "MS_PRO_Sub_Comptabilisation_Des_Declassements",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This sub scenrio used for accounting for declassifications. Batch is running for accounting .",
           "inputs": {},
           "outputs": {}
         }
@@ -376,6 +137,8 @@ Formatted_Date=@{var=Today|_DATE[dd/MM/yyyy]};",
           "stepName": "New",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario used for Disputed_Client_Record .
+As input please provide new modif code and identifiant/client number .",
           "inputs": {
             "code_Motif_New": "@{var=Motif_New}",
             "day": "@{var=Day}",
