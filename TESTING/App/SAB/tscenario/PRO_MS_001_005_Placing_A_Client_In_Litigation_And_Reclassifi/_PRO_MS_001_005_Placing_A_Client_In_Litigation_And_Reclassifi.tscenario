@@ -2,6 +2,48 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "PRO-01_Mise en contentieux\t\t\t
+CHROME\tThe user chooses the browser (CHROME)\t\t
+https://kat-sab-p/CCLCom/Welcome.jsp?configuration=sabs&samewindow=yes\tThe user opens theURL : https://kat-sab-p/CCLCom/Welcome.jsp?configuration=sabs&samewindow=yes\t\t
+https://kat-sab-p/CCLCom/Welcome.jsp?configuration=sabs&samewindow=yes\tThe user logs in with the login and password\t\t
+\t\"Select a client number :
+select * from zcrepay0 where exists (select 1 from zcrepre0 where   
+creprecta = 7 and crepredos = crepaydos and crepaypre = creprepre)  
+and not exists (select 1 from zprocco0 where proccocli = crepayncl)\"\t\tNum client
+\tStore the data\tNum client\t#numclient
+MENU CREANCES DOUTEUSES -> MENU CONTENTIEUX -> MENU GESTION CREANCES DOUTEUSES -> Mise en contentieux d'un client\t\t\t
+\tClick on the button \"Soumettre\"\t\t
+\tEnter the data\tNouveau responsable\tCNA
+\tEnter the data\tRédacteur\tLEB
+\tEnter the data\tStatut impayé\tDDT
+\tClick on the button \"Motif\"\t\t
+\tEnter the data\tCode motif\tDDT
+\tStore the data\tCode motif\t#motif
+\tEnter the data\tDate du motif\t$DATEDUJOUR
+\tClick on the button \"Soumettre\"\t\t
+\tClick on the button \"Abandonner\"\t\t
+\tClick on the button \"Valider\"\t\t
+The user opens the menu and submenu (MENU CREANCES DOUTEUSES -> MENU CONTENTIEUX -> MENU GESTION CREANCES DOUTEUSES -> Consultation créances douteuses )\tEnter the data\tNum client\t#numclient
+\tClick on the button \"Soumettre\"\t\t
+\tCheck the data\tDate du motif\t
+\tCheck the data\tMotif de mise en contentieux\t#motif
+\tTick the box of Référence de l'opération\t\t$DATEDUJOUR
+\tClick on the button \"Détail\"\t\t
+\tClick on the button \"Abandonner\"\t\t
+\tClick on the button \"Motif\"\t\t
+\tCheck the data\tCode motif\t#motif
+\tCheck the data\tDate du motif\t$DATEDUJOUR
+\tClick on the button \"Quitter\"\t\t
+MENU CREANCES DOUTEUSES -> MENU CONTENTIEUX -> MENU COMPTABILIS.CREANCES DOUTEUSES -> Comptabilisation des provisions\t\t\t
+\tClick on the button \"Valider\"\t\t
+\tClick on the button \"Fermer\"\t\t
+\tClick on the button \"Quitter\"\t\t
+MENU CREANCES DOUTEUSES -> MENU CONTENTIEUX -> MENU COMPTABILIS.CREANCES DOUTEUSES -> Comptabilisation des déclassements\t\t\t
+\tClick on the button \"Valider\"\t\t
+\tClick on the button \"Fermer\"\t\t
+\tClick on the button \"Quitter\"\t\t
+\tselect max (PRODCLDTE) from zprodcl0 where prodclcli = '#numclient'\t\t#numclient
+\tCheck the data\t\t$DATEDUJOUR",
   "versionNumber": 2,
   "steps": [
     {
@@ -83,6 +125,7 @@ ttool.setVariable('MS_Identifiant', result)"
           "stepName": "MS_PRO_Sub_Consultation_Creances_Douteuses",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is uses to enquire the doubtful data.",
           "inputs": {
             "currentDate": "@{var=CurrentDate}",
             "motif": "@{var=Code_Modif_MS}",
@@ -95,7 +138,7 @@ ttool.setVariable('MS_Identifiant', result)"
     {
       "type": "section",
       "name": "PRO_Comptabilisation_des_provisions",
-      "description": "PRO_Comptabilisation_des_provisions",
+      "description": "This menu is about posting, adjusting, or reversing provisions in accounting for doubtful debts",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -103,6 +146,7 @@ ttool.setVariable('MS_Identifiant', result)"
           "stepName": "MS_Sub_Comptabilisation_Des_Provisions",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario aims to posts these accounting entries automatically, based on doubtful receivables identified in the system.",
           "inputs": {},
           "outputs": {}
         }
@@ -119,6 +163,7 @@ ttool.setVariable('MS_Identifiant', result)"
           "stepName": "MS_PRO_Sub_Comptabilisation_Des_Declassements",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This sub scenrio used to run batch job for accounting for declassifications",
           "inputs": {},
           "outputs": {}
         }
@@ -127,25 +172,8 @@ ttool.setVariable('MS_Identifiant', result)"
     {
       "type": "section",
       "name": "PRO_MS_Sub_Enregist_Repechage_Client_Content",
-      "description": "PRO_MS_Sub_Enregist_Repechage_Client_Content",
+      "description": "This section record the reinstatement (repêchage) of a customer whose account was previously classified as “contentieux” (in dispute or in litigation).",
       "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "NumCli_MS=0010857;
-Code_Motif_MS=PASACT;
-Flag=Y;
-
---Date Variables
-Today=@{date=_today};
-Day= @{date=day($Today)};
-Month=@{date=month($Today)};
-Year=@{date=year($Today)};
-Formatted_Date=@{var=Today|_DATE[dd/MM/yyyy]};",
-          "campaign": "",
-          "name": "Input Variables",
-          "file": "",
-          "disabled": true
-        },
         {
           "type": "tjython",
           "name": "Set Flag value to 'Y' from 'N'",
@@ -159,6 +187,7 @@ Formatted_Date=@{var=Today|_DATE[dd/MM/yyyy]};",
           "stepName": "PRO_MS_Sub_Enregist_Repechage_Client_Content",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This Sub scenario is used for litigation recovery or debt reassessment process.",
           "inputs": {
             "code_Motif": "@{var=Code_Motif_MS}",
             "day": "@{var=Day}",
