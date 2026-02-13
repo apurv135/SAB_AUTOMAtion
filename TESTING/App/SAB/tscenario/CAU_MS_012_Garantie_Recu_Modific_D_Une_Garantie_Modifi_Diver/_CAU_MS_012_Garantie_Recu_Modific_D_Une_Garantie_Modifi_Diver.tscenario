@@ -21,7 +21,8 @@
           "stepName": "Changement_Agence",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This subscenario will change the agence value.",
+          "parentDescription": "This subscenario will change the agence value.
+This subscenario aims to change the agence value to \"9999/BO/BO|",
           "inputs": {},
           "outputs": {}
         }
@@ -78,11 +79,7 @@ if __name__ == \"__main__\":
         },
         {
           "type": "tsetup",
-          "scenario": "--Action=Modifications diverses;
---Modifications_diverses=Oui;
---Montant_estime=5.000,00;
---Numero_Dossier_Retrieved=0000113;
-Day_estimation=@{var=day};
+          "scenario": "Day_estimation=@{var=day};
 Month_estimation=@{var=month};
 Year_estimation=@{var=year};",
           "campaign": "",
@@ -93,33 +90,15 @@ Year_estimation=@{var=year};",
           "type": "ddtGrouping",
           "dataSet": "CAU_MS_012_Garantie_Recu_Modific_D_Une_Garantie_Modifi_Diver",
           "name": "CAU_MS_012_Garantie_Recu_Modific_D_Une_Garantie_Modifi_Diver",
-          "description": "",
+          "description": "This data driver iterator will help to fetch test data for CAU_MS_012 TC",
           "groupingSteps": [
-            {
-              "type": "subscenario",
-              "name": "CAU_Sub_MS_Modification_D_Une_Garantie",
-              "stepName": "CAU_Sub_MS_Modification_D_Une_Garantie",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "inputs": {
-                "action": "@{var=Action}",
-                "day_Estimation": "@{var=Day}",
-                "dossier": "@{var=Numero_Dossier_Retrieved}",
-                "modifications_Diverses": "@{var=Modifications_diverses}",
-                "montant_Estime": "@{var=Montant_estime}",
-                "month_Estimation": "@{var=Month}",
-                "year_Estimation": "@{var=Year}"
-              },
-              "outputs": {},
-              "disabled": true
-            },
             {
               "type": "subscenario",
               "name": "CAU_Sub_Modification_D_Une_Garantie",
               "stepName": "Modification d'une garantie",
               "application": "SAB",
               "technicalGroup": "SAB",
-              "parentDescription": "This subscenario is used to modify the warranty",
+              "parentDescription": "This subscenario is used to modify the warranty where Modifications diversese = Oui",
               "inputs": {
                 "action": "@{var=Action}",
                 "day_Estimation": "@{var=Day_estimation}",
@@ -140,31 +119,6 @@ Year_estimation=@{var=year};",
       "name": "MS_Consultation of guaranties received",
       "description": "",
       "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Dossier_button=Y;
---Montant_estime=5.000,00;
---Action=Modifications diverses;
---Modifications_diverses=Oui;
---Numero_Dossier_Retrieved=0000113;
---Devise=EUR;",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CAU_Sub_MS_Consultation_Garanties_Recues",
-          "stepName": "Consultation_Garanties_Recues",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {
-            "dossier_Button": "@{var=Dossier_button}",
-            "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
-          },
-          "outputs": {},
-          "disabled": true
-        },
         {
           "type": "subscenario",
           "name": "CAU_Sub_Consultation_Garanties_Recues",
