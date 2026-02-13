@@ -61,11 +61,7 @@ if __name__ == \"__main__\":
         },
         {
           "type": "tsetup",
-          "scenario": "--Action=Modifications diverses;
---Modifications_diverses=Oui;
---Montant_estime=5.000,00;
---Numero_Dossier_Retrieved=0000113;
-Day=@{var=day};
+          "scenario": "Day=@{var=day};
 Month=@{var=month};
 Year=@{var=year};
 
@@ -75,58 +71,28 @@ Day_d_echeance=@{date=day($Date_d_echeance)};
 Month_d_echeance=@{date=month($Date_d_echeance)};
 Year_d_echeance=@{date=year($Date_d_echeance)};
 
+
+
 Date_nouvelle = @{date=after($NewDate, 20)};
 Day_nouvelle=@{date=day($Date_nouvelle)};
 Month_nouvelle=@{date=month($Date_nouvelle)};
-Year_nouvelle=@{date=year($Date_nouvelle)};",
+Year_nouvelle=@{date=year($Date_nouvelle)};
+
+
+Etat=COMPTABILISE;
+Dossier_button=Y;
+Action=Main levée;
+Action_Type=MS_Main levée;
+Main_levee=Oui;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
         },
         {
           "type": "section",
-          "name": "Consultation_Date_Compatable",
-          "description": "Consultation_Date_Compatable",
-          "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "EmptyVar=;",
-              "campaign": "",
-              "name": "Define the input values",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "CLI_Sub_Consultation_Date_Compatable",
-              "stepName": "Consultation_Date_Compatable",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This sub scenario will update the date of the env to the system date. 
-It will pull the latest date from unix server  and update the same on SAB env.",
-              "inputs": {},
-              "outputs": {
-                "day": "Day",
-                "formatted_date": "CurrentDate",
-                "month": "Month",
-                "year": "Year"
-              }
-            }
-          ],
-          "disabled": true
-        },
-        {
-          "type": "section",
           "name": "Changement Agence",
           "description": "Change of Agence",
           "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "",
-              "campaign": "",
-              "name": "Handling of dates parameter",
-              "file": "",
-              "disabled": true
-            },
             {
               "type": "subscenario",
               "name": "CHG_Sub_Changement_Agence",
@@ -147,31 +113,6 @@ It will pull the latest date from unix server  and update the same on SAB env.",
       "description": "Seizure of guaranties received",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Nature_de_garantie=GAGE;
-Amortissement_automatique=Non;
-Inventaire_automatique=Non;
-Devise=EUR;
-Beneficiaire=0012371;
-Garantie=CAU;
-Donneur_d_ordre=0012371;
-Montant_initial=5000;
-Couverture_tous_engagements=Oui;
-Etat=COMPTABILISE;
-Dossier_button=Y;
---Action=Main levée;
---Action_Type=MS_Main levée;
---Main_levee=Oui;
---Day_nouvelle=31;
---Month_nouvelle=12;
---Year_nouvelle=2027;
-Numero_Dossier_Retrieved=0000275;
-",
-          "campaign": "",
-          "name": "Dry_run",
-          "file": ""
-        },
-        {
           "type": "ddtGrouping",
           "dataSet": "CAU_MS_015_GARANTIE_Modification_D_Un_Garantie-Mainlevee",
           "name": "CAU_MS_015_GARANTIE_Modification_D_Un_Garantie-Mainlevee",
@@ -183,6 +124,11 @@ Numero_Dossier_Retrieved=0000275;
               "stepName": "Saisie_Des_Garanties_Recues",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario used for bank / creditor  enforced the collateral or security client  pledged (such as deposits, property, or a bank guarantee) because of default or breach of obligation.
+Beneficiaire  and montant needed .As output dossier number retrived
+ 
+We have automated Guarantee type for:
+1. GAGE",
               "inputs": {
                 "amortissement_automatique": "@{var=Amortissement_automatique}",
                 "beneficiaire": "@{var=Beneficiaire}",
@@ -205,24 +151,6 @@ Numero_Dossier_Retrieved=0000275;
               }
             }
           ]
-        },
-        {
-          "type": "tsetup",
-          "scenario": "Nature_de_garantie=GAGE;
-Amortissement_automatique=Non;
-Inventaire_automatique=Non;
-Devise=EUR;
-Beneficiaire=0012371;
-Garantie=CAU;
-Donneur_d_ordre=0012371;
-Montant_initial=5000;
-Couverture_tous_engagements=Oui;
-
-Numero_Dossier_Retrieved=;",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": "",
-          "disabled": true
         }
       ]
     },
@@ -231,17 +159,6 @@ Numero_Dossier_Retrieved=;",
       "name": "Comptabilisation des garanties",
       "description": "Comptabilisation des garanties",
       "groupingSteps": [
-        {
-          "type": "subscenario",
-          "name": "CAU_MS_Sub_Comptabilisation_Des_Garanties",
-          "stepName": "Comptabilisation_Des_Garanties",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario used for run a batch for  accounting for guarantees.",
-          "inputs": {},
-          "outputs": {},
-          "disabled": true
-        },
         {
           "type": "tcomment",
           "comment": "Post Batch job executed window pop-up is coming. It has to be manually handled."
@@ -265,14 +182,6 @@ Numero_Dossier_Retrieved=;",
       "name": "Consultation garanties recues",
       "description": "Consultation garanties recues",
       "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Etat=COMPTABILISE;
-Dossier_button=Y;",
-          "campaign": "",
-          "name": "Setup data",
-          "file": ""
-        },
         {
           "type": "subscenario",
           "name": "CAU_Sub_Consultation_Garanties_Recues",
@@ -298,18 +207,6 @@ Dossier_button=Y;",
       "name": "Modification d'une garantie",
       "description": "Modification d'une garantie",
       "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Action=Main levée;
-Action_Type=MS_Main levée;
-Main_levee=Oui;
---Day_nouvelle=31;
---Month_nouvelle=12;
---Year_nouvelle=2027;",
-          "campaign": "",
-          "name": "Define the input variables",
-          "file": ""
-        },
         {
           "type": "subscenario",
           "name": "CAU_Sub_Modification_D_Une_Garantie",

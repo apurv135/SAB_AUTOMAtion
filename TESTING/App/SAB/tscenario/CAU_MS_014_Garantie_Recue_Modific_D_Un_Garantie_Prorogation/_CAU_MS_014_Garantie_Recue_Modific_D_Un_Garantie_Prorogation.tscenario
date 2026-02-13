@@ -12,38 +12,6 @@
     },
     {
       "type": "section",
-      "name": "Consultation_Date_Compatable",
-      "description": "Consultation_Date_Compatable",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "EmptyVar=;",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CLI_Sub_Consultation_Date_Compatable",
-          "stepName": "Consultation_Date_Compatable",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario will update the date of the env to the system date. 
-It will pull the latest date from unix server  and update the same on SAB env.",
-          "inputs": {},
-          "outputs": {
-            "day": "Day",
-            "month": "Month",
-            "year": "Year",
-            "": "CurrentDate",
-            "formatted_date": "CurrentDate"
-          }
-        }
-      ],
-      "disabled": true
-    },
-    {
-      "type": "section",
       "name": "Changement_Agence",
       "description": "Changement_Agence",
       "groupingSteps": [
@@ -62,7 +30,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     {
       "type": "section",
       "name": "MS_Modification d'une garantie",
-      "description": "",
+      "description": "Warranty modification",
       "groupingSteps": [
         {
           "type": "tjython",
@@ -109,20 +77,6 @@ if __name__ == \"__main__\":
     ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
         },
         {
-          "type": "tsetup",
-          "scenario": "--Action=Modifications diverses;
---Modifications_diverses=Oui;
---Montant_estime=5.000,00;
---Numero_Dossier_Retrieved=0000113;
-Day_nouvelle=@{var=day};
-Month_nouvelle=@{var=month};
-Year_nouvelle=@{var=year};",
-          "campaign": "",
-          "name": "Define the input variables",
-          "file": "",
-          "disabled": true
-        },
-        {
           "type": "ddtGrouping",
           "dataSet": "CAU_MS_014_Garantie_Recue_Modific_D_Un_Garantie_Prorogation",
           "name": "CAU_MS_014_Garantie_Recue_Modific_D_Un_Garantie_Prorogation",
@@ -134,7 +88,8 @@ Year_nouvelle=@{var=year};",
               "stepName": "Modification d'une garantie",
               "application": "SAB",
               "technicalGroup": "SAB",
-              "parentDescription": "This subscenario is used to modify the warranty",
+              "parentDescription": "This subscenario is used to modify the warranty
+Prorogation=Oui",
               "inputs": {
                 "action": "@{var=Action}",
                 "day_Nouvelle": "@{var=Day_nouvelle}",
@@ -156,23 +111,14 @@ Year_nouvelle=@{var=year};",
       "groupingSteps": [
         {
           "type": "subscenario",
-          "name": "CAU_MS_Sub_Comptabilisation_Des_Garanties",
-          "stepName": "MS_Sub_Comptabilisation_Des_Garanties",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario used for run a batch for  accounting for guarantees.",
-          "inputs": {},
-          "outputs": {},
-          "disabled": true
-        },
-        {
-          "type": "subscenario",
           "name": "CAU_Sub_Comptabilisation_Des_Garanties",
           "stepName": "Comptabilisation_Des_Garanties",
           "application": "SAB",
           "technicalGroup": "SAB",
           "parentDescription": "This sub scenario used for run a batch for  accounting for guarantees.",
-          "inputs": {},
+          "inputs": {
+            "unix": "N"
+          },
           "outputs": {}
         }
       ]
@@ -183,20 +129,12 @@ Year_nouvelle=@{var=year};",
       "description": "Consultation of guaranties received",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "--Etat=COMPTABILISE;
---Dossier_button=Y;",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": "",
-          "disabled": true
-        },
-        {
           "type": "subscenario",
           "name": "CAU_Sub_Consultation_Garanties_Recues",
           "stepName": "CAU_Sub_Consultation_Garanties_Recues",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for consultation guarantees received after running the accounting batch ",
           "inputs": {
             "beneficiaire": "@{var=Beneficiaire}",
             "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
