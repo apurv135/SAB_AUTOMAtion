@@ -20,52 +20,14 @@ Consultation garanties reçues",
     },
     {
       "type": "section",
-      "name": "Pre-Requisite for creating guarantees",
-      "description": "Pre-Requisite for creating guarantees",
+      "name": "Changement Agence",
+      "description": "Change of Agence",
       "groupingSteps": [
         {
-          "type": "section",
-          "name": "Consultation_Date_Compatable",
-          "description": "Consultation_Date_Compatable",
-          "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "EmptyVar=;",
-              "campaign": "",
-              "name": "Define the input values",
-              "file": "",
-              "disabled": true
-            },
-            {
-              "type": "subscenario",
-              "name": "CLI_Sub_Consultation_Date_Compatable",
-              "stepName": "Consultation_Date_Compatable",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This sub scenario will update the date of the env to the system date. 
-It will pull the latest date from unix server  and update the same on SAB env.",
-              "inputs": {},
-              "outputs": {
-                "day": "Day",
-                "formatted_date": "CurrentDate",
-                "month": "Month",
-                "year": "Year"
-              },
-              "disabled": true
-            }
-          ],
-          "disabled": true
-        },
-        {
-          "type": "section",
-          "name": "Changement Agence",
-          "description": "Change of Agence",
-          "groupingSteps": [
-            {
-              "type": "tjython",
-              "name": "This code will help to get the current month , day and year.",
-              "description": "This code will help to get the current month , day and year.",
-              "script": "from datetime import datetime
+          "type": "tjython",
+          "name": "This code will help to get the current month , day and year.",
+          "description": "This code will help to get the current month , day and year.",
+          "script": "from datetime import datetime
 
 def get_system_date():
     # Get current date
@@ -85,12 +47,12 @@ if __name__ == \"__main__\":
     ttool.setVariable('day', day)  # Set the variable in your tool
     ttool.setVariable('month', month)  # Set the variable in your tool
     ttool.setVariable('year', year)  # Set the variable in your tool"
-            },
-            {
-              "type": "tjython",
-              "name": "This code will help to get the system date.",
-              "description": "This code will help to get the system date.",
-              "script": "from datetime import datetime
+        },
+        {
+          "type": "tjython",
+          "name": "This code will help to get the system date.",
+          "description": "This code will help to get the system date.",
+          "script": "from datetime import datetime
 
 def get_system_date():
     # Get current date
@@ -104,10 +66,10 @@ if __name__ == \"__main__\":
     formatted_date = get_system_date()  # Call the function to get the formatted date
     print(formatted_date)  # Print the formatted date
     ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
-            },
-            {
-              "type": "tsetup",
-              "scenario": "NewDate=@{date=convertfromto($formatted_date,dd/MM/yyyy,output)};
+        },
+        {
+          "type": "tsetup",
+          "scenario": "NewDate=@{date=convertfromto($formatted_date,dd/MM/yyyy,output)};
 Date_d_echeance = @{date=after($NewDate, 30)};
 Day_d_echeance=@{date=day($Date_d_echeance)};
 Month_d_echeance=@{date=month($Date_d_echeance)};
@@ -115,21 +77,20 @@ Year_d_echeance=@{date=year($Date_d_echeance)};
 Day= @{var=day};
 Month=@{var=month};
 Year=@{var=year};",
-              "campaign": "",
-              "name": "Handling of dates parameter",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "CHG_Sub_Changement_Agence",
-              "stepName": "Changement Agence",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This subscenario will change the agence value",
-              "inputs": {},
-              "outputs": {}
-            }
-          ]
+          "campaign": "",
+          "name": "Handling of dates parameter",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Changement_Agence",
+          "stepName": "Changement Agence",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario will change the agence value
+This subscenario aims to change the agence value to \"9999/BO/BO | AGENCE BO    / MOYENS PAY   / S-SERVICE MP\" .",
+          "inputs": {},
+          "outputs": {}
         }
       ]
     },
@@ -141,7 +102,7 @@ Year=@{var=year};",
         {
           "type": "ddtGrouping",
           "dataSet": "CAU_MS_004_Saisie_Dune_Garan_Recue_Type_Surete_Cou_Tous_Eng",
-          "name": "Setup",
+          "name": "CAU_MS_004_Saisie_Dune_Garan_Recue_Type_Surete_Cou_Tous_Eng",
           "description": "CAU_MS_004_Saisie_Dune_Garan_Recue_Type_Surete_Cou_Tous_Eng",
           "groupingSteps": [
             {
@@ -184,17 +145,6 @@ Year=@{var=year};",
       "groupingSteps": [
         {
           "type": "subscenario",
-          "name": "CAU_MS_Sub_Comptabilisation_Des_Garanties",
-          "stepName": "MS_Sub_Comptabilisation_Des_Garanties",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario used for run a batch for  accounting for guarantees.",
-          "inputs": {},
-          "outputs": {},
-          "disabled": true
-        },
-        {
-          "type": "subscenario",
           "name": "CAU_Sub_Comptabilisation_Des_Garanties",
           "stepName": "Comptabilisation_Des_Garanties",
           "application": "SAB",
@@ -212,15 +162,6 @@ Year=@{var=year};",
       "name": "Consultation garanties recues",
       "description": "Consultation garanties recues",
       "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Etat=COMPTABILISE;
-Dossier_button=N;",
-          "campaign": "",
-          "name": "Setup data",
-          "file": "",
-          "disabled": true
-        },
         {
           "type": "subscenario",
           "name": "CAU_Sub_Consultation_Garanties_Recues",
