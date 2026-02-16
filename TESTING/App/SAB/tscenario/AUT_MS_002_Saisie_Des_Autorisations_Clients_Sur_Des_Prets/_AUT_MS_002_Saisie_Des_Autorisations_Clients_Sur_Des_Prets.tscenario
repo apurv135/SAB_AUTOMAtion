@@ -55,6 +55,177 @@ if __name__ == \"__main__\":
     ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
     },
     {
+      "type": "ddtGrouping",
+      "dataSet": "AUT_MS_002_Saisie_Des_Autorisations_Clients_Sur_Des_Prets",
+      "name": "AUT_MS_002_Saisie_Des_Autorisations_Clients_Sur_Des_Prets",
+      "description": "This is to retrieve data from data driven sheet for AUT to create client, create authorisation and retrieve authorisation",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Creation of PMA type of Client",
+          "description": "Creation of PMA type of Client",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+Civilte=PMA;
+Nature_Des_Relation=RESEAU DIRECT - TIERS CLIENT;
+
+Agence=9999;
+Responsable_Commercial=CLT;
+Date_dentree_en_relation=@{var=CurrentDate};
+Motif_dentree_en_relation=SPONTANE;
+
+Raison_Social=TREKI;
+Siren=693177289;
+Siret=111111;
+
+Code_APE=3091Z;
+Code_juridique=55;
+Enseigne_commerciale=TREKI BIKES;
+
+Numero_et_nom_de_la_voie=RUE DU COMMERCE;
+Code_postal=56000;
+Localite= VANNES;
+
+Numero_de_registre=vannes;
+Date_effet_day=10;
+Date_effet_month=03;
+Date_effet_year=2024;
+Telephone=0612345678;
+Langue_de_communication=FRANCAIS;
+
+OPT_IN=OUI;
+Top_MURCEF=OUI;
+Contact_prefere=OUI;
+
+Qualite_du_tiers=AEI;
+Cotation_interne=001;
+Secteur_geographique=001;
+
+Categorie_de_tiers=009;
+Capital_social=15000;
+Devise=EUR;
+Effectif=2;
+Activite_commerciale=FABRICATION VENTE;
+
+--Output Variable
+Identifiant=;",
+              "campaign": "",
+              "name": "Setup",
+              "file": "Setup",
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_MS_Entree_A_Relation_Complete",
+              "stepName": "Creation of PMA type client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create a new client type PMA.",
+              "inputs": {
+                "activite_commerciale": "@{var=Activite_commerciale}",
+                "agence": "@{var=Agence}",
+                "capital_social": "@{var=Capital_social}",
+                "categorie_de_tiers": "@{var=Categorie_de_tiers}",
+                "civilte": "@{var=Civilte}",
+                "code_APE": "@{var=Code_APE}",
+                "code_juridique": "@{var=Code_juridique}",
+                "code_postal": "@{var=Code_postal}",
+                "contact_prefere": "@{var=Contact_prefere}",
+                "cotation_interne": "@{var=Cotation_interne}",
+                "date_effet_day": "@{var=Date_effet_day}",
+                "date_effet_month": "@{var=Date_effet_month}",
+                "date_effet_year": "@{var=Date_effet_year}",
+                "day": "@{var=Day}",
+                "devise": "@{var=Devise}",
+                "effectif": "@{var=Effectif}",
+                "enseigne_commerciale": "@{var=Enseigne_commerciale}",
+                "langue_de_communication": "@{var=Langue_de_communication}",
+                "localite": "@{var=Localite}",
+                "month": "@{var=Month}",
+                "motif_dentree_en_relation": "@{var=Motif_dentree_en_relation}",
+                "nature_Des_Relation": "@{var=Nature_Des_Relation}",
+                "numero_de_registre": "@{var=Numero_de_registre}",
+                "numero_et_nom_de_la_voie": "@{var=Numero_et_nom_de_la_voie}",
+                "opt_IN": "@{var=OPT_IN}",
+                "qualite_du_tiers": "@{var=Qualite_du_tiers}",
+                "raison_Social": "@{var=Raison_Social}",
+                "responsable_Commercial": "@{var=Responsable_Commercial}",
+                "secteur_geographique": "@{var=Secteur_geographique}",
+                "siren": "@{var=Siren}",
+                "siret": "@{var=Siret}",
+                "telephone": "@{var=Telephone}",
+                "top_MURCEF": "@{var=Top_MURCEF}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {
+                "identifiant": "Identifiant"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Creating the Autorisation",
+          "description": "Creating the customer Autorisation on loans",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+CustomMode=C;
+Type_autorisation=Code autorisation
+CurrentDate=11/02/2026;
+Code_autorisation=LGE;
+Code_autorisation2=EQU;
+Montant=1000000;
+Type_de_control=Message bloquant;
+Renouveler=Non;
+Identifiant=;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date365after = @{date=after($NewDate, 365)};
+DayPlus365=@{date=day($Date365after)};
+MonthPlus365=@{date=month($Date365after)};
+YearPlus365=@{date=year($Date365after)};",
+              "campaign": "",
+              "name": "Define the input variables",
+              "file": "",
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "AUT_Sub_Gestion_Autorisations_Clients",
+              "stepName": "Saisie des autorisations clients",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This scenario is used to create customer authorizations on loans",
+              "inputs": {
+                "client": "@{var=Identifiant}",
+                "code_Autorisation": "@{var=Code_autorisation}",
+                "code_Autorisation2": "@{var=Code_autorisation2}",
+                "code_Garanties": "@{var=EmptyVar}",
+                "customMode": "@{var=CustomMode}",
+                "day": "@{var=Day}",
+                "dayplusX": "@{var=DayPlus365}",
+                "montant": "@{var=Montant}",
+                "montant2": "@{var=Montant}",
+                "month": "@{var=Month}",
+                "monthplusX": "@{var=MonthPlus365}",
+                "renouveler": "@{var=EmptyVar}",
+                "type_Autorisation": "@{var=Type_autorisation}",
+                "type_de_Controle": "@{var=Type_de_controle}",
+                "year": "@{var=Year}",
+                "yearplusX": "@{var=YearPlus365}"
+              },
+              "outputs": {
+                "retrieveDossierCreConf": "Identifiant"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "type": "section",
       "name": "Prerequisite",
       "description": "This section includes 
@@ -379,62 +550,8 @@ Identifiant=;",
             }
           ]
         }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Creating the Autorisation",
-      "description": "Creating the customer Autorisation on loans",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "--Input Variables
-CustomMode=C;
-Type_autorisation=Code autorisation
-CurrentDate=11/02/2026;
-Code_autorisation=LGE;
-Code_autorisation2=EQU;
-Montant=1000000;
-Type_de_controle=Message informatif;
-Renouveler=Non;
-
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date365after = @{date=after($NewDate, 365)};
-DayPlus365=@{date=day($Date365after)};
-MonthPlus365=@{date=month($Date365after)};
-YearPlus365=@{date=year($Date365after)};",
-          "campaign": "",
-          "name": "Define the input variables",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "AUT_Sub_Gestion_Autorisations_Clients",
-          "stepName": "Saisie des autorisations clients",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This scenario is used to create customer authorizations on loans",
-          "inputs": {
-            "client": "@{var=Identifiant}",
-            "code_Autorisation": "@{var=Code_autorisation}",
-            "code_Autorisation2": "@{var=Code_autorisation2}",
-            "code_Garanties": "@{var=EmptyVar}",
-            "customMode": "@{var=CustomMode}",
-            "day": "@{var=Day}",
-            "dayplusX": "@{var=DayPlus365}",
-            "montant": "@{var=Montant}",
-            "montant2": "@{var=Montant}",
-            "month": "@{var=Month}",
-            "monthplusX": "@{var=MonthPlus365}",
-            "renouveler": "@{var=EmptyVar}",
-            "type_Autorisation": "@{var=Type_autorisation}",
-            "type_de_Controle": "@{var=Type_de_controle}",
-            "year": "@{var=Year}",
-            "yearplusX": "@{var=YearPlus365}"
-          },
-          "outputs": {}
-        }
-      ]
+      ],
+      "disabled": true
     },
     {
       "type": "section",
@@ -448,7 +565,7 @@ CustomMode =R;
 Renouveler=Non;
 Niveau=1;
 Elementaire=Oui;
-Blocage=Message;
+Blocage=Message B;
 Garantie=Non;
 Etat=Validé;
 
@@ -459,34 +576,62 @@ Etat=Validé;
 ",
           "campaign": "",
           "name": "Define the input values",
-          "file": ""
+          "file": "",
+          "disabled": true
         },
         {
-          "type": "subscenario",
-          "name": "AUT_Sub_Gestion_Autorisations_Clients",
-          "stepName": "Consultation autorisations clients",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario is used to retrieve the details of customer authorisations.",
-          "inputs": {
-            "blocage": "@{var=Blocage}",
-            "client": "@{var=Identifiant}",
-            "codeCommission": "@{var=EmptyVar}",
-            "code_Autorisation": "@{var=Code_autorisation}",
-            "code_Garanties": "@{var=EmptyVar}",
-            "customMode": "@{var=CustomMode}",
-            "delete": "@{var=EmptyVar}",
-            "elementaire": "@{var=Elementaire}",
-            "etat": "@{var=Etat}",
-            "garantie": "@{var=Garantie}",
-            "montant": "@{var=Montant}",
-            "niveau": "@{var=Niveau}",
-            "renouveler": "@{var=Renouveler}",
-            "type_Autorisation": "@{var=Type_autorisation}",
-            "updated_code_autorisation": "@{var=Code_autorisation}",
-            "updated_montant": "@{var=Montant}"
-          },
-          "outputs": {}
+          "type": "ddtGrouping",
+          "dataSet": "Retrieve the Autorisation details",
+          "name": "Retrieve the Autorisation details",
+          "description": "This is to retrieve the data from dataset for retrieving the authorisation details",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "AUT_Sub_Gestion_Autorisations_Clients",
+              "stepName": "Consultation autorisations clients",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to retrieve the details of customer authorisations.",
+              "inputs": {
+                "blocage": "@{var=Blocage}",
+                "blocage_One": "@{var=Blocage}",
+                "blocage_Two": "@{var=Blocage}",
+                "client": "@{var=Identifiant}",
+                "codeCommission": "@{var=EmptyVar}",
+                "code_Autorisation": "@{var=Code_autorisation}",
+                "code_Autorisation2": "@{var=Code_autorisation2}",
+                "code_Autorisation_One": "@{var=Code_autorisation}",
+                "code_Autorisation_Two": "@{var=Code_autorisation2}",
+                "code_Garanties": "@{var=EmptyVar}",
+                "customMode": "@{var=CustomMode}",
+                "day": "@{var=Day}",
+                "delete": "@{var=EmptyVar}",
+                "elementaire": "@{var=Elementaire}",
+                "elementaire_One": "@{var=Elementaire}",
+                "elementaire_Two": "@{var=Elementaire}",
+                "etat": "@{var=Etat}",
+                "etat_One": "@{var=Etat}",
+                "etat_Two": "@{var=Etat}",
+                "garantie": "@{var=Garantie}",
+                "garantie_One": "@{var=Garantie}",
+                "garantie_Two": "@{var=Garantie}",
+                "montant": "@{var=Montant}",
+                "montant_One": "@{var=Montant}",
+                "montant_Two": "@{var=Montant}",
+                "month": "@{var=Month}",
+                "niveau": "@{var=Niveau}",
+                "niveau_One": "@{var=Niveau}",
+                "niveau_Two": "@{var=Niveau}",
+                "renouveler": "@{var=Renouveler}",
+                "type_Autorisation": "@{var=Type_autorisation}",
+                "type_de_Controle": "@{var=Type_de_controle}",
+                "updated_code_autorisation": "@{var=Code_autorisation}",
+                "updated_montant": "@{var=Montant}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     }
