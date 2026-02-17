@@ -11,42 +11,6 @@
       "name": "Login to SAB Application"
     },
     {
-      "type": "section",
-      "name": "Consultation_Date_Compatable",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "--Output Variables
-EmptyVar=;
-Day=;
-Month=;
-Year=;
-CurrentDate=;",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CLI_Sub_Consultation_Date_Compatable",
-          "stepName": "Consultation_Date_Compatable",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario will update the date of the env to the system date. 
-It will pull the latest date from unix server  and update the same on SAB env.",
-          "inputs": {},
-          "outputs": {
-            "formatted_date": "CurrentDate",
-            "month": "Month",
-            "year": "Year",
-            "day": "Day"
-          }
-        }
-      ],
-      "disabled": true
-    },
-    {
       "type": "tjython",
       "name": "This code will help to get the current month , day and year.",
       "description": "This code will help to get the current month , day and year.",
@@ -91,15 +55,15 @@ if __name__ == \"__main__\":
     ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
     },
     {
-      "type": "section",
-      "name": "Creation of M Client",
-      "description": "This Section is to Create  Complete Client",
+      "type": "ddtGrouping",
+      "dataSet": "CLI_MS_017_EER_Creation_Consultation_Modification_Clients_Co",
+      "name": "CLI_MS_017_EER_Creation_Consultation_Modification_Clients_Co",
+      "description": "This Data Drive Iterator helps to fetch test data for CLI_MS_017",
       "groupingSteps": [
         {
-          "type": "ddtGrouping",
-          "dataSet": "CLI_MS_016_EER_PP_Entre_En_Rel_Comp",
-          "name": "CLI_MS_016_EER_PP_Entre_En_Rel_Comp",
-          "description": "This Data Drive Iterator helps to fetch test data for CLI_MS_016_EER_PP_Entre_En_Rel_Comp",
+          "type": "section",
+          "name": "Creation of M Client",
+          "description": "This Section is to Create  Complete Client",
           "groupingSteps": [
             {
               "type": "subscenario",
@@ -156,27 +120,24 @@ if __name__ == \"__main__\":
               }
             }
           ]
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Creation Clients Comptes CAV",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "ddtGrouping",
-          "dataSet": "CLI_MS_017_EER_Creation_Consultation_Modification_Clients_Co",
-          "name": "CLI_MS_017_EER_Creation_Consultation_Modification_Clients_Co",
-          "description": "",
-          "groupingSteps": [],
-          "disabled": true
         },
         {
-          "type": "tsetup",
-          "scenario": "--Input Variables
+          "type": "section",
+          "name": "Creation Clients Comptes CAV",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "ddtGrouping",
+              "dataSet": "CLI_MS_017_EER_Creation_Consultation_Modification_Clients_Co",
+              "name": "CLI_MS_017_EER_Creation_Consultation_Modification_Clients_Co",
+              "description": "",
+              "groupingSteps": [],
+              "disabled": true
+            },
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
 Code_Compte=CAV;
-Identifiant=;
 Compte_Principal=Oui;
 
 --Output Variables
@@ -204,149 +165,151 @@ Check_Compte_Plan=001;
 Check_Rubrique=251190;
 Check_Num_Titulaires=0015013;
 ",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": "Define the input values for CAV client"
+              "campaign": "",
+              "name": "Define the input values",
+              "file": "Define the input values for CAV client",
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Creation_Clients_Comptes",
+              "stepName": "Creation of CAV type Client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario aims to update values on screen for Creation_Clients_Comptes screen flow to create a new client.",
+              "inputs": {
+                "check_compte_plan": "@{var=Check_Compte_Plan}",
+                "check_num_titulaires": "@{var=Check_Num_Titulaires}",
+                "check_rubrique": "@{var=Check_Rubrique}",
+                "client": "@{var=Identifiant}",
+                "code_compte": "@{var=Code_Compte}",
+                "compte_principal": "@{var=Compte_Principal}",
+                "day": "@{var=Day}",
+                "empty_var": "@{var=EmptyVar}",
+                "month": "@{var=Month}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {
+                "rubrique": "Rubrique",
+                "agence": "Agence",
+                "classec": "Classec",
+                "codfonct": "Codfonct",
+                "interditbanc": "InterditBanc",
+                "titulaire": "Titulaire",
+                "codecpt": "Codecpt",
+                "abragence": "Abragence",
+                "devise": "Devise",
+                "abrclasse": "Abrclasse",
+                "num_cli": "Num_Cli",
+                "cptmultiple": "CptMultiple",
+                "plan": "Plan",
+                "cptprincp": "CptPrincp",
+                "lorinos": "Lorinos",
+                "respcpt": "Respcpt",
+                "numcpt": "Numcpt",
+                "succession": "Succession",
+                "client": "Identifiant"
+              }
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_MS_Creation_Clients_Comptes",
+              "stepName": "Creation of CAV type Client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario aims to update values on screen for Creation_Clients_Comptes screen flow to create a new client.",
+              "inputs": {
+                "check_compte_plan": "@{var=Check_Compte_Plan}",
+                "check_num_titulaires": "@{var=Check_Num_Titulaires}",
+                "check_rubrique": "@{var=Check_Rubrique}",
+                "client": "@{var=Client}",
+                "code_Compte": "@{var=Code_Compte}",
+                "code_compte": "@{var=Code_Compte}",
+                "compte_principal": "@{var=Compte_Principal}",
+                "day": "@{var=Day}",
+                "empty_var": "@{var=EmptyVar}",
+                "month": "@{var=Month}",
+                "num_cli": "@{var=Client}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {
+                "rubrique": "Rubrique",
+                "agence": "Agence",
+                "classec": "Classec",
+                "codfonct": "Codfonct",
+                "interditbanc": "InterditBanc",
+                "titulaire": "Titulaire",
+                "codecpt": "Codecpt",
+                "abragence": "Abragence",
+                "devise": "Devise",
+                "abrclasse": "Abrclasse",
+                "num_cli": "Num_Cli",
+                "plan": "Plan",
+                "lorinos": "Lorinos",
+                "respcpt": "Respcpt",
+                "numcpt": "Numcpt",
+                "succession": "Succession",
+                "cptmultiple": "CptMultiple",
+                "cptprincp": "CptPrincp"
+              },
+              "disabled": true
+            }
+          ]
         },
         {
-          "type": "subscenario",
-          "name": "CLI_Sub_Creation_Clients_Comptes",
-          "stepName": "Creation of CAV type Client",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario aims to update values on screen for Creation_Clients_Comptes screen flow to create a new client.",
-          "inputs": {
-            "check_compte_plan": "@{var=Check_Compte_Plan}",
-            "check_num_titulaires": "@{var=Check_Num_Titulaires}",
-            "check_rubrique": "@{var=Check_Rubrique}",
-            "client": "@{var=Identifiant}",
-            "code_compte": "@{var=Code_Compte}",
-            "compte_principal": "@{var=Compte_Principal}",
-            "day": "@{var=Day}",
-            "empty_var": "@{var=EmptyVar}",
-            "month": "@{var=Month}",
-            "year": "@{var=Year}"
-          },
-          "outputs": {
-            "rubrique": "Rubrique",
-            "agence": "Agence",
-            "classec": "Classec",
-            "codfonct": "Codfonct",
-            "interditbanc": "InterditBanc",
-            "titulaire": "Titulaire",
-            "codecpt": "Codecpt",
-            "abragence": "Abragence",
-            "devise": "Devise",
-            "abrclasse": "Abrclasse",
-            "num_cli": "Num_Cli",
-            "cptmultiple": "CptMultiple",
-            "plan": "Plan",
-            "cptprincp": "CptPrincp",
-            "lorinos": "Lorinos",
-            "respcpt": "Respcpt",
-            "numcpt": "Numcpt",
-            "succession": "Succession",
-            "client": "Identifiant"
-          }
-        },
-        {
-          "type": "subscenario",
-          "name": "CLI_Sub_MS_Creation_Clients_Comptes",
-          "stepName": "Creation of CAV type Client",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario aims to update values on screen for Creation_Clients_Comptes screen flow to create a new client.",
-          "inputs": {
-            "check_compte_plan": "@{var=Check_Compte_Plan}",
-            "check_num_titulaires": "@{var=Check_Num_Titulaires}",
-            "check_rubrique": "@{var=Check_Rubrique}",
-            "client": "@{var=Client}",
-            "code_Compte": "@{var=Code_Compte}",
-            "code_compte": "@{var=Code_Compte}",
-            "compte_principal": "@{var=Compte_Principal}",
-            "day": "@{var=Day}",
-            "empty_var": "@{var=EmptyVar}",
-            "month": "@{var=Month}",
-            "num_cli": "@{var=Client}",
-            "year": "@{var=Year}"
-          },
-          "outputs": {
-            "rubrique": "Rubrique",
-            "agence": "Agence",
-            "classec": "Classec",
-            "codfonct": "Codfonct",
-            "interditbanc": "InterditBanc",
-            "titulaire": "Titulaire",
-            "codecpt": "Codecpt",
-            "abragence": "Abragence",
-            "devise": "Devise",
-            "abrclasse": "Abrclasse",
-            "num_cli": "Num_Cli",
-            "plan": "Plan",
-            "lorinos": "Lorinos",
-            "respcpt": "Respcpt",
-            "numcpt": "Numcpt",
-            "succession": "Succession",
-            "cptmultiple": "CptMultiple",
-            "cptprincp": "CptPrincp"
-          },
-          "disabled": true
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Consultation Clients Comptes CAV",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "--Input Variables
+          "type": "section",
+          "name": "Consultation Clients Comptes CAV",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
 Comptes=Comptes;",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": "Define the input values for Consultation Clients"
+              "campaign": "",
+              "name": "Define the input values",
+              "file": "Define the input values for Consultation Clients",
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_MS_Consultation_Clients_Comptes",
+              "stepName": "Consultation of CAV type Client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "User consult data for CAV Client",
+              "inputs": {
+                "check_agence": "@{var=Agence}",
+                "check_classec": "@{var=Classec}",
+                "check_codecpt": "@{var=Codecpt}",
+                "check_codfonct": "@{var=Codfonct}",
+                "check_cptmultiple": "@{var=CptMultiple}",
+                "check_cptprincp": "@{var=Compte_Principal}",
+                "check_devise": "@{var=Devise}",
+                "check_interditbanc": "@{var=InterditBanc}",
+                "check_lorinos": "@{var=Lorinos}",
+                "check_num_cli": "@{var=Num_Cli}",
+                "check_numcpt": "@{var=Numcpt}",
+                "check_plan": "@{var=Plan}",
+                "check_respcpt": "@{var=Respcpt}",
+                "check_rubrique": "@{var=Rubrique}",
+                "check_succession": "@{var=Succession}",
+                "compte": "@{var=Numcpt}",
+                "comptes": "@{var=Comptes}",
+                "emptyVar": "@{var=EmptyVar}",
+                "plan": "@{var=Plan}"
+              },
+              "outputs": {}
+            }
+          ]
         },
         {
-          "type": "subscenario",
-          "name": "CLI_Sub_MS_Consultation_Clients_Comptes",
-          "stepName": "Consultation of CAV type Client",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "User consult data for CAV Client",
-          "inputs": {
-            "check_agence": "@{var=Agence}",
-            "check_classec": "@{var=Classec}",
-            "check_codecpt": "@{var=Codecpt}",
-            "check_codfonct": "@{var=Codfonct}",
-            "check_cptmultiple": "@{var=CptMultiple}",
-            "check_cptprincp": "@{var=Compte_Principal}",
-            "check_devise": "@{var=Devise}",
-            "check_interditbanc": "@{var=InterditBanc}",
-            "check_lorinos": "@{var=Lorinos}",
-            "check_num_cli": "@{var=Num_Cli}",
-            "check_numcpt": "@{var=Numcpt}",
-            "check_plan": "@{var=Plan}",
-            "check_respcpt": "@{var=Respcpt}",
-            "check_rubrique": "@{var=Rubrique}",
-            "check_succession": "@{var=Succession}",
-            "compte": "@{var=Numcpt}",
-            "comptes": "@{var=Comptes}",
-            "emptyVar": "@{var=EmptyVar}",
-            "plan": "@{var=Plan}"
-          },
-          "outputs": {}
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Modification Clients Comptes CAV",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "--Input Variables
+          "type": "section",
+          "name": "Modification Clients Comptes CAV",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
 Mandataire=0000039;
 Montant=100;
 Commentaires=Commentaires;
@@ -359,7 +322,7 @@ DayPlus365=@{date=day($Date365after)};
 MonthPlus365=@{date=month($Date365after)};
 YearPlus365=@{date=year($Date365after)};
 
-Date1before= @{date=before($NewDate, 1)};
+Date1before=@{date=before($NewDate, 1)};
 Day1before=@{date=day($Date1before)};
 Month1before=@{date=month($Date1before)};
 Year1before=@{date=year($Date1before)};
@@ -368,84 +331,88 @@ Year1before=@{date=year($Date1before)};
 Raison_Sociale=;
 Code_Etat=;
 Ref_Interne=;",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": "Define the input values for Client Modification"
+              "campaign": "",
+              "name": "Define the input values",
+              "file": "Define the input values for Client Modification",
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_MS_Modification_Clients_Comptes",
+              "stepName": "Modification_Clients_Comptes",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "User modifies data for CAV Client",
+              "inputs": {
+                "code_relation": "@{var=Code_Relation}",
+                "commentaires": "@{var=Commentaires}",
+                "compte": "@{var=Numcpt}",
+                "day": "@{var=Day}",
+                "day1before": "@{var=Day1before}",
+                "dayPlus365": "@{var=DayPlus365}",
+                "mandataire": "@{var=Mandataire}",
+                "montant": "@{var=Montant}",
+                "month": "@{var=Month}",
+                "month1before": "@{var=Month1before}",
+                "monthPlus365": "@{var=MonthPlus365}",
+                "plan": "@{var=Plan}",
+                "reference_de_procuration": "@{var=Reference_De_Procuration}",
+                "year": "@{var=Year}",
+                "year1before": "@{var=Year1before}",
+                "yearPlus365": "@{var=YearPlus365}"
+              },
+              "outputs": {
+                "rais_sociale": "Raison_Sociale",
+                "code_etat": "Code_Etat",
+                "ref_interne": "Ref_Interne"
+              }
+            }
+          ]
         },
         {
-          "type": "subscenario",
-          "name": "CLI_Sub_MS_Modification_Clients_Comptes",
-          "stepName": "Modification_Clients_Comptes",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "User modifies data for CAV Client",
-          "inputs": {
-            "code_relation": "@{var=Code_Relation}",
-            "commentaires": "@{var=Commentaires}",
-            "compte": "@{var=Numcpt}",
-            "day": "@{var=Day}",
-            "day1before": "@{var=Date1before}",
-            "dayPlus365": "@{var=Date365after}",
-            "mandataire": "@{var=Mandataire}",
-            "montant": "@{var=Montant}",
-            "month": "@{var=Month}",
-            "month1before": "@{var=Month1before}",
-            "monthPlus365": "@{var=MonthPlus365}",
-            "plan": "@{var=Plan}",
-            "year": "@{var=Year}",
-            "year1before": "@{var=Year1before}",
-            "yearPlus365": "@{var=YearPlus365}"
-          },
-          "outputs": {
-            "rais_sociale": "Raison_Sociale",
-            "code_etat": "Code_Etat",
-            "ref_interne": "Ref_Interne"
-          }
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Consultation Clients Comptes CAV",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "--Input Variables
+          "type": "section",
+          "name": "Consultation Clients Comptes CAV",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
 Comptes=@{var=EmptyVar};",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": "Define the input values for Consultation Clients"
-        },
-        {
-          "type": "subscenario",
-          "name": "CLI_Sub_MS_Consultation_Clients_Comptes",
-          "stepName": "Consultation of CAV type Client",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "User consult data for CAV Client",
-          "inputs": {
-            "check_agence": "@{var=Agence}",
-            "check_classec": "@{var=Classec}",
-            "check_codecpt": "@{var=Codecpt}",
-            "check_codfonct": "@{var=Codfonct}",
-            "check_cptmultiple": "@{var=CptMultiple}",
-            "check_cptprincp": "@{var=Compte_Principal}",
-            "check_devise": "@{var=Devise}",
-            "check_interditbanc": "@{var=InterditBanc}",
-            "check_lorinos": "@{var=Lorinos}",
-            "check_num_cli": "@{var=Num_Cli}",
-            "check_numcpt": "@{var=Numcpt}",
-            "check_plan": "@{var=Plan}",
-            "check_respcpt": "@{var=Respcpt}",
-            "check_rubrique": "@{var=Rubrique}",
-            "check_succession": "@{var=Succession}",
-            "compte": "@{var=Numcpt}",
-            "comptes": "@{var=Comptes}",
-            "emptyVar": "@{var=EmptyVar}",
-            "plan": "@{var=Plan}"
-          },
-          "outputs": {}
+              "campaign": "",
+              "name": "Define the input values",
+              "file": "Define the input values for Consultation Clients"
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_MS_Consultation_Clients_Comptes",
+              "stepName": "Consultation of CAV type Client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "User consult data for CAV Client",
+              "inputs": {
+                "check_agence": "@{var=Agence}",
+                "check_classec": "@{var=Classec}",
+                "check_codecpt": "@{var=Codecpt}",
+                "check_codfonct": "@{var=Codfonct}",
+                "check_cptmultiple": "@{var=CptMultiple}",
+                "check_cptprincp": "@{var=Compte_Principal}",
+                "check_devise": "@{var=Devise}",
+                "check_interditbanc": "@{var=InterditBanc}",
+                "check_lorinos": "@{var=Lorinos}",
+                "check_num_cli": "@{var=Num_Cli}",
+                "check_numcpt": "@{var=Numcpt}",
+                "check_plan": "@{var=Plan}",
+                "check_respcpt": "@{var=Respcpt}",
+                "check_rubrique": "@{var=Rubrique}",
+                "check_succession": "@{var=Succession}",
+                "compte": "@{var=Numcpt}",
+                "comptes": "@{var=Comptes}",
+                "emptyVar": "@{var=EmptyVar}",
+                "plan": "@{var=Plan}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     }
