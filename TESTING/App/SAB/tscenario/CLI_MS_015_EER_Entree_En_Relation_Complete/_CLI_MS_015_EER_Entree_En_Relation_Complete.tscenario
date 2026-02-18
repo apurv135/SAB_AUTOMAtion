@@ -4,45 +4,76 @@
   "dataDriven": false,
   "description": "CLI_MS_015_EER_Entree_En_Relation_Complete
 This Script will traverse all client creation screen for BCG bank with Client type PMA and Nature of Relation is RESEAU_DIRECT TIERS CLIENT.
-As per the user case - Updated the captured coordinates after the initial capture and then proceed with client creation.",
+As per the user case - Updated the captured coordinates after the initial capture and then proceed with client creation.
+
+Scénario\tCLI_015_EER_PM_Entree_En_Relation_Complete_Client_Valide\t\tBanque BCG\t\t\t\t\t
+1\tthe user chooses the browser (CHROME)\t\t\t\t\t\t\t
+2\tThe user opens theURL : (http://dlnxsabu20xat624.marc.fr.ssg:9087/CCLCom/Welcome.jsp?samewindow=yes) \t\t\t\t\t\t\t
+3\tthe user logs in with the login (QA002)  and password (QA02002)\t\t\t\t\t\t\t
+4\tThe user opens the menu and submenu (Menu Saisie Tiers -> Menu Gestion Tiers -> Entrée en relation complète)\t\t\t\t\t\t\t
+5\tThe user enters the data  :\t| Civilté / Forme | Nature de relation  |\tPMA\tRESEAU DIRECT - TIERS CLIENT\t\t\t\t
+6\tThe user enters the data  :\t| Agence      | Responsable commercial | Date d'entrée en relation   | Motif d'entrée en relation      |\t9999\tCLT\t $SystemDate \t SPONTANEE \t\t
+6\tThe user enters the data  :\t| Raison social | suite de la raison social | SIREN | SIRET |\tTREKI\t\t\"import random
+
+def luhn_key(digits):
+    \"\"\"\"\"\"Calcule la clé de contrôle Luhn pour les 8 premiers chiffres.\"\"\"\"\"\"
+    total = 0
+    # Parcours des chiffres en partant de la droite
+    for i, d in enumerate(reversed(digits)):
+        n = int(d)
+        if i % 2 == 0:
+            n *= 2
+            if n > 9:
+                n -= 9
+        total += n
+    return (10 - (total % 10)) % 10
+
+def generate_siren():
+    \"\"\"\"\"\"Génère un numéro SIREN valide (9 chiffres).\"\"\"\"\"\"
+    first_8 = ''.join(str(random.randint(0, 9)) for _ in range(8))
+    key = luhn_key(first_8)
+    return first_8 + str(key)
+
+# Générer 100 numéros SIREN fictifs
+siren_list = [generate_siren() for _ in range(100)]
+
+# Afficher les numéros générés
+print(\"\"Liste de 100 numéros SIREN fictifs valides :\"\")
+print(\"\"\\n\"\".join(siren_list))\"\t11111\t\t
+7\tThe user clicks on the button :\t|  Recherche doublons |\t\t\t\t\t\t
+8\tThe user clicks on the button :\t|  Creer le tiers|\t\t\t\t\t\t
+9\tThe user enters the data  : \t| Code APE | Code juridique |Enseigne commerciale | Numéro et nom de la voie | Code postal | Localité\t3091Z\t55\tTREKI BIKES\tRUE DU COMMERCE\t56000\tVANNES
+9\tThe user enters the data  : \tNuméro de registre | Ville de registre | Date effet | Langue de communication |\t#siren\tvannes\t\t10/3/2024\tFrançais\t
+10\tThe user stores the data in variables  :\t| Numéro et nom de la voie |\t #numVoie \t\t\t\t\t
+11\t The user clicks on the button :\t |  Téléphone   |\t0612345678\t\t\t\t\t
+12\tThe user enters the data  :\t|  Indicatif pays  | Coordonnée  | OptIn   | \t\t\t\t\t\t
+13\tThe user clicks on the button :\t|  Valider   |\t\t\t\t\t\t
+14\t The user clicks on the button :\t|  Etape suivante   |\t\t\t\t\t\t
+15\tThe user clicks on the button  (Adresses area) : \t | Ajouter |\t\t\t\t\t\t
+16\tThe user enters the data  :\t|Type | Numéro et nom de la voie | Code postal/Localité | Pays | \t\t\t\t\t\t
+17\tThe user clicks on the button :\t | Valider |\t\t\t\t\t\t
+18\tThe user clicks on the button Modify (Coordonnées area) : \t | Ajouter |\t\t\t\t\t\t
+19\tThe user clicks on the button :\t | Valider |\tOUI\tOUI\t\t\t\t
+20\tThe user clicks on the button :\t | Etape suivante |\t\t\t\t\t\t
+21\tThe user clicks on the button :\t | Etape suivante |\t\t\t\t\t\t
+22\tThe user clicks on the button :\t | Etape suivante |\t\t\t\t\t\t
+23\tThe user enters the data  :\t|Qualité du tiers | Cotation interne | Secteur géographique |\tAEI\t001\t001\t\t\t
+24\tThe user stores the data in variables  :\t|Qualité du tiers | Cotation interne | Secteur géographique |\t\t\t\t\t\t
+25\tThe user clicks on the button :\t | Etape suivante |\t\t\t\t\t\t
+26\tThe user enters the data  :\tMIF: GESTION TITRES? | SIGNATURES REQUISES\t\t\t\t\t\t
+\tThe user clicks on the button :\t | Etape suivante |\t\t\t\t\t\t
+\tThe user enters the data  :\t|Capital social/Devise | Date de création de l'entité  | Effectif  | Activité commerciale |\t150000 EUR\t12/15/2020\t2\tFABRICATION VENTE\t\t
+\tThe user enters the data  :\t | Etape suivante |\t014\t01\t\t\t\t
+\tThe user clicks on the button :\t| Apporteur principal |Canal \t0000001\t2\t\t\t\t
+\tThe user clicks on the button :\t| Etape suivante |\t\t\t\t\t\t
+\tThe user clicks on the button :\t| Terminer |\t\t\t\t\t\t
+",
   "versionNumber": 2,
   "steps": [
     {
       "type": "tswitch",
       "channel": "SAB",
       "profile": "officer"
-    },
-    {
-      "type": "section",
-      "name": "Date_Compatable",
-      "description": "Date_Compatable",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "EmptyVar=;",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CLI_Sub_Consultation_Date_Compatable",
-          "stepName": "Consultation_Date_Compatable",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario will update the date of the env to the system date. 
-It will pull the latest date from unix server  and update the same on SAB env.",
-          "inputs": {},
-          "outputs": {
-            "day": "Day",
-            "month": "Month",
-            "year": "Year",
-            "": "CurrentDate",
-            "formatted_date": "CurrentDate"
-          }
-        }
-      ],
-      "disabled": true
     },
     {
       "type": "tjython",
@@ -93,57 +124,6 @@ if __name__ == \"__main__\":
       "name": "Creation of PMA type of Client",
       "description": "Creation of PMA type of Client",
       "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "--Input Variables
-Civilte=PMA;
-Nature_Des_Relation=RESEAU DIRECT - TIERS CLIENT;
-
-Agence=9999;
-Responsable_Commercial=CLT;
-Date_dentree_en_relation=@{var=CurrentDate};
-Motif_dentree_en_relation=SPONTANE;
-
-Raison_Social=TREKI;
-Siren=693177289;
-Siret=111111;
-
-Code_APE=3091Z;
-Code_juridique=55;
-Enseigne_commerciale=TREKI BIKES;
-
-Numero_et_nom_de_la_voie=RUE DU COMMERCE;
-Code_postal=56000;
-Localite= VANNES;
-
-Numero_de_registre=vannes;
-Date_effet_day=10;
-Date_effet_month=03;
-Date_effet_year=2024;
-Telephone=0612345678;
-Langue_de_communication=FRANCAIS;
-
-OPT_IN=OUI;
-Top_MURCEF=OUI;
-Contact_prefere=OUI;
-
-Qualite_du_tiers=AEI;
-Cotation_interne=001;
-Secteur_geographique=001;
-
-Categorie_de_tiers=009;
-Capital_social=15000;
-Devise=EUR;
-Effectif=2;
-Activite_commerciale=FABRICATION VENTE;
-
---Output Variable
-Identifiant=;",
-          "campaign": "",
-          "name": "Setup",
-          "file": "Setup",
-          "disabled": true
-        },
         {
           "type": "ddtGrouping",
           "dataSet": "CLI_MS_015_EER_Entree_En_Relation_Complete",

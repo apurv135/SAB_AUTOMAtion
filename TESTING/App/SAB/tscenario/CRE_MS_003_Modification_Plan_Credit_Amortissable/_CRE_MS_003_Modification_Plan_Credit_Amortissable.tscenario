@@ -1,0 +1,189 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to the application"
+    },
+    {
+      "type": "section",
+      "name": "Modification de Plan",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Motif_de_modification_de_plan=SUREND;
+Numero_de_dossier=0011898;
+Mode_de_remboursement=Constant;
+Nombre_de_periodes=24;
+Periodicite=Mensuelle;
+Ou_code_date=;
+Type_de_report=F;
+Interets_separes_du_capital=Non;
+Jours_reels=;
+Montant_residuel=;
+Differe_d_amortissement=Non;
+Differe_total=Non;
+Nombre_de_periodes_du_differe=;
+Taux=5;
+Code_taux=;
+Base_de_calcul=1;
+Fixing=;
+Code_revision_taux=;
+Prochaine_revision=;
+Valeur_du_taux=;
+Marge=3;
+Marge_commerciale=1;
+Floor=;
+Cap=;
+CurrentDate=02/02/2026;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date56after = @{date=after($NewDate, 56)};
+DayPlus56=@{date=day($Date56after)};
+MonthPlus56=@{date=month($Date56after)};
+YearPlus56=@{date=year($Date56after)};",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Modification_De_Plan",
+          "stepName": "Modification de Plan",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Updating plan in existing credit file",
+          "inputs": {
+            "base_de_Calcul": "@{var=Base_de_calcul}",
+            "code_revision_Taux": "@{var=Code_revision_taux}",
+            "dayplusX": "@{var=DayPlus56}",
+            "differe_d_Amortissment": "@{var=Differe_d_amortissement}",
+            "differe_total": "@{var=Differe_total}",
+            "fixing": "@{var=Fixing}",
+            "interest_separes_du_capital": "@{var=Interets_separes_du_capital}",
+            "jours_reels": "@{var=Jours_reels}",
+            "marge": "@{var=Marge}",
+            "marge_commercial": "@{var=Marge_commerciale}",
+            "mode_de_rembour": "@{var=Mode_de_remboursement}",
+            "monthplusX": "@{var=MonthPlus56}",
+            "motif_de_modification": "@{var=Motif_de_modification_de_plan}",
+            "nombre_de_periode": "@{var=Nombre_de_periodes}",
+            "nombre_de_periodes_du_differe": "@{var=Nombre_de_periodes_du_differe}",
+            "numero_de_dossier": "@{var=Numero_de_dossier}",
+            "ou_code_Date": "@{var=Ou_code_date}",
+            "periodicite": "@{var=Periodicite}",
+            "taux": "@{var=Taux}",
+            "type_de_report": "@{var=Type_de_report}",
+            "yearplusX": "@{var=YearPlus56}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Traitement des échéances/dossier 3",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
+          "stepName": "Traitement des échéances/dossier 3",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Processing file based on numero de dossier",
+          "inputs": {
+            "dossier_de_Credit": "@{var=Numero_de_dossier}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation de Dossier",
+      "description": "File Consultation",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "checkPrets=Y;
+checkPlan=Y;
+checkCommissions=N;
+checkAssurances=N;
+checkCoutsEtTEGInitiaux=N;
+
+Mode_de_remboursement=Constant;
+Nombre_de_periodes=24;
+Periodicite=Mensuelle;
+Type_de_report=F;
+Interets_separes_du_capital=Non;
+Jours_reels=Non;
+Montant_residuel=;
+Differe_d_amortissement=Non;
+Differe_total=Non;
+Nombre_de_periodes_du_differe=;
+Taux=5,000000000;
+Code_taux=;
+Base_de_calcul=1;
+Fixing=;
+Code_revision_taux=;
+Prochaine_revision=;
+Valeur_du_taux=;
+Marge=3,000000000;
+Marge_commerciale=1,000000000;
+Floor=;
+Cap=;
+
+N_plan=002;
+",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRE_Sub_Consultation_De_Dossier",
+          "stepName": "Consultation de Dossier",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Consulting commissions in the credit file.",
+          "inputs": {
+            "base_de_Calcul": "@{var=Base_de_calcul}",
+            "cap": "@{var=Cap}",
+            "checkAssurances": "@{var=checkAssurances}",
+            "checkCommissions": "@{var=checkCommissions}",
+            "checkCoutsEtTEGInitiaux": "@{var=checkCoutsEtTEGInitiaux}",
+            "checkPlan": "@{var=checkPlan}",
+            "checkPrets": "@{var=checkPrets}",
+            "code_revision_taux": "@{var=Code_revision_taux}",
+            "code_taux": "@{var=Code_taux}",
+            "differe_Total": "@{var=Differe_total}",
+            "differe_d_Amortissement": "@{var=Differe_d_amortissement}",
+            "fixing": "@{var=Fixing}",
+            "floor": "@{var=Floor}",
+            "interets_separes_du_Capital": "@{var=Interets_separes_du_capital}",
+            "jours_Reels": "@{var=Jours_reels}",
+            "marge": "@{var=Marge}",
+            "marge_Commerciale": "@{var=Marge_commerciale}",
+            "mode_de_Remboursement": "@{var=Mode_de_remboursement}",
+            "n_Plan": "@{var=N_plan}",
+            "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
+            "nombre_de_periodes_du_Differe": "@{var=Nombre_de_periodes_du_differe}",
+            "numero_de_Dossier": "@{var=Numero_de_dossier}",
+            "ou_code_Date": "@{var=Ou_code_date}",
+            "periodicite": "@{var=Periodicite}",
+            "taux": "@{var=Taux}",
+            "type_de_Report": "@{var=Type_de_report}",
+            "valeur_du_Taux": "@{var=Valeur_du_taux}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}

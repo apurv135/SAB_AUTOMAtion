@@ -2,6 +2,80 @@
   "subType": "Regression Test",
   "timeBased": true,
   "dataDriven": true,
+  "description": "Scenario           AUT_MS_002_Saisie_Des_Autorisations_Clients_Sur_Des_Prets
+1\tThe user chooses the browser (CHROME)\tChoose the browser\t\tCHROME
+2\tThe user opens theURL : (http://dlnxsabu21xat624.marc.fr.ssg:9087/CCLCom/Welcome.jsp?samewindow=yes)\tOpen URL\t\thttp://dlnxsabu21xat624.marc.fr.ssg:9087/CCLCom/Welcome.jsp?samewindow=yes
+3\tThe user logs in with the login and password \tEnter the data\tlogin\txxxxxx
+4\tThe user logs in with the login and password \tEnter the data\tpassword\txxxxxx
+5\tThe user opens the menu and submenu (Consultation date comptable)\tOpen menu and submenu\t\t
+6\t\tEnter the data\tDate traitement\t$DATEDUJOUR
+7\tThe user opens the menu and submenu (MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Saisie des autorisations clients)\tOpen menu and submenu\t\t
+8\t\tEnter the data\tNuméro client\tPick up a client number created in CLI_015_EER_PM_Entree_En_Relation_Complete_Client_Valide
+9\t\tStore the data\tNuméro client\t#identifiant
+10\t\tClick on the button Soumettre\t\t
+11\t\tClick on the button Autorisations\t\t\"Eventually display information message = BAS9021
+Rien à lister\"
+12\t\tIf message BAS9021 Rien à lister, click on the button Fermer\t\t
+13\t\t\tArea : Saisie d'une nouvelle autorisation (bottom of screen)\t
+14\t\tEnter the type of authorization\tType autorisation\tCode autorisation
+15\t\tEnter the type of authorization\tCode autorisation\tLGE
+16\t\tEnter the data\tDate début_autorisation\t$DATEDUJOUR
+17\t\tEnter the data\tDate fin_autorisation\t$DATEDUJOUR+3650
+18\t\tEnter the data\tMontant\t1000000
+19\t\tEnter the data\tType de controle\tMessage bloquant
+20\t\tStore the data in variables\tDate début_autorisation\t#dateDebutLGE
+21\t\tStore the data in variables\tDate début_autorisation\t#dateFinLGE
+22\t\tClick on the button Ajouter l'autorisation à la fin\t\t
+23\t\tEnter the type of authorization\tType autorisation\tCode autorisation
+24\t\tEnter the type of authorization\tCode autorisation\tEQU
+25\t\tEnter the data\tDate début_autorisation\t$DATEDUJOUR
+26\t\tEnter the data\tDate fin_autorisation\t$DATEDUJOUR+1460
+27\t\tEnter the data\tMontant\t100000
+28\t\tEnter the data\tType de controle\tMessage bloquant
+29\t\tStore the data in variables\tDate début_autorisation\t#dateDebutEQU
+30\t\tStore the data in variables\tDate début_autorisation\t#dateFinEQU
+31\t\tClick on the button Contrôler la saisie\t\t
+32\t\tClick on the button Ajouter l'autorisation à la fin\t\t
+33\t\tTick the checkbox \t\tLine EQU
+34\t\tClick on the button Déplacer\t\t
+35\t\tTick the checkbox \t\tLine LGE
+36\t\tClick on the button Ajouter l'autorisation après\t\t
+37\t\tCheck the global line\t\tLGE keep level 1; Elémentaire = Non
+38\t\tCheck the elementary line\t\tEQU line becomes level 2; Elémentaire = Oui
+39\t\tClick on the button Valider le système\t\t
+40\t\tClick on the button Quitter\t\t
+41\tThe user opens the menu and submenu (MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Consultation autorisations clients)\tOpen menu and submenu\t\t
+42\t\tEnter the data\tClient\t#identifiant
+43\t\tClick on the button Soumettre\t\t
+44\t\tVerify data\tCode autorisation\tLGE
+45\t\tVerify data\tElémentaire\tNon
+46\t\tVerify data\tDate début\t#dateDebutLGE
+47\t\tVerify data\tDate fin\t#dateFinLGE
+48\t\tVerify data\tMontant\t1000000
+49\t\tVerify data\tBlocage\tMessage bloquant
+50\t\tVerify data\tEtat\tValidé
+51\t\tVerify data\tCode autorisation\tEQU
+52\t\tVerify data\tElémentaire\tOui
+53\t\tVerify data\tDate début\t#dateDebutEQU
+54\t\tVerify data\tDate fin\t#dateFinEQU
+55\t\tVerify data\tMontant\t100000
+56\t\tVerify data\tBlocage\tMessage bloquant
+57\t\tVerify data\tEtat\tValidé
+58\t\tVerify data\t\t
+59\t\tClick on the button Quitter\t\t
+60\tThe user opens the menu and submenu (MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Vision Globale Client)\tOpen menu and submenu\t\t
+61\t\tOpen Tab\tRisque\t
+62\t\tEnter the data\tNuméro client\t#identifiant
+63\t\tClick on the button Afficher\t\t
+64\t\t\tArea : Notifications (bottom of screen)\t
+65\t\tVerify data\tEncours-Engagements\tLGE - LIGNE GLOBALE EXPLOITATION
+66\t\tVerify data\tMontant autorisé\t1000000
+67\t\tVerify data\tDate fin\t#dateFinLGE
+68\t\tVerify data\tEncours-Engagements\tEQU - CREDIT EQUIPEMENT
+69\t\tVerify data\tMontant autorisé\t100000
+70\t\tVerify data\tDate fin\t#dateFinEQU
+71\t\tClick on the button Fermer\t\t
+",
   "versionNumber": 2,
   "steps": [
     {
@@ -229,27 +303,6 @@ YearPlus365=@{date=year($Date365after)};",
           "description": "Retrieving  the Autorisation details",
           "groupingSteps": [
             {
-              "type": "tsetup",
-              "scenario": "--Input Variables
-CustomMode =R;
-Renouveler=Non;
-Niveau=1;
-Elementaire=Oui;
-Blocage=Message B;
-Garantie=Non;
-Etat=Validé;
-
-
-
-
-
-",
-              "campaign": "",
-              "name": "Define the input values",
-              "file": "",
-              "disabled": true
-            },
-            {
               "type": "ddtGrouping",
               "dataSet": "Retrieve the Autorisation details",
               "name": "Retrieve the Autorisation details",
@@ -308,334 +361,6 @@ Etat=Validé;
           ]
         }
       ]
-    },
-    {
-      "type": "section",
-      "name": "Prerequisite",
-      "description": "This section includes 
-1. Consultation_Date_Compatable
-2. Client Creation",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "EmptyVar=;",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
-        },
-        {
-          "type": "tjython",
-          "name": "This code will help to get the current month , day and year.",
-          "description": "This code will help to get the current month , day and year.",
-          "script": "from datetime import datetime
-
-def get_system_date():
-    # Get current date
-    current_date = datetime.now()
-    # Extract day, month, and year
-    day = current_date.strftime(\"%d\")
-    month = current_date.strftime(\"%m\")
-    year = current_date.strftime(\"%Y\")
-    return day, month, year
-
-# Example usage
-if __name__ == \"__main__\":
-    day, month, year = get_system_date()  # Get day, month, and year
-    print(\"Day:\", day)        # Print the day
-    print(\"Month:\", month)    # Print the month
-    print(\"Year:\", year)      # Print the year
-    ttool.setVariable('day', day)  # Set the variable in your tool
-    ttool.setVariable('month', month)  # Set the variable in your tool
-    ttool.setVariable('year', year)  # Set the variable in your tool",
-          "disabled": true
-        },
-        {
-          "type": "tjython",
-          "name": "This code will help to get the system date.",
-          "description": "This code will help to get the system date.",
-          "script": "from datetime import datetime
-
-def get_system_date():
-    # Get current date
-    current_date = datetime.now()
-    # Format date as dd/mm/yyyy
-    formatted_date = current_date.strftime(\"%d/%m/%Y\")
-    return formatted_date
-
-# Example usage
-if __name__ == \"__main__\":
-    formatted_date = get_system_date()  # Call the function to get the formatted date
-    print(formatted_date)  # Print the formatted date
-    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool",
-          "disabled": true
-        },
-        {
-          "type": "section",
-          "name": "Consultation_Date_Compatable",
-          "description": "Consultation_Date_Compatable",
-          "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "EmptyVar=;",
-              "campaign": "",
-              "name": "Define the input values",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "CLI_Sub_Consultation_Date_Compatable",
-              "stepName": "Consultation_Date_Compatable",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This sub scenario will update the date of the env to the system date. 
-It will pull the latest date from unix server  and update the same on SAB env.",
-              "inputs": {},
-              "outputs": {
-                "day": "Day",
-                "month": "Month",
-                "year": "Year",
-                "": "CurrentDate",
-                "formatted_date": "CurrentDate"
-              }
-            }
-          ],
-          "disabled": true
-        },
-        {
-          "type": "section",
-          "name": "Client Creation",
-          "description": "This section is creating client of MR type ",
-          "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "--Input Variables
-Civilte=MR;
-Nature_Des_Relation=TIERS CLIENT;
-
-Agence=0001;
-Responsable_Commercial=D01;
-Date_dentree_en_relation=@{var=CurrentDate};
-Motif_dentree_en_relation=SPONTANEE;
-
-Nom_de_famille=MICHEL;
-Prenom=DUPON;
-
-Raison_social=@{var=EmptyVar};
-Suite_De_La_Raison_Social=@{var=EmptyVar};
-SIREN=@{var=EmptyVar};
-Sigle_Usuel=@{var=EmptyVar};
-Code_APE=@{var=EmptyVar};
-Code_juridique=@{var=EmptyVar};
-Numero_et_nom_de_la_voie=1233 lavoizine;
-Code_postal=01001;
-Localite= L'ABERGEMENT-CLEMENCIAT;
-Numero_de_registre=@{var=EmptyVar};
-Nom_de_registre=@{var=EmptyVar};
-Langue_de_communication=@{var=EmptyVar};
-
-Pays_de_Residence=FR;
-Qualite_de_tiers=PAR;
-Pay_de_naissance=FR;
-Commune_de_naissance=LANFAINS;
-Portable=@{var=EmptyVar};
-Cotation_interne=@{var=EmptyVar};
-
-Categorie_De_Tiers=@{var=EmptyVar};
-Capital_Social_Entite=@{var=EmptyVar};
-Devise_Entite=@{var=EmptyVar};
-Identifiant_Dirigeant=@{var=EmptyVar};
-
-Commune_de_naissance=LANFAINS;
-
---Telephone
-Indicatif_pays=@{var=EmptyVar};
-Coordonnee=@{var=EmptyVar};
-OptIn=@{var=EmptyVar};
-
-Pays_de_residence=@{var=EmptyVar};
-Cotation_interne=@{var=EmptyVar};
-
-Centre_interet=1;
-Profession=004;
-
-Categorie_de_tiers=@{var=EmptyVar};
-Capital_Social_Entite=@{var=EmptyVar};
-Devise_Entite=@{var=EmptyVar};
-Identifiant_Dirigeant=@{var=EmptyVar};
-
---Output Variable
-Numero_EtNom_De_La_Voie=;
-Identifiant=;
-NumVoie=;
-CodePostal=;
-CodeProfession=;",
-              "campaign": "",
-              "name": "Define the input values",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "CLI_Sub_Entree_A_Relation_Complete",
-              "stepName": "Creation of MR type of client",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create MR type of client.",
-              "inputs": {
-                "agence": "@{var=Agence}",
-                "capitalsocialEntite": "@{var=Capital_Social_Entite}",
-                "centre_interet": "@{var=Centre_interet}",
-                "civilte": "@{var=Civilte}",
-                "codeAPE": "@{var=Code_APE}",
-                "codeJuridique": "@{var=Code_juridique}",
-                "codePostal": "@{var=Code_postal}",
-                "commune_de_naissance": "@{var=Commune_de_naissance}",
-                "cotationInterne": "@{var=Cotation_interne}",
-                "date_dentree_en_relation": "@{var=Date_dentree_en_relation}",
-                "deviseEntite": "@{var=Devise_Entite}",
-                "identifiantDirigeant": "@{var=Identifiant_Dirigeant}",
-                "languedeCommunication": "@{var=Langue_de_communication}",
-                "localite": "@{var=Localite}",
-                "motifdentreeenRelation": "@{var=Motif_dentree_en_relation}",
-                "naturedesRelation": "@{var=Nature_Des_Relation}",
-                "nomDeFamille": "@{var=Nom_de_famille}",
-                "nomDeRegistre": "@{var=Nom_de_registre}",
-                "nsecurite_Social": "@{var=Centre_interet}",
-                "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
-                "numerodeRegistre": "@{var=Nom_de_registre}",
-                "paydeNaissance": "@{var=Pay_de_naissance}",
-                "paysResidence": "@{var=Pays_de_Residence}",
-                "prenom": "@{var=Prenom}",
-                "profession": "@{var=Profession}",
-                "qualiteTiers": "@{var=Qualite_de_tiers}",
-                "raisonSocial": "@{var=Raison_social}",
-                "responsableCommercial": "@{var=Responsable_Commercial}",
-                "sigleUsuel": "@{var=Sigle_Usuel}",
-                "siren": "@{var=SIREN}",
-                "suiteRaisonSocial": "@{var=Suite_De_La_Raison_Social}",
-                "typeIdentifiant": "@{var=EmptyVar}"
-              },
-              "outputs": {
-                "identifiant": "Identifiant"
-              }
-            }
-          ],
-          "disabled": true
-        },
-        {
-          "type": "section",
-          "name": "Creation of PMA type of Client",
-          "description": "Creation of PMA type of Client",
-          "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "--Input Variables
-Civilte=PMA;
-Nature_Des_Relation=RESEAU DIRECT - TIERS CLIENT;
-
-Agence=9999;
-Responsable_Commercial=CLT;
-Date_dentree_en_relation=@{var=CurrentDate};
-Motif_dentree_en_relation=SPONTANE;
-
-Raison_Social=TREKI;
-Siren=693177289;
-Siret=111111;
-
-Code_APE=3091Z;
-Code_juridique=55;
-Enseigne_commerciale=TREKI BIKES;
-
-Numero_et_nom_de_la_voie=RUE DU COMMERCE;
-Code_postal=56000;
-Localite= VANNES;
-
-Numero_de_registre=vannes;
-Date_effet_day=10;
-Date_effet_month=03;
-Date_effet_year=2024;
-Telephone=0612345678;
-Langue_de_communication=FRANCAIS;
-
-OPT_IN=OUI;
-Top_MURCEF=OUI;
-Contact_prefere=OUI;
-
-Qualite_du_tiers=AEI;
-Cotation_interne=001;
-Secteur_geographique=001;
-
-Categorie_de_tiers=009;
-Capital_social=15000;
-Devise=EUR;
-Effectif=2;
-Activite_commerciale=FABRICATION VENTE;
-
---Output Variable
-Identifiant=;",
-              "campaign": "",
-              "name": "Setup",
-              "file": "Setup",
-              "disabled": true
-            },
-            {
-              "type": "ddtGrouping",
-              "dataSet": "AUT_MS_002_Saisie_Des_Autorisations_Clients_Sur_Des_Prets",
-              "name": "AUT_MS_002_Saisie_Des_Autorisations_Clients_Sur_Des_Prets",
-              "description": "This Data Drive Iterator helps to fetch test data for CLI_MS_015_EER_Entree_En_Relation_Complete",
-              "groupingSteps": [
-                {
-                  "type": "subscenario",
-                  "name": "CLI_Sub_MS_Entree_A_Relation_Complete",
-                  "stepName": "Creation of PMA type client",
-                  "application": "SAB",
-                  "technicalGroup": "SAB",
-                  "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create a new client type PMA.",
-                  "inputs": {
-                    "activite_commerciale": "@{var=Activite_commerciale}",
-                    "agence": "@{var=Agence}",
-                    "capital_social": "@{var=Capital_social}",
-                    "categorie_de_tiers": "@{var=Categorie_de_tiers}",
-                    "civilte": "@{var=Civilte}",
-                    "code_APE": "@{var=Code_APE}",
-                    "code_juridique": "@{var=Code_juridique}",
-                    "code_postal": "@{var=Code_postal}",
-                    "contact_prefere": "@{var=Contact_prefere}",
-                    "cotation_interne": "@{var=Cotation_interne}",
-                    "date_effet_day": "@{var=Date_effet_day}",
-                    "date_effet_month": "@{var=Date_effet_month}",
-                    "date_effet_year": "@{var=Date_effet_year}",
-                    "day": "@{var=Day}",
-                    "devise": "@{var=Devise}",
-                    "effectif": "@{var=Effectif}",
-                    "enseigne_commerciale": "@{var=Enseigne_commerciale}",
-                    "langue_de_communication": "@{var=Langue_de_communication}",
-                    "localite": "@{var=Localite}",
-                    "month": "@{var=Month}",
-                    "motif_dentree_en_relation": "@{var=Motif_dentree_en_relation}",
-                    "nature_Des_Relation": "@{var=Nature_Des_Relation}",
-                    "numero_de_registre": "@{var=Numero_de_registre}",
-                    "numero_et_nom_de_la_voie": "@{var=Numero_et_nom_de_la_voie}",
-                    "opt_IN": "@{var=OPT_IN}",
-                    "qualite_du_tiers": "@{var=Qualite_du_tiers}",
-                    "raison_Social": "@{var=Raison_Social}",
-                    "responsable_Commercial": "@{var=Responsable_Commercial}",
-                    "secteur_geographique": "@{var=Secteur_geographique}",
-                    "siren": "@{var=Siren}",
-                    "siret": "@{var=Siret}",
-                    "telephone": "@{var=Telephone}",
-                    "top_MURCEF": "@{var=Top_MURCEF}",
-                    "year": "@{var=Year}"
-                  },
-                  "outputs": {
-                    "identifiant": "Identifiant"
-                  }
-                }
-              ]
-            }
-          ]
-        }
-      ],
-      "disabled": true
     }
   ]
 }
