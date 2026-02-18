@@ -1,0 +1,1151 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "TC : AN1_ANC_001_Extraction_ANACREDIT
+1. Set env date to current date .
+2. Run the Extraction ANACREDIT batch.
+3. Validate DB details after batch run.
+4. Download files from BD path and validate file sizes
+5. Download files from RS path and validate file sizes",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to application"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation date comptable",
+          "description": "Consultation date comptable 1",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation date comptable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Updating env date to system date. ",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Extraction_ANACREDIT",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+PreviousYear=@{number=calculate($Year-1)};
+
+EndOfYear=@{date=eoy($NewDate)};
+Day_au=@{date=day($EndOfYear)};
+Month_au=@{date=month($EndOfYear)};
+
+Appended_date=;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "AN1_ANC_Sub_Extract_Anacredit",
+          "stepName": "AN1_ANC_Sub_Extract_Anacredit",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenrio used to run ANACREDIT Extraction batch to extract data ",
+          "inputs": {
+            "date_Extraction": "@{var=Day_au}/@{var=Month_au}/@{var=PreviousYear}",
+            "day": "@{var=Day_au}",
+            "month": "@{var=Month_au}",
+            "year": "@{var=PreviousYear}"
+          },
+          "outputs": {
+            "appendedDate": "Appended_date"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "DB Validation for BD",
+      "description": "DB Verification after Extraction Anacrédit Batch run",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "DB Verification after Extraction Anacrédit batch",
+          "description": "DB Verification after Extraction Anacrédit Batch",
+          "script": "ZANCGAR0_DB_1=select count(*) from SABSTD.ZANCGAR0 where ancgardta='@{var=Appended_date}' and ancgareta=1;
+ZANCINS0_DB_1=select count(*) from SABSTD.ZANCINS0 where ancinsdta='@{var=Appended_date}' and ancinseta=1;
+ZANCINT0_DB_1=select count(*) from SABSTD.ZANCINT0 where ancintdta='@{var=Appended_date}' and ancinteta=1;
+ZANCLIE0_DB_1=select count(*) from SABSTD.ZANCLIE0 where ancliedta='@{var=Appended_date}' and anclieeta=1;
+ZANCROL0_DB_1=select count(*) from SABSTD.ZANCROL0 where ancroldta='@{var=Appended_date}' and ancroleta=1;
+
+assert @{var=ZANCGAR0_DB_1} > 0;
+assert @{var=ZANCINS0_DB_1} > 0;
+assert @{var=ZANCINT0_DB_1} > 0;
+assert @{var=ZANCLIE0_DB_1} > 0;
+assert @{var=ZANCROL0_DB_1} > 0;
+"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download files from BD path",
+      "description": "Download files from BD path",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path= /data/sab/sabcore/SABSTD/fichiers_externes/ANC/bd;
+
+--Name of the download files with csv extension
+ZAFGRLI0=ZAFGRLI0.csv;
+ZAFGTRA0=ZAFGTRA0.csv;
+ZANCPAG0=ZANCPAG0.csv;
+ZANCPAR0=ZANCPAR0.csv;
+ZDWHCLI0=ZDWHCLI0.csv;
+ZDWHCPT0=ZDWHCPT0.csv;
+ZDWHCTR0=ZDWHCTR0.csv;
+ZDWHEMP0=ZDWHEMP0.csv;
+ZDWHENC0=ZDWHENC0.csv;
+ZDWHEXP0=ZDWHEXP0.csv;
+ZDWHGAR0=ZDWHGAR0.csv;
+ZDWHGRP0=ZDWHGRP0.csv;
+ZDWHIDT0=ZDWHIDT0.csv;
+ZDWHOPE0=ZDWHOPE0.csv;
+ZDWHPRC0=ZDWHPRC0.csv;
+ZDWHPRO0=ZDWHPRO0.csv;
+ZDWHSJA0=ZDWHSJA0.csv;
+ZDWHTIC0=ZDWHTIC0.csv;
+ZDWHTIT0=ZDWHTIT0.csv;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "section",
+          "name": "ZAFGTRA0 File",
+          "description": "ZAFGTRA0 File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZAFGTRA0",
+              "description": "Process to find the latest file generatedx for ZAFGTRA0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZAFGTRA0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZAFGTRA0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZAFGTRA0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZAFGTRA0}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZAFGTRA0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZAFGTRA0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZAFGTRA0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZAFGTRA0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZAFGTRA0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZANCPAG0 File",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZANCPAG0",
+              "description": "Process to find the latest file generatedx for ZANCPAG0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZANCPAG0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZANCPAG0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZANCPAG0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZANCPAG0}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZANCPAG0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZANCPAG0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZANCPAG0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZANCPAG0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZANCPAG0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZANCPAR0  File",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZANCPAR0",
+              "description": "Process to find the latest file generatedx for ZANCPAR0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZANCPAR0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZANCPAR0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZANCPAR0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZANCPAR0}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZANCPAR0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZANCPAR0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZANCPAR0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZANCPAR0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZANCPAR0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZDWHCLI0  File",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZDWHCLI0",
+              "description": "Process to find the latest file generatedx for ZDWHCLI0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZDWHCLI0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZDWHCLI0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZDWHCLI0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZDWHCLI0}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZDWHCLI0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZDWHCLI0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZDWHCLI0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZDWHCLI0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZDWHCLI0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZDWHCPT0  File",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZDWHCPT0",
+              "description": "Process to find the latest file generatedx for ZDWHCPT0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZDWHCPT0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZDWHCPT0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZDWHCPT0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZDWHCPT0}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZDWHCPT0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZDWHCPT0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZDWHCPT0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZDWHCPT0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZDWHCPT0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZDWHCTR0  File",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZDWHCTR0",
+              "description": "Process to find the latest file generatedx for ZDWHCTR0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZDWHCTR0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZDWHCTR0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZDWHCTR0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZDWHCTR0}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZDWHCTR0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZDWHCTR0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZDWHCTR0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZDWHCTR0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZDWHCTR0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZDWHEMP0  File",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZDWHEMP0",
+              "description": "Process to find the latest file generatedx for ZDWHEMP0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZDWHEMP0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZDWHEMP0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZDWHEMP0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZDWHEMP0}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZDWHEMP0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZDWHEMP0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZDWHEMP0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZDWHEMP0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZDWHEMP0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZDWHENC0 File",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZDWHENC0",
+              "description": "Process to find the latest file generatedx for ZDWHENC0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZDWHENC0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZDWHENC0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZDWHENC0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZDWHENC0}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZDWHENC0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZDWHENC0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZDWHENC0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZDWHENC0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZDWHENC0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZDWHEXP0 File",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZDWHEXP0",
+              "description": "Process to find the latest file generatedx for ZDWHEXP0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZDWHEXP0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZDWHEXP0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZDWHEXP0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZDWHEXP0}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZDWHEXP0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZDWHEXP0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZDWHEXP0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZDWHEXP0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZDWHEXP0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZDWHGAR0 File",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZDWHGAR0",
+              "description": "Process to find the latest file generatedx for ZDWHGAR0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZDWHGAR0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZDWHGAR0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZDWHGAR0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZDWHGAR0}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZDWHGAR0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZDWHGAR0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZDWHGAR0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZDWHGAR0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZDWHGAR0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZDWHGRP0 File",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZDWHGRP0",
+              "description": "Process to find the latest file generatedx for ZDWHGRP0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZDWHGRP0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZDWHGRP0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZDWHGRP0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZDWHGRP0}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZDWHGRP0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZDWHGRP0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZDWHGRP0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZDWHGRP0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZDWHGRP0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZDWHIDT0 File",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZDWHIDT0",
+              "description": "Process to find the latest file generatedx for ZDWHIDT0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZDWHIDT0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZDWHIDT0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZDWHIDT0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZDWHIDT0}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZDWHIDT0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZDWHIDT0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZDWHIDT0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZDWHIDT0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZDWHIDT0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZDWHOPE0 File",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZDWHOPE0",
+              "description": "Process to find the latest file generatedx for ZDWHOPE0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZDWHOPE0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZDWHOPE0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZDWHOPE0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZDWHOPE0}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZDWHOPE0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZDWHOPE0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZDWHOPE0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZDWHOPE0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZDWHOPE0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZDWHPRC0 File",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZDWHPRC0",
+              "description": "Process to find the latest file generatedx for ZDWHPRC0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZDWHPRC0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZDWHPRC0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZDWHPRC0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZDWHPRC0}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZDWHPRC0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZDWHPRC0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZDWHPRC0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZDWHPRC0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZDWHPRC0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZDWHPRO0 File",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZDWHPRO0",
+              "description": "Process to find the latest file generatedx for ZDWHPRO0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZDWHPRO0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZDWHPRO0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZDWHPRO0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZDWHPRO0}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZDWHPRO0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZDWHPRO0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZDWHPRO0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZDWHPRO0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZDWHPRO0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZDWHSJA0 File",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZDWHSJA0",
+              "description": "Process to find the latest file generatedx for ZDWHSJA0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZDWHSJA0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZDWHSJA0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZDWHSJA0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZDWHSJA0}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZDWHSJA0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZDWHSJA0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZDWHSJA0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZDWHSJA0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZDWHSJA0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZDWHTIC0 File",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZDWHTIC0",
+              "description": "Process to find the latest file generatedx for ZDWHTIC0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZDWHTIC0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZDWHTIC0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZDWHTIC0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZDWHTIC0}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZDWHTIC0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZDWHTIC0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZDWHTIC0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZDWHTIC0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZDWHTIC0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZDWHTIT0 File",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZDWHTIT0",
+              "description": "Process to find the latest file generatedx for ZDWHTIT0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZDWHTIT0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZDWHTIT0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZDWHTIT0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZDWHTIT0}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZDWHTIT0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZDWHTIT0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZDWHTIT0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZDWHTIT0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZDWHTIT0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZAFGRLI0 File",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZAFGRLI0",
+              "description": "Process to find the latest file generatedx for ZAFGRLI0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZAFGRLI0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZAFGRLI0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZAFGRLI0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZAFGRLI0}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZAFGRLI0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZAFGRLI0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZAFGRLI0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZAFGRLI0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZAFGRLI0} > 0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "DB Validation for RS",
+      "description": "DB Verification after Extraction Anacrédit Batch run",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "DB Verification after Extraction Anacrédit batch",
+          "description": "DB Verification after Extraction Anacrédit Batch",
+          "script": "ZANCGAR0_DB_1=select count(*) from sabstd.ZANCGAR0 where ANCGARDTA=@{var=Year}@{var=Month}@{var=Day};
+
+assert @{var=ZANCGAR0_DB_1} > 0;
+"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download files from RS path",
+      "description": "Download files from RS path",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path= /data/sab/sabcore/SABSTD/fichiers_externes/ANC/rs/@{var=Year}@{var=Month}@{var=Day};
+
+--Name of the download files with csv extension
+ZANCGAR0=ZANCGAR0.csv;
+ZANCINS0=ZANCINS0.csv;
+ZANCINT0=ZANCINT0.csv;
+ZANCLIE0=ZANCLIE0.csv;
+ZANCROL0=ZANCROL0.csv;
+ZANCROL0_doublons=ZANCROL0_doublons.csv;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "section",
+          "name": "ZANCGAR0 File",
+          "description": "ZANCGAR0 File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZANCGAR0",
+              "description": "Process to find the latest file generatedx for ZANCGAR0",
+              "command": "find \"@{var=Download_Path}\" -type f -name \"@{var=ZANCGAR0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZAFGTRA0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZAFGTRA0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZANCGAR0_DL}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZAFGTRA0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZANCGAR0_DL}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZAFGTRA0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZAFGTRA0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZAFGTRA0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZANCINS0 File",
+          "description": "ZANCINS0 File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZANCINS0",
+              "description": "Process to find the latest file generatedx for ZANCINS0",
+              "command": "find \"@{var=Download_Path}\" -type f -name \"@{var=ZANCINS0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZANCINS0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZANCINS0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZANCINS0_DL}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZANCINS0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZANCINS0_DL}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZANCINS0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZANCINS0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZANCINS0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZANCINT0 File",
+          "description": "ZANCINT0 File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZANCINT0",
+              "description": "Process to find the latest file generatedx for ZANCINT0",
+              "command": "find \"@{var=Download_Path}\" -type f -name \"@{var=ZANCINT0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZANCINT0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZANCINT0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZANCINT0_DL}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZANCINT0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZANCINT0_DL}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZANCINT0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZANCINT0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZANCINT0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZANCLIE0 File",
+          "description": "ZANCLIE0 File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZANCLIE0",
+              "description": "Process to find the latest file generatedx for ZANCLIE0",
+              "command": "find \"@{var=Download_Path}\" -type f -name \"@{var=ZANCLIE0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZANCLIE0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZANCLIE0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZANCLIE0_DL}",
+              "isBinaryTransfer": true
+            },
+            {
+              "type": "tshell",
+              "name": "ZANCLIE0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZANCLIE0_DL}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZANCLIE0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZANCLIE0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZANCLIE0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZANCROL0 File",
+          "description": "ZANCROL0 File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZANCROL0",
+              "description": "Process to find the latest file generatedx for ZANCROL0",
+              "command": "find \"@{var=Download_Path}\" -type f -name \"@{var=ZANCROL0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZANCROL0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZANCROL0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZANCROL0_DL}",
+              "isBinaryTransfer": true
+            },
+            {
+              "type": "tshell",
+              "name": "ZANCROL0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZANCROL0_DL}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZANCROL0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZANCROL0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZANCROL0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZANCROL0_doublons File",
+          "description": "ZANCROL0_doublons File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZANCROL0_doublons",
+              "description": "Process to find the latest file generatedx for ZANCROL0_doublons",
+              "command": "find \"@{var=Download_Path}\" -type f -name \"@{var=ZANCROL0_doublons}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZANCROL0_doublons_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZANCROL0_doublons file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZANCROL0_doublons_DL}",
+              "isBinaryTransfer": true
+            },
+            {
+              "type": "tshell",
+              "name": "ZANCROL0_doublons File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZANCROL0_doublons_DL}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZANCROL0_doublons"
+            },
+            {
+              "type": "tsql",
+              "name": "ZANCROL0_doublons File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZANCROL0_doublons} > 0"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
