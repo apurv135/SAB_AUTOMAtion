@@ -1,0 +1,89 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is used to get groups
+Req : getGroups
+",
+  "versionNumber": 2,
+  "parameters": [
+    "client_Number",
+    "client_Type",
+    "etab",
+    "lang",
+    "link",
+    "expected_ErrorMessage",
+    "client_number_Negative"
+  ],
+  "results": [
+    "link_shortname_Retrieved",
+    "client_group_Retrieved",
+    "error_message_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{config=webservicesflow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_Group_Request_Positive",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "FRONTENDCLIENTGLOBALVIEWPortType"
+          },
+          "binding": {
+            "binding": "FRONTENDCLIENTGLOBALVIEWPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getGroups"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{config=webservicesflow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_Group_Request_Negative",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "FRONTENDCLIENTGLOBALVIEWPortType"
+          },
+          "binding": {
+            "binding": "FRONTENDCLIENTGLOBALVIEWPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getGroups"
+          }
+        },
+        {
+          "type": "tsql",
+          "name": "Validation of Error Message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_ErrorMessage}"
+        }
+      ]
+    }
+  ]
+}

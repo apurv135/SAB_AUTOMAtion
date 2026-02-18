@@ -1,0 +1,253 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Scenario: AUT_017_Suppression_D_Une_Autorisation_Existante_Garantie 
+
+Steps: 
+1. Login to SAB Application
+2. Consultation date comptable
+3. Client Creation
+4. Creating the Autorisation
+5. Deleting the Autorisation",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation date comptable",
+          "description": "Consultation date comptable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation date comptable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Updating env date to system date. ",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Client Creation",
+          "description": "Client Creation of MR type",
+          "groupingSteps": [
+            {
+              "type": "ddtGrouping",
+              "dataSet": "Client_Creation",
+              "name": "Client Creation",
+              "description": "",
+              "groupingSteps": [
+                {
+                  "type": "tsetup",
+                  "scenario": "--Output Variable
+Numero_EtNom_De_La_Voie=;
+Identifiant=;
+NumVoie=;
+CodePostal=;
+CodeProfession=;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+",
+                  "campaign": "",
+                  "name": "Define the input values",
+                  "file": ""
+                },
+                {
+                  "type": "subscenario",
+                  "name": "CLI_Sub_Entree_A_Relation_Complete",
+                  "stepName": "Creation of MR type of client",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create MR type of client.",
+                  "inputs": {
+                    "agence": "@{var=Agence}",
+                    "capitalsocialEntite": "@{var=Capital_Social_Entite}",
+                    "centre_interet": "@{var=Centre_interet}",
+                    "civilte": "@{var=Civilte}",
+                    "codeAPE": "@{var=Code_APE}",
+                    "codeJuridique": "@{var=Code_juridique}",
+                    "codePostal": "@{var=Code_postal}",
+                    "commune_de_naissance": "@{var=Commune_de_naissance}",
+                    "cotationInterne": "@{var=Cotation_interne}",
+                    "date_dentree_en_relation": "@{var=CurrentDate}",
+                    "deviseEntite": "@{var=Devise_Entite}",
+                    "identifiantDirigeant": "@{var=Identifiant_Dirigeant}",
+                    "languedeCommunication": "@{var=Langue_de_communication}",
+                    "localite": "@{var=Localite}",
+                    "motifdentreeenRelation": "@{var=Motif_dentree_en_relation}",
+                    "naturedesRelation": "@{var=Nature_Des_Relation}",
+                    "nomDeFamille": "@{var=Nom_de_famille}",
+                    "nomDeRegistre": "@{var=Nom_de_registre}",
+                    "nsecurite_Social": "@{var=Centre_interet}",
+                    "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
+                    "numerodeRegistre": "@{var=Nom_de_registre}",
+                    "paydeNaissance": "@{var=Pay_de_naissance}",
+                    "paysResidence": "@{var=Pays_de_Residence}",
+                    "prenom": "@{var=Prenom}",
+                    "profession": "@{var=Profession}",
+                    "qualiteTiers": "@{var=Qualite_de_tiers}",
+                    "raisonSocial": "@{var=Raison_social}",
+                    "responsableCommercial": "@{var=Responsable_Commercial}",
+                    "sigleUsuel": "@{var=Sigle_Usuel}",
+                    "siren": "@{var=SIREN}",
+                    "suiteRaisonSocial": "@{var=Suite_De_La_Raison_Social}",
+                    "typeIdentifiant": "@{var=EmptyVar}"
+                  },
+                  "outputs": {
+                    "identifiant": "Identifiant"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Creating the Autorisation",
+      "description": "Creating the customer Autorisation",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date90after = @{date=after($NewDate, 90)};
+DayPlus90=@{date=day($Date90after)};
+MonthPlus90=@{date=month($Date90after)};
+YearPlus90=@{date=year($Date90after)};",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Saisie_Des_Autorisation",
+          "name": "Creating the Autorisation",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "AUT_Sub_Gestion_Autorisations_Clients",
+              "stepName": "Saisie des autorisations clients",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This scenario is used to create customer authorizations and assosiated garantie.",
+              "inputs": {
+                "client": "@{var=Identifiant}",
+                "code_Autorisation": "@{var=Code_autorisation}",
+                "code_Garanties": "@{var=Code_garanties}",
+                "customMode": "@{var=CustomMode}",
+                "day": "@{var=Day}",
+                "dayplusX": "@{var=DayPlus90}",
+                "montant": "@{var=Montant}",
+                "month": "@{var=Month}",
+                "monthplusX": "@{var=MonthPlus90}",
+                "renouveler": "@{var=EmptyVar}",
+                "taux_de_Couverture": "@{var=Taux_de_couverture}",
+                "type_Autorisation": "@{var=Type_autorisation}",
+                "type_de_Controle": "@{var=Type_de_controle}",
+                "updatedMontant": "@{var=Updated_montant}",
+                "year": "@{var=Year}",
+                "yearplusX": "@{var=YearPlus90}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Deleting the Autorisation",
+      "description": "Deleting the customer Autorisation",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Saisie_Des_Autorisation_Delete",
+          "name": "Deleting the Autorisation",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "AUT_Sub_Gestion_Autorisations_Clients",
+              "stepName": "Saisie des autorisations clients",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This scenario is used to delete customer authorizations.",
+              "inputs": {
+                "client": "@{var=Identifiant}",
+                "code_Autorisation": "@{var=Code_autorisation}",
+                "code_Garanties": "@{var=Code_garanties}",
+                "customMode": "@{var=CustomMode}",
+                "day": "@{var=Day}",
+                "dayplusX": "@{var=DayPlus90}",
+                "grant": "@{var=Grant}",
+                "montant": "@{var=Montant}",
+                "month": "@{var=Month}",
+                "monthplusX": "@{var=MonthPlus90}",
+                "renouveler": "@{var=EmptyVar}",
+                "type_Autorisation": "@{var=Type_autorisation}",
+                "type_de_Controle": "@{var=Type_de_controle}",
+                "updatedMontant": "@{var=Updated_montant}",
+                "year": "@{var=Year}",
+                "yearplusX": "@{var=YearPlus90}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

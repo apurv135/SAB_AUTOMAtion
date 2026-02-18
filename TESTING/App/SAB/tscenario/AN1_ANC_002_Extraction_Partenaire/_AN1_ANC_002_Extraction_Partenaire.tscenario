@@ -1,0 +1,673 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "TC : AN1_ANC_002_Extraction_Partenaire
+1. Set env date to current date .
+2. Run the Extraction Extraction Partenaire Process
+3. Validate DB details after batch run.
+4. Download files from BD path and validate file sizes
+5. Download files from RS path and validate file sizes",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to application"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation date comptable",
+          "description": "Consultation date comptable 1",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation date comptable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Updating env date to system date. ",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Extraction_Partenaire",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "AN1_ANC_Sub_Extraction_Partenaire",
+          "stepName": "Extraction_Partenaire",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used to collect data and genearte output files in csv format . Below path files will generate
+- Garanties              
+- Instruments            
+- Intervenants           
+- Relations",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download file BD Path",
+      "description": "Download file from BD Path",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path= /data/sab/sabcore/SABSTD/fichiers_externes/ANC/bd;
+
+--Name of the download files with csv extension
+ZANCGAR0=ZANCGAR0.csv;
+ZANCINS0=ZANCINS0.csv; 
+ZANCINT0=ZANCINT0.csv;
+ZANCLIE0=ZANCLIE0.csv; 
+ZANCPAR0=ZANCPAR0.csv; 
+ZANCROL0=ZANCROL0.csv; 
+ZAN1TRC0=ZAN1TRC0.csv;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "section",
+          "name": "ZANCGAR0 File",
+          "description": "ZANCGAR0 File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZANCGAR0",
+              "description": "Process to find the latest file generatedx for ZAFGTRA0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZANCGAR0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZANCGAR0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZANCGAR0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZANCGAR0_DL}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZANCGAR0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZANCGAR0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZANCGAR0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZAFGTRA0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZAFGTRA0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZANCINS0 File from ",
+          "description": "ZANCINS0 File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZANCINS0",
+              "description": "Process to find the latest file generatedx for ZANCINS0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZANCINS0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZANCINS0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZANCGAR0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZANCINS0_DL}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZANCGAR0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZANCINS0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZANCINS0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZANCINS0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZANCINS0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZANCINT0 File",
+          "description": "ZANCINT0 File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZANCINT0",
+              "description": "Process to find the latest file generatedx for ZANCINT0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZANCINT0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZANCINT0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZANCINT0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZANCINT0_DL}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZANCINT0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZANCINT0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZANCINT0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZANCINT0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZANCINT0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZANCLIE0 File",
+          "description": "ZANCLIE0 File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZANCLIE0",
+              "description": "Process to find the latest file generatedx for ZANCLIE0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZANCLIE0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZANCLIE0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZANCLIE0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZANCLIE0_DL}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZANCLIE0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZANCLIE0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZANCLIE0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZANCLIE0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZANCLIE0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZANCPAR0 File",
+          "description": "ZANCPAR0 File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZANCPAR0",
+              "description": "Process to find the latest file generatedx for ZANCPAR0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZANCPAR0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZANCPAR0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZANCPAR0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZANCPAR0_DL}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZANCPAR0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZANCPAR0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZANCPAR0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZANCPAR0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZANCPAR0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZANCROL0 File",
+          "description": "ZANCROL0 File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZANCROL0",
+              "description": "Process to find the latest file generatedx for ZANCROL0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZANCROL0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZANCROL0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZANCROL0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZANCROL0_DL}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZANCROL0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZANCROL0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZANCROL0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZANCROL0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZANCROL0} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "ZAN1TRC0 File",
+          "description": "ZAN1TRC0 File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for ZAN1TRC0",
+              "description": "Process to find the latest file generatedx for ZAN1TRC0",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=ZAN1TRC0}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "ZAN1TRC0_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the ZAN1TRC0 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=ZAN1TRC0_DL}"
+            },
+            {
+              "type": "tshell",
+              "name": "ZAN1TRC0 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=ZAN1TRC0}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_ZAN1TRC0"
+            },
+            {
+              "type": "tsql",
+              "name": "ZAN1TRC0 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_ZAN1TRC0} > 0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download files from RS path",
+      "description": "Download files from RS path",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path= /data/sab/sabcore/SABSTD/fichiers_externes/AN1/rs;
+
+---Path Varibales 
+Garanties_Path=garanties/@{var=Year}-@{var=Month}-@{var=Day};
+Instruments_Path=instruments/@{var=Year}-@{var=Month}-@{var=Day};
+Intervenants_Path=intervenants/@{var=Year}-@{var=Month}-@{var=Day};
+Relations_Path=intervenants/@{var=Year}-@{var=Month}-@{var=Day};
+
+
+
+
+--Name of the download files with csv extension
+Garanties=Protection_0001_@{var=Year}@{var=Month}@{var=Day}.csv;
+Instruments=Instrument_0001_@{var=Year}@{var=Month}@{var=Day}.csv;
+Intervenants=CounterpartyReferenceData_0001_@{var=Year}@{var=Month}@{var=Day}.csv;
+Intervenants2=CounterpartyRiskData_0001_@{var=Year}@{var=Month}@{var=Day}.csv;
+Relations1=CounterpartyInstrument_0001_@{var=Year}@{var=Month}@{var=Day}.csv;
+Relations2=CounterpartyProtection_0001_@{var=Year}@{var=Month}@{var=Day}.csv;
+Relations3=InstrumentProtection_0001_@{var=Year}@{var=Month}@{var=Day}.csv;
+
+",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "section",
+          "name": "Garanties File",
+          "description": "Garanties File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generated for Garanties",
+              "description": "Process to find the latest file generatedx for Garanties",
+              "command": "find \"@{var=Download_Path}/@{var=Garanties_Path}\" -type f -name \"@{var=Garanties}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "Garanties_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the Garanties file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=Garanties_DL}"
+            },
+            {
+              "type": "tshell",
+              "name": "Garanties File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=Garanties_Path}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_Garanties"
+            },
+            {
+              "type": "tsql",
+              "name": "Garanties File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_Garanties} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "instruments File",
+          "description": "instruments File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generated for instruments",
+              "description": "Process to find the latest file generatedx for Instruments",
+              "command": "find \"@{var=Download_Path}/@{var=Instruments_Path}\" -type f -name \"@{var=Instruments}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "Instruments_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the Instruments file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=Instruments_DL}"
+            },
+            {
+              "type": "tshell",
+              "name": "Instruments File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=Instruments_Path}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_Instruments"
+            },
+            {
+              "type": "tsql",
+              "name": "Instruments File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_Instruments} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "intervenants 1 File",
+          "description": "intervenants 1 File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generated for Intervenants",
+              "description": "Process to find the latest file generatedx for Intervenants",
+              "command": "find \"@{var=Download_Path}/@{var=Intervenants_Path}\" -type f -name \"@{var=Intervenants}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "Intervenants_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the Intervenants file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=Intervenants_DL}"
+            },
+            {
+              "type": "tshell",
+              "name": "Intervenants File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=Intervenants_Path}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_Intervenants"
+            },
+            {
+              "type": "tsql",
+              "name": "Intervenants File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_Intervenants} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "intervenants 2 File",
+          "description": "intervenants 2 File",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generated for Intervenants2",
+              "description": "Process to find the latest file generatedx for Intervenants",
+              "command": "find \"@{var=Download_Path}/@{var=Intervenants_Path}\" -type f -name \"@{var=Intervenants2}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "Intervenants2_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the Intervenants2 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=Intervenants2_DL}"
+            },
+            {
+              "type": "tshell",
+              "name": "Intervenants2 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=Intervenants_Path}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_Intervenants2"
+            },
+            {
+              "type": "tsql",
+              "name": "Intervenants File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_Intervenants2} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Relations File for Counter party Instrument",
+          "description": "Relations File for Counter party Instrument",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generated for Relations",
+              "description": "Process to find the latest file generatedx for Relations",
+              "command": "find \"@{var=Download_Path}/@{var=Relations_Path}\" -type f -name \"@{var=Relations1}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "Relations1_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the Relations file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=Relations1_DL}"
+            },
+            {
+              "type": "tshell",
+              "name": "Relations1 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=Relations_Path}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_Relations1"
+            },
+            {
+              "type": "tsql",
+              "name": "Relations1 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_Relations1} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Relations File for Counter party Protection",
+          "description": "Relations File for Counter party Protection",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generated for Relations",
+              "description": "Process to find the latest file generatedx for Relations",
+              "command": "find \"@{var=Download_Path}/@{var=Relations_Path}\" -type f -name \"@{var=Relations2}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "Relations2_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the Relations file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=Relations2_DL}"
+            },
+            {
+              "type": "tshell",
+              "name": "Relations2 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=Relations_Path}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_Relations2"
+            },
+            {
+              "type": "tsql",
+              "name": "Relations2 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_Relations2} > 0"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Relations File for Instrument Protection",
+          "description": "Relations File for Instrument Protection",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generated for Relations",
+              "description": "Process to find the latest file generatedx for Relations",
+              "command": "find \"@{var=Download_Path}/@{var=Relations_Path}\" -type f -name \"@{var=Relations3}\" -print -quit | xargs -r basename",
+              "serverName": "bes",
+              "stdOutVariable": "Relations3_DL"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the Relations file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=Relations3_DL}"
+            },
+            {
+              "type": "tshell",
+              "name": "Relations3 File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=Relations_Path}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_Relations3"
+            },
+            {
+              "type": "tsql",
+              "name": "Relations3 File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_Relations3} > 0"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario allows authorized users to update and correct key information of an unpaid recovery file (such as procedure, status, or assigned manager) while ensuring data consistency, traceability, and compliance in the recovery process.
+
+",
+  "versionNumber": 2,
+  "parameters": [
+    "code_Operation",
+    "code_Signalement",
+    "code_Statut",
+    "gestionnaire_du_Dossier",
+    "numero_de_Dossier",
+    "numero_de_pret_Contrat",
+    "code_Procedure",
+    "consulter",
+    "montant_impaye",
+    "montant_impaye2",
+    "n_echeance"
+  ],
+  "results": [
+    "code_procedure_Retrieved",
+    "code_signalement_Retrieved",
+    "code_statut_Retrieved",
+    "gestionnaire_du_dossier_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "tjython",
+      "name": "Set Default Values",
+      "description": "",
+      "script": "if ttool.getVariable('consulter') is None:
+\tttool.setVariable('consulter', 'N')
+"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES -> Modification informations dossiers",
+      "name": "Open Menu"
+    },
+    {
+      "type": "if",
+      "name": "Consulter button is not present",
+      "condition": "'@{var=consulter}'  == 'N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Modification_Informations_Dossiers"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Consulter button is present",
+      "condition": "'@{var=consulter}'  == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Modification_Informations_Dossiers1"
+        },
+        {
+          "type": "if",
+          "name": "Montant_impaye2 is present",
+          "condition": "'@{var=montant_impaye2}' == 'Y'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Modification_Informations_Dossiers11"
+            }
+          ]
+        },
+        {
+          "type": "sab",
+          "name": "Modification_Informations_Dossiers111"
+        }
+      ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "GESTION IMPAYES -> MENU RECOUVREMENT DES IMPAYES   ",
+      "name": "Close Menu"
+    }
+  ]
+}
