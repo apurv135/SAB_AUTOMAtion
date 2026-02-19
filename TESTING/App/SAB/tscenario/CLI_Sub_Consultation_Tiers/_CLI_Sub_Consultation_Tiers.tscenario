@@ -34,10 +34,19 @@ Consult the data.",
     "identifiant",
     "blank",
     "consultationDesDonnees1",
-    "consultationDesDonnees2"
+    "consultationDesDonnees2",
+    "Pays_Naitionalite",
+    "Pays_Consult",
+    "pays_Naitionalite",
+    "day_Consult",
+    "month_Consult",
+    "year_Consult"
   ],
   "results": [
-    "identifiant"
+    "identifiant",
+    "month_Consult",
+    "year_Consult",
+    "day_Consult"
   ],
   "steps": [
     {
@@ -148,8 +157,26 @@ if ttool.getVariable('naturedesRelation') is None:
       "condition": "'@{var=civilte}' == 'M'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Consultation_Tiers_M1"
+          "type": "if",
+          "name": "When tested for consultationDesDonnees are 'L'état civil'.",
+          "condition": "\"@{var=consultationDesDonnees}\" == \"L'état civil\" && \"@{var=pays_Naitionalite}\" != \"DE\"",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Tiers_M1"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When tested for consultationDesDonnees are 'L'état civil'.",
+          "condition": "\"@{var=consultationDesDonnees}\" == \"L'état civil\" && \"@{var=pays_Naitionalite}\" == \"DE\"",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Tiers_M11"
+            }
+          ]
         }
       ]
     },
