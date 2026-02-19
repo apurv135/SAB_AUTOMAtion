@@ -140,57 +140,6 @@ if __name__ == \"__main__\":
           "description": "Creation of PMA type of Client",
           "groupingSteps": [
             {
-              "type": "tsetup",
-              "scenario": "--Input Variables
-Civilte=PMA;
-Nature_Des_Relation=RESEAU DIRECT - TIERS CLIENT;
-
-Agence=9999;
-Responsable_Commercial=CLT;
-Date_dentree_en_relation=@{var=CurrentDate};
-Motif_dentree_en_relation=SPONTANE;
-
-Raison_Social=TREKI;
-Siren=693177289;
-Siret=111111;
-
-Code_APE=3091Z;
-Code_juridique=55;
-Enseigne_commerciale=TREKI BIKES;
-
-Numero_et_nom_de_la_voie=RUE DU COMMERCE;
-Code_postal=56000;
-Localite= VANNES;
-
-Numero_de_registre=vannes;
-Date_effet_day=10;
-Date_effet_month=03;
-Date_effet_year=2024;
-Telephone=0612345678;
-Langue_de_communication=FRANCAIS;
-
-OPT_IN=OUI;
-Top_MURCEF=OUI;
-Contact_prefere=OUI;
-
-Qualite_du_tiers=AEI;
-Cotation_interne=001;
-Secteur_geographique=001;
-
-Categorie_de_tiers=009;
-Capital_social=15000;
-Devise=EUR;
-Effectif=2;
-Activite_commerciale=FABRICATION VENTE;
-
---Output Variable
-Identifiant=;",
-              "campaign": "",
-              "name": "Setup",
-              "file": "Setup",
-              "disabled": true
-            },
-            {
               "type": "subscenario",
               "name": "CLI_Sub_MS_Entree_A_Relation_Complete",
               "stepName": "Creation of PMA type client",
@@ -245,28 +194,6 @@ Identifiant=;",
           "description": "Creating the customer Autorisation on loans",
           "groupingSteps": [
             {
-              "type": "tsetup",
-              "scenario": "--Input Variables
-CustomMode=C;
-Type_autorisation=Code autorisation
-CurrentDate=11/02/2026;
-Code_autorisation=LGE;
-Code_autorisation2=EQU;
-Montant=1000000;
-Type_de_control=Message bloquant;
-Renouveler=Non;
-Identifiant=;
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date365after = @{date=after($NewDate, 365)};
-DayPlus365=@{date=day($Date365after)};
-MonthPlus365=@{date=month($Date365after)};
-YearPlus365=@{date=year($Date365after)};",
-              "campaign": "",
-              "name": "Define the input variables",
-              "file": "",
-              "disabled": true
-            },
-            {
               "type": "subscenario",
               "name": "AUT_Sub_Gestion_Autorisations_Clients",
               "stepName": "Saisie des autorisations clients",
@@ -303,60 +230,58 @@ YearPlus365=@{date=year($Date365after)};",
           "description": "Retrieving  the Autorisation details",
           "groupingSteps": [
             {
-              "type": "ddtGrouping",
-              "dataSet": "Retrieve the Autorisation details",
-              "name": "Retrieve the Autorisation details",
-              "description": "This is to retrieve the data from dataset for retrieving the authorisation details",
-              "groupingSteps": [
-                {
-                  "type": "subscenario",
-                  "name": "AUT_Sub_Gestion_Autorisations_Clients",
-                  "stepName": "Consultation autorisations clients",
-                  "application": "SAB",
-                  "technicalGroup": "SAB",
-                  "parentDescription": "This subscenario is used to retrieve the details of customer authorisations.",
-                  "inputs": {
-                    "blocage": "@{var=Blocage}",
-                    "blocage_One": "@{var=Blocage}",
-                    "blocage_Two": "@{var=Blocage}",
-                    "client": "@{var=Identifiant}",
-                    "codeCommission": "@{var=EmptyVar}",
-                    "code_Autorisation": "@{var=Code_autorisation}",
-                    "code_Autorisation2": "@{var=Code_autorisation2}",
-                    "code_Autorisation_One": "@{var=Code_autorisation}",
-                    "code_Autorisation_Two": "@{var=Code_autorisation2}",
-                    "code_Garanties": "@{var=EmptyVar}",
-                    "customMode": "@{var=CustomMode}",
-                    "day": "@{var=Day}",
-                    "delete": "@{var=EmptyVar}",
-                    "elementaire": "@{var=Elementaire}",
-                    "elementaire_One": "@{var=Elementaire}",
-                    "elementaire_Two": "@{var=Elementaire}",
-                    "etat": "@{var=Etat}",
-                    "etat_One": "@{var=Etat}",
-                    "etat_Two": "@{var=Etat}",
-                    "garantie": "@{var=Garantie}",
-                    "garantie_One": "@{var=Garantie}",
-                    "garantie_Two": "@{var=Garantie}",
-                    "montant": "@{var=Montant}",
-                    "montant_One": "@{var=Montant}",
-                    "montant_Two": "@{var=Montant}",
-                    "month": "@{var=Month}",
-                    "niveau": "@{var=Niveau}",
-                    "niveau_One": "@{var=Niveau}",
-                    "niveau_Two": "@{var=Niveau}",
-                    "renouveler": "@{var=Renouveler}",
-                    "type_Autorisation": "@{var=Type_autorisation}",
-                    "type_de_Controle": "@{var=Type_de_controle}",
-                    "updated_code_autorisation": "@{var=Code_autorisation}",
-                    "updated_montant": "@{var=Montant}",
-                    "year": "@{var=Year}"
-                  },
-                  "outputs": {
-                    "retrieveDossierCreConf": "Identifiant"
-                  }
-                }
-              ]
+              "type": "tjython",
+              "name": "New",
+              "description": "",
+              "script": "ttool.setVariable('CustomMode', 'R')"
+            },
+            {
+              "type": "subscenario",
+              "name": "AUT_Sub_Gestion_Autorisations_Clients",
+              "stepName": "Consultation autorisations clients",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to retrieve the details of customer authorisations.",
+              "inputs": {
+                "blocage": "@{var=Blocage}",
+                "blocage_One": "@{var=Blocage}",
+                "blocage_Two": "@{var=Blocage}",
+                "client": "@{var=Identifiant}",
+                "codeCommission": "@{var=EmptyVar}",
+                "code_Autorisation": "@{var=Code_autorisation}",
+                "code_Autorisation2": "@{var=Code_autorisation2}",
+                "code_Autorisation_One": "@{var=Code_autorisation}",
+                "code_Autorisation_Two": "@{var=Code_autorisation2}",
+                "code_Garanties": "@{var=EmptyVar}",
+                "customMode": "@{var=CustomMode}",
+                "day": "@{var=Day}",
+                "delete": "@{var=EmptyVar}",
+                "elementaire": "@{var=Elementaire}",
+                "elementaire_One": "@{var=Elementaire}",
+                "elementaire_Two": "@{var=Elementaire}",
+                "etat": "@{var=Etat}",
+                "etat_One": "@{var=Etat}",
+                "etat_Two": "@{var=Etat}",
+                "garantie": "@{var=Garantie}",
+                "garantie_One": "@{var=Garantie}",
+                "garantie_Two": "@{var=Garantie}",
+                "montant": "@{var=Montant}",
+                "montant_One": "@{var=Montant}",
+                "montant_Two": "@{var=Montant}",
+                "month": "@{var=Month}",
+                "niveau": "@{var=Niveau}",
+                "niveau_One": "@{var=Niveau}",
+                "niveau_Two": "@{var=Niveau}",
+                "renouveler": "@{var=Renouveler}",
+                "type_Autorisation": "@{var=Type_autorisation}",
+                "type_de_Controle": "@{var=Type_de_controle}",
+                "updated_code_autorisation": "@{var=Code_autorisation}",
+                "updated_montant": "@{var=Montant}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {
+                "retrieveDossierCreConf": "Identifiant"
+              }
             }
           ]
         }
