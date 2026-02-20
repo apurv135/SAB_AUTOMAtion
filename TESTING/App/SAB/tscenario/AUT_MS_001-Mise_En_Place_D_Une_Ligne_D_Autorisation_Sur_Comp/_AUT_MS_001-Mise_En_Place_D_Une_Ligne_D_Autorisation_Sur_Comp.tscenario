@@ -2,6 +2,72 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario AUT_MS_001-Mise_En_Place_D_Une_Ligne_D_Autorisation_Sur_Comp
+
+1\tThe user chooses the browser (CHROME)\tChoose the browser\t\tCHROME
+2\tThe user opens theURL : (http://dlnxsabu21xat624.marc.fr.ssg:9087/CCLCom/Welcome.jsp?samewindow=yes)\tOpen URL\t\thttp://dlnxsabu21xat624.marc.fr.ssg:9087/CCLCom/Welcome.jsp?samewindow=yes
+3\tThe user logs in with the login and password \tEnter the data\tlogin\txxxxxx
+4\tThe user logs in with the login and password \tEnter the data\tpassword\txxxxxx
+5\tThe user opens the menu and submenu (Consultation date comptable)\tOpen menu and submenu\t\t
+6\t\tEnter the data\tDate traitement\t$DATEDUJOUR
+7\tThe user opens the menu and submenu (MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Saisie des autorisations clients)\tOpen menu and submenu\t\t
+8\t\tEnter the data\tNuméro client\tPick up a client & his account created in 017_EER_Creation_Consultation_Modification_Clients_Comptes
+9\t\tStore the data\tNuméro client\t#identifiant
+10\t\tClick on the button Soumettre\t\t
+11\t\t\tArea : Saisie d'une nouvelle autorisation (bottom of screen)\t
+12\t\tEnter the type of authorization\tType autorisation\tCompte
+13\t\tEnter the type of authorization\tCode autorisation\tAccount number
+14\t\tEnter the data\tDate début_autorisation\t$DATEDUJOUR
+15\t\tEnter the data\tDate fin_autorisation\t$DATEDUJOUR+365
+16\t\tEnter the data\tMontant\t5000
+17\t\tEnter the data\tType de controle\tMessage informatif
+18\t\tStore the data in variables\tDate début_autorisation\t#dateDebutACC
+19\t\tStore the data in variables\tDate début_autorisation\t#dateFinACC
+20\t\tClick on the button Ajouter l'autorisation à la fin\t\t
+21\t\t\tArea : Saisie d'une nouvelle autorisation (bottom of screen)\t
+22\t\tEnter the type of authorization\tType autorisation\tCode autorisation
+23\t\tEnter the type of authorization\tCode autorisation\tCON
+24\t\tEnter the data\tDate début_autorisation\t$DATEDUJOUR
+25\t\tEnter the data\tDate fin_autorisation\t$DATEDUJOUR+3650
+26\t\tEnter the data\tMontant\t400000
+27\t\tEnter the data\tType de controle\tMessage informatif
+28\t\tStore the data in variables\tDate début_autorisation\t#dateDebutCON
+29\t\tStore the data in variables\tDate début_autorisation\t#dateFinCON
+30\t\tClick on the button Ajouter l'autorisation à la fin\t\t
+31\t\tClick on the button Valider le système\t\t
+32\t\tClick on the button Quitter\t\t
+33\tThe user opens the menu and submenu (MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Consultation autorisations clients)\tOpen menu and submenu\t\t
+34\t\tEnter the data\tClient\t#identifiant
+35\t\tClick on the button Soumettre\t\t
+36\t\tVerify data\tCode autorisation\tCON
+37\t\tVerify data\tElémentaire\tOui
+38\t\tVerify data\tDate début\t#dateDebutCON
+39\t\tVerify data\tDate fin\t#dateFinCON
+40\t\tVerify data\tMontant\t400000
+41\t\tVerify data\tBlocage\tMessage
+42\t\tVerify data\tGarantie\tNon
+43\t\tVerify data\tEtat\tValidé
+44\t\tVerify data\tCode autorisation\tAccount number
+45\t\tVerify data\tElémentaire\tOui
+46\t\tVerify data\tDate début\t#dateDebutACC
+47\t\tVerify data\tDate fin\t#dateFinACC
+48\t\tVerify data\tMontant\t5000
+49\t\tVerify data\tBlocage\tMessage
+50\t\tVerify data\tGarantie\tNon
+51\t\tVerify data\tEtat\tValidé
+52\t\tClick on the button Quitter\t\t
+53\tThe user opens the menu and submenu (MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Vision Globale Client)\tOpen menu and submenu\t\t
+54\t\tOpen Tab\tRisque\t
+55\t\tEnter the data\tNuméro client\t#identifiant
+56\t\tClick on the button Afficher\t\t
+57\t\t\tArea : Notifications (bottom of screen)\t
+58\t\tVerify data\tEncours-Engagements\tAccount number line
+59\t\tVerify data\tMontant autorisé\t5000
+60\t\tVerify data\tDate fin\t#dateFinACC
+61\t\tVerify data\tEncours-Engagements\tCON - CREDIT CONSOMMATION
+62\t\tVerify data\tMontant autorisé\t400000
+63\t\tVerify data\tDate fin\t#dateFinCON
+64\t\tClick on the button Fermer\t\t",
   "versionNumber": 2,
   "steps": [
     {
@@ -55,276 +121,6 @@ if __name__ == \"__main__\":
     ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
     },
     {
-      "type": "section",
-      "name": "Prerequisite",
-      "description": "This section includes 
-1. Consultation_Date_Compatable
-2. Client Creation
-3. Account Creation",
-      "groupingSteps": [
-        {
-          "type": "section",
-          "name": "Consultation_Date_Compatable",
-          "description": "Consultation_Date_Compatable",
-          "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "EmptyVar=;",
-              "campaign": "",
-              "name": "Define the input values",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "CLI_Sub_Consultation_Date_Compatable",
-              "stepName": "Consultation_Date_Compatable",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This sub scenario will update the date of the env to the system date. 
-It will pull the latest date from unix server  and update the same on SAB env.",
-              "inputs": {},
-              "outputs": {
-                "day": "Day",
-                "month": "Month",
-                "year": "Year",
-                "": "CurrentDate",
-                "formatted_date": "CurrentDate"
-              }
-            }
-          ],
-          "disabled": true
-        },
-        {
-          "type": "section",
-          "name": "Client Creation",
-          "description": "Client Creation of MR type",
-          "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "--Input Variables
-Civilte=MR;
-Nature_Des_Relation=TIERS CLIENT;
-
-Agence=0001;
-Responsable_Commercial=D01;
-Date_dentree_en_relation=@{var=CurrentDate};
-Motif_dentree_en_relation=SPONTANEE;
-
-Nom_de_famille=MICHEL;
-Prenom=DUPON;
-
-Raison_social=@{var=EmptyVar};
-Suite_De_La_Raison_Social=@{var=EmptyVar};
-SIREN=@{var=EmptyVar};
-Sigle_Usuel=@{var=EmptyVar};
-Code_APE=@{var=EmptyVar};
-Code_juridique=@{var=EmptyVar};
-Numero_et_nom_de_la_voie=1233 lavoizine;
-Code_postal=01001;
-Localite= L'ABERGEMENT-CLEMENCIAT;
-Numero_de_registre=@{var=EmptyVar};
-Nom_de_registre=@{var=EmptyVar};
-Langue_de_communication=@{var=EmptyVar};
-
-
-Pays_de_Residence=FR;
-Qualite_de_tiers=PAR;
-Pay_de_naissance=FR;
-Commune_de_naissance=LANFAINS;
-Portable=@{var=EmptyVar};
-Cotation_interne=@{var=EmptyVar};
-
-
-Categorie_De_Tiers=@{var=EmptyVar};
-Capital_Social_Entite=@{var=EmptyVar};
-Devise_Entite=@{var=EmptyVar};
-Identifiant_Dirigeant=@{var=EmptyVar};
-
-Commune_de_naissance=LANFAINS;
-
-
-
---Telephone
-Indicatif_pays=@{var=EmptyVar};
-Coordonnee=@{var=EmptyVar};
-OptIn=@{var=EmptyVar};
-
-Pays_de_residence=@{var=EmptyVar};
-Cotation_interne=@{var=EmptyVar};
-
-Centre_interet=1;
-Profession=004;
-
-Categorie_de_tiers=@{var=EmptyVar};
-Capital_Social_Entite=@{var=EmptyVar};
-Devise_Entite=@{var=EmptyVar};
-Identifiant_Dirigeant=@{var=EmptyVar};
-
---Output Variable
-Numero_EtNom_De_La_Voie=;
-Identifiant=;
-NumVoie=;
-CodePostal=;
-CodeProfession=;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-",
-              "campaign": "",
-              "name": "Define the input values",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "CLI_Sub_Entree_A_Relation_Complete",
-              "stepName": "Creation of MR type of client",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create MR type of client.",
-              "inputs": {
-                "agence": "@{var=Agence}",
-                "capitalsocialEntite": "@{var=Capital_Social_Entite}",
-                "centre_interet": "@{var=Centre_interet}",
-                "civilte": "@{var=Civilte}",
-                "codeAPE": "@{var=Code_APE}",
-                "codeJuridique": "@{var=Code_juridique}",
-                "codePostal": "@{var=Code_postal}",
-                "commune_de_naissance": "@{var=Commune_de_naissance}",
-                "cotationInterne": "@{var=Cotation_interne}",
-                "date_dentree_en_relation": "@{var=Date_dentree_en_relation}",
-                "deviseEntite": "@{var=Devise_Entite}",
-                "identifiantDirigeant": "@{var=Identifiant_Dirigeant}",
-                "languedeCommunication": "@{var=Langue_de_communication}",
-                "localite": "@{var=Localite}",
-                "motifdentreeenRelation": "@{var=Motif_dentree_en_relation}",
-                "naturedesRelation": "@{var=Nature_Des_Relation}",
-                "nomDeFamille": "@{var=Nom_de_famille}",
-                "nomDeRegistre": "@{var=Nom_de_registre}",
-                "nsecurite_Social": "@{var=Centre_interet}",
-                "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
-                "numerodeRegistre": "@{var=Nom_de_registre}",
-                "paydeNaissance": "@{var=Pay_de_naissance}",
-                "paysResidence": "@{var=Pays_de_Residence}",
-                "prenom": "@{var=Prenom}",
-                "profession": "@{var=Profession}",
-                "qualiteTiers": "@{var=Qualite_de_tiers}",
-                "raisonSocial": "@{var=Raison_social}",
-                "responsableCommercial": "@{var=Responsable_Commercial}",
-                "sigleUsuel": "@{var=Sigle_Usuel}",
-                "siren": "@{var=SIREN}",
-                "suiteRaisonSocial": "@{var=Suite_De_La_Raison_Social}",
-                "typeIdentifiant": "@{var=EmptyVar}"
-              },
-              "outputs": {
-                "identifiant": "Identifiant"
-              }
-            }
-          ],
-          "disabled": true
-        },
-        {
-          "type": "section",
-          "name": "Account Creation",
-          "description": "Account Creation",
-          "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "--Input Variables
-Code_Compte=CAV;
-Compte_Principal=Oui;
-
---Output Variables
-Plan=;
-Numcpt=;
-Titulaire=;
-Codecpt=;
-Rubrique=;
-Agence=;
-Abragence=;
-Devise=;
-Lorinos=;
-Classec=;
-Abrclasse=;
-Succession=;
-Codfonct=;
-CptMultiple=;
-Respcpt=;
-CptPrincp=;
-InterditBanc=;
-Num_Cli=;
-Identifiant=0014280;
---Check Variables
-Check_Compte_Plan=001;
-Check_Rubrique=251190;
-Check_Num_Titulaires=@{var=Identifiant};
-",
-              "campaign": "",
-              "name": "Define the input values",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "CLI_Sub_Creation_Clients_Comptes",
-              "stepName": "Creation of CAV type Client",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This sub scenario aims to update values on screen for Creation_Clients_Comptes screen flow to create a new account.",
-              "inputs": {
-                "check_compte_plan": "@{var=Check_Compte_Plan}",
-                "check_num_titulaires": "@{var=Check_Num_Titulaires}",
-                "check_rubrique": "@{var=Check_Rubrique}",
-                "client": "@{var=Identifiant}",
-                "code_Compte": "@{var=Code_Compte}",
-                "code_compte": "@{var=Code_Compte}",
-                "compte_principal": "@{var=Compte_Principal}",
-                "day": "@{var=Day}",
-                "empty_var": "@{var=EmptyVar}",
-                "month": "@{var=Month}",
-                "year": "@{var=Year}"
-              },
-              "outputs": {
-                "rubrique": "Rubrique",
-                "agence": "Agence",
-                "classec": "Classec",
-                "codfonct": "Codfonct",
-                "interditbanc": "InterditBanc",
-                "titulaire": "Titulaire",
-                "codecpt": "Codecpt",
-                "abragence": "Abragence",
-                "devise": "Devise",
-                "abrclasse": "Abrclasse",
-                "num_cli": "Num_Cli",
-                "cptmultiple": "CptMultiple",
-                "plan": "Plan",
-                "cptprincp": "CptPrincp",
-                "lorinos": "Lorinos",
-                "respcpt": "Respcpt",
-                "numcpt": "Numcpt",
-                "succession": "Succession"
-              },
-              "disabled": true
-            }
-          ]
-        }
-      ]
-    },
-    {
       "type": "ddtGrouping",
       "dataSet": "AUT_MS_001-Mise_En_Place_D_Une_Ligne_D_Autorisation_Sur_Comp",
       "name": "AUT_MS_001-Mise_En_Place_D_Une_Ligne_D_Autorisation_Sur_Comp",
@@ -332,34 +128,240 @@ Check_Num_Titulaires=@{var=Identifiant};
       "groupingSteps": [
         {
           "type": "section",
+          "name": "Prerequisite",
+          "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation",
+          "groupingSteps": [
+            {
+              "type": "section",
+              "name": "Creation of M Client",
+              "description": "This Section is to Create  Complete Client",
+              "groupingSteps": [
+                {
+                  "type": "subscenario",
+                  "name": "CLI_Sub_MS_Entree_A_Relation_Complete",
+                  "stepName": "CLI_Sub_MS_Creation_Of_M_Client",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This sub scenario aims to update values on screen for Entree_A_Relation_Complete screen flow to create a new client.",
+                  "inputs": {
+                    "agence": "@{var=Agence}",
+                    "anciennete": "@{var=Anciennete}",
+                    "apporteur_principal": "@{var=Apporteur_principal}",
+                    "canal": "@{var=Canal}",
+                    "capacite_juridique": "@{var=Capacite_juridique}",
+                    "civilte": "@{var=Civilte}",
+                    "code_PCS": "@{var=Code_PCS}",
+                    "code_postal": "@{var=Code_postal}",
+                    "commune_de_naissance": "@{var=Commune_de_naissance}",
+                    "date_effet_day": "@{var=Date_effet_day}",
+                    "date_effet_month": "@{var=Date_effet_month}",
+                    "date_effet_year": "@{var=Date_effet_year}",
+                    "day": "@{var=Day}",
+                    "departement_de_naissance": "@{var=Departement_de_naissance}",
+                    "email": "@{var=Email}",
+                    "langue_de_communication": "@{var=Langue_de_communication}",
+                    "localite": "@{var=Localite}",
+                    "month": "@{var=Month}",
+                    "motif_dentree_en_relation": "@{var=Motif_dentree_en_relation}",
+                    "naissance_day": "@{var=Naissance_day}",
+                    "naissance_month": "@{var=Naissance_month}",
+                    "naissance_year": "@{var=Naissance_year}",
+                    "nature_Des_Relation": "@{var=Nature_Des_Relation}",
+                    "nom_de_famille": "@{var=Nom_de_famille}",
+                    "numero_et_nom_de_la_voie": "@{var=Numero_et_nom_de_la_voie}",
+                    "pays": "@{var=Pays}",
+                    "pays_de_nationnalite": "@{var=Pays_de_nationnalite}",
+                    "pays_de_residence": "@{var=Pays_de_residence}",
+                    "portable": "@{var=Portable}",
+                    "prenom": "@{var=Prenom}",
+                    "profession": "@{var=Profession}",
+                    "profession_reglementee": "@{var=Profession_reglementee}",
+                    "qualite_du_tiers": "@{var=Qualite_du_tiers}",
+                    "responsable_Commercial": "@{var=Responsable_Commercial}",
+                    "secteur_geographique": "@{var=Secteur_geographique}",
+                    "situation_de_famille": "@{var=Situation_de_famille}",
+                    "type_de_contrat": "@{var=Type_de_contrat}",
+                    "year": "@{var=Year}"
+                  },
+                  "outputs": {
+                    "identifiant": "Identifiant",
+                    "day": "Day",
+                    "month": "Month",
+                    "year": "Year"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "name": "Creation Clients Comptes CAV",
+              "description": "",
+              "groupingSteps": [
+                {
+                  "type": "subscenario",
+                  "name": "CLI_Sub_Creation_Clients_Comptes",
+                  "stepName": "Creation of CAV type Client",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This sub scenario aims to update values on screen for Creation_Clients_Comptes screen flow to create a new client.",
+                  "inputs": {
+                    "check_compte_plan": "@{var=Check_Compte_Plan}",
+                    "check_num_titulaires": "@{var=Check_Num_Titulaires}",
+                    "check_rubrique": "@{var=Check_Rubrique}",
+                    "client": "@{var=Identifiant}",
+                    "code_compte": "@{var=Code_Compte}",
+                    "compte_principal": "@{var=Compte_Principal}",
+                    "day": "@{var=Day}",
+                    "empty_var": "@{var=EmptyVar}",
+                    "month": "@{var=Month}",
+                    "year": "@{var=Year}"
+                  },
+                  "outputs": {
+                    "rubrique": "Rubrique",
+                    "agence": "Agence",
+                    "classec": "Classec",
+                    "codfonct": "Codfonct",
+                    "interditbanc": "InterditBanc",
+                    "titulaire": "Titulaire",
+                    "codecpt": "Codecpt",
+                    "abragence": "Abragence",
+                    "devise": "Devise",
+                    "abrclasse": "Abrclasse",
+                    "num_cli": "Num_Cli",
+                    "cptmultiple": "CptMultiple",
+                    "plan": "Plan",
+                    "cptprincp": "CptPrincp",
+                    "lorinos": "Lorinos",
+                    "respcpt": "Respcpt",
+                    "numcpt": "Numcpt",
+                    "succession": "Succession",
+                    "client": "Identifiant"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "name": "Consultation Clients Comptes CAV",
+              "description": "",
+              "groupingSteps": [
+                {
+                  "type": "subscenario",
+                  "name": "CLI_Sub_MS_Consultation_Clients_Comptes",
+                  "stepName": "Consultation of CAV type Client",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "User consult data for CAV Client",
+                  "inputs": {
+                    "check_agence": "@{var=Agence}",
+                    "check_classec": "@{var=Classec}",
+                    "check_codecpt": "@{var=Codecpt}",
+                    "check_codfonct": "@{var=Codfonct}",
+                    "check_cptmultiple": "@{var=CptMultiple}",
+                    "check_cptprincp": "@{var=Compte_Principal}",
+                    "check_devise": "@{var=Devise}",
+                    "check_interditbanc": "@{var=InterditBanc}",
+                    "check_lorinos": "@{var=Lorinos}",
+                    "check_num_cli": "@{var=Num_Cli}",
+                    "check_numcpt": "@{var=Numcpt}",
+                    "check_plan": "@{var=Plan}",
+                    "check_respcpt": "@{var=Respcpt}",
+                    "check_rubrique": "@{var=Rubrique}",
+                    "check_succession": "@{var=Succession}",
+                    "compte": "@{var=Numcpt}",
+                    "comptes": "@{var=Comptes}",
+                    "emptyVar": "@{var=EmptyVar}",
+                    "plan": "@{var=Plan}"
+                  },
+                  "outputs": {}
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "name": "Modification Clients Comptes CAV",
+              "description": "",
+              "groupingSteps": [
+                {
+                  "type": "subscenario",
+                  "name": "CLI_Sub_MS_Modification_Clients_Comptes",
+                  "stepName": "Modification_Clients_Comptes",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "User modifies data for CAV Client",
+                  "inputs": {
+                    "code_relation": "@{var=Code_Relation}",
+                    "commentaires": "@{var=Commentaires}",
+                    "compte": "@{var=Numcpt}",
+                    "day": "@{var=Day}",
+                    "day1before": "@{var=Day1before}",
+                    "dayPlus365": "@{var=DayPlus365}",
+                    "mandataire": "@{var=Mandataire}",
+                    "montant": "@{var=Montant}",
+                    "month": "@{var=Month}",
+                    "month1before": "@{var=Month1before}",
+                    "monthPlus365": "@{var=MonthPlus365}",
+                    "plan": "@{var=Plan}",
+                    "reference_de_procuration": "@{var=Reference_De_Procuration}",
+                    "year": "@{var=Year}",
+                    "year1before": "@{var=Year1before}",
+                    "yearPlus365": "@{var=YearPlus365}"
+                  },
+                  "outputs": {
+                    "rais_sociale": "Raison_Sociale",
+                    "code_etat": "Code_Etat",
+                    "ref_interne": "Ref_Interne"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "name": "Consultation Clients Comptes CAV",
+              "description": "",
+              "groupingSteps": [
+                {
+                  "type": "subscenario",
+                  "name": "CLI_Sub_MS_Consultation_Clients_Comptes",
+                  "stepName": "Consultation of CAV type Client",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "User consult data for CAV Client",
+                  "inputs": {
+                    "check_agence": "@{var=Agence}",
+                    "check_classec": "@{var=Classec}",
+                    "check_codecpt": "@{var=Codecpt}",
+                    "check_codfonct": "@{var=Codfonct}",
+                    "check_cptmultiple": "@{var=CptMultiple}",
+                    "check_cptprincp": "@{var=Compte_Principal}",
+                    "check_devise": "@{var=Devise}",
+                    "check_interditbanc": "@{var=InterditBanc}",
+                    "check_lorinos": "@{var=Lorinos}",
+                    "check_num_cli": "@{var=Num_Cli}",
+                    "check_numcpt": "@{var=Numcpt}",
+                    "check_plan": "@{var=Plan}",
+                    "check_respcpt": "@{var=Respcpt}",
+                    "check_rubrique": "@{var=Rubrique}",
+                    "check_succession": "@{var=Succession}",
+                    "compte": "@{var=Numcpt}",
+                    "comptes": "@{var=Comptes}",
+                    "emptyVar": "@{var=EmptyVar}",
+                    "plan": "@{var=Plan}"
+                  },
+                  "outputs": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
           "name": "Creating the Autorisation",
           "description": "Creating the customer Autorisation",
           "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "--Input Variables
-CustomMode=C;
- 
-Type_autorisation=Compte;
-Code_autorisation=AMO;
-Montant=15.000,00;
-Type_de_controle=Message informatif;
-Renouveler=Non;
-Ligne_echeance=;
-Devise=EUR;
-Numcpt=EUR00014280;
-CurrentDate=06/02/2026;
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date365after = @{date=after($NewDate, 365)};
-DatePlus365=@{date=day($Date365after)};
-MonthPlus365=@{date=month($Date365after)};
-YearPlus365=@{date=year($Date365after)};
-
-",
-              "campaign": "",
-              "name": "Define the input values",
-              "file": ""
-            },
             {
               "type": "subscenario",
               "name": "AUT_Sub_Gestion_Autorisations_Clients",
