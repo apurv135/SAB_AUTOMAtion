@@ -19,8 +19,46 @@ As input dossier number need to provide.",
       "name": "Open the menu"
     },
     {
-      "type": "sab",
-      "name": "Historique_Du_Reglement"
+      "type": "if",
+      "name": "UNIX is Y",
+      "description": "Flow for R&D",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Historique_Du_Reglement"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Unix is N",
+      "description": "Flow for MS",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "When Code Gestionnaire is LAU",
+          "condition": "true",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Historique_Du_Reglement11"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When Code Gestionnaire is null",
+          "condition": "true",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Historique_Du_Reglement111"
+            }
+          ]
+        }
+      ]
     },
     {
       "type": "tmenubar",
