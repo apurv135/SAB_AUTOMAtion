@@ -93,9 +93,215 @@
       "groupingSteps": [
         {
           "type": "section",
+          "name": "Saisie de dossier de crédit",
+          "description": "This Section is to Create Complete Client",
+          "groupingSteps": [
+            {
+              "type": "tjython",
+              "name": "This code will help to get the current month , day and year.",
+              "description": "This code will help to get the current month , day and year.",
+              "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+            },
+            {
+              "type": "tjython",
+              "name": "This code will help to get the system date.",
+              "description": "This code will help to get the system date.",
+              "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+            },
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+NewDate=@{date=convertfromto($formatted_date,dd/MM/yyyy,output)};
+Date120after = @{date=after($NewDate, 120)};
+DayPlus120=@{date=day($Date120after)};
+MonthPlus120=@{date=month($Date120after)};
+YearPlus120=@{date=year($Date120after)};
+
+Today = @{date=_today};
+Day = @{date=day($Today)};
+Month=@{date=month($Today)};
+Year=@{date=year($Today)};
+",
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "Saisie_De_Dossier_De_Credit_MS",
+              "stepName": "Saisie_De_Dossier_De_Credit_MS",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Creating an entry for the Credit file based on Credit Type and Loan Type
+ 
+Nature du crédit == Credit Type == CON
+Nature du Prét == Loan Type- == CSM
+
+Also following needs to be added:
+Prets
+Payuers
+Assurances",
+              "inputs": {
+                "assure": "@{var=Assure}",
+                "avis_d_Echeance": "@{var=Avis_d_echeance}",
+                "base2": "@{var=Base2}",
+                "base_de_Calcul": "@{var=Base_de_calcul}",
+                "code_Assurance": "@{var=Code_assurance}",
+                "code_Portefeuille": "@{var=Code_portefeuille}",
+                "code_autorisation": "@{var=Code_autorisation}",
+                "code_date": "@{var=Code_date}",
+                "day": "@{var=Day}",
+                "day_Au": "@{var=DayPlus120}",
+                "devise": "@{var=Devise}",
+                "differe_Amortissement": "@{var=Differe_amortissement}",
+                "differe_Total": "@{var=Differe_total}",
+                "emprunteurs": "@{var=Emprunteurs}",
+                "interets_separes_du_Capital": "@{var=Interets_separes_du_capital}",
+                "jour_de_echeance": "@{var=Jour_de_echeance}",
+                "jours_Reels": "@{var=Jours_reel}",
+                "libelle": "@{var=Libelle}",
+                "mode_de_Reglement": "@{var=Mode_de_reglement}",
+                "mode_de_Remboursement": "@{var=Mode_de_remboursement}",
+                "mode_reglement": "@{var=Mode_de_reglement}",
+                "montant": "@{var=Montant}",
+                "month": "@{var=Month}",
+                "month_Au": "@{var=MonthPlus120}",
+                "nature_du_Credit": "@{var=Nature_du_credit}",
+                "nature_du_Pret": "@{var=Nature_du_pret}",
+                "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
+                "objet": "@{var=Objet}",
+                "objet_pret": "@{var=Objet_pret}",
+                "ou_code_date": "@{var=Ou_code_date}",
+                "payeur": "@{var=Payeur}",
+                "periodicite": "@{var=Periodicite}",
+                "piece_exigee": "@{var=Piece_exigee}",
+                "pointage_action": "@{var=Pointage_Action}",
+                "pourcentage_Assure": "@{var=Pourcentage_assure}",
+                "pourcentage_d_Echeance": "@{var=Pourcentage_d_echeance}",
+                "prix_d_Achat": "@{var=Prix_d_achat}",
+                "ref_commande": "@{var=Ref_Commande}",
+                "reference_du_Client": "@{var=References_du_client}",
+                "taux3": "@{var=Taux3}",
+                "taux4": "@{var=Taux4}",
+                "type_de_Report": "@{var=Type_de_report}",
+                "year": "@{var=Year}",
+                "year_Au": "@{var=YearPlus120}"
+              },
+              "outputs": {
+                "numero_de_dossier": "Numero_de_Dossier",
+                "day": "Day",
+                "month": "Month",
+                "year": "Year"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Saisie des mises à disposition",
+          "description": "Entry of the provisions.",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CRE_Sub_Saisie_Des_Mises_A_Disposition",
+              "stepName": "CRE_MS_Sub_Saisie_Des_Mises_A_Disposition",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Entring the provisions for
+Nature du credit: CON
+Nature du pret: CSM",
+              "inputs": {
+                "avis": "@{var=Avis}",
+                "beneficiaire": "@{var=Beneficiaire}",
+                "day": "@{var=Day}",
+                "demarrage_du_Pret": "@{var=Demarrage_du_pret}",
+                "devise_de_Reglement": "@{var=Devise_de_reglement}",
+                "mode_d_Integration": "@{var=Mode_d_integration}",
+                "mode_de_Reglement": "@{var=Mode_de_reglement}",
+                "montant_MAD": "@{var=Montant_MAD}",
+                "month": "@{var=Month}",
+                "nature_du_Credit": "@{var=Nature_du_credit}",
+                "nature_du_Pret": "@{var=Nature_du_pret}",
+                "numero_de_Dossier": "@{var=Numero_de_Dossier}",
+                "references_du_Reglement": "@{var=Numero_de_Dossier}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {
+                "nature_du_Credit": "Nature_du_credit"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
           "name": "Modification de Plan",
           "description": "",
           "groupingSteps": [
+            {
+              "type": "tjython",
+              "name": "Add 6 to Nombre_de_periodes with null or empty check",
+              "description": "This Jython script retrieves the current value of the Tosca variable Nombre_de_periodes, safely validates it, and increments it by 6.
+
+The script first checks whether the variable exists or contains a valid value.
+
+If the variable is null or empty, it initializes the value to 0 to prevent runtime errors.
+
+If a valid value exists, it converts it from string to integer, adds 6, and then stores the updated result back into the same Tosca variable as a string.
+
+This ensures:
+
+Safe handling of uninitialized variables
+
+Prevention of TypeError caused by int(None)
+
+Reliable arithmetic update of the period count",
+              "script": "# Get existing value
+previous_value = ttool.getVariable(\"Nombre_de_periodes\")
+
+# If variable is None or empty, treat it as 0
+if previous_value is None or previous_value == \"\":
+    previous_value_int = 0
+else:
+    previous_value_int = int(previous_value)
+
+# Add 6
+new_value = previous_value_int + 6
+
+# Set updated value
+ttool.setVariable(\"Nombre_de_Periodes\", str(new_value))"
+            },
             {
               "type": "subscenario",
               "name": "CRE_Sub_Modification_De_Plan",
@@ -106,6 +312,7 @@
               "inputs": {
                 "base_de_Calcul": "@{var=Base_de_calcul}",
                 "code_revision_Taux": "@{var=Code_revision_taux}",
+                "dayplus365": "@{var=DayPlus365}",
                 "dayplusX": "@{var=DayPlus56}",
                 "differe_d_Amortissment": "@{var=Differe_d_amortissement}",
                 "differe_total": "@{var=Differe_total}",
@@ -114,16 +321,20 @@
                 "jours_reels": "@{var=Jours_reels}",
                 "marge": "@{var=Marge}",
                 "marge_commercial": "@{var=Marge_commerciale}",
+                "mode_de_integration": "@{var=Mode_de_integration}",
                 "mode_de_rembour": "@{var=Mode_de_remboursement}",
+                "monthplus365": "@{var=MonthPlus365}",
                 "monthplusX": "@{var=MonthPlus56}",
                 "motif_de_modification": "@{var=Motif_de_modification_de_plan}",
-                "nombre_de_periode": "@{var=Nombre_de_periodes}",
+                "nature_du_Credit": "@{var=Nature_du_credit}",
+                "nombre_de_periode": "@{var=Nombre_de_Periodes}",
                 "nombre_de_periodes_du_differe": "@{var=Nombre_de_periodes_du_differe}",
-                "numero_de_dossier": "@{var=Numero_de_dossier}",
+                "numero_de_dossier": "@{var=Numero_de_Dossier}",
                 "ou_code_Date": "@{var=Ou_code_date}",
                 "periodicite": "@{var=Periodicite}",
                 "taux": "@{var=Taux}",
                 "type_de_report": "@{var=Type_de_report}",
+                "yearplus365": "@{var=YearPlus365}",
                 "yearplusX": "@{var=YearPlus56}"
               },
               "outputs": {}
@@ -143,7 +354,7 @@
               "technicalGroup": "SAB",
               "parentDescription": "Processing file based on numero de dossier",
               "inputs": {
-                "dossier_de_Credit": "@{var=Numero_de_dossier}"
+                "dossier_de_Credit": "@{var=Numero_de_Dossier}"
               },
               "outputs": {}
             }
@@ -168,30 +379,39 @@
                 "checkCommissions": "@{var=checkCommissions}",
                 "checkCoutsEtTEGInitiaux": "@{var=checkCoutsEtTEGInitiaux}",
                 "checkPlan": "@{var=checkPlan}",
+                "checkPool": "@{var=Check_pool}",
                 "checkPrets": "@{var=checkPrets}",
                 "code_revision_taux": "@{var=Code_revision_taux}",
                 "code_taux": "@{var=Code_taux}",
+                "devise": "@{var=Devise}",
                 "differe_Total": "@{var=Differe_total}",
                 "differe_d_Amortissement": "@{var=Differe_d_amortissement}",
+                "dossier": "@{var=Numero_de_Dossier}",
+                "emprunteurs": "@{var=Emprunteurs}",
                 "fixing": "@{var=Fixing}",
                 "floor": "@{var=Floor}",
                 "interets_separes_du_Capital": "@{var=Interets_separes_du_capital}",
-                "jours_Reels": "@{var=Jours_reels}",
+                "jours_Reels": "@{var=Jours_reel}",
                 "marge": "@{var=Marge}",
                 "marge_Commerciale": "@{var=Marge_commerciale}",
                 "mode_de_Remboursement": "@{var=Mode_de_remboursement}",
+                "montant": "@{var=Montant}",
                 "n_Plan": "@{var=N_plan}",
-                "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
+                "nature_du_Credit": "@{var=Nature_du_credit}",
+                "nombre_de_Periodes": "@{var=Nombre_de_Periodes}",
                 "nombre_de_periodes_du_Differe": "@{var=Nombre_de_periodes_du_differe}",
                 "numero_de_Dossier": "@{var=Numero_de_dossier}",
-                "ou_code_Date": "@{var=Ou_code_date}",
+                "numero_de_dossier": "@{var=Numero_de_Dossier}",
+                "objet": "@{var=Objet}",
+                "ou_code_Date": "@{var=Ou_Code_date}",
                 "periodicite": "@{var=Periodicite}",
+                "references_du_Client": "@{var=References_du_client}",
                 "taux": "@{var=Taux}",
                 "type_de_Report": "@{var=Type_de_report}",
                 "valeur_du_Taux": "@{var=Valeur_du_taux}"
               },
               "outputs": {
-                "numero_de_Dossier": "Numero_de_dossier"
+                "numero_de_Dossier": "Numero_de_Dossier"
               }
             }
           ]
