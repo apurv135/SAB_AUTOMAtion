@@ -9,10 +9,18 @@ It helps reassign dossiers for workload balancing, absence management, or recove
     "debut_De_la_liste",
     "fin_De_la_liste",
     "modification",
-    "nouvelle_Affectation"
+    "nouvelle_Affectation",
+    "unix"
   ],
   "results": [],
   "steps": [
+    {
+      "type": "tjython",
+      "name": "This jython script is used to set the default values",
+      "description": "",
+      "script": "if ttool.getVariable('unix') is None:
+\tttool.setVariable('unix', 'Y')"
+    },
     {
       "type": "tmenubar",
       "menu": "sab",
@@ -20,8 +28,28 @@ It helps reassign dossiers for workload balancing, absence management, or recove
       "name": "Open Menu"
     },
     {
-      "type": "sab",
-      "name": "Changement_De_Gestionnaire"
+      "type": "if",
+      "name": "Unix is Y",
+      "description": "This is in the case of unix env when we are checking error messages",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Changement_De_Gestionnaire"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Unix is N",
+      "description": "This is in the case of unix env when we are NOT checking error messages",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Changement_De_Gestionnaire1"
+        }
+      ]
     },
     {
       "type": "tmenubar",
