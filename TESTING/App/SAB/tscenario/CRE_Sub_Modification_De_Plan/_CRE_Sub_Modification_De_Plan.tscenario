@@ -23,7 +23,12 @@
     "base_de_Calcul",
     "code_revision_Taux",
     "fixing",
-    "ou_code_Date"
+    "ou_code_Date",
+    "nature_du_Credit",
+    "mode_de_integration",
+    "dayplus365",
+    "monthplus365",
+    "yearplus365"
   ],
   "results": [
     "codetaux",
@@ -31,26 +36,62 @@
   ],
   "steps": [
     {
-      "type": "tmenubar",
-      "menu": "sab",
-      "item": "MENU CREDIT -> MENU GESTION DES CREDITS -> Modification de Plan",
-      "name": "Open Menu Modification de Plan"
+      "type": "if",
+      "name": "If Nature_du_credit is CON",
+      "condition": "'@{var=nature_du_Credit}' == 'CON'",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU CREDIT -> MENU GESTION DES CREDITS -> Modification de Plan",
+          "name": "Open Menu Modification de Plan"
+        },
+        {
+          "type": "sab",
+          "name": "Modification_File_For_CON"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Close",
+          "name": ""
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU GESTION DES CREDITS -> MENU CREDIT",
+          "name": "Close Menu Modification de Plan"
+        }
+      ]
     },
     {
-      "type": "sab",
-      "name": "Modification_File"
-    },
-    {
-      "type": "tmenubar",
-      "menu": "sab",
-      "item": "Close",
-      "name": ""
-    },
-    {
-      "type": "tmenubar",
-      "menu": "sab",
-      "item": "MENU GESTION DES CREDITS -> MENU CREDIT",
-      "name": "Close Menu Modification de Plan"
+      "type": "if",
+      "name": "if Nature_du_credit is not CON",
+      "condition": "'@{var=nature_du_Credit}' != 'CON'",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU CREDIT -> MENU GESTION DES CREDITS -> Modification de Plan",
+          "name": "Open Menu Modification de Plan"
+        },
+        {
+          "type": "sab",
+          "name": "Modification_File"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Close",
+          "name": ""
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU GESTION DES CREDITS -> MENU CREDIT",
+          "name": "Close Menu Modification de Plan"
+        }
+      ]
     }
   ]
 }
