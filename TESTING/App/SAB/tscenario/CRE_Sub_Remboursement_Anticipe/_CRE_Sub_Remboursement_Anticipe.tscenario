@@ -18,7 +18,8 @@
     "year",
     "dayplusX",
     "monthplusX",
-    "yearplusX"
+    "yearplusX",
+    "unix"
   ],
   "results": [],
   "steps": [
@@ -29,8 +30,28 @@
       "name": "Menu Open Remboursement anticipé"
     },
     {
-      "type": "sab",
-      "name": "Create_Early_Repayment"
+      "type": "if",
+      "name": "If Unix is Y",
+      "description": "To check the unix condition as Y",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Create_Early_Repayment"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If Unix is N",
+      "description": "To check the unix condition as N",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Create_Early_Repayment_MS"
+        }
+      ]
     },
     {
       "type": "tmenubar",
