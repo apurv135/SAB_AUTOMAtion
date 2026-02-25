@@ -12,9 +12,12 @@ that a customer has failed to pay on time.",
     "code_Contrepartie",
     "numero_Decheance",
     "numero_de_Dossier",
-    "unix"
+    "unix",
+    "highest_row_line"
   ],
-  "results": [],
+  "results": [
+    "Num_Dossier"
+  ],
   "steps": [
     {
       "type": "tjython",
@@ -51,17 +54,8 @@ that a customer has failed to pay on time.",
           "type": "tsql",
           "name": "Fetch the Numero dossier",
           "description": "",
-          "script": "Num_Dossier=SELECT max (crepredos) FROM zcrepre0 WHERE CREPRECAP > 0 and creprecap < CREPREMON;
-Numero_de_Dossier=@{var=Num_Dossier};
- ",
-          "disabled": true
-        },
-        {
-          "type": "tsql",
-          "name": "Fetch the Numero dossier",
-          "description": "",
-          "script": "Num_Dossier=SELECT MIN (crepredos) FROM zcrepre0 WHERE CREPRECAP > 0 and creprecap < CREPREMON AND CREPREDET > '1240101';
- Numero_de_Dossier=@{var=Num_Dossier};"
+          "script": "Num_Dossier=SELECT MIN (CREPREDOS) FROM ZCREPRE0 WHERE CREPRECAP > 0 and CREPRECAP < CREPREMON and CREPREEXI = 'N' AND CREPREDET > '1250101';
+Numero_de_Dossier=@{var=Num_Dossier};"
         },
         {
           "type": "sab",
@@ -71,7 +65,7 @@ Numero_de_Dossier=@{var=Num_Dossier};
           "type": "tsql",
           "name": "Fetch and use Numero dossier",
           "description": "",
-          "script": "Num_Envm = SELECT max (creevenum) FROM zcreeve0 WHERE creevedos=@{var=Numero_de_Dossier};
+          "script": "Num_Envm = SELECT max (creevenum) FROM sab169.zcreeve0 WHERE creevedos=@{var=Numero_de_Dossier};
 Numero_Decheance=@{var=Num_Envm};"
         },
         {
