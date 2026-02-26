@@ -135,6 +135,29 @@ if __name__ == \"__main__\":
       "description": "This is to retrieve data from data driven sheet for AUT to create client, create authorisation and retrieve authorisation",
       "groupingSteps": [
         {
+          "type": "tsql",
+          "name": "Fetching Client Number",
+          "description": "",
+          "script": "Identifiant=SELECT MAX (clienacli) FROM zcliena0 where CLIENAECO = 'SNF' AND CLIENADOU = '0' AND clienacli < '0030000';"
+        },
+        {
+          "type": "tjython",
+          "name": "Fetching Client ID",
+          "description": "",
+          "script": "def ebcdic_hex_to_string(hex_string, encoding=\"cp037\"):
+    # Convert hex string to bytearray manually
+    byte_data = bytearray()
+    for i in range(0, len(hex_string), 2):
+        byte_data.append(int(hex_string[i:i+2], 16))
+    # Decode using EBCDIC codec
+    return byte_data.decode(encoding)
+hex_value = ttool.getVariable(\"Identifiant\")
+result = ebcdic_hex_to_string(hex_value)
+ 
+print(result)
+ttool.setVariable('Identifiant', result)"
+        },
+        {
           "type": "section",
           "name": "Creation of PMA type of Client",
           "description": "Creation of PMA type of Client",
@@ -186,7 +209,8 @@ if __name__ == \"__main__\":
                 "identifiant": "Identifiant"
               }
             }
-          ]
+          ],
+          "disabled": true
         },
         {
           "type": "section",
