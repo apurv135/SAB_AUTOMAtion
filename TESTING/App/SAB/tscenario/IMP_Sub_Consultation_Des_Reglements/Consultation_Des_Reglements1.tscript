@@ -7,57 +7,11 @@
         {
           "_iteration": "________ iteration ________",
           "name": "Iteration 0",
-          "inputs": [
-            {
-              "type": "simple",
-              "locator": "//*[@title='NFLD_SF1_REGLE_R06C014']",
-              "value": "@{var=n_reglement}"
-            }
-          ],
-          "validatePage": {
-            "type": "sbflinkbutton",
-            "name": "ABTN_TABL_SF1_R07C002 (link)"
-          }
-        },
-        {
-          "_iteration": "________ iteration ________",
-          "name": "Iteration 1",
-          "inputs": [
-            {
-              "type": "simple",
-              "locator": "//*[@title='NFLD_SF1_REGLE_R06C014']",
-              "value": "@{var=n_reglement}"
-            }
-          ],
           "validatePage": {
             "type": "sbflinkbutton",
             "name": "ABTN_TABL_SF1_R07C002_0 (link)"
           },
-          "controls": [
-            {
-              "type": "table",
-              "locator": "//*[@title='TABL_SF1_R07C002']",
-              "values": [
-                {
-                  "headerElement": "Date Valeur",
-                  "value": "@{var=date_valeur}"
-                },
-                {
-                  "headerElement": "N° règlement",
-                  "value": "@{var=n_reglement}"
-                },
-                {
-                  "headerElement": "Montant du règlement",
-                  "value": "@{var=montant_reglement}"
-                },
-                {
-                  "headerElement": "Devise",
-                  "value": "@{var=devise}"
-                }
-              ]
-            }
-          ],
-          "closure": {
+          "beforeControl": {
             "tableActions": [
               {
                 "type": "CheckBoxTableValue",
@@ -80,6 +34,15 @@
           "validatePage": {
             "type": "sbflinkbutton",
             "name": "ABTN_ActionF3_Quitter (link)"
+          },
+          "beforeControl": {
+            "stores": [
+              {
+                "type": "field",
+                "variableName": "numero_du_payeur",
+                "expression": "//*[@title='STAT_FMA_PAYEU_R15C022']"
+              }
+            ]
           }
         }
       ]
