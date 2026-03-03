@@ -9,7 +9,8 @@
     "garantie",
     "dayPlusX",
     "monthPlusX",
-    "yearPlusX"
+    "yearPlusX",
+    "code_Autorisation"
   ],
   "results": [],
   "steps": [
@@ -38,14 +39,32 @@
       "timeout": 5
     },
     {
-      "type": "sab",
-      "name": "Validate_Client_Data"
-    },
-    {
       "type": "tmenubar",
       "menu": "sab",
       "item": "GESTION VISION GLOBALE CLIENT -> MENU VISION GLOBALE CLIENT -> MENU GESTION DU POSTE COMMERCIAL",
       "name": "Menu Gestion Du Poste Commercial"
+    },
+    {
+      "type": "if",
+      "name": "If Code Authorisation is LGE",
+      "condition": "'@{var=code_Autorisation}' == 'LGE'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Validate_Client_Data1"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If Code Authorisation is other",
+      "condition": "'@{var=code_Autorisation}' != 'LGE'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Validate_Client_Data11"
+        }
+      ]
     }
   ]
 }

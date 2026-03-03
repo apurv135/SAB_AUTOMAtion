@@ -200,7 +200,12 @@ if __name__ == \"__main__\":
               "type": "tsql",
               "name": "Fetching Client Number",
               "description": "",
-              "script": "Identifiant=SELECT MAX (clienacli) FROM zcliena0 where CLIENAECO = 'PAR' AND CLIENADOU = '0' AND clienacli < '0030000';"
+              "script": "Identifiant=SELECT MAX(c.CLIENACLI) AS MAX_CLIENACLI
+FROM ZCLIENA0 c
+WHERE c.CLIENAECO = 'PAR'
+  AND c.CLIENADOU = '0'
+  AND c.CLIENACLI < '0030000'
+  AND NOT EXISTS (SELECT 1 FROM ZAUTSY10 a WHERE a.AUTSY1CLI = c.CLIENACLI AND a.AUTSY1AUT IN ('CON'));"
             },
             {
               "type": "tjython",
@@ -265,7 +270,8 @@ ttool.setVariable('Identifiant', result)"
                     "client": "Identifiant"
                   }
                 }
-              ]
+              ],
+              "disabled": true
             }
           ]
         },
@@ -282,20 +288,130 @@ ttool.setVariable('Identifiant', result)"
               "technicalGroup": "SAB",
               "parentDescription": "This scenario is used to create customer authorizations on a client account ",
               "inputs": {
+                "blocage": "@{var=Blocage}",
                 "client": "@{var=Identifiant}",
-                "compte": "@{var=Numcpt}",
+                "code_Autorisation": "@{var=Code_autorisation}",
+                "code_Autorisation2": "@{var=Code_autorisation2}",
                 "customMode": "@{var=CustomMode}",
                 "day": "@{var=Day}",
-                "dayplusX": "@{var=DatePlus365}",
+                "dayplusX": "@{var=DayPlus365}",
                 "devise": "@{var=Devise}",
-                "ligne_Echeance": "@{var=Ligne_echeance}",
                 "montant": "@{var=Montant}",
+                "montant2": "@{var=Montant2}",
+                "montant_One": "@{var=Montant}",
+                "montant_Two": "@{var=Montant2}",
                 "month": "@{var=Month}",
                 "monthplusX": "@{var=MonthPlus365}",
+                "niveau": "@{var=Niveau}",
+                "niveau_One": "@{var=Niveau_One}",
+                "niveau_Two": "@{var=Niveau_Two}",
+                "retrieveDossierCreConf": "@{var=Identifiant}",
                 "type_Autorisation": "@{var=Type_autorisation}",
                 "type_de_Controle": "@{var=Type_de_controle}",
                 "year": "@{var=Year}",
                 "yearplusX": "@{var=YearPlus365}"
+              },
+              "outputs": {
+                "retrieveDossierCreConf": "Identifiant",
+                "client": "Identifiant"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Retrieve the Autorisation details",
+          "description": "Retrieving  the Autorisation details",
+          "groupingSteps": [
+            {
+              "type": "tjython",
+              "name": "Setting the value of Custom Mode",
+              "description": "Setting the value of Custom Mode to R for retreiving the values",
+              "script": "ttool.setVariable('CustomMode', 'R')
+"
+            },
+            {
+              "type": "subscenario",
+              "name": "AUT_Sub_Gestion_Autorisations_Clients",
+              "stepName": "Consultation autorisations clients",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to retrieve the details of customer authorisations.",
+              "inputs": {
+                "blocage": "@{var=Blocage}",
+                "blocage_One": "@{var=Blocage}",
+                "blocage_Two": "@{var=Blocage}",
+                "client": "@{var=Identifiant}",
+                "codeCommission": "@{var=EmptyVar}",
+                "code_Autorisation": "@{var=Code_autorisation}",
+                "code_Autorisation2": "@{var=Code_autorisation2}",
+                "code_Autorisation_One": "@{var=Code_autorisation}",
+                "code_Autorisation_Two": "@{var=Code_autorisation2}",
+                "code_Garanties": "@{var=EmptyVar}",
+                "customMode": "@{var=CustomMode}",
+                "day": "@{var=Day}",
+                "delete": "@{var=EmptyVar}",
+                "elementaire": "@{var=Elementaire}",
+                "elementaire_One": "@{var=Elementaire1}",
+                "elementaire_Two": "@{var=Elementaire2}",
+                "etat": "@{var=Etat}",
+                "etat_One": "@{var=Etat}",
+                "etat_Two": "@{var=Etat}",
+                "garantie": "@{var=Garantie}",
+                "garantie_One": "@{var=Garantie}",
+                "garantie_Two": "@{var=Garantie}",
+                "montant": "@{var=Montant}",
+                "montant_One": "@{var=Montant}",
+                "montant_Two": "@{var=Montant}",
+                "month": "@{var=Month}",
+                "niveau": "@{var=Niveau}",
+                "niveau_One": "@{var=Niveau_One}",
+                "niveau_Two": "@{var=Niveau_Two}",
+                "renouveler": "@{var=Renouveler}",
+                "retrieveDossierCreConf": "@{var=Identifiant}",
+                "type_Autorisation": "@{var=Type_autorisation}",
+                "type_de_Controle": "@{var=Type_de_controle}",
+                "updated_code_autorisation": "@{var=Code_autorisation}",
+                "updated_montant": "@{var=Montant}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {
+                "retrieveDossierCreConf": "Identifiant",
+                "client": "Identifiant"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Global Client Vision",
+          "description": "Global Client Vision",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Montant_Utilise=;
+Montant_Autorise=5.000,00;
+Devise=EUR;
+Garantie=Non;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": "",
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "AUT_Sub_Vision_Globale_Client",
+              "stepName": "Vision Globale Client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used for vision global client.",
+              "inputs": {
+                "": "@{var=client}",
+                "client": "@{var=Identifiant}",
+                "devise": "@{var=Devise}",
+                "garantie": "@{var=Garantie}",
+                "montantUtilise": "@{var=Montant_Utilise}",
+                "montant_autorise": "@{var=Montant_Autorise}"
               },
               "outputs": {}
             }
