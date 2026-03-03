@@ -11,24 +11,87 @@
       "name": "Login to SAB Application"
     },
     {
+      "type": "tsql",
+      "name": "Script to fetch numeroDossier",
+      "description": "",
+      "script": "NumeroDossier = SELECT LPAD(MAX(IMPECHNUM), 7, '0') FROM sab169.zimpech0 WHERE IMPECHCOE = 1 AND IMPECHMON > 100;"
+    },
+    {
+      "type": "tsetup",
+      "scenario": "Numero_De_Dossier=@{var=NumeroDossier};
+Client=;
+Code_Operation=CRE;
+Numero_De_Pret=1;
+Agence=9999/BO/BO;
+--Code_Procedure=REC;
+--Code_Statut=IMP000;
+Code_Procedure=CTX;
+Code_Statut=DDT;
+Montant_Du_Reglement=200;
+Montant_Du_Reglement_Check=200,00;
+Devise=EUR;
+Mode_De_Reglement=CHQ;
+Libelle_Du_Reglement=TNR MS IMP;
+Contrepartie=;
+Code_Affectation=AFF;
+Agence_Beneficiaire=9999;
+Numero_Du_Reglement=;
+N_Reglement=@{var=Numero_Du_Reglement}
+Montant_Du_Reglement_1=100;
+Numero_De_Pret_1=;
+Devise_Des_Echeances_1=;
+Montant_Du_Reglement_1=100;
+Devise_Du_Reglement=EUR;
+Mode_Du_Reglement_1=CHQ;
+Libelle_Du_Reglement_1=TEST;
+Libelle_Du_Reglement_2=TNR;
+Montant_D_Amortissement=100;
+Montant_Des_Interets=;
+Numero_D_Evenement=;
+Amortissement=100;
+Motif=;
+Today=@{date=_today};\t
+Day=@{date=day($Today)};\t
+Month=@{date=month($Today)};\t
+Year=@{date=year($Today)};\t
+CurrentDate=@{var=Today|_DATE[dd/MM/yyyy]};",
+      "campaign": "",
+      "name": "Dry_run",
+      "file": ""
+    },
+    {
+      "type": "ddtGrouping",
+      "dataSet": "IMP_MS_002_Traitement_Debit_Du_Compte_CLT",
+      "name": "IMP_MS_002_Traitement_Debit_Du_Compte_CLT",
+      "description": "",
+      "groupingSteps": [],
+      "disabled": true
+    },
+    {
       "type": "section",
       "name": " Simulation de règlement",
       "description": "",
       "groupingSteps": [
         {
-          "type": "tsql",
-          "name": "Script to fetch numeroDossier",
-          "description": "",
-          "script": "SELECT max (crepredos) FROM zcrepre0 WHERE CREPRECAP > 0 and creprecap < CREPREMON"
-        },
-        {
           "type": "subscenario",
           "name": "IMP_Sub_Simulation_De_Reglement",
-          "stepName": "New",
+          "stepName": "Simulation_De_Reglement",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
+          "inputs": {
+            "agence": "@{var=Agence}",
+            "code_Operation": "@{var=Code_Operation}",
+            "day": "@{var=Day}",
+            "month": "@{var=Month}",
+            "numero_Dossier": "@{var=NumeroDossier}",
+            "numero_de_Pret": "@{var=Numero_De_Pret}",
+            "today": "@{var=CurrentDate}",
+            "unix": "N",
+            "year": "@{var=Year}"
+          },
+          "outputs": {
+            "identifiant": "Client"
+          }
         }
       ]
     },
@@ -40,10 +103,18 @@
         {
           "type": "subscenario",
           "name": "IMP_Sub_Gestion_De_L_Historique",
-          "stepName": "New",
+          "stepName": "Gestion_De_L_Historique",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "code_Procedure": "@{var=Code_Procedure}",
+            "code_Statut": "@{var=Code_Statut}",
+            "code_gestionnaire": "Null",
+            "identifiant": "@{var=Client}",
+            "numero_de_Dossier": "@{var=NumeroDossier}",
+            "reference_du_Dossier": "@{var=NumeroDossier}",
+            "unix": "N"
+          },
           "outputs": {}
         }
       ]
@@ -56,11 +127,29 @@
         {
           "type": "subscenario",
           "name": "IMP_SUB_Gestion_Des_Reglements",
-          "stepName": "New",
+          "stepName": "Gestion_Des_Reglements",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
-          "outputs": {}
+          "inputs": {
+            "agence_Beneficiare": "@{var=Agence_Beneficiaire}",
+            "code_Affection": "@{var=Code_Affectation}",
+            "code_Operation": "@{var=Code_Operation}",
+            "conterpartie": "@{var=Contrepartie}",
+            "day": "@{var=Day}",
+            "devise": "@{var=Devise}",
+            "libelle_du_reglement": "@{var=Libelle_Du_Reglement}",
+            "mode_de_Reglement": "@{var=Mode_De_Reglement}",
+            "montant_du_Reglement": "@{var=Montant_Du_Reglement}",
+            "month": "@{var=Month}",
+            "numero_de_Dossier": "@{var=NumeroDossier}",
+            "numero_de_Pret": "@{var=Numero_De_Pret}",
+            "payeur": "@{var=Client}",
+            "unix": "N",
+            "year": "@{var=Year}"
+          },
+          "outputs": {
+            "numero_de_reglement_Retrieved": "Numero_Du_Reglement"
+          }
         }
       ]
     },
@@ -72,10 +161,12 @@
         {
           "type": "subscenario",
           "name": "IMP_Sub_Traitement_Par_Dossier",
-          "stepName": "New",
+          "stepName": "Traitement_Par_Dossier",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "numero_de_dossier": "@{var=NumeroDossier}"
+          },
           "outputs": {}
         }
       ]
@@ -88,10 +179,17 @@
         {
           "type": "subscenario",
           "name": "IMP_Sub_Consultation_Des_Reglements",
-          "stepName": "New",
+          "stepName": "Consultation_Des_Reglements",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "date_valeur": "@{var=CurrentDate}",
+            "devise": "@{var=Devise}",
+            "montant_reglement": "@{var=Montant_Du_Reglement}",
+            "montant_reglement_check": "@{var=Montant_Du_Reglement_Check}",
+            "n_reglement": "@{var=Numero_Du_Reglement}",
+            "unix": "N"
+          },
           "outputs": {}
         }
       ]
@@ -104,10 +202,26 @@
         {
           "type": "subscenario",
           "name": "IMP_Sub_Saisie_De_Reglement",
-          "stepName": "New",
+          "stepName": "Saisie_De_Reglement",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "code_Operation": "@{var=Code_Operation}",
+            "day": "@{var=Day}",
+            "devise_de_echeances": "@{var=Devise_Des_Echeances_1}",
+            "devise_du_Reglement": "@{var=Devise_Du_Reglement}",
+            "libelle1": "@{var=Libelle_Du_Reglement_1}",
+            "libelle2": "@{var=Libelle_Du_Reglement_2}",
+            "mode_du_Reglement": "@{var=Mode_Du_Reglement_1}",
+            "montant_d_Amortissement": "@{var=Montant_D_Amortissement}",
+            "montant_des_Interets": "@{var=Montant_Des_Interets}",
+            "montant_du_Reglement": "@{var=Montant_Du_Reglement_1}",
+            "month": "@{var=Month}",
+            "numero_de_Pret": "@{var=Numero_De_Pret_1}",
+            "numero_de_dossier": "@{var=NumeroDossier}",
+            "unix": "N",
+            "year": "@{var=Year}"
+          },
           "outputs": {}
         }
       ]
@@ -120,10 +234,12 @@
         {
           "type": "subscenario",
           "name": "IMP_Sub_Traitement_Par_Dossier",
-          "stepName": "New",
+          "stepName": "Traitement_Par_Dossier",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "numero_de_dossier": "@{var=NumeroDossier}"
+          },
           "outputs": {}
         }
       ]
@@ -136,10 +252,16 @@
         {
           "type": "subscenario",
           "name": "IMP_Sub_Historique_Du_Reglement",
-          "stepName": "New",
+          "stepName": "Historique_Du_Reglement",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "amortissement": "@{var=Amortissement}",
+            "mode_de_reglement_Check": "@{var=Mode_Du_Reglement_1}",
+            "montant_du_reglement_Check": "@{var=Montant_Du_Reglement_1}",
+            "numero_de_Dossier": "@{var=NumeroDossier}",
+            "unix": "N"
+          },
           "outputs": {}
         }
       ]
