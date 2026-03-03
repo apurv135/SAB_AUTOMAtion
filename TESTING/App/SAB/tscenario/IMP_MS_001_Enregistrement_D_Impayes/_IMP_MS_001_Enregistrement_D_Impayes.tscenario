@@ -1,0 +1,290 @@
+{
+  "subType": "Regression Test",
+  "timeBased": true,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login into SAB application."
+    },
+    {
+      "type": "section",
+      "name": "Saisie d'un impayé",
+      "description": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES-> Saisie d'un impayé",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Annotation=;
+Nature_de_limpaye=ECH;
+Nature_de_lecheance=ECH;
+Numero_decheance=;
+Code_incident=20;
+Code_contrepartie=;
+Highest_row_line=;
+Numero_de_dossier_retreived=;
+Identifiant=;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "PRO_Sub_Saisie_D_Un_Impaye",
+          "stepName": "PRO_Sub_Saisie_D_Un_Impaye_MS",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to log and manage unpaid transactions in a financial application so that the institution can follow up with customers and ensure recovery.",
+          "inputs": {
+            "annotation": "@{var=Annotation}",
+            "code_Contrepartie": "@{var=Code_contrepartie}",
+            "code_Incident": "@{var=Code_incident}",
+            "highest_row_line": "@{var=Highest_row_line}",
+            "nature_de_lecheance": "@{var=Nature_de_lecheance}",
+            "nature_de_limpaye": "@{var=Nature_de_limpaye}",
+            "unix": "N"
+          },
+          "outputs": {
+            "Numero_de_Dossier": "Numero_de_dossier_retreived",
+            "numDossier": "Identifiant"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Historique des statuts",
+      "description": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES -> Historique des statuts",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Code_statut=IMP000;
+Code_procedure=REC;
+Code_gestionnaire=JAA;
+Mode_de_reglement=;
+Nbre_decheances_impayees=001;\t",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IMP_Sub_Historique_Des_Statuts",
+          "stepName": "IMP_Sub_Historique_Des_Statuts_MS",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to view the complete history of status changes for an unpaid file. It shows when the file moved from one recovery status to another, who made the change, the date, and the applied procedure, ensuring traceability and audit control.",
+          "inputs": {
+            "code_Gestionnaire": "@{var=Code_gestionnaire}",
+            "code_Procedure": "@{var=Code_procedure}",
+            "code_Statu": "@{var=Code_statut}",
+            "identifiant": "@{var=Identifiant}",
+            "nbre_decheances_Impayees": "@{var=Nbre_decheances_impayees}",
+            "numero_de_dossier_Retrieved": "@{var=Numero_de_dossier_retreived}",
+            "unix": "N"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Changement de gestionnaire",
+      "description": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES-> Changement de gestionnaire",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Code_gestionnaire=LAU;
+Modification=Totale;
+Nouvelle_affectation=MAI;
+Code_operation=;
+TEMP=0011510;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IMP_Sub_Changement_De_Gestionnaire",
+          "stepName": "IMP_Sub_Changement_De_Gestionnaire_MS",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "code_Gestionnaire": "@{var=Code_gestionnaire}",
+            "modification": "@{var=Modification}",
+            "nouvelle_Affectation": "@{var=Nouvelle_affectation}",
+            "unix": "N"
+          },
+          "outputs": {}
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "type": "section",
+      "name": "Modification informations dossiers",
+      "description": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES-> Modification informations dossiers",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Code_statut=IMP002;
+Code_etat=I;
+--Numero_de_dossier_retreived=30642;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IMP_Sub_Modification_Informations_Dossiers",
+          "stepName": "IMP_Sub_Modification_Informations_Dossiers_MS",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to allow authorized users to update and correct key information of an unpaid recovery file",
+          "inputs": {
+            "code_Status": "@{var=Code_statut}",
+            "code_Statut": "@{var=Code_statut}",
+            "code_etat": "@{var=Code_etat}",
+            "numero_de_Dossier": "@{var=Numero_de_dossier_retreived}",
+            "unix": "N"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": " Gestion de l'historique",
+      "description": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES-> Gestion de l'historique",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Numero_de_dossier_retreived=30642;
+--Identifiant=11510;
+Code_gestion=LAU;
+Code_Procedure=;
+Code_Statut=IMP002;
+",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IMP_Sub_Gestion_De_L_Historique",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to consult and track the complete history of actions performed on an unpaid case (dossier).",
+          "inputs": {
+            "code_Procedure": "@{var=Code_Procedure}",
+            "code_Statut": "@{var=Code_Statut}",
+            "code_gestion": "@{var=Code_gestion}",
+            "identifiant": "@{var=Identifiant}",
+            "numero_de_Dossier": "@{var=Numero_de_dossier_retreived}",
+            "unix": "N"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation des règlements",
+      "description": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES-> Consultation des règlements",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Numero_du_payeur=;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IMP_Sub_Consultation_Des_Reglements",
+          "stepName": "IMP_Sub_Consultation_Des_Reglements_MS",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "unix": "N"
+          },
+          "outputs": {
+            "numero_du_payeur": "Numero_du_payeur"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Annulation de règlement",
+      "description": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES-> Annulation de règlement",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Code_Operation=CRE;
+Numero_de_pret=;
+Motif_d_annulation=REJ;
+Numero_de_dossier_retreived=30647;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IMP_Sub_Annulation_De_Reglement",
+          "stepName": "IMP_Sub_Annulation_De_Reglement_MS",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "In this sub scenrio cancellation of settlement refers to undoing or reversing a loan settlement agreement. 
+Need to provide dossier number as input and reason for cancellation.",
+          "inputs": {
+            "code_Operation": "@{var=Code_Operation}",
+            "motif_d_Annulation": "@{var=Motif_d_annulation}",
+            "numero_de_Dossier": "@{var=Numero_de_dossier_retreived}",
+            "numero_de_Pret": "@{var=Numero_de_pret}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Historique du règlement",
+      "description": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES-> Historique du règlement",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Etat_annulation_Check=Validé;
+--Mode_de_reglement_Check=;
+--Montant_du_reglement_Check=;
+--Numero_d_echeance_Check=
+Numero_de_dossier_retreived=30642;
+Code_Check=LAU;
+",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "IMP_Sub_Historique_Du_Reglement",
+          "stepName": "IMP_Sub_Historique_Du_Reglement_MS",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "In this sub scenrio checking cancellation of settlement of dossier .",
+          "inputs": {
+            "code_check": "@{var=Code_Check}",
+            "etat_annulation_Check": "@{var=Etat_annulation_Check}",
+            "numero_de_Dossier": "@{var=Numero_de_dossier_retreived}",
+            "unix": "N"
+          },
+          "outputs": {}
+        }
+      ],
+      "disabled": true
+    }
+  ]
+}

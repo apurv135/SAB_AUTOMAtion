@@ -1,7 +1,6 @@
 {
   "type": "subscenario",
-  "description": "This subscenario is used to consult and track the complete history of actions performed on an unpaid case (dossier).
-It allows users to view past events such as status changes, recovery actions, communications, and updates made during the impayé recovery process, ensuring traceability and audit control.",
+  "description": "This subscenario is used to consult and track the complete history of actions performed on an unpaid case (dossier). It allows users to view past events such as status changes, recovery actions, communications, and updates made during the impayé recovery process, ensuring traceability and audit control.",
   "versionNumber": 2,
   "parameters": [
     "code_Procedure",
@@ -10,7 +9,10 @@ It allows users to view past events such as status changes, recovery actions, co
     "reference_du_Dossier",
     "code_Statut",
     "unix",
-    "code_gestionnaire"
+    "code_gestionnaire",
+    "nombre_des_echeances_Impayees",
+    "unix",
+    "code_gestion"
   ],
   "results": [],
   "steps": [
@@ -41,7 +43,7 @@ It allows users to view past events such as status changes, recovery actions, co
         {
           "type": "if",
           "name": "When Code Gestionnaire is LAU",
-          "condition": "'@{var=code_gestionnaire}' == 'LAU'",
+          "condition": "'@{var=code_gestionnaire}' == 'LAU' || '@{var=code_gestion}' == 'LAU'",
           "groupingSteps": [
             {
               "type": "sab",
@@ -52,7 +54,7 @@ It allows users to view past events such as status changes, recovery actions, co
         {
           "type": "if",
           "name": "When Code Gestionnaire is Null",
-          "condition": "'@{var=code_gestionnaire}' == 'Null'",
+          "condition": "'@{var=code_gestionnaire}' == 'Null' || '@{var=code_gestion}' == ''",
           "groupingSteps": [
             {
               "type": "sab",
@@ -65,7 +67,7 @@ It allows users to view past events such as status changes, recovery actions, co
     {
       "type": "tmenubar",
       "menu": "sab",
-      "item": "GESTION IMPAYES -> MENU RECOUVREMENT DES IMPAYES   ",
+      "item": "GESTION IMPAYES -> MENU RECOUVREMENT DES IMPAYES",
       "name": "Close menu"
     }
   ]

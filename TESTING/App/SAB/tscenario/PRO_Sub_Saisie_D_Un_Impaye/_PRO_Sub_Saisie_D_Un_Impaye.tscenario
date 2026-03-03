@@ -16,7 +16,8 @@ that a customer has failed to pay on time.",
     "highest_row_line"
   ],
   "results": [
-    "Num_Dossier"
+    "Numero_de_Dossier",
+    "numDossier"
   ],
   "steps": [
     {
@@ -54,7 +55,7 @@ that a customer has failed to pay on time.",
           "type": "tsql",
           "name": "Fetch the Numero dossier",
           "description": "",
-          "script": "Num_Dossier=SELECT MIN (CREPREDOS) FROM ZCREPRE0 WHERE CREPRECAP > 0 and CREPRECAP < CREPREMON and CREPREEXI = 'N' AND CREPREDET > '1250101';
+          "script": "Num_Dossier= SELECT Max (CREPREDOS) FROM ZCREPRE0 WHERE CREPRECAP > 0 and CREPRECAP < CREPREMON and CREPREEXI = 'N' AND CREPREDET > '1240101';
 Numero_de_Dossier=@{var=Num_Dossier};"
         },
         {
@@ -66,7 +67,15 @@ Numero_de_Dossier=@{var=Num_Dossier};"
           "name": "Fetch and use Numero dossier",
           "description": "",
           "script": "Num_Envm = SELECT max (creevenum) FROM sab169.zcreeve0 WHERE creevedos=@{var=Numero_de_Dossier};
-Numero_Decheance=@{var=Num_Envm};"
+Numero_Decheance=@{var=Num_Envm};",
+          "disabled": true
+        },
+        {
+          "type": "tsql",
+          "name": "Fetch and use Numero dossier",
+          "description": "",
+          "script": "Num_Dos = SELECT * from zimpreg0 where IMPREGAGE = '9999' and IMPREGDAR BETWEEN '1240101' AND '1260101';
+Num_Dos_Reg=@{var=Num_Dos};"
         },
         {
           "type": "sab",
