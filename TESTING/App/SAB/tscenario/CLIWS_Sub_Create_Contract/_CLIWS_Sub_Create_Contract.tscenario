@@ -1,0 +1,119 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is used to create contract 
+Req : createContract",
+  "versionNumber": 2,
+  "parameters": [
+    "account_Code",
+    "account_number_electronic_Bank",
+    "agreement_code_period_Remittance",
+    "agreement_Code",
+    "agreement_Number",
+    "agreement_remittance_Percentage",
+    "agreement_remittance_Period",
+    "agreement_remittance_period_Number",
+    "associated_service_external_Code",
+    "authorization_Update",
+    "client_Number",
+    "electronic_bank_account_Flag",
+    "electronic_bank_membership_Date",
+    "electronic_bank_termination_Date",
+    "end_Date",
+    "etab",
+    "external_code_electronic_Bank",
+    "general_Condition",
+    "generic_external_Code",
+    "lower_Threshold",
+    "lang",
+    "membership_Date",
+    "overdraft_account_Number",
+    "overdraft_external_Code",
+    "overdraft_facility_Amount",
+    "renewal_Date",
+    "service_code_period_Remittance",
+    "service_remittance_Percentage",
+    "service_remittance_Period",
+    "service_remittance_period_application_Number",
+    "sms_external_Code",
+    "status_Code",
+    "token",
+    "underlying_Account",
+    "upper_Threshold",
+    "warning_account_Number",
+    "warning_Type",
+    "client_number_Negative",
+    "expected_ErrorMessage"
+  ],
+  "results": [
+    "contract_number_Retrieved",
+    "error_message_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{config=webservicesflow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Create_Contract",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AgreementPortTypeSoapBinding"
+          },
+          "binding": {
+            "binding": "AgreementPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "createContract"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{config=webservicesflow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Create_Contract1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AgreementPortTypeSoapBinding"
+          },
+          "binding": {
+            "binding": "AgreementPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "createContract"
+          }
+        },
+        {
+          "type": "tsql",
+          "name": "Validation of Error Message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_ErrorMessage}"
+        }
+      ]
+    }
+  ]
+}

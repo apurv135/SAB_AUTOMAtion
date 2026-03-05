@@ -1,0 +1,44 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [],
+  "results": [],
+  "steps": [
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{config=webservicesflow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_List_Of_Addresses",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AccountService"
+          },
+          "binding": {
+            "binding": "AccountPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getListOfAddresses"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{config=webservicesflow}' == 'Negative'",
+      "groupingSteps": []
+    }
+  ]
+}

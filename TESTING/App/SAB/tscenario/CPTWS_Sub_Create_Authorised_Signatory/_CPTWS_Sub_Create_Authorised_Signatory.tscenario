@@ -1,0 +1,92 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "account_chart_Number",
+    "account_Number",
+    "authorised_signatory_Number",
+    "client_Number",
+    "comment1",
+    "etab",
+    "issuance_Date",
+    "lang",
+    "mandate_Amount",
+    "mandate_start_Date",
+    "maturity_Date",
+    "proxy_Reference",
+    "relationship_Code",
+    "expected_error_Message",
+    "internal_proxy_Reference"
+  ],
+  "results": [
+    "authorised_signatory_name_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{config=webservicesflow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Create_Authorised_Signatory_1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AccountService"
+          },
+          "binding": {
+            "binding": "AccountPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "createAuthorisedSignatory"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{config=webservicesflow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Create_Authorised_Signatory_2",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AccountService"
+          },
+          "binding": {
+            "binding": "AccountPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "createAuthorisedSignatory"
+          }
+        },
+        {
+          "type": "tsql",
+          "name": "Validation of Error Message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_error_Message}"
+        }
+      ]
+    }
+  ]
+}

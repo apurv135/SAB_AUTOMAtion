@@ -1,0 +1,83 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is used to retrieve a list of client contact details from the system.
+You call it through the Contact Details web service by providing search criteria (like phone number etc)",
+  "versionNumber": 2,
+  "parameters": [
+    "etab",
+    "lang",
+    "phone_Number",
+    "token",
+    "phone_number_Negative",
+    "expected_ErrorMessage"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{config=webservicesflow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_List_Of_Client_Details_Positive",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "ContactDetailsPortTypeSoapBinding"
+          },
+          "binding": {
+            "binding": "ContactDetailsPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getListOfClientDetails"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{config=webservicesflow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_List_Of_Client_Details_Negative",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "ContactDetailsPortTypeSoapBinding"
+          },
+          "binding": {
+            "binding": "ContactDetailsPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getListOfClientDetails"
+          }
+        },
+        {
+          "type": "tsql",
+          "name": "Validation of Error Message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_ErrorMessage}"
+        }
+      ]
+    }
+  ]
+}

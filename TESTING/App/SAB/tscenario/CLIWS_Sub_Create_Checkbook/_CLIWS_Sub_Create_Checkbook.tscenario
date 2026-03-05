@@ -1,0 +1,92 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "account_Currency",
+    "account_Number",
+    "account_Reference",
+    "checkbook_Type",
+    "checkbook_Number",
+    "etab",
+    "lang",
+    "token",
+    "control_Code",
+    "delivery_Addresscode",
+    "delivery_Branch",
+    "delivery_Code",
+    "checkbook_type_Negative",
+    "expected_ErrorMessage"
+  ],
+  "results": [
+    "token_number_Retrieved",
+    "error_message_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{config=webservicesflow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Create_Checkbook_Positive",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "CheckBookPortTypeSoapBinding"
+          },
+          "binding": {
+            "binding": "CheckBookPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "createCheckbook"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{config=webservicesflow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Create_Checkbook_Negative",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "CheckBookPortTypeSoapBinding"
+          },
+          "binding": {
+            "binding": "CheckBookPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "createCheckbook"
+          }
+        },
+        {
+          "type": "tsql",
+          "name": "Validation of Error Message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_ErrorMessage}"
+        }
+      ]
+    }
+  ]
+}

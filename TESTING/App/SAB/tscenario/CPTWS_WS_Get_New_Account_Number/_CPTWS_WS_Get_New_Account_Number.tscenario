@@ -1,0 +1,95 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is created to get the new account number using the web service.
+Request: getNewAccountNumber",
+  "versionNumber": 2,
+  "parameters": [
+    "account_Code",
+    "addres_Code",
+    "client_Reference",
+    "currency_Code",
+    "etab",
+    "lang",
+    "user",
+    "expected_errorMessage"
+  ],
+  "results": [
+    "account_Number_Retrieved",
+    "error_message_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "emptyVar=;",
+      "campaign": "",
+      "name": "Define the empty variable",
+      "file": ""
+    },
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{config=webservicesflow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_New_Account_Number",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "SAB",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AccountService"
+          },
+          "binding": {
+            "binding": "AccountPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getNewAccountNumber"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{config=webservicesflow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_New_Account_Number1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "SAB",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AccountService"
+          },
+          "binding": {
+            "binding": "AccountPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getNewAccountNumber"
+          }
+        },
+        {
+          "type": "tsql",
+          "name": "Validation of error message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_errorMessage}"
+        }
+      ]
+    }
+  ]
+}
