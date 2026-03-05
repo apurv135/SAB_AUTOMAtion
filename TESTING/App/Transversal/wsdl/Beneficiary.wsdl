@@ -1,0 +1,2037 @@
+<?xml version='1.0' encoding='UTF-8'?><wsdl:definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl" xmlns:tns="http://beneficiary.default.arrows.ws.bas.standard.sab2i.com/09.002.0005/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" targetNamespace="http://beneficiary.default.arrows.ws.bas.standard.sab2i.com/09.002.0005/">
+<wsdl:documentation>
+		Service : BeneficiaryService
+		Version : 12.3.0-std
+		Author : SAB2i
+		Description : Beneficiary service
+	</wsdl:documentation>
+  <wsdl:types>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl" xmlns:tns="http://beneficiary.default.arrows.ws.bas.standard.sab2i.com/09.002.0005/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://beneficiary.default.arrows.ws.bas.standard.sab2i.com/09.002.0005/">
+		
+			<!-- SOAP Header : credentials -->
+			
+  <xsd:element name="credentials">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="user">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										SAB User
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:length value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="etab">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										SAB Etablissement
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:length value="10"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- SOAP Header : session -->
+			
+  <xsd:element name="session">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="token">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Session token that may be passed in input to reference current user. Not equivalent as session ID. 
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+									
+              <xsd:maxLength value="32"/>
+								
+            </xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- SOAP Header : range -->
+			
+  <xsd:element name="range">
+				
+    <xsd:simpleType>
+					
+      <xsd:annotation>
+						
+        <xsd:documentation xml:lang="en">
+							Number of records to return. Value 'all' means full list return (within accept range specified by service).
+						</xsd:documentation>
+					
+      </xsd:annotation>
+					
+      <xsd:restriction base="xsd:string">
+						
+        <xsd:pattern value="(\d*|all)"/>
+					
+      </xsd:restriction>
+				
+    </xsd:simpleType>
+			
+  </xsd:element>
+			
+			<!-- SOAP Header : accept -->
+			
+  <xsd:element name="accept">
+				
+    <xsd:complexType>
+					
+      <xsd:annotation>
+						
+        <xsd:documentation xml:lang="en">
+							Number max of occurrences for an entity in a collection (per call).
+						</xsd:documentation>
+					
+      </xsd:annotation>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="range">
+							
+          <xsd:complexType>
+								
+            <xsd:sequence>
+									
+              <xsd:element maxOccurs="1" minOccurs="1" name="entity">
+										
+                <xsd:simpleType>
+											
+                  <xsd:restriction base="xsd:string"/>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="1" name="max">
+										
+                <xsd:simpleType>
+											
+                  <xsd:restriction base="xsd:string"/>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+								
+            </xsd:sequence>	
+							
+          </xsd:complexType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			
+			<!-- SOAP Header : content -->
+			
+  <xsd:element name="content">
+				
+    <xsd:complexType>
+					
+      <xsd:annotation>
+						
+        <xsd:documentation xml:lang="en">
+							Actual number of records and maximum records returned by the operation. Maximum records may be 'unknown' for some performance and technical reasons.
+						</xsd:documentation>
+					
+      </xsd:annotation>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="range">
+							
+          <xsd:complexType>
+								
+            <xsd:sequence>
+									
+              <xsd:element maxOccurs="1" minOccurs="1" name="count">
+										
+                <xsd:simpleType>
+											
+                  <xsd:restriction base="xsd:int"/>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="1" name="total">
+										
+                <xsd:simpleType>
+											
+                  <xsd:restriction base="xsd:string">
+												
+                    <xsd:pattern value="(unknown)(\|)(\d*)"/>
+											
+                  </xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+								
+            </xsd:sequence>	
+							
+          </xsd:complexType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- SOAP Header : lang -->
+			
+  <xsd:element name="lang">
+				
+    <xsd:simpleType>
+					
+      <xsd:annotation>
+						
+        <xsd:documentation xml:lang="en">
+							Target language code specified as [lang ISO 639-1 (alpha2)]-[country ISO 3166-1 (alpha2)].
+						</xsd:documentation>
+					
+      </xsd:annotation>
+					
+      <xsd:restriction base="xsd:string">
+						
+        <xsd:pattern value="([a-z]{2}-[A-Z]{2})"/>
+					
+      </xsd:restriction>
+				
+    </xsd:simpleType>
+			
+  </xsd:element>
+			
+			<!-- SOAP Header : cursor -->
+			
+  <xsd:element name="cursor">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="next">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Next page token that may be passed in input to get next page data within range.
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string"/>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>						
+
+			<!-- MESSAGE PART : createRequest -->
+			
+  <xsd:element name="createRequest">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="beneficiaryIdentifier">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Beneficiary Identifier
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="data">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Data
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="iban">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										IBAN
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="bicCode">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										BIC Code
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="name1">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Name 1
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="name2">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Name 2
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="birthDate">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Birth Date
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:date">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="accountNumber">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Account Number
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="address1">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Address 1
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="address2">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Address 2
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="postalCode">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Postal Code
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="city">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										City
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="addressCountry">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Address Country
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="currency">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Currency
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="clientNumber">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Client Number
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- MESSAGE PART : createResponse -->
+			
+  <xsd:element name="createResponse">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="beneficiaryIdentifier">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Beneficiary Identifier
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="registrationCode">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Registration Code
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="returnCode">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Return Code
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="errors" nillable="false" type="tns:error"/>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+
+			<!-- MESSAGE PART : updateRequest -->
+			
+  <xsd:element name="updateRequest">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="beneficiaryIdentifier">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Beneficiary Identifier
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="dataCode">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Data Code
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="data">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Data
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="iban">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										IBAN
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="bicCode">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										BIC Code
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="name1">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Name 1
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="name2">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Name 2
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="birthDate">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Birth Date
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:date">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="accountNumber">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Account Number
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="address1">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Address 1
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="address2">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Address 2
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="postalCode">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Postal Code
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="city">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										City
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="addressCountry">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Address Country
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="currency">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Currency
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="clientNumber">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Client Number
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- MESSAGE PART : updateResponse -->
+			
+  <xsd:element name="updateResponse">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="beneficiaryIdentifier">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Beneficiary Identifier
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="registrationCode">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Registration Code
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="returnCode">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Return Code
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="errors" nillable="false" type="tns:error"/>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+
+			<!-- MESSAGE PART : deleteRequest -->
+			
+  <xsd:element name="deleteRequest">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="beneficiaryIdentifier">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Beneficiary Identifier
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="data">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Data
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- MESSAGE PART : deleteResponse -->
+			
+  <xsd:element name="deleteResponse">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="beneficiaryIdentifier">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Beneficiary Identifier
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="registrationCode">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Registration Code
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="returnCode">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Return Code
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="errors" nillable="false" type="tns:error"/>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+
+			<!-- MESSAGE PART : getListOfBeneficiariesRequest -->
+			
+  <xsd:element name="getListOfBeneficiariesRequest">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="beneficiaryIdentifier">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Beneficiary Identifier
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="dataCode">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Data code
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="data">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Data
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="beneficiaryName">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Name
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="accountNumber">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										Account
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="1" minOccurs="0" name="iban">
+							
+          <xsd:simpleType>
+								
+            <xsd:annotation>
+									
+              <xsd:documentation xml:lang="en">
+										IBAN
+									</xsd:documentation>
+								
+            </xsd:annotation>
+								
+            <xsd:restriction base="xsd:string">
+								</xsd:restriction>
+							
+          </xsd:simpleType>
+						
+        </xsd:element>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+			<!-- MESSAGE PART : getListOfBeneficiariesResponse -->
+			
+  <xsd:element name="getListOfBeneficiariesResponse">
+				
+    <xsd:complexType>
+					
+      <xsd:sequence>
+						
+        <xsd:element maxOccurs="10" minOccurs="0" name="beneficiary">
+							
+          <xsd:complexType>
+								
+            <xsd:sequence>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="beneficiaryIdentifier">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Beneficiary Identifier
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="dataCode">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Data Code
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="data">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Data
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="name1">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Name 1
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="name2">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Name 2
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="birthDate">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Date of birth
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:date">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="accountNumber">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Account
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="ibanCountry">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													IBAN Country
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="ibanKey">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													IBAN Key
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="bban">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													BBAN
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="bicCode">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													BIC code
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="address1">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Address 1
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="address2">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Address 2
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="postalCode">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Postal Code
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="city">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													City
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="addressCountry">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Address Country
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="currency">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Currency
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="clientNumber">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													client Number
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="userCode">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													User code
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="creationDate">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Creation Date
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:date">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="creationTime">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Creation Time
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:time">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="modificationUser">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Modification User
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="modificationDate">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Modification Date
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:date">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="modificationTime">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Modification Time
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:time">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+									
+              <xsd:element maxOccurs="1" minOccurs="0" name="returnCode">
+										
+                <xsd:simpleType>
+											
+                  <xsd:annotation>
+												
+                    <xsd:documentation xml:lang="en">
+													Return Code
+												</xsd:documentation>
+											
+                  </xsd:annotation>
+											
+                  <xsd:restriction base="xsd:string">
+											</xsd:restriction>
+										
+                </xsd:simpleType>
+									
+              </xsd:element>
+								
+            </xsd:sequence>
+							
+          </xsd:complexType>
+						
+        </xsd:element>
+						
+        <xsd:element maxOccurs="unbounded" minOccurs="0" name="errors" nillable="false" type="tns:error"/>
+					
+      </xsd:sequence>
+				
+    </xsd:complexType>
+			
+  </xsd:element>
+			
+  <xsd:complexType name="error">
+		    	
+    <xsd:sequence>
+			      
+      <xsd:element maxOccurs="unbounded" minOccurs="0" name="error" type="tns:message"/>
+			    
+    </xsd:sequence>
+		    
+  </xsd:complexType>
+			
+  <xsd:complexType name="message">
+			    
+    <xsd:attribute name="code" type="xsd:string"/>
+			    
+    <xsd:attribute name="text" type="xsd:string"/>
+			    
+    <xsd:attribute name="relativeTo" type="xsd:string"/>
+			    
+    <xsd:attribute name="severity" type="xsd:string"/>
+			
+  </xsd:complexType>
+		
+</xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="createRequest">
+    <wsdl:part element="tns:createRequest" name="request">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getListOfBeneficiariesRequest">
+    <wsdl:part element="tns:getListOfBeneficiariesRequest" name="request">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="listRequestSoapHeader">
+    <wsdl:part element="tns:credentials" name="credentials">
+    </wsdl:part>
+    <wsdl:part element="tns:session" name="session">
+    </wsdl:part>
+    <wsdl:part element="tns:lang" name="lang">
+    </wsdl:part>
+    <wsdl:part element="tns:range" name="range">
+    </wsdl:part>
+    <wsdl:part element="tns:cursor" name="cursor">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="updateRequest">
+    <wsdl:part element="tns:updateRequest" name="request">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="listResponseSoapHeader">
+    <wsdl:part element="tns:credentials" name="credentials">
+    </wsdl:part>
+    <wsdl:part element="tns:session" name="session">
+    </wsdl:part>
+    <wsdl:part element="tns:lang" name="lang">
+    </wsdl:part>
+    <wsdl:part element="tns:accept" name="accept">
+    </wsdl:part>
+    <wsdl:part element="tns:content" name="content">
+    </wsdl:part>
+    <wsdl:part element="tns:cursor" name="cursor">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="defaultSoapHeader">
+    <wsdl:part element="tns:credentials" name="credentials">
+    </wsdl:part>
+    <wsdl:part element="tns:session" name="session">
+    </wsdl:part>
+    <wsdl:part element="tns:lang" name="lang">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="deleteRequest">
+    <wsdl:part element="tns:deleteRequest" name="request">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="updateResponse">
+    <wsdl:part element="tns:updateResponse" name="response">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getListOfBeneficiariesResponse">
+    <wsdl:part element="tns:getListOfBeneficiariesResponse" name="response">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="createResponse">
+    <wsdl:part element="tns:createResponse" name="response">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="deleteResponse">
+    <wsdl:part element="tns:deleteResponse" name="response">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="BeneficiaryPortType">
+<wsdl:documentation>Beneficiary service</wsdl:documentation>
+    <wsdl:operation name="create">
+<wsdl:documentation>Operation that create new beneficiary</wsdl:documentation>
+      <wsdl:input message="tns:createRequest" wsaw:Action="urn:create">
+    </wsdl:input>
+      <wsdl:output message="tns:createResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="update">
+<wsdl:documentation>Operation that update beneficiary</wsdl:documentation>
+      <wsdl:input message="tns:updateRequest" wsaw:Action="urn:update">
+    </wsdl:input>
+      <wsdl:output message="tns:updateResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="delete">
+<wsdl:documentation>Operation that delete beneficiary</wsdl:documentation>
+      <wsdl:input message="tns:deleteRequest" wsaw:Action="urn:delete">
+    </wsdl:input>
+      <wsdl:output message="tns:deleteResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getListOfBeneficiaries">
+<wsdl:documentation>Get list of beneficiaries</wsdl:documentation>
+      <wsdl:input message="tns:getListOfBeneficiariesRequest" wsaw:Action="urn:getListOfBeneficiaries">
+    </wsdl:input>
+      <wsdl:output message="tns:getListOfBeneficiariesResponse">
+    </wsdl:output>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="BeneficiaryPortTypeSoapBinding" type="tns:BeneficiaryPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="create">
+<wsdl:documentation>Operation that create new beneficiary</wsdl:documentation>
+      <soap:operation soapAction="urn:create" style="document"/>
+      <wsdl:input>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="lang" use="literal">
+        </soap:header>
+        <soap:body parts="request" use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:body parts="response" use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="update">
+<wsdl:documentation>Operation that update beneficiary</wsdl:documentation>
+      <soap:operation soapAction="urn:update" style="document"/>
+      <wsdl:input>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="lang" use="literal">
+        </soap:header>
+        <soap:body parts="request" use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:body parts="response" use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="delete">
+<wsdl:documentation>Operation that delete beneficiary</wsdl:documentation>
+      <soap:operation soapAction="urn:delete" style="document"/>
+      <wsdl:input>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="lang" use="literal">
+        </soap:header>
+        <soap:body parts="request" use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:header message="tns:defaultSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:defaultSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:body parts="response" use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getListOfBeneficiaries">
+<wsdl:documentation>Get list of beneficiaries</wsdl:documentation>
+      <soap:operation soapAction="urn:getListOfBeneficiaries" style="document"/>
+      <wsdl:input>
+        <soap:header message="tns:listRequestSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:listRequestSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:header message="tns:listRequestSoapHeader" part="lang" use="literal">
+        </soap:header>
+        <soap:header message="tns:listRequestSoapHeader" part="range" use="literal">
+        </soap:header>
+        <soap:header message="tns:listRequestSoapHeader" part="cursor" use="literal">
+        </soap:header>
+        <soap:body parts="request" use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:header message="tns:listResponseSoapHeader" part="credentials" use="literal">
+        </soap:header>
+        <soap:header message="tns:listResponseSoapHeader" part="session" use="literal">
+        </soap:header>
+        <soap:header message="tns:listResponseSoapHeader" part="accept" use="literal">
+        </soap:header>
+        <soap:header message="tns:listResponseSoapHeader" part="content" use="literal">
+        </soap:header>
+        <soap:header message="tns:listResponseSoapHeader" part="cursor" use="literal">
+        </soap:header>
+        <soap:body parts="response" use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="BeneficiaryPortTypeService">
+<wsdl:documentation>Beneficiary service</wsdl:documentation>
+    <wsdl:port binding="tns:BeneficiaryPortTypeSoapBinding" name="BeneficiaryPortTypePort">
+      <soap:address location="http://sl2sb81app5979.pcloud.sbs.corp:9083/arrows/services/Beneficiary"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

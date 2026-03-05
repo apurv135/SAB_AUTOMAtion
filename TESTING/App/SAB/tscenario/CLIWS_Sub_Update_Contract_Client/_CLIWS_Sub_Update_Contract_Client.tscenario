@@ -1,0 +1,87 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is used to update the contract client details
+Req: updateContractClient",
+  "versionNumber": 2,
+  "parameters": [
+    "client_Number",
+    "contract_Number",
+    "etab",
+    "lang",
+    "token",
+    "client_number_Negative",
+    "expected_ErrorMessage"
+  ],
+  "results": [
+    "return_code_Retrieved",
+    "error_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{config=webservicesflow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Contract_Client",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AgreementPortTypeSoapBinding"
+          },
+          "binding": {
+            "binding": "AgreementPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "updateContractClient"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{config=webservicesflow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Contract_Client1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AgreementPortTypeSoapBinding"
+          },
+          "binding": {
+            "binding": "AgreementPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "updateContractClient"
+          }
+        },
+        {
+          "type": "tsql",
+          "name": "Validation of Error Message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_ErrorMessage}"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is used to get list of holder and coholder BeneficiaryAgreements
+Req: getListOfHolderAndCoHolderBeneficiaryAgreements",
+  "versionNumber": 2,
+  "parameters": [
+    "lang",
+    "etab",
+    "range",
+    "client_Number",
+    "client_number_Negative",
+    "expected_Errormessage"
+  ],
+  "results": [
+    "contract_Number_Retreived",
+    "error_message_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{config=webservicesflow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_List_Of_Holder_And_Co_Holder_Beneficiary_Agreements",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AgreementBeneficiaryPortTypeSoapBinding"
+          },
+          "binding": {
+            "binding": "AgreementBeneficiaryPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getListOfHolderAndCoHolderBeneficiaryAgreements"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{config=webservicesflow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_List_Of_Holder_And_Co_Holder_Beneficiary_Agreements1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AgreementBeneficiaryPortTypeSoapBinding"
+          },
+          "binding": {
+            "binding": "AgreementBeneficiaryPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getListOfHolderAndCoHolderBeneficiaryAgreements"
+          }
+        },
+        {
+          "type": "tsql",
+          "name": "Validation of Error Message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_Errormessage}"
+        }
+      ]
+    }
+  ]
+}

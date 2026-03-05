@@ -1,0 +1,289 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is created to create, retrieve or update the address of account using the web service.
+Request: 
+1. createAddress
+2. updateAddress
+3. getAddress",
+  "versionNumber": 2,
+  "parameters": [
+    "account_Number",
+    "address_Code",
+    "address_Line1",
+    "address_Line4",
+    "city",
+    "country",
+    "country_Code",
+    "end_Date",
+    "etab",
+    "lang",
+    "postal_Code",
+    "start_Date",
+    "user",
+    "reference",
+    "expected_errorMessage",
+    "customMode",
+    "address_Line2",
+    "client_number_Negative",
+    "expected_get_errorMessage"
+  ],
+  "results": [
+    "return_Code",
+    "account_chart_Retrieved",
+    "postal_Code_Retrieved",
+    "address1_Retrieved",
+    "address3_Retrieved",
+    "error_message_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "subscenario",
+      "name": "FWK_Sub_Custom_Mode_Selection",
+      "stepName": "Custom Mode Selection",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "parentDescription": "This subsceanrio is used to used to set values of Custom Mode and Ful Mode Switch",
+      "inputs": {
+        "customMode": "@{var=customMode}"
+      },
+      "outputs": {
+        "fullModeSwitch": "fullModeSwitch",
+        "customSwitch": "customSwitch"
+      }
+    },
+    {
+      "type": "tsetup",
+      "scenario": "emptyVar=;
+",
+      "campaign": "",
+      "name": "Define the empty variable",
+      "file": ""
+    },
+    {
+      "type": "section",
+      "name": "Custom Mode",
+      "description": "This section is used to check the mode of operation",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Custom Mode - Create Address",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'C' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "Flow is Positive",
+              "condition": "'@{config=webservicesflow}' == 'Positive'",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Create_Address_Of_Account_Positive",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "SAB",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "AccountService"
+                  },
+                  "binding": {
+                    "binding": "AccountPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "createAddress"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Flow is Negative",
+              "condition": "'@{config=webservicesflow}' == 'Negative'",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Create_Address_Of_Account_Negative",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "SAB",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "AccountService"
+                  },
+                  "binding": {
+                    "binding": "AccountPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "createAddress"
+                  }
+                },
+                {
+                  "type": "tsql",
+                  "name": "Validation of Error Message",
+                  "description": "",
+                  "script": "assert @{var=error_message_Retrieved} == @{var=expected_errorMessage}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Custom Mode - Retrieve Address",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'R' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "Flow is Positive",
+              "condition": "'@{config=webservicesflow}' == 'Positive'",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Get_Address_Of_Account",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "SAB",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "AccountService"
+                  },
+                  "binding": {
+                    "binding": "AccountPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "getAddress"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Flow is Negative",
+              "condition": "'@{config=webservicesflow}' == 'Negative'",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Get_Address_Of_Account_Negative",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "SAB",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "AccountService"
+                  },
+                  "binding": {
+                    "binding": "AccountPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "getAddress"
+                  }
+                },
+                {
+                  "type": "tsql",
+                  "name": "Validation of Error Message",
+                  "description": "",
+                  "script": "assert @{var=error_message_get_Retrieved} == @{var=expected_get_errorMessage}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Custom Mode - Update Address",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'U' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "Flow is Positive",
+              "condition": "'@{config=webservicesflow}' == 'Positive'",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Update_Address_Of_Account_Positive",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "SAB",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "AccountService"
+                  },
+                  "binding": {
+                    "binding": "AccountPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "updateAddress"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Flow is Negative",
+              "condition": "'@{config=webservicesflow}' == 'Negative'",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Update_Address_Of_Account_Negative",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "SAB",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "AccountService"
+                  },
+                  "binding": {
+                    "binding": "AccountPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "updateAddress"
+                  }
+                },
+                {
+                  "type": "tsql",
+                  "name": "Validation of Error Message",
+                  "description": "",
+                  "script": "assert @{var=error_message_Retrieved} == @{var=expected_errorMessage}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

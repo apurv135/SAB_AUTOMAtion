@@ -1,0 +1,293 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to Application"
+    },
+    {
+      "type": "section",
+      "name": "Parametrage_General_E_Facturation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CPT_Sub_Parametrage_General_E_Facturation",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "To create EFAC folder",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tshell",
+          "name": "To check whether EFAC folder is present in the directory",
+          "description": "",
+          "command": "[ -d /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/ ] && echo \"Folder exists\" || echo \"Folder not found\"",
+          "serverName": "bes",
+          "stdOutVariable": "EFAC_Folder"
+        },
+        {
+          "type": "if",
+          "name": "To check EFAC folder is present",
+          "condition": "'@{var=EFAC_Folder}' != 'Folder exists'",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "To create EFAC folder",
+              "description": "",
+              "command": "mkdir /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC",
+              "serverName": "bes"
+            },
+            {
+              "type": "tshell",
+              "name": "To give the permission",
+              "description": "",
+              "command": "chmod 777 /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC",
+              "serverName": "bes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "To create FLUX8 folder",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tshell",
+          "name": "To check whether FLUX8 folder is present in the directory",
+          "description": "",
+          "command": "[ -d /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX8/ ] && echo \"Folder exists\" || echo \"Folder not found\"",
+          "serverName": "bes",
+          "stdOutVariable": "FLUX8_Folder"
+        },
+        {
+          "type": "if",
+          "name": "To check FLUX8 folder is present",
+          "condition": "'@{var=FLUX8_Folder}' != 'Folder exists'",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "To create FLUX8 folder",
+              "description": "",
+              "command": "mkdir /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX8",
+              "serverName": "bes"
+            },
+            {
+              "type": "tshell",
+              "name": "To give the permission",
+              "description": "",
+              "command": "chmod 777 /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX8",
+              "serverName": "bes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "To create FLUX9 folder",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tshell",
+          "name": "To check whether FLUX9 folder is present in the directory",
+          "description": "",
+          "command": "[ -d /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX9/ ] && echo \"Folder exists\" || echo \"Folder not found\"",
+          "serverName": "bes",
+          "stdOutVariable": "FLUX9_Folder"
+        },
+        {
+          "type": "if",
+          "name": "To check FLUX9 folder is present",
+          "condition": "'@{var=FLUX9_Folder}' != 'Folder exists'",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "To create FLUX9 folder",
+              "description": "",
+              "command": "mkdir /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX9",
+              "serverName": "bes"
+            },
+            {
+              "type": "tshell",
+              "name": "To give the permission",
+              "description": "",
+              "command": "chmod 777 /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX9",
+              "serverName": "bes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "To create FLUX6 folder",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tshell",
+          "name": "To check whether FLUX6 folder is present in the directory",
+          "description": "",
+          "command": "[ -d /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX6/ ] && echo \"Folder exists\" || echo \"Folder not found\"",
+          "serverName": "bes",
+          "stdOutVariable": "FLUX6_Folder"
+        },
+        {
+          "type": "if",
+          "name": "To check FLUX6 folder is present",
+          "condition": "'@{var=FLUX6_Folder}' != 'Folder exists'",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "To create FLUX6 folder",
+              "description": "",
+              "command": "mkdir /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX6",
+              "serverName": "bes"
+            },
+            {
+              "type": "tshell",
+              "name": "To give the permission",
+              "description": "",
+              "command": "chmod 777 /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX6",
+              "serverName": "bes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "To create FLUX101 folder",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tshell",
+          "name": "To check whether FLUX101 folder is present in the directory",
+          "description": "",
+          "command": "[ -d /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX101/ ] && echo \"Folder exists\" || echo \"Folder not found\"",
+          "serverName": "bes",
+          "stdOutVariable": "FLUX101_Folder"
+        },
+        {
+          "type": "if",
+          "name": "To check FLUX101 folder is present",
+          "condition": "'@{var=FLUX101_Folder}' != 'Folder exists'",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "To create FLUX101 folder",
+              "description": "",
+              "command": "mkdir /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX101",
+              "serverName": "bes"
+            },
+            {
+              "type": "tshell",
+              "name": "To give the permission",
+              "description": "",
+              "command": "chmod 777 /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX101",
+              "serverName": "bes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "To create FLUX102 folder",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tshell",
+          "name": "To check whether FLUX102 folder is present in the directory",
+          "description": "",
+          "command": "[ -d /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX102/ ] && echo \"Folder exists\" || echo \"Folder not found\"",
+          "serverName": "bes",
+          "stdOutVariable": "FLUX102_Folder"
+        },
+        {
+          "type": "if",
+          "name": "To check FLUX102 folder is present",
+          "condition": "'@{var=FLUX102_Folder}' != 'Folder exists'",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "To create FLUX102 folder",
+              "description": "",
+              "command": "mkdir /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX102",
+              "serverName": "bes"
+            },
+            {
+              "type": "tshell",
+              "name": "To give the permission",
+              "description": "",
+              "command": "chmod 777 /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX102",
+              "serverName": "bes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "E_Facturation_Processing",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CPT_Sub_E_Facturation_Processing",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}

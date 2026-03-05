@@ -62,16 +62,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Nature_de_garantie=CAUM;
-Amortissement_automatique=Non;
-Inventaire_automatique=Non;
-Devise=EUR;
-Beneficiaire=0000479;
-Garantie=CAU;
-Donneur_d_ordre=0000479;
-Couverture_tous_engagements=Oui;
-Montant_initial=5.000,00;
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+          "scenario": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
 Date_d_echeance = @{date=after($NewDate, 518)};
 Day_d_echeance=@{date=day($Date_d_echeance)};
 Month_d_echeance=@{date=month($Date_d_echeance)};
@@ -83,35 +74,43 @@ Numero_Dossier_Retrieved=;",
           "file": ""
         },
         {
-          "type": "subscenario",
-          "name": "CAU_Sub_Saisie_Des_Garanties_Recues",
-          "stepName": "Saisie_Des_Garanties_Recues",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario used for client to create  Seizure of guarantees as montant of 5.0000
+          "type": "ddtGrouping",
+          "dataSet": "Saisie_Des_Garanties_Recues",
+          "name": "Seizure of guaranties received",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CAU_Sub_Saisie_Des_Garanties_Recues",
+              "stepName": "Saisie_Des_Garanties_Recues",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario used for client to create  Seizure of guarantees as montant of 5.0000
 ",
-          "inputs": {
-            "amortissement_Automatique": "@{var=Amortissement_automatique}",
-            "beneficiaire": "@{var=Beneficiaire}",
-            "couverture_tous_Engagements": "@{var=Couverture_tous_engagements}",
-            "day": "@{var=Day}",
-            "day_Echeance": "@{var=Day_d_echeance}",
-            "devise": "@{var=Devise}",
-            "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
-            "emptyVar": "@{var=EmptyVar}",
-            "garantie": "@{var=Garantie}",
-            "inventaire_Automatique": "@{var=Inventaire_automatique}",
-            "montant_Initial": "@{var=Montant_initial}",
-            "month": "@{var=Month}",
-            "month_Echeance": "@{var=Month_d_echeance}",
-            "nature_de_Garantie": "@{var=Nature_de_garantie}",
-            "nature_du_sous-Jacent": "@{var=Nature_du_sous_jacent}",
-            "year": "@{var=Year}",
-            "year_Echeance": "@{var=Year_d_echeance}"
-          },
-          "outputs": {
-            "numero_dossier_Retrieved": "Numero_Dossier_Retrieved"
-          }
+              "inputs": {
+                "amortissement_Automatique": "@{var=Amortissement_automatique}",
+                "beneficiaire": "@{var=Beneficiaire}",
+                "couverture_tous_Engagements": "@{var=Couverture_tous_engagements}",
+                "day": "@{var=Day}",
+                "day_Echeance": "@{var=Day_d_echeance}",
+                "devise": "@{var=Devise}",
+                "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
+                "emptyVar": "@{var=EmptyVar}",
+                "garantie": "@{var=Garantie}",
+                "inventaire_Automatique": "@{var=Inventaire_automatique}",
+                "montant_Initial": "@{var=Montant_initial}",
+                "month": "@{var=Month}",
+                "month_Echeance": "@{var=Month_d_echeance}",
+                "nature_de_Garantie": "@{var=Nature_de_garantie}",
+                "nature_du_sous-Jacent": "@{var=Nature_du_sous_jacent}",
+                "year": "@{var=Year}",
+                "year_Echeance": "@{var=Year_d_echeance}"
+              },
+              "outputs": {
+                "numero_dossier_Retrieved": "Numero_Dossier_Retrieved"
+              }
+            }
+          ]
         }
       ]
     },
@@ -157,30 +156,30 @@ Numero_Dossier_Retrieved=;",
       "description": "Consultation of guaranties received",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Etat=COMPTABILISE;
-Dossier_button=N;",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CAU_Sub_Consultation_Garanties_Recues",
-          "stepName": "Consultation_Garanties_Recues",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario used for consultation guarantees received",
-          "inputs": {
-            "beneficiaire": "@{var=Beneficiaire}",
-            "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
-            "dossier_Button": "@{var=Dossier_button}",
-            "encours": "@{var=Montant_initial}",
-            "etat": "@{var=Etat}",
-            "nature_de_Garantie": "@{var=Nature_de_garantie}",
-            "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
-          },
-          "outputs": {}
+          "type": "ddtGrouping",
+          "dataSet": "Consultation_Garanties_Recues",
+          "name": "Consultation of guaranties received",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CAU_Sub_Consultation_Garanties_Recues",
+              "stepName": "Consultation_Garanties_Recues",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario used for consultation guarantees received",
+              "inputs": {
+                "beneficiaire": "@{var=Beneficiaire}",
+                "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
+                "dossier_Button": "@{var=Dossier_button}",
+                "encours": "@{var=Montant_initial}",
+                "etat": "@{var=Etat}",
+                "nature_de_Garantie": "@{var=Nature_de_garantie}",
+                "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
@@ -190,23 +189,24 @@ Dossier_button=N;",
       "description": "Updating Consultation date comptable",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Date=31/05/2025;",
-          "campaign": "",
-          "name": "Define the input variables",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
-          "stepName": "Consultation date comptable",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "Updating env date to the previous date",
-          "inputs": {
-            "accountingDate": "@{var=Date}"
-          },
-          "outputs": {}
+          "type": "ddtGrouping",
+          "dataSet": "Consultation_Date_Comptable_Modification",
+          "name": "Updating Consultation date comptable",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+              "stepName": "Consultation date comptable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Updating env date to the previous date",
+              "inputs": {
+                "accountingDate": "@{var=Date}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
@@ -217,29 +217,34 @@ Dossier_button=N;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Action=Modification du montant;
-Modification_du_montant=Oui;
-Date=@{number=calculate($Day+1)}/12/2025;
-Amortissement=1.000,00;",
+          "scenario": "Date=@{number=calculate($Day+1)}/12/2025;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
         },
         {
-          "type": "subscenario",
-          "name": "CAU_Sub_Modification_D_Une_Garantie",
-          "stepName": "Modification d'une garantie",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario is used to modify the warranty",
-          "inputs": {
-            "action": "@{var=Action}",
-            "amortissement": "@{var=Amortissement}",
-            "date": "@{var=Date}",
-            "dossier": "@{var=Numero_Dossier_Retrieved}",
-            "modification_du_Montant": "@{var=Modification_du_montant}"
-          },
-          "outputs": {}
+          "type": "ddtGrouping",
+          "dataSet": "Modification_D_Une_Garantie",
+          "name": "Modification d'une garantie",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CAU_Sub_Modification_D_Une_Garantie",
+              "stepName": "Modification d'une garantie",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to modify the warranty",
+              "inputs": {
+                "action": "@{var=Action}",
+                "amortissement": "@{var=Amortissement}",
+                "date": "@{var=Date}",
+                "dossier": "@{var=Numero_Dossier_Retrieved}",
+                "modification_du_Montant": "@{var=Modification_du_montant}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
@@ -266,31 +271,31 @@ Amortissement=1.000,00;",
       "description": "Consultation of guaranties received",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Etat=COMPTABILISE;
-Dossier_button=N;",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CAU_Sub_Consultation_Garanties_Recues",
-          "stepName": "Consultation_Garanties_Recues",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario used for consultation guarantees received",
-          "inputs": {
-            "beneficiaire": "@{var=Beneficiaire}",
-            "devise": "@{var=Devise}",
-            "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
-            "dossier_Button": "@{var=Dossier_button}",
-            "encours": "@{var=Montant_initial}",
-            "etat": "@{var=Etat}",
-            "nature_de_Garantie": "@{var=Nature_de_garantie}",
-            "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
-          },
-          "outputs": {}
+          "type": "ddtGrouping",
+          "dataSet": "Consultation_Garanties_Recues",
+          "name": "Consultation of guaranties received",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CAU_Sub_Consultation_Garanties_Recues",
+              "stepName": "Consultation_Garanties_Recues",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario used for consultation guarantees received",
+              "inputs": {
+                "beneficiaire": "@{var=Beneficiaire}",
+                "devise": "@{var=Devise}",
+                "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
+                "dossier_Button": "@{var=Dossier_button}",
+                "encours": "@{var=Montant_initial}",
+                "etat": "@{var=Etat}",
+                "nature_de_Garantie": "@{var=Nature_de_garantie}",
+                "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     }

@@ -1,0 +1,94 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is created to get the list of duplicate addresses using the web service.
+Request: getListOfDuplicatedAddresses",
+  "versionNumber": 2,
+  "parameters": [
+    "account_chart_Number",
+    "account_Number",
+    "etab",
+    "lang",
+    "total_list_Negative",
+    "expected_errorMessage",
+    "mail_Code"
+  ],
+  "results": [
+    "number_type_Retrieved",
+    "error_message_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "emptyVar=;",
+      "campaign": "",
+      "name": "Define the empty variable",
+      "file": ""
+    },
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{config=webservicesflow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_List_Of_Duplicated_Addresses",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "SAB",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AccountService"
+          },
+          "binding": {
+            "binding": "AccountPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getListOfDuplicatedAddresses"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{config=webservicesflow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_List_Of_Duplicated_Addresses1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "SAB",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AccountService"
+          },
+          "binding": {
+            "binding": "AccountPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getListOfDuplicatedAddresses"
+          }
+        },
+        {
+          "type": "tsql",
+          "name": "Validation of error message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_errorMessage}"
+        }
+      ]
+    }
+  ]
+}

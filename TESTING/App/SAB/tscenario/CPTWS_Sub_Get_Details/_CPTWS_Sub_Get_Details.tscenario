@@ -1,0 +1,97 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is created to get the details of account using the web service.
+Request: getDetails",
+  "versionNumber": 2,
+  "parameters": [
+    "account_chart_Number",
+    "account_Number",
+    "right_control_Indicator",
+    "lang",
+    "etab",
+    "source",
+    "update_control_Indicator",
+    "expected_errorMessage",
+    "user"
+  ],
+  "results": [
+    "account_title_Retrieved",
+    "function_code_shortname_Retrieved",
+    "function_code_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "emptyVar=;",
+      "campaign": "",
+      "name": "Define the empty variable",
+      "file": ""
+    },
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{config=webservicesflow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_Details",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "SAB",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AccountService"
+          },
+          "binding": {
+            "binding": "AccountPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getDetails"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{config=webservicesflow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_Details1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "SAB",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AccountService"
+          },
+          "binding": {
+            "binding": "AccountPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getDetails"
+          }
+        },
+        {
+          "type": "tsql",
+          "name": "Validation of error message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_errorMessage}"
+        }
+      ]
+    }
+  ]
+}

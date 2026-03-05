@@ -1,0 +1,86 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "etab",
+    "lang",
+    "principal_Account",
+    "token",
+    "principal_account_Negative",
+    "expected_ErrorMessage"
+  ],
+  "results": [
+    "checkbook_shortname_Retrieved",
+    "checktype_Retrieved",
+    "deliverybank_Retrieved",
+    "error_message_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{config=webservicesflow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_List_Of_Checkbook_Types_By_Account",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "CheckBookPortTypeSoapBinding"
+          },
+          "binding": {
+            "binding": "CheckBookPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getListOfCheckbookTypesByAccount"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{config=webservicesflow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Get_List_Of_Checkbook_Types_By_Account1",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "CheckBookPortTypeSoapBinding"
+          },
+          "binding": {
+            "binding": "CheckBookPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "getListOfCheckbookTypesByAccount"
+          }
+        },
+        {
+          "type": "tsql",
+          "name": "Validation of Error Message",
+          "description": "",
+          "script": "assert @{var=error_message_Retrieved} == @{var=expected_ErrorMessage}"
+        }
+      ]
+    }
+  ]
+}
