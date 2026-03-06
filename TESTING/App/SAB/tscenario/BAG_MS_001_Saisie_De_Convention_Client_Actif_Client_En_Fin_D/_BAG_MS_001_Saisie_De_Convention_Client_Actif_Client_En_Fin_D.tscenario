@@ -2,6 +2,65 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario - BAG_MS_001_Saisie_De_Convention_Client_Actif_Client_En_Fin_D
+
+1\tChoose the browser (CHROME) / Open the URL \tLog in\t\t
+2\t\tSELECT MAX (CLIENACLI) FROM ZCLIENA0 where CLIENADOU = '0' AND CLIENACLI < '0090000' \t\t
+3\t\tStore the data\t\t#numclivalid
+4\tOpen the menu and submenu (MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Saisie conventions - Enregistrement)\t\t\t
+5\t\tEnter the data\tCode convention\tBA1
+6\t\tStore the data in variables\tCode convention\t#codeConv
+7\t\tClick on the button Soumettre\tSoumettre\t
+8\t\tStore the data\tNuméro de contrat\t#numeroContrat
+9\t\tStore the data\tConvention\t#codeConv
+10\t\tEnter the data\tClient\t#identifiant
+11\t\tStore the data\tDate d'adhésion\ttodayDate
+12\t\tClick on the button ENTER\t\t
+13\t\tEnter the data\tCompte support de la convention\tA10010037CP
+14\t\tStore the data\t\t#numeroComptesupport
+15\t\tEnter the data\tCompte de facturation\tA10010037CP
+16\t\tStore the data\t\t#comptefacturation
+17\t\tClick on the button ENTER\t\t
+18\t\tClick on the button Ecran suivant\t\t
+19\t\tTick the box of service\tBMA\t
+20\t\tEnter the data\tDate d'adhésion\ttodayDate
+21\t\tEnter the data\tDate de fin\ttodayDate + 1 year
+22\t\tClick on the button Sélectionner\t\t
+23\t\tClick on the button Valider\t\t
+24\t\tTick the box of service\tBMI\t
+25\t\tEnter the data\tDate d'adhésion\ttodayDate
+26\t\tEnter the data\tDate de fin\ttodayDate + 1 year
+27\t\tClick on the button Sélectionner\t\t
+28\t\tClick on the button Valider\t\t
+29\t\tClick on the button Enregistrer\t\t
+30\t\tQuitter\t\t
+31\tOpen the menu and submenu (MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Consultation conventions)\t\t\t
+32\t\tEnter the data\tNuméro de contrat\t#numeroContrat
+33\t\tClick on the button Soumettre\tSoumettre\t
+34\t\tCheck the data\tNuméro de contrat\t#numeroContrat
+35\t\tCheck the data\tConvention\tBA1
+36\t\tCheck the data\tEtat du contrat\tVALIDE 2
+37\t\tCheck the data\tClient \t#numclivalid
+38\t\tCheck the data\tDate d'adhésion\ttodayDate
+39\t\tCheck the data\tCompte support de la convention\tA10010037CP
+40\t\tCheck the data\tCompte de facturation\tA10010037CP
+41\t\tCheck the data\tService BMA Sélectionné\tOui
+42\t\tCheck the data\tService BMI Sélectionné\tOui
+43\t\tCheck the data\tDate d'adhésion\ttodayDate
+44\t\tCheck the data\tDate de fin\ttodayDate + 1 year
+45\t\tClick on the button Abandonner\tAbandonner\t
+46\t\tClick on the button Quitter\tQuitter\t
+47\t\tSELECT MAX (CLIRELCLI) FROM ZCLIREL0 WHERE CLIRELSTA = '0'\t\t
+48\t\tStore the data\t\t#numclifin
+49\tOpen the menu and submenu (MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Saisie conventions - Enregistrement)\t\t\t
+50\t\tEnter the data\tCode convention\tBA1
+51\t\tStore the data\tCode convention\t#codeConvention
+52\t\tClick on the button Soumettre\t\t
+53\t\tSoumettre\t\t
+54\t\tEnter the data\tClient\t#numclifin
+55\t\tClick on the button ENTER\t\tBAG0682 - Création contrat non autorisé pour ce client
+56\t\tClick on the button Fermer\t\t
+57\t\tClick on the button Quitter\t\t",
   "versionNumber": 2,
   "steps": [
     {
@@ -57,15 +116,12 @@ if __name__ == \"__main__\":
     {
       "type": "section",
       "name": "Prerequisite",
-      "description": "This section includes 
-1. Consultation_Date_Compatable
-2. Client Creation
-3. Account Creation",
+      "description": "This section fetches the Client number for entering the agreement",
       "groupingSteps": [
         {
           "type": "tsql",
           "name": "Fetching Client Number",
-          "description": "",
+          "description": "Xscript for Fetching Client Number",
           "script": "Identifiant=SELECT MAX(CLIENACLI)
 FROM ZCLIENA0 c
 WHERE c.CLIENADOU = '0'
@@ -78,7 +134,7 @@ WHERE c.CLIENADOU = '0'
         {
           "type": "tjython",
           "name": "Fetching Client ID",
-          "description": "",
+          "description": "Script for fetching the client numer in numeric format",
           "script": "def ebcdic_hex_to_string(hex_string, encoding=\"cp037\"):
     # Convert hex string to bytearray manually
     byte_data = bytearray()
@@ -97,7 +153,7 @@ ttool.setVariable('Identifiant', result)"
     {
       "type": "section",
       "name": "Entering and retrieving agreement",
-      "description": "Entering and retrieving agreement of excedent ** type in full mode",
+      "description": "Entering and retrieving agreement of BMA type in full mode",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -172,13 +228,13 @@ YearPlus365=2027;
         {
           "type": "tsql",
           "name": "Fetching Client Number",
-          "description": "",
+          "description": "Xscript for Fetching Client Number",
           "script": "NumCli=SELECT MAX (CLIRELCLI) FROM ZCLIREL0 WHERE CLIRELSTA = '0';"
         },
         {
           "type": "tjython",
           "name": "Fetching Client ID",
-          "description": "",
+          "description": "Script for fetching the client numer in numeric format",
           "script": "def ebcdic_hex_to_string(hex_string, encoding=\"cp037\"):
     # Convert hex string to bytearray manually
     byte_data = bytearray()
