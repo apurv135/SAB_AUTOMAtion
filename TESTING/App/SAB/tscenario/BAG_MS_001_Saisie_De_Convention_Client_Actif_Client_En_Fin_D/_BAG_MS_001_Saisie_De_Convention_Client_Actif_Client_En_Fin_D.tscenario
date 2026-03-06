@@ -112,7 +112,7 @@ Type_de_compte=2;
 Compte_destinataire=A10010037CP;
 Montant=100;
 Montant_adaptable=Montant adaptable;
-Etat_du_contrat=ENREGISTRE;
+Etat_du_contrat=VALIDE 2;
 Check_service=EXCEDE;
 Check_modele=EXCEDE;
 DayPlus365=06;
@@ -151,42 +151,62 @@ YearPlus365=2027;
             "yearplus365": "@{var=YearPlus365}"
           },
           "outputs": {
-            "numero_Contrat": "Numero_Contrat_Retrieved"
+            "numero_Contrat": "Numero_Contrat_Retrieved",
+            "code_Convention": "Code_convention"
           }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Validation  of error message when client not authorized to create contract ",
+      "description": "Validating the error message when contract creation is not authorized for client",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Code_Convention=BA1;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "tsql",
+          "name": "Fetching Client Number",
+          "description": "",
+          "script": "NumCli=SELECT MAX (CLIRELCLI) FROM ZCLIREL0 WHERE CLIRELSTA = '0';"
         },
         {
           "type": "tjython",
-          "name": "Setting the value of Custom Mode",
-          "description": "Setting the value of Custom Mode to R for retreiving the values",
-          "script": "ttool.setVariable('CustomMode', 'R')
-"
+          "name": "Fetching Client ID",
+          "description": "",
+          "script": "def ebcdic_hex_to_string(hex_string, encoding=\"cp037\"):
+    # Convert hex string to bytearray manually
+    byte_data = bytearray()
+    for i in range(0, len(hex_string), 2):
+        byte_data.append(int(hex_string[i:i+2], 16))
+    # Decode using EBCDIC codec
+    return byte_data.decode(encoding)
+hex_value = ttool.getVariable(\"NumCli\")
+result = ebcdic_hex_to_string(hex_value)
+ 
+print(result)
+ttool.setVariable('NumCli', result)"
         },
         {
-          "type": "subscenario",
-          "name": "BAG_Sub_Saisie_And_Consulation_Conventions",
-          "stepName": "Entry and Retrieval of Agreement of excedent *** type in full mode",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub sceanrio is used to enter agreement of excedent *** type and then retrieving the details.",
-          "inputs": {
-            "check_Modele": "@{var=Check_modele}",
-            "check_Service": "@{var=Check_service}",
-            "code_Convention": "@{var=Code_convention}",
-            "compte_Destinataire": "@{var=Compte_destinataire}",
-            "customMode": "@{var=CustomMode}",
-            "day": "@{var=Day}",
-            "etat_du_Contrat": "@{var=Etat_du_contrat}",
-            "montant": "@{var=Montant}",
-            "montant_Adaptable": "@{var=Montant_adaptable}",
-            "month": "@{var=Month}",
-            "numCli": "@{var=Identifiant}",
-            "service": "@{var=Service}",
-            "type_de_Compte": "@{var=Type_de_compte}",
-            "year": "@{var=Year}"
-          },
-          "outputs": {
-            "numero_Contrat": "Numero_Contrat_Retrieved"
-          }
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Saisie conventions - Enregistrement",
+          "name": "Open Enregistrement Menu"
+        },
+        {
+          "type": "sab",
+          "name": "Screen_For_Enregistrement"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Résiliation convention - > MENU AGENCE",
+          "name": "Close Enregistrement Menu"
         }
       ]
     }
