@@ -12,10 +12,22 @@
     "year",
     "convention",
     "etat_contract",
-    "identificant"
+    "identificant",
+    "unix"
   ],
-  "results": [],
+  "results": [
+    "convention_2",
+    "client",
+    "convention_1"
+  ],
   "steps": [
+    {
+      "type": "tjython",
+      "name": "Defining Unix value",
+      "description": "",
+      "script": "if ttool.getVariable('unix') is None:
+\tttool.setVariable('unix', 'Y')"
+    },
     {
       "type": "tmenubar",
       "menu": "sab",
@@ -23,17 +35,46 @@
       "name": "Open  Mise à jour des conventions Menu"
     },
     {
-      "type": "sab",
-      "name": "Update_Conventions_Screens"
+      "type": "if",
+      "name": "UNIX is Y",
+      "description": "Flow for R&D",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Update_Conventions_Screens"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Update_Conventions_Screens1"
+        }
+      ]
     },
     {
-      "type": "tpause",
-      "description": "",
-      "timeout": 5
-    },
-    {
-      "type": "sab",
-      "name": "Update_Conventions_Screens1"
+      "type": "if",
+      "name": "Unix is N",
+      "description": "Flow for MS",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Update_Conventions_Screens2"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Update_Conventions_Screens11"
+        }
+      ]
     },
     {
       "type": "tmenubar",

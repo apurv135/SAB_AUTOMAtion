@@ -1,0 +1,168 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "tsql",
+      "name": "Fetching Numero_De_Contract",
+      "description": "",
+      "script": "Numero_De_Contract= SELECT MAX (BAGABONUM) FROM ZBAGABO0 where BAGABOCET = 2 AND BAGABOAGE = 9999;                                     "
+    },
+    {
+      "type": "tsetup",
+      "scenario": "Numero_De_Contract=;
+Client=;
+Convention_1=;
+Convention_2=;",
+      "campaign": "",
+      "name": "Dry_Run",
+      "file": ""
+    },
+    {
+      "type": "ddtGrouping",
+      "dataSet": "",
+      "name": "My Data-Driven Iterator",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": " Mise à jour des conventions",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "BAG_Sub_Mise_A_Jour_Des_Conventions",
+              "stepName": "BAG_Sub_Mise_A_Jour_Des_Conventions",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "numero_contrat_retrieved": "@{var=Numero_De_Contract}",
+                "unix": "N"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Consultation conventions",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tjython",
+              "name": "Defining Unix value",
+              "description": "",
+              "script": "if ttool.getVariable('unix') is None:
+\tttool.setVariable('unix', 'Y')"
+            },
+            {
+              "type": "subscenario",
+              "name": "BAG_Sub_Saisie_And_Consulation_Conventions",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {},
+              "outputs": {}
+            },
+            {
+              "type": "if",
+              "name": "UNIX is Y",
+              "description": "Flow for R&D",
+              "condition": "'@{var=unix}' == 'Y'",
+              "groupingSteps": []
+            },
+            {
+              "type": "if",
+              "name": "Unix is N",
+              "description": "Flow for MS",
+              "condition": "'@{var=unix}' == 'N'",
+              "groupingSteps": []
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Résiliation convention",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tjython",
+              "name": "Defining Unix value",
+              "description": "",
+              "script": "if ttool.getVariable('unix') is None:
+\tttool.setVariable('unix', 'Y')"
+            },
+            {
+              "type": "subscenario",
+              "name": "BAG_Sub_Resiliation_Convention",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {},
+              "outputs": {}
+            },
+            {
+              "type": "if",
+              "name": "UNIX is Y",
+              "description": "Flow for R&D",
+              "condition": "'@{var=unix}' == 'Y'",
+              "groupingSteps": []
+            },
+            {
+              "type": "if",
+              "name": "Unix is N",
+              "description": "Flow for MS",
+              "condition": "'@{var=unix}' == 'N'",
+              "groupingSteps": []
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Consultation conventions",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tjython",
+              "name": "Defining Unix value",
+              "description": "",
+              "script": "if ttool.getVariable('unix') is None:
+\tttool.setVariable('unix', 'Y')"
+            },
+            {
+              "type": "subscenario",
+              "name": "BAG_Sub_Saisie_And_Consulation_Conventions",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {},
+              "outputs": {}
+            },
+            {
+              "type": "if",
+              "name": "UNIX is Y",
+              "description": "Flow for R&D",
+              "condition": "'@{var=unix}' == 'Y'",
+              "groupingSteps": []
+            },
+            {
+              "type": "if",
+              "name": "Unix is N",
+              "description": "Flow for MS",
+              "condition": "'@{var=unix}' == 'N'",
+              "groupingSteps": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
