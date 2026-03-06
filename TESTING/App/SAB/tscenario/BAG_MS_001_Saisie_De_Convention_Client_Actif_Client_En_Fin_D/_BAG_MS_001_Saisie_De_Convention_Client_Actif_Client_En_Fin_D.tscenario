@@ -1,0 +1,145 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to the application"
+    },
+    {
+      "type": "tjython",
+      "name": "This code will help to get the current month , day and year.",
+      "description": "This code will help to get the current month , day and year.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    Day = current_date.strftime(\"%d\")
+    Month = current_date.strftime(\"%m\")
+    Year = current_date.strftime(\"%Y\")
+    return Day, Month, Year
+
+# Example usage
+if __name__ == \"__main__\":
+    Day, Month, Year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", Day)        # Print the day
+    print(\"Month:\", Month)    # Print the month
+    print(\"Year:\", Year)      # Print the year
+    ttool.setVariable('Day', Day)  # Set the variable in your tool
+    ttool.setVariable('Month', Month)  # Set the variable in your tool
+    ttool.setVariable('Year', Year)  # Set the variable in your tool"
+    },
+    {
+      "type": "tjython",
+      "name": "This code will help to get the system date.",
+      "description": "This code will help to get the system date.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Fetching Client Number",
+          "description": "",
+          "script": "Identifiant=SELECT MAX (CLIENACLI) FROM ZCLIENA0 where CLIENADOU = '0' AND CLIENACLI < '0090000' ;"
+        },
+        {
+          "type": "tjython",
+          "name": "Fetching Client ID",
+          "description": "",
+          "script": "def ebcdic_hex_to_string(hex_string, encoding=\"cp037\"):
+    # Convert hex string to bytearray manually
+    byte_data = bytearray()
+    for i in range(0, len(hex_string), 2):
+        byte_data.append(int(hex_string[i:i+2], 16))
+    # Decode using EBCDIC codec
+    return byte_data.decode(encoding)
+hex_value = ttool.getVariable(\"Identifiant\")
+result = ebcdic_hex_to_string(hex_value)
+ 
+print(result)
+ttool.setVariable('Identifiant', result)"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Entering and retrieving agreement",
+      "description": "Entering and retrieving agreement of excedent ** type in full mode",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+Identifiant=0015269;
+CustomMode=;
+Numero_Contrat_Retrieved=;
+Code_convention=BA1;
+Service=BMA;
+Type_de_compte=2;
+Compte_destinataire=A10010037CP;
+Montant=100;
+Montant_adaptable=Montant adaptable;
+Etat_du_contrat=ENREGISTRE;
+Check_service=EXCEDE;
+Check_modele=EXCEDE;
+ ",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "BAG_Sub_Saisie_And_Consulation_Conventions",
+          "stepName": "Entry and Retrieval of Agreement of excedent *** type in full mode",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub sceanrio is used to enter agreement of excedent *** type and then retrieving the details.",
+          "inputs": {
+            "check_Modele": "@{var=Check_modele}",
+            "check_Service": "@{var=Check_service}",
+            "code_Convention": "@{var=Code_convention}",
+            "compte_Destinataire": "@{var=Compte_destinataire}",
+            "customMode": "@{var=CustomMode}",
+            "day": "@{var=Day}",
+            "etat_du_Contrat": "@{var=Etat_du_contrat}",
+            "montant": "@{var=Montant}",
+            "montant_Adaptable": "@{var=Montant_adaptable}",
+            "month": "@{var=Month}",
+            "numCli": "@{var=Identifiant}",
+            "service": "@{var=Service}",
+            "type_de_Compte": "@{var=Type_de_compte}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {
+            "numero_Contrat": "Numero_Contrat_Retrieved"
+          }
+        }
+      ]
+    }
+  ]
+}
