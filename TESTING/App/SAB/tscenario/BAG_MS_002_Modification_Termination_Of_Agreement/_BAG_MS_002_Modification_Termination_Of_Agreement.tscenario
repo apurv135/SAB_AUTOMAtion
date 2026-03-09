@@ -14,17 +14,8 @@
       "type": "tsql",
       "name": "Fetching Numero_De_Contract",
       "description": "",
-      "script": "Numero_De_Contract= SELECT MAX (BAGABONUM) FROM ZBAGABO0 where BAGABOCET = 2 AND BAGABOAGE = 9999;                                     "
-    },
-    {
-      "type": "tsetup",
-      "scenario": "Numero_De_Contract=;
-Client=;
-Convention_1=;
-Convention_2=;",
-      "campaign": "",
-      "name": "Dry_Run",
-      "file": ""
+      "script": "Numero_De_Contract= SELECT MAX (BAGABONUM) FROM ZBAGABO0 where BAGABOCET = 2 AND BAGABOAGE = 9999;
+"
     },
     {
       "type": "ddtGrouping",
@@ -32,6 +23,21 @@ Convention_2=;",
       "name": "My Data-Driven Iterator",
       "description": "",
       "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Numero_De_Contract=;
+Client=;
+Convention_1=;
+Convention_2=;
+Today=@{date=_today};\t
+Day=@{date=day($Today)};\t
+Month=@{date=month($Today)};\t
+Year=@{date=year($Today)};\t
+CurrentDate=@{var=Today|_DATE[dd/MM/yyyy]};",
+          "campaign": "",
+          "name": "Dry_Run",
+          "file": ""
+        },
         {
           "type": "section",
           "name": " Mise à jour des conventions",
@@ -44,10 +50,19 @@ Convention_2=;",
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
+                "compte": "@{var=Compte}",
+                "current_date": "@{var=CurrentDate}",
+                "day": "@{var=Day}",
+                "month": "@{var=Month}",
                 "numero_contrat_retrieved": "@{var=Numero_De_Contract}",
-                "unix": "N"
+                "unix": "N",
+                "year": "@{var=Year}"
               },
-              "outputs": {}
+              "outputs": {
+                "convention_2": "Convention_2",
+                "client": "Client",
+                "convention_1": "Convention_1"
+              }
             }
           ]
         },
@@ -57,34 +72,22 @@ Convention_2=;",
           "description": "",
           "groupingSteps": [
             {
-              "type": "tjython",
-              "name": "Defining Unix value",
-              "description": "",
-              "script": "if ttool.getVariable('unix') is None:
-\tttool.setVariable('unix', 'Y')"
-            },
-            {
               "type": "subscenario",
               "name": "BAG_Sub_Saisie_And_Consulation_Conventions",
-              "stepName": "New",
+              "stepName": "BAG_Sub_Saisie_And_Consulation_Conventions",
               "application": "SAB",
               "technicalGroup": "SAB",
-              "inputs": {},
+              "inputs": {
+                "client": "@{var=Client}",
+                "compte": "@{var=Compte}",
+                "convention_1": "@{var=Convention_1}",
+                "convention_2": "@{var=Convention_2}",
+                "current_date": "@{var=CurrentDate}",
+                "etat_du_contrat": "@{var=Etat_Du_Contrat}",
+                "numero_de_contrat": "@{var=Numero_De_Contract}",
+                "unix": "N"
+              },
               "outputs": {}
-            },
-            {
-              "type": "if",
-              "name": "UNIX is Y",
-              "description": "Flow for R&D",
-              "condition": "'@{var=unix}' == 'Y'",
-              "groupingSteps": []
-            },
-            {
-              "type": "if",
-              "name": "Unix is N",
-              "description": "Flow for MS",
-              "condition": "'@{var=unix}' == 'N'",
-              "groupingSteps": []
             }
           ]
         },
@@ -94,34 +97,13 @@ Convention_2=;",
           "description": "",
           "groupingSteps": [
             {
-              "type": "tjython",
-              "name": "Defining Unix value",
-              "description": "",
-              "script": "if ttool.getVariable('unix') is None:
-\tttool.setVariable('unix', 'Y')"
-            },
-            {
               "type": "subscenario",
               "name": "BAG_Sub_Resiliation_Convention",
-              "stepName": "New",
+              "stepName": "Resiliation_Convention",
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {},
               "outputs": {}
-            },
-            {
-              "type": "if",
-              "name": "UNIX is Y",
-              "description": "Flow for R&D",
-              "condition": "'@{var=unix}' == 'Y'",
-              "groupingSteps": []
-            },
-            {
-              "type": "if",
-              "name": "Unix is N",
-              "description": "Flow for MS",
-              "condition": "'@{var=unix}' == 'N'",
-              "groupingSteps": []
             }
           ]
         },
@@ -131,34 +113,13 @@ Convention_2=;",
           "description": "",
           "groupingSteps": [
             {
-              "type": "tjython",
-              "name": "Defining Unix value",
-              "description": "",
-              "script": "if ttool.getVariable('unix') is None:
-\tttool.setVariable('unix', 'Y')"
-            },
-            {
               "type": "subscenario",
               "name": "BAG_Sub_Saisie_And_Consulation_Conventions",
-              "stepName": "New",
+              "stepName": "Consulation_Conventions",
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {},
               "outputs": {}
-            },
-            {
-              "type": "if",
-              "name": "UNIX is Y",
-              "description": "Flow for R&D",
-              "condition": "'@{var=unix}' == 'Y'",
-              "groupingSteps": []
-            },
-            {
-              "type": "if",
-              "name": "Unix is N",
-              "description": "Flow for MS",
-              "condition": "'@{var=unix}' == 'N'",
-              "groupingSteps": []
             }
           ]
         }

@@ -11,14 +11,41 @@
   ],
   "steps": [
     {
+      "type": "tjython",
+      "name": "Defining Unix value",
+      "description": "",
+      "script": "if ttool.getVariable('unix') is None:
+\tttool.setVariable('unix', 'Y')"
+    },
+    {
       "type": "tmenubar",
       "menu": "sab",
       "item": "MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Résiliation convention",
       "name": "Open Résiliation convention Menu"
     },
     {
-      "type": "sab",
-      "name": "Resiliation_Convention_Screen"
+      "type": "if",
+      "name": "UNIX is Y",
+      "description": "Flow for R&D",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Resiliation_Convention_Screen"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Unix is N",
+      "description": "Flow for MS",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Resiliation_Convention_Screen1"
+        }
+      ]
     },
     {
       "type": "tmenubar",
