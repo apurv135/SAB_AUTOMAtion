@@ -32,7 +32,7 @@
             {
               "type": "simple",
               "locator": "//*[@title='TFLD_SF1_NUCLI_R05C032' and @class='x3Text']",
-              "value": "@{var=numCli}++PressEnter"
+              "value": "@{var=numCli}"
             }
           ],
           "closure": {
@@ -58,13 +58,9 @@
             {
               "type": "simple",
               "locator": "//*[@title='TFLD_SF1_NUCOM_R08C019' and @class='x3Text']",
-              "value": "@{var=compte_Destinataire}"
+              "value": "@{var=compte_Destinataire}++PressEnter"
             }
-          ],
-          "validatePage": {
-            "type": "sbflinkbutton",
-            "name": "ABTN_TFLD_SF1_NUCOM_R08C019 (link)"
-          }
+          ]
         }
       ]
     },
@@ -97,12 +93,32 @@
       ]
     },
     {
-      "screenName": "BAG_Saisie_Conventions-Enregistrement_01",
+      "screenName": "BAG_Saisie_Conventions-Enregistrement_02",
       "description": "",
       "iterations": [
         {
           "_iteration": "________ iteration ________",
           "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "inputdate",
+              "locator": "//*[@class='x3Tabular x3NoGridLine']//tbody//td[5]//input",
+              "date": {
+                "day": "@{var=day}",
+                "month": "@{var=month}",
+                "year": "@{var=year}"
+              }
+            },
+            {
+              "type": "inputdate",
+              "locator": "//*[@class='x3Tabular x3NoGridLine']//tbody//td[6]//input",
+              "date": {
+                "day": "@{var=dayplus365}",
+                "month": "@{var=monthplus365}",
+                "year": "@{var=yearplus365}"
+              }
+            }
+          ],
           "validatePage": {
             "type": "sbflinkbutton",
             "name": "ABTN_TABL_SF1_R14C003_0 (link)"
@@ -121,6 +137,14 @@
                 ]
               }
             ]
+          }
+        },
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 1",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF5_Valider (link)"
           }
         }
       ]
