@@ -211,54 +211,72 @@ if ttool.getVariable('grant') is None:
                   "groupingSteps": [
                     {
                       "type": "if",
-                      "name": "When renouveler and code Garanties is blank",
-                      "condition": "'@{var=renouveler}' != 'Oui' && '@{var=code_Garanties}' != 'CAU'",
+                      "name": "IF BANK IS OTHER THAN FINIFAC",
+                      "condition": "'@{config=Bank}' !='FINIFAC'",
                       "groupingSteps": [
                         {
-                          "type": "sab",
-                          "name": "Entering_Customer_Authorizations_On_Loans"
+                          "type": "if",
+                          "name": "When renouveler and code Garanties is blank",
+                          "condition": "'@{var=renouveler}' != 'Oui' && '@{var=code_Garanties}' != 'CAU'",
+                          "groupingSteps": [
+                            {
+                              "type": "sab",
+                              "name": "Entering_Customer_Authorizations_On_Loans"
+                            },
+                            {
+                              "type": "tpause",
+                              "description": "",
+                              "timeout": 5
+                            },
+                            {
+                              "type": "sab",
+                              "name": "Entering_Customer_Authorizations_On_Loans1"
+                            },
+                            {
+                              "type": "tpause",
+                              "description": "",
+                              "timeout": 5
+                            },
+                            {
+                              "type": "sab",
+                              "name": "Entering_Customer_Authorizations_On_Loans11"
+                            }
+                          ]
                         },
                         {
-                          "type": "tpause",
-                          "description": "",
-                          "timeout": 5
+                          "type": "if",
+                          "name": "Code Garanties is CAU",
+                          "description": "4th Scenario",
+                          "condition": "'@{var=type_de_Controle}' == 'Message bloquant' && '@{var=code_Garanties}' == 'CAU'",
+                          "groupingSteps": [
+                            {
+                              "type": "sab",
+                              "name": "Attaching_A_Guarantee_To_An_Authorization_Code"
+                            }
+                          ]
                         },
                         {
-                          "type": "sab",
-                          "name": "Entering_Customer_Authorizations_On_Loans1"
-                        },
-                        {
-                          "type": "tpause",
-                          "description": "",
-                          "timeout": 5
-                        },
-                        {
-                          "type": "sab",
-                          "name": "Entering_Customer_Authorizations_On_Loans11"
+                          "type": "if",
+                          "name": "When Renouveler is Oui",
+                          "description": "7th Scenario",
+                          "condition": "'@{var=renouveler}' == 'Oui'",
+                          "groupingSteps": [
+                            {
+                              "type": "sab",
+                              "name": "Renewing_An_Authorization_On_An_Account"
+                            }
+                          ]
                         }
                       ]
                     },
                     {
                       "type": "if",
-                      "name": "Code Garanties is CAU",
-                      "description": "4th Scenario",
-                      "condition": "'@{var=type_de_Controle}' == 'Message bloquant' && '@{var=code_Garanties}' == 'CAU'",
+                      "name": "IF BANK IS FINIFAC",
+                      "condition": "'@{config=Bank}'=='FINIFAC'",
                       "groupingSteps": [
                         {
                           "type": "sab",
-                          "name": "Attaching_A_Guarantee_To_An_Authorization_Code"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "if",
-                      "name": "When Renouveler is Oui",
-                      "description": "7th Scenario",
-                      "condition": "'@{var=renouveler}' == 'Oui'",
-                      "groupingSteps": [
-                        {
-                          "type": "sab",
-                          "name": "Renewing_An_Authorization_On_An_Account"
+                          "name": "Setting_Up_A_Non-basic_Authorization_Line111"
                         }
                       ]
                     }
@@ -392,6 +410,12 @@ if ttool.getVariable('grant') is None:
                 {
                   "type": "sab",
                   "name": "Consultation_Autorisations_Clients_AMO_02"
+                },
+                {
+                  "type": "if",
+                  "name": "My Statement",
+                  "condition": "true",
+                  "groupingSteps": []
                 }
               ]
             },

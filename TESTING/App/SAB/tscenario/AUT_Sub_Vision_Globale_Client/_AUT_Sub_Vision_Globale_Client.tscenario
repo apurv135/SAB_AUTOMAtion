@@ -15,34 +15,84 @@
   "results": [],
   "steps": [
     {
-      "type": "tmenubar",
-      "menu": "sab",
-      "item": "MENU GESTION DU POSTE COMMERCIAL -> MENU VISION GLOBALE CLIENT -> GESTION VISION GLOBALE CLIENT -> Vision Globale Client",
-      "name": "Vision Globale Client"
+      "type": "if",
+      "name": "If Bank is FINIFAC For Fetching Client",
+      "condition": "'@{config=Bank}'=='FINIFAC'",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU VISION GLOBALE CLIENT -> GESTION VISION GLOBALE CLIENT -> Vision Globale Client",
+          "name": "Vision Global Client for Finifac"
+        },
+        {
+          "type": "sab",
+          "name": "Enter_Client_Data11"
+        },
+        {
+          "type": "tpause",
+          "description": "Wait for tab to load",
+          "timeout": 5
+        }
+      ]
     },
     {
-      "type": "sab",
-      "name": "Enter_Client_Data"
+      "type": "if",
+      "name": "If Bank is other than FINIFAC For Fetching Client",
+      "condition": "'@{config=Bank}' !='FINIFAC'",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU GESTION DU POSTE COMMERCIAL -> MENU VISION GLOBALE CLIENT -> GESTION VISION GLOBALE CLIENT -> Vision Globale Client",
+          "name": "Vision Globale Client"
+        },
+        {
+          "type": "sab",
+          "name": "Enter_Client_Data"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 8
+        },
+        {
+          "type": "sab",
+          "name": "Enter_Client_Data1"
+        },
+        {
+          "type": "tpause",
+          "description": "Wait for tab to load",
+          "timeout": 5
+        }
+      ]
     },
     {
-      "type": "tpause",
-      "description": "",
-      "timeout": 8
+      "type": "if",
+      "name": "IF BANK IS FINIFAC FOR CLOSING MENU",
+      "timeBased": true,
+      "condition": "'@{config=Bank}'=='FINIFAC'",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "GESTION VISION GLOBALE CLIENT -> MENU VISION GLOBALE CLIENT",
+          "name": "Closing the menu"
+        }
+      ]
     },
     {
-      "type": "sab",
-      "name": "Enter_Client_Data1"
-    },
-    {
-      "type": "tpause",
-      "description": "Wait for tab to load",
-      "timeout": 5
-    },
-    {
-      "type": "tmenubar",
-      "menu": "sab",
-      "item": "GESTION VISION GLOBALE CLIENT -> MENU VISION GLOBALE CLIENT -> MENU GESTION DU POSTE COMMERCIAL",
-      "name": "Menu Gestion Du Poste Commercial"
+      "type": "if",
+      "name": "IF BANK IS OTHER THAN FINIFAC FOR CLOSING MENU",
+      "condition": "'@{config=Bank}' !='FINIFAC'",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "GESTION VISION GLOBALE CLIENT -> MENU VISION GLOBALE CLIENT -> MENU GESTION DU POSTE COMMERCIAL",
+          "name": "Menu Gestion Du Poste Commercial"
+        }
+      ]
     },
     {
       "type": "if",
