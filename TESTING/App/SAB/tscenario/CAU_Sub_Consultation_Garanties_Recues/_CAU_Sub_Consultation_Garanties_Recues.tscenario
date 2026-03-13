@@ -15,7 +15,11 @@
     "encours1",
     "action"
   ],
-  "results": [],
+  "results": [
+    "cap_day_d_echeance",
+    "cap_month_d_echeance",
+    "cap_year_d_echeance"
+  ],
   "steps": [
     {
       "type": "tmenubar",
@@ -44,7 +48,7 @@
           "type": "if",
           "name": "Bank Other THAN FINIFAC and ACTION condition not for Prorogation",
           "description": "Bank Other THAN FINIFAC and ACTION condition not for Prorogation",
-          "condition": "'@{config=Bank}'!='FINIFAC'  && '@{var=action}'!='Prorogation'",
+          "condition": "'@{var=action}'!='Prorogation'",
           "groupingSteps": [
             {
               "type": "sab",
@@ -60,8 +64,28 @@
       "condition": "'@{var=dossier_Button}'=='Y'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Consultation_Garanties_Recues1"
+          "type": "if",
+          "name": "Bank FINIFAC and Nature_de_Garantie condition handeled.",
+          "description": "Bank FINIFAC and Nature_de_Garantie condition handeled due to change in scenario functionality for FINIFAC.",
+          "condition": "'@{config=Bank}'=='FINIFAC'  && '@{var=nature_de_Garantie}'=='CAUPER'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Garanties_Recues11"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "OTHER Banks with no condition of Nature_de_Garantie and particular bank",
+          "description": "Other Banks flow with no condition of Nature_de_Garantie and particular bank.",
+          "condition": "'@{var=nature_de_Garantie}'!='CAUPER'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Garanties_Recues1"
+            }
+          ]
         }
       ]
     },

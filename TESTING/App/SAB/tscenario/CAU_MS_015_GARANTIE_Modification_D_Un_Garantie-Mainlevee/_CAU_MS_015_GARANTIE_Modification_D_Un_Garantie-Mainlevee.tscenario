@@ -113,14 +113,36 @@ Main_levee=Oui;",
       "description": "Change of Agence",
       "groupingSteps": [
         {
-          "type": "subscenario",
-          "name": "CHG_Sub_Changement_Agence",
-          "stepName": "Changement Agence",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario will change the agence value",
-          "inputs": {},
-          "outputs": {}
+          "type": "if",
+          "name": "IF BANK IS FINIFAC",
+          "description": "This is condition will be executed when we have Bank type FINIFAC.",
+          "condition": "'@{config=Bank}'=='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Session-> Changement Agence(0001/PE/PE | FINIFAC      / PEC          / PEC         )",
+              "name": "Changement Agence for FINIFAC"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "IF BANK IS NOT FINIFAC",
+          "description": "This is condition will be executed when we DO NOT have Bank type FINIFAC.",
+          "condition": "'@{config=Bank}' !='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CHG_Sub_Changement_Agence",
+              "stepName": "Changement Agence",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario will change the agence value",
+              "inputs": {},
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
@@ -164,7 +186,8 @@ We have automated Guarantee type for:
                 "year_d_echeance": "@{var=Year_d_echeance}"
               },
               "outputs": {
-                "numero_dossier_Retrieved": "Numero_Dossier_Retrieved"
+                "numero_dossier_Retrieved": "Numero_Dossier_Retrieved",
+                "numerodossier_Retrieved": "Numero_Dossier_Retrieved"
               }
             }
           ]
@@ -217,7 +240,11 @@ We have automated Guarantee type for:
             "nature_de_Garantie": "@{var=Nature_de_garantie}",
             "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
           },
-          "outputs": {}
+          "outputs": {
+            "cap_day_d_echeance": "Day_d_echeance",
+            "cap_month_d_echeance": "Month_d_echeance",
+            "cap_year_d_echeance": "Year_d_echeance"
+          }
         }
       ]
     }
