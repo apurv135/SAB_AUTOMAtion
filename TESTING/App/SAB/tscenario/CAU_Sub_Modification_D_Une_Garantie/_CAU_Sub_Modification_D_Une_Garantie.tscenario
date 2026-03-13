@@ -53,8 +53,37 @@ There are 5 condition:
       "condition": "'@{var=action}'=='Modifications diverses'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Modification_D_Une_Garantie_Modifications_Diverses"
+          "type": "if",
+          "name": "IF BANK IS NOT FINIFAC",
+          "description": "This is condition will be executed when we do not have Bank type FINIFAC.",
+          "condition": "'@{config=Bank}' !='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Modification_D_Une_Garantie_Modifications_Diverses"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "IF BANK IS FINIFAC",
+          "description": "This is condition will be executed when we have Bank type FINIFAC.",
+          "condition": "'@{config=Bank}' =='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Modification_D_Une_Garantie_Modifications_Diverses1"
+            },
+            {
+              "type": "tpause",
+              "description": "Slowness handelled.",
+              "timeout": 40
+            },
+            {
+              "type": "sab",
+              "name": "Modification_D_Une_Garantie_Modifications_Diverses11"
+            }
+          ]
         }
       ]
     },

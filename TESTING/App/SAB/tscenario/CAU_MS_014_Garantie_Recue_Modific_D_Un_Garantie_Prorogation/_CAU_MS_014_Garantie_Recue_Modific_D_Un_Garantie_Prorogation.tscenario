@@ -34,14 +34,36 @@ Consultation of warranties received
       "description": "Changement_Agence",
       "groupingSteps": [
         {
-          "type": "subscenario",
-          "name": "CHG_Sub_Changement_Agence",
-          "stepName": "Changement_Agence",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario will change the agence value.",
-          "inputs": {},
-          "outputs": {}
+          "type": "if",
+          "name": "IF BANK IS FINIFAC",
+          "description": "This is condition will be executed when we have Bank type FINIFAC.",
+          "condition": "'@{config=Bank}'=='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Session-> Changement Agence(0001/PE/PE | FINIFAC      / PEC          / PEC         )",
+              "name": "Changement Agence for FINIFAC"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "IF BANK IS NOT FINIFAC",
+          "description": "This is condition will be executed when we DO NOT have Bank type FINIFAC.",
+          "condition": "'@{config=Bank}' !='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CHG_Sub_Changement_Agence",
+              "stepName": "Changement_Agence",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario will change the agence value.",
+              "inputs": {},
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
@@ -155,11 +177,13 @@ Prorogation=Oui",
           "technicalGroup": "SAB",
           "parentDescription": "This sub scenario used for consultation guarantees received after running the accounting batch ",
           "inputs": {
+            "action": "@{var=Action}",
             "beneficiaire": "@{var=Beneficiaire}",
             "devise": "@{var=Devise}",
             "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
             "dossier_Button": "@{var=Dossier_button}",
             "encours": "@{var=Montant_initial}",
+            "encours1": "@{var=Encours1}",
             "etat": "@{var=Etat}",
             "montant_Estime": "@{var=Montant_initial}",
             "nature_de_Garantie": "@{var=Nature_de_garantie}",

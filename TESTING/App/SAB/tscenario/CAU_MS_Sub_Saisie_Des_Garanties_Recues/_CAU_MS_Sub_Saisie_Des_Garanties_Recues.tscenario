@@ -24,7 +24,7 @@ We have automated Guarantee type for:
     "garantie"
   ],
   "results": [
-    "numero_dossier_Retrieved"
+    "numerodossier_Retrieved"
   ],
   "steps": [
     {
@@ -36,12 +36,38 @@ We have automated Guarantee type for:
     {
       "type": "if",
       "name": "Nature de Garantie is GAGE",
-      "condition": " '@{var=garantie}' == '' && '@{var=nature_de_Garantie}' == 'GAGE' || '@{var=nature_de_Garantie}' == 'CAUPER'
-'",
+      "condition": " ('@{var=garantie}' == '' && '@{var=nature_de_Garantie}' == 'GAGE' || '@{var=nature_de_Garantie}' == 'CAUPER')",
       "groupingSteps": [
         {
           "type": "sab",
           "name": "Saisie_Des_Garanties_Recues_GAGE_Garantie"
+        },
+        {
+          "type": "tpause",
+          "description": "Slowness Handled",
+          "timeout": 20
+        },
+        {
+          "type": "if",
+          "name": "Montant Initial for FINIFAC",
+          "condition": "'@{config=Bank}'=='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Garanties_Recues_GAGE_Garantie1"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Montant Initial for OTHER Bank",
+          "condition": "'@{config=Bank}'!='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Garanties_Recues_GAGE_Garantie11"
+            }
+          ]
         }
       ]
     },
