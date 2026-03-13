@@ -68,7 +68,8 @@ For every client type we have have added sperate if conditions to executed on th
     "day",
     "month",
     "year",
-    "sigle_usuel"
+    "sigle_usuel",
+    "email2"
   ],
   "results": [
     "identifiant",
@@ -183,6 +184,66 @@ For every client type we have have added sperate if conditions to executed on th
           "name": "When Client Type = SA",
           "condition": "'@{var=civilte}' =='SA'",
           "groupingSteps": [
+            {
+              "type": "tjython",
+              "name": "Setting Random Number to client name -Required for FINIFAC creer button handeling.",
+              "description": "Setting Random Number to client name -Required for FINIFAC creer button handeling.",
+              "script": "import random
+# Generate random number between 1 and 200000
+rand_num = random.randint(1, 200000)
+
+# Concatenate \"TREKI\" with the random number
+result = \"TREKI\" + str(rand_num)
+
+# Print or use 'result' variable
+ttool.setVariable('raison_Social1', result)",
+              "disabled": true
+            },
+            {
+              "type": "tjython",
+              "name": "Jython to get new SIREN number each time",
+              "description": "Jython to get new SIREN number each time",
+              "script": "import random
+
+def luhn_key(digits):
+    # Calcule la clé de contrôle Luhn pour les 8 premiers chiffres.
+    total = 0
+
+    # Reverse manually for Jython compatibility
+    rev = digits[::-1]
+
+    i = 0
+    while i < len(rev):
+        n = int(rev[i])
+
+        # Double every second digit starting from right
+        if i % 2 == 0:
+            n = n * 2
+            if n > 9:
+                n = n - 9
+
+        total += n
+        i += 1
+
+    return (10 - (total % 10)) % 10
+
+
+def generate_siren():
+    # Génère un numéro SIREN valide (9 chiffres).
+    first_8 = \"\"
+    for i in range(8):
+        first_8 += str(random.randint(0, 9))
+
+    key = luhn_key(first_8)
+    return first_8 + str(key)
+
+
+# Generate one random valid SIREN
+siren_number = generate_siren()
+
+
+ttool.setVariable('siren1', siren_number)"
+            },
             {
               "type": "sab",
               "name": "When_Client_Type_SA_And_Nature_Des_Relation_Is_Client"
