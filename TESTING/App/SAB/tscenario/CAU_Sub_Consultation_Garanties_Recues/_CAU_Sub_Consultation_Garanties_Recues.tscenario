@@ -11,7 +11,9 @@
     "dossier_Button",
     "numero_dossier_Retrieved",
     "montant_Estime",
-    "devise"
+    "devise",
+    "encours1",
+    "action"
   ],
   "results": [],
   "steps": [
@@ -27,8 +29,28 @@
       "condition": "'@{var=dossier_Button}'=='N'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Consultation_Garanties_Recues"
+          "type": "if",
+          "name": "Bank FINIFAC and ACTION condition handeled.",
+          "description": "Bank FINIFAC and ACTION condition handeled.",
+          "condition": "'@{config=Bank}'=='FINIFAC'  && '@{var=action}'=='Prorogation'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Garanties_Recues"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Bank Other THAN FINIFAC and ACTION condition not for Prorogation",
+          "description": "Bank Other THAN FINIFAC and ACTION condition not for Prorogation",
+          "condition": "'@{config=Bank}'!='FINIFAC'  && '@{var=action}'!='Prorogation'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Garanties_Recues2"
+            }
+          ]
         }
       ]
     },

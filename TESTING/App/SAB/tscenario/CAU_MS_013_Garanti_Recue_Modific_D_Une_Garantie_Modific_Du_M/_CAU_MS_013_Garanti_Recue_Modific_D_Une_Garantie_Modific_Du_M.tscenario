@@ -33,14 +33,36 @@ Consultation of Guarantees Received",
       "description": "Changement_Agence",
       "groupingSteps": [
         {
-          "type": "subscenario",
-          "name": "CHG_Sub_Changement_Agence",
-          "stepName": "Changement_Agence",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario will change the agence value.",
-          "inputs": {},
-          "outputs": {}
+          "type": "if",
+          "name": "IF BANK IS FINIFAC",
+          "description": "This is condition will be executed when we have Bank type FINIFAC.",
+          "condition": "'@{config=Bank}'=='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Session-> Changement Agence(0001/PE/PE | FINIFAC      / PEC          / PEC         )",
+              "name": "Changement Agence for FINIFAC"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "IF BANK OTHER TRHAN FINIFAC",
+          "description": "This is condition will be executed when we DO NOT have Bank type FINIFAC.",
+          "condition": "'@{config=Bank}' !='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CHG_Sub_Changement_Agence",
+              "stepName": "Changement_Agence",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario will change the agence value.",
+              "inputs": {},
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
@@ -166,9 +188,9 @@ Modification du montant=Oui",
           "technicalGroup": "SAB",
           "inputs": {
             "beneficiaire": "@{var=Beneficiaire}",
-            "devise": "@{var=Devise}",
             "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
             "dossier_Button": "@{var=Dossier_button}",
+            "encours": "@{var=Encours}",
             "etat": "@{var=Etat}",
             "montant_Estime": "@{var=Montant_initial}",
             "nature_de_Garantie": "@{var=Nature_de_garantie}",
