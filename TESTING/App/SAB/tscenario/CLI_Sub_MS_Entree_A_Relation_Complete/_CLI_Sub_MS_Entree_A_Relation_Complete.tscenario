@@ -81,7 +81,7 @@ For every client type we have have added sperate if conditions to executed on th
       "name": "BCG Bank",
       "description": "This is condition will be executed when we have client type as PMA with Nature De relation as RESEAU DIRECT - TIERS CLIENT
 ",
-      "condition": "'@{config=Bank}'=='BCG'",
+      "condition": "'@{config=Bank}'=='BCG' || '@{config=Bank}'=='FINIFAC'",
       "groupingSteps": [
         {
           "type": "tmenubar",
@@ -98,17 +98,6 @@ For every client type we have have added sperate if conditions to executed on th
             {
               "type": "sab",
               "name": "When_Client_Type_MR_And_Nature_Des_Relation_Is_TIERS_CLIENT3"
-            },
-            {
-              "type": "if",
-              "name": "FINIFAC",
-              "condition": "true",
-              "groupingSteps": [
-                {
-                  "type": "sab",
-                  "name": "When_Client_Type_MR_And_Nature_Des_Relation_Is_FINIFAC"
-                }
-              ]
             },
             {
               "type": "tmenubar",
@@ -128,10 +117,6 @@ For every client type we have have added sperate if conditions to executed on th
               "type": "sab",
               "name": "When_Client_Type_PMA_And_Nature_Des_Relation_Is_RESEAU_DIREC"
             },
-			{
-              "type": "sab",
-              "name": "When_Client_Type_SA_And_Nature_Des_Relation_Is_Client"
-            },
             {
               "type": "tmenubar",
               "menu": "sab",
@@ -150,9 +135,56 @@ For every client type we have have added sperate if conditions to executed on th
               "type": "sab",
               "name": "When_Client_Type_EIM_And_Nature_Des_Relation_Is_RESEAU_DIREC"
             },
-			{
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
+              "name": "Closing the loop after successfull run."
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When Client Type = MR",
+          "condition": " '@{var=civilte}' == 'MR'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "When_Client_Type_MR_And_Nature_Des_Relation_Is_FINIFAC"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
+              "name": "To close Menu Saisie Tiers"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When Client Type = EIMR",
+          "condition": "'@{var=civilte}' =='EIMR'",
+          "groupingSteps": [
+            {
               "type": "sab",
               "name": "When_Client_Type_EIMR_And_Nature_Des_Relation_Is_Client"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
+              "name": "Closing the loop after successfull run."
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When Client Type = SA",
+          "condition": "'@{var=civilte}' =='SA'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "When_Client_Type_SA_And_Nature_Des_Relation_Is_Client"
             },
             {
               "type": "tmenubar",
