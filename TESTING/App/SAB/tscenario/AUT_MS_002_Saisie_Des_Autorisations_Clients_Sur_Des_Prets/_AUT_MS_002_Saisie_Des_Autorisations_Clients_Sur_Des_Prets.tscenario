@@ -135,25 +135,33 @@ if __name__ == \"__main__\":
       "description": "This is to retrieve data from data driven sheet for AUT to create client, create authorisation and retrieve authorisation",
       "groupingSteps": [
         {
-          "type": "tsql",
-          "name": "Fetching Client Number",
-          "description": "",
-          "script": "Identifiant=SELECT MAX(c.CLIENACLI) AS MAX_CLIENACLI
-FROM ZCLIENA0 c
-WHERE c.CLIENAECO = 'SNF'
-  AND c.CLIENADOU = '0'
-  AND c.CLIENACLI < '0030000'
-  AND NOT EXISTS (
-        SELECT 1
-        FROM ZAUTSY10 a
-        WHERE a.AUTSY1CLI = c.CLIENACLI
-      );"
-        },
-        {
-          "type": "tjython",
-          "name": "Fetching Client ID",
-          "description": "",
-          "script": "def ebcdic_hex_to_string(hex_string, encoding=\"cp037\"):
+          "type": "section",
+          "name": "Prerequisite",
+          "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "If Bank is FINIFAC",
+              "condition": "'@{config=Bank}'=='FINIFAC'",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "Fetching Client Number",
+                  "description": "",
+                  "script": "Identifiant=SELECT MAX(c.CLIENACLI) AS MAX_CLIENACLI                            
+FROM ZCLIENA0 c                                                      
+WHERE c.CLIENACAT = 'SRS' 
+AND NOT EXISTS ( SELECT 1 FROM ZAUTSY10 a
+WHERE a.AUTSY1CLI = c.CLIENACLI);"
+                },
+                {
+                  "type": "tjython",
+                  "name": "Fetching Client ID",
+                  "description": "",
+                  "script": "def ebcdic_hex_to_string(hex_string, encoding=\"cp037\"):
     # Convert hex string to bytearray manually
     byte_data = bytearray()
     for i in range(0, len(hex_string), 2):
@@ -165,6 +173,49 @@ result = ebcdic_hex_to_string(hex_value)
  
 print(result)
 ttool.setVariable('Identifiant', result)"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "If Bank is other than FINIFAC",
+              "condition": "'@{config=Bank}' !='FINIFAC'",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "Fetching Client Number",
+                  "description": "",
+                  "script": "Identifiant=SELECT MAX(c.CLIENACLI) AS MAX_CLIENACLI
+FROM ZCLIENA0 c
+WHERE c.CLIENAECO = 'SNF'
+  AND c.CLIENADOU = '0'
+  AND c.CLIENACLI < '0030000'
+  AND NOT EXISTS (
+        SELECT 1
+        FROM ZAUTSY10 a
+        WHERE a.AUTSY1CLI = c.CLIENACLI
+      );"
+                },
+                {
+                  "type": "tjython",
+                  "name": "Fetching Client ID",
+                  "description": "",
+                  "script": "def ebcdic_hex_to_string(hex_string, encoding=\"cp037\"):
+    # Convert hex string to bytearray manually
+    byte_data = bytearray()
+    for i in range(0, len(hex_string), 2):
+        byte_data.append(int(hex_string[i:i+2], 16))
+    # Decode using EBCDIC codec
+    return byte_data.decode(encoding)
+hex_value = ttool.getVariable(\"Identifiant\")
+result = ebcdic_hex_to_string(hex_value)
+ 
+print(result)
+ttool.setVariable('Identifiant', result)"
+                }
+              ]
+            }
+          ]
         },
         {
           "type": "section",
