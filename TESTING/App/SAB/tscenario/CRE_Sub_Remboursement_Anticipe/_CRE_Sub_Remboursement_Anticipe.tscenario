@@ -48,8 +48,26 @@
       "condition": "'@{var=unix}' == 'N'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Create_Early_Repayment_MS"
+          "type": "if",
+          "name": "IF BANK IS OTHER THAN FINIFAC",
+          "condition": "'@{config=Bank}' !='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Create_Early_Repayment_MS"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "IF BANK IS FINIFAC",
+          "condition": "'@{config=Bank}'=='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Create_Early_Repayment_MS1"
+            }
+          ]
         }
       ]
     },
