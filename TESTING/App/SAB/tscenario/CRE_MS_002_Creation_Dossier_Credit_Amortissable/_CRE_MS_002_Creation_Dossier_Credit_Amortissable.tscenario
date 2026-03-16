@@ -301,6 +301,29 @@ Year=@{date=year($Today)};
               "file": ""
             },
             {
+              "type": "tsql",
+              "name": "Fetching Titulaire",
+              "description": "",
+              "script": "Titulaire=SELECT MAX (clienacli) FROM zcliena0 WHERE CLIENAECO = 'PAR';"
+            },
+            {
+              "type": "tjython",
+              "name": "Fetching Titulaire",
+              "description": "",
+              "script": "def ebcdic_hex_to_string(hex_string, encoding=\"cp037\"):
+    # Convert hex string to bytearray manually
+    byte_data = bytearray()
+    for i in range(0, len(hex_string), 2):
+        byte_data.append(int(hex_string[i:i+2], 16))
+    # Decode using EBCDIC codec
+    return byte_data.decode(encoding)
+hex_value = ttool.getVariable(\"Titulaire\")
+result = ebcdic_hex_to_string(hex_value)
+ 
+print(result)
+ttool.setVariable('Titulaire', result)"
+            },
+            {
               "type": "subscenario",
               "name": "Saisie_De_Dossier_De_Credit_MS",
               "stepName": "Saisie_De_Dossier_De_Credit_MS",
@@ -316,7 +339,7 @@ Prets
 Payuers
 Assurances",
               "inputs": {
-                "assure": "@{var=Assure}",
+                "assure": "@{var=Titulaire}",
                 "avis_d_Echeance": "@{var=Avis_d_echeance}",
                 "base2": "@{var=Base2}",
                 "base_de_Calcul": "@{var=Base_de_calcul}",
@@ -329,7 +352,7 @@ Assurances",
                 "devise": "@{var=Devise}",
                 "differe_Amortissement": "@{var=Differe_amortissement}",
                 "differe_Total": "@{var=Differe_total}",
-                "emprunteurs": "@{var=Emprunteurs}",
+                "emprunteurs": "@{var=Titulaire}",
                 "interets_separes_du_Capital": "@{var=Interets_separes_du_capital}",
                 "jour_de_echeance": "@{var=Jour_de_echeance}",
                 "jours_Reels": "@{var=Jours_reel}",
@@ -346,7 +369,7 @@ Assurances",
                 "objet": "@{var=Objet}",
                 "objet_pret": "@{var=Objet_pret}",
                 "ou_code_date": "@{var=Ou_code_date}",
-                "payeur": "@{var=Payeur}",
+                "payeur": "@{var=Titulaire}",
                 "periodicite": "@{var=Periodicite}",
                 "piece_exigee": "@{var=Piece_exigee}",
                 "pointage_action": "@{var=Pointage_Action}",
