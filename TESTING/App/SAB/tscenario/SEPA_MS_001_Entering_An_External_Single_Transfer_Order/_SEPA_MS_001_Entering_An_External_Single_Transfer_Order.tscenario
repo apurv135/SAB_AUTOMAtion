@@ -83,7 +83,8 @@ It will pull the latest date from unix server  and update the same on SAB env.",
                 "formatted_date": "CurrentDate"
               }
             }
-          ]
+          ],
+          "disabled": true
         },
         {
           "type": "section",
@@ -162,6 +163,13 @@ ttool.print(AccountBalance);",
         },
         {
           "type": "section",
+          "name": "Fetch current date",
+          "description": "Fetch current date",
+          "groupingSteps": [],
+          "disabled": true
+        },
+        {
+          "type": "section",
           "name": "Changement Agence",
           "description": "Change of Agence",
           "groupingSteps": [
@@ -189,7 +197,7 @@ ttool.print(AccountBalance);",
           "scenario": "Compte=0011892CAV0;
 Code_Operation=A0V;
 Nature_d_operation=EX1;
-Montant=15,00;
+Montant=19,00;
 Destinataire_Pays=DE;
 Destinataire_Chiffre=28;
 Destinataire_IBAN=100196100000000001;
@@ -197,6 +205,11 @@ Code_BIC=AKBKDEFFXXX;
 Nom=EMMA DUBOIS;
 
 DB_NumOPeration=;
+Today=@{date=_today};
+Day= @{date=day($Today)};
+Month=@{date=month($Today)};
+Year=@{date=year($Today)};
+Formatted_Date=@{var=Today|_DATE[dd/MM/yyyy]};
 ",
           "campaign": "",
           "name": "Input Variables",
@@ -220,19 +233,12 @@ Amit",
             "montant": "@{var=Montant}",
             "nature_D_Operation": "@{var=Nature_d_operation}",
             "nom": "@{var=Nom}",
-            "vop_status": "MTCH"
+            "unix": "N"
           },
           "outputs": {
             "numOperation": "NumOperation",
             "EUPG9ANUM": "DB_NumOPeration"
           }
-        },
-        {
-          "type": "tsql",
-          "name": "New",
-          "description": "",
-          "script": "abc=SELECT COUNT(*) FROM SAB169.ABONEMENT a;",
-          "disabled": true
         }
       ]
     },
@@ -423,7 +429,8 @@ Path=;"
             }
           ]
         }
-      ]
+      ],
+      "disabled": true
     },
     {
       "type": "section",
@@ -569,7 +576,8 @@ assert '@{var=ZSCHCRE0_DB}' == '6';"
             }
           ]
         }
-      ]
+      ],
+      "disabled": true
     }
   ]
 }

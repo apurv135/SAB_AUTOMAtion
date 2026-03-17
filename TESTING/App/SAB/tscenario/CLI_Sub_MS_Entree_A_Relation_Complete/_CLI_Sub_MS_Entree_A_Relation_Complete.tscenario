@@ -53,6 +53,11 @@ For every client type we have have added sperate if conditions to executed on th
     "month",
     "year",
     "sigle_usuel",
+    "day",
+    "raison_Social",
+    "day_sit",
+    "month_sit",
+    "year_sit",
     "email2",
     "day",
     "piece_d_identite",
@@ -70,9 +75,12 @@ For every client type we have have added sperate if conditions to executed on th
     "secteur_d_activite",
     "activite_commerciale",
     "capital_social",
-    "coordonnee",
     "type_coordonnee",
-    "devise"
+    "lieu_de_Naissance",
+    "devise",
+    "forme_juridique",
+    "coordonnee",
+    "cotation_interne"
   ],
   "results": [
     "identifiant",
@@ -205,6 +213,36 @@ ttool.setVariable('raison_Social1', result)",
               "script": "import random
 
 def luhn_key(digits):
+
+ total = 0
+ rev = digits[::-1]
+
+ i = 0
+ while i < len(rev):
+ n = int(rev[i])
+
+ if i % 2 == 0:
+ n = n * 2
+ if n > 9:
+ n = n - 9
+
+ total += n
+ i += 1
+
+ return (10 - (total % 10)) % 10
+
+
+def generate_siren():
+ first_8 = ''
+ for i in range(8):
+ first_8 += str(random.randint(0, 9))
+
+ key = luhn_key(first_8)
+ return first_8 + str(key)
+
+siren_number = generate_siren()
+
+
     # Calcule la clé de contrôle Luhn pour les 8 premiers chiffres.
     total = 0
 
@@ -239,6 +277,7 @@ def generate_siren():
 
 # Generate one random valid SIREN
 siren_number = generate_siren()
+
 
 
 ttool.setVariable('siren1', siren_number)"
