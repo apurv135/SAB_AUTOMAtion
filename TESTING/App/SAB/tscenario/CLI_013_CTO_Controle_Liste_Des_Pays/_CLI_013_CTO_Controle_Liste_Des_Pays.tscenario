@@ -77,64 +77,14 @@ It will pull the latest date from unix server  and update the same on SAB env.",
       "description": "Creation of MR client",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "--Input Variables
-Civilte=MR;
-Nature_Des_Relation=TIERS CLIENT;
-
-Agence=0001;
-Responsable_Commercial=D01;
-Date_dentree_en_relation=@{var=CurrentDate};
-Motif_dentree_en_relation=SPONTANEE;
-
-Nom_de_famille=MICHEL;
-Prenom=DUPON;
-
-Raison_social=@{var=EmptyVar};
-Suite_De_La_Raison_Social=@{var=EmptyVar};
-SIREN=@{var=EmptyVar};
-Sigle_Usuel=@{var=EmptyVar};
-Code_APE=@{var=EmptyVar};
-Code_juridique=@{var=EmptyVar};
-Numero_et_nom_de_la_voie=001;
-Code_postal=;
-Localite=L'ABERGEMENT-CLEMENCIAT;
-Numero_de_registre=@{var=EmptyVar};
-Nom_de_registre=@{var=EmptyVar};
-Langue_de_communication=@{var=EmptyVar};
-
-
-Pays_de_Residence=AF;
-Qualite_de_tiers=PAR;
-Pay_de_naissance=AF;
-Commune_de_naissance=L'ABERGEMENT-CLEMENCIAT;
-Portable=@{var=EmptyVar};
-Cotation_interne=@{var=EmptyVar};
-
-
-Categorie_De_Tiers=@{var=EmptyVar};
-Capital_Social_Entite=@{var=EmptyVar};
-Devise_Entite=@{var=EmptyVar};
-Identifiant_Dirigeant=@{var=EmptyVar};
-
-
-
---Telephone
-Indicatif_pays=@{var=EmptyVar};
-Coordonnee=@{var=EmptyVar};
-OptIn=@{var=EmptyVar};
-
-Pays_de_residence=@{var=EmptyVar};
-Cotation_interne=@{var=EmptyVar};
-
-Centre_interet=1;
-Profession=004;
-
-Categorie_de_tiers=@{var=EmptyVar};
-Capital_Social_Entite=@{var=EmptyVar};
-Devise_Entite=@{var=EmptyVar};
-Identifiant_Dirigeant=@{var=EmptyVar};
-
+          "type": "ddtGrouping",
+          "dataSet": "Client_Creation",
+          "name": "Creation of MR client",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Date_dentree_en_relation=@{var=CurrentDate};
 
 --Output Variable
 Numero_EtNom_De_La_Voie=;
@@ -162,43 +112,43 @@ CodeProfession=;
 
 
 ",
-          "campaign": "",
-          "name": "Define Input Variables",
-          "file": ""
-        },
-        {
-          "type": "if",
-          "name": "Structure Address is Disabled",
-          "description": "This part will be executed when the Structured Address value is passed as N in the setup file.",
-          "condition": "'@{config=StructureAddress}' == 'N'",
-          "groupingSteps": [
-            {
-              "type": "tmenubar",
-              "menu": "sab",
-              "item": "Menu Saisie Tiers -> Entrée en relation complète",
-              "name": ""
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
             },
             {
-              "type": "sab",
-              "name": "When_Client_Type_MR_Structure_Address_Disabled"
+              "type": "if",
+              "name": "Structure Address is Disabled",
+              "description": "This part will be executed when the Structured Address value is passed as N in the setup file.",
+              "condition": "'@{config=StructureAddress}' == 'N'",
+              "groupingSteps": [
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Menu Saisie Tiers -> Entrée en relation complète",
+                  "name": ""
+                },
+                {
+                  "type": "sab",
+                  "name": "When_Client_Type_MR_Structure_Address_Disabled"
+                },
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
+                  "name": ""
+                }
+              ]
             },
             {
-              "type": "tmenubar",
-              "menu": "sab",
-              "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
-              "name": ""
-            }
-          ]
-        },
-        {
-          "type": "if",
-          "name": "Structure Address is Enabled",
-          "description": "This part will be executed when the Structured Address value is passed as Y in the setup file.",
-          "condition": "'@{config=StructureAddress}' == 'Y'",
-          "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "Code_pays=FR;
+              "type": "if",
+              "name": "Structure Address is Enabled",
+              "description": "This part will be executed when the Structured Address value is passed as Y in the setup file.",
+              "condition": "'@{config=StructureAddress}' == 'Y'",
+              "groupingSteps": [
+                {
+                  "type": "tsetup",
+                  "scenario": "Code_pays=FR;
 Nom_de_voie=BELLEVILLE;
 Boite_postale=CS;
 Lieu_dit=BOIS DE BELOGNE;
@@ -206,25 +156,27 @@ Appartment=LOTUS;
 Residence=VILLE PARLE;
 Etage=5TH;
 Ville=L'ABERGEMENT-CLEMENCIAT;",
-              "campaign": "",
-              "name": "Define input variable",
-              "file": ""
-            },
-            {
-              "type": "tmenubar",
-              "menu": "sab",
-              "item": "Menu Saisie Tiers -> Entrée en relation complète",
-              "name": ""
-            },
-            {
-              "type": "sab",
-              "name": "When_Client_Type_MR_Structure_Address_Enabled"
-            },
-            {
-              "type": "tmenubar",
-              "menu": "sab",
-              "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
-              "name": ""
+                  "campaign": "",
+                  "name": "Define input variable",
+                  "file": ""
+                },
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Menu Saisie Tiers -> Entrée en relation complète",
+                  "name": ""
+                },
+                {
+                  "type": "sab",
+                  "name": "When_Client_Type_MR_Structure_Address_Enabled"
+                },
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Menu Gestion Tiers -> Menu Saisie Tiers",
+                  "name": ""
+                }
+              ]
             }
           ]
         }
@@ -236,59 +188,68 @@ Ville=L'ABERGEMENT-CLEMENCIAT;",
       "description": "Mise_A_Jour_Tiers",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Identifiant_Check=0000166;
+          "type": "ddtGrouping",
+          "dataSet": "Mise_Jour_Tiers",
+          "name": "Mise_A_Jour_Tiers",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Identifiant_Check=0000166;
 
 ",
-          "campaign": "",
-          "name": "Input Variables",
-          "file": ""
-        },
-        {
-          "type": "if",
-          "name": "Structure Address is Disabled",
-          "description": "This part will be executed when the Structured Address value is passed as N in the setup file.",
-          "condition": "'@{config=StructureAddress}' == 'N'",
-          "groupingSteps": [
-            {
-              "type": "tmenubar",
-              "menu": "sab",
-              "item": "Menu Saisie Tiers -> Mise à jour tiers",
-              "name": "Mise a jour tiers"
+              "campaign": "",
+              "name": "Input Variables",
+              "file": "",
+              "disabled": true
             },
             {
-              "type": "sab",
-              "name": "Error_Message_Check"
+              "type": "if",
+              "name": "Structure Address is Disabled",
+              "description": "This part will be executed when the Structured Address value is passed as N in the setup file.",
+              "condition": "'@{config=StructureAddress}' == 'N'",
+              "groupingSteps": [
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Menu Saisie Tiers -> Mise à jour tiers",
+                  "name": "Mise a jour tiers"
+                },
+                {
+                  "type": "sab",
+                  "name": "Error_Message_Check"
+                },
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Mise à jour tiers -> Menu Saisie Tiers",
+                  "name": ""
+                }
+              ]
             },
             {
-              "type": "tmenubar",
-              "menu": "sab",
-              "item": "Mise à jour tiers -> Menu Saisie Tiers",
-              "name": ""
-            }
-          ]
-        },
-        {
-          "type": "if",
-          "name": "Structure Address is Enabled",
-          "description": "This part will be executed when the Structured Address value is passed as Y in the setup file.",
-          "condition": "'@{config=StructureAddress}' == 'Y'",
-          "groupingSteps": [
-            {
-              "type": "tmenubar",
-              "menu": "sab",
-              "item": "Menu Saisie Tiers -> Mise à jour tiers",
-              "name": "Mise a jour tiers"
-            },
-            {
-              "type": "sab",
-              "name": "Error_Message_Check1"
-            },
-            {
-              "type": "tmenubar",
-              "menu": "sab",
-              "item": "Mise à jour tiers -> Menu Saisie Tiers",
-              "name": ""
+              "type": "if",
+              "name": "Structure Address is Enabled",
+              "description": "This part will be executed when the Structured Address value is passed as Y in the setup file.",
+              "condition": "'@{config=StructureAddress}' == 'Y'",
+              "groupingSteps": [
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Menu Saisie Tiers -> Mise à jour tiers",
+                  "name": "Mise a jour tiers"
+                },
+                {
+                  "type": "sab",
+                  "name": "Error_Message_Check1"
+                },
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Mise à jour tiers -> Menu Saisie Tiers",
+                  "name": ""
+                }
+              ]
             }
           ]
         }

@@ -1,0 +1,92 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario allows creation of Benficiary
+Request: createBeneficiary ",
+  "versionNumber": 2,
+  "parameters": [
+    "lang",
+    "etab",
+    "contract_Number",
+    "account_Type",
+    "ban_Account",
+    "iban_Key",
+    "country_Code",
+    "limit_Amount",
+    "beneficiary",
+    "start_Date",
+    "ban_account_Negative",
+    "expected_Errormessage"
+  ],
+  "results": [
+    "return_code_Retrieved",
+    "error_message_Retreived"
+  ],
+  "steps": [
+    {
+      "type": "if",
+      "name": "Flow is Positive",
+      "condition": "'@{config=webservicesflow}' == 'Positive'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Create_Beneficiary_Positive",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AgreementBeneficiaryPortTypeSoapBinding"
+          },
+          "binding": {
+            "binding": "AgreementBeneficiaryPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "createBeneficiary"
+          }
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Flow is Negative",
+      "condition": "'@{config=webservicesflow}' == 'Negative'",
+      "groupingSteps": [
+        {
+          "type": "tsoap",
+          "name": "Create_Beneficiary_Negative",
+          "connexionData": {
+            "channelSwitch": {
+              "channel": "SAB",
+              "profile": "officer",
+              "name": "",
+              "isActivated": true
+            },
+            "isChannelSwitch": true
+          },
+          "wsdl": {
+            "application": "trans",
+            "name": "AgreementBeneficiaryPortTypeSoapBinding"
+          },
+          "binding": {
+            "binding": "AgreementBeneficiaryPortTypeSoapBinding"
+          },
+          "action": {
+            "operation": "createBeneficiary"
+          }
+        },
+        {
+          "type": "tsql",
+          "name": "Validaion of error message",
+          "description": "",
+          "script": "assert @{var=error_message_Retreived} == @{var=Expected_error_message}"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer"
+    },
+    {
+      "type": "section",
+      "name": "Create_Beneficiary",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input Positive
+Lang=1;
+Etab=001;
+Contract_number=6268;
+Account_type=1;
+Country_code=FR;
+Iban_key=88;
+Ban_account=1558956941010009134CA86;
+Ban_account_negative=;
+Start_date=2026-07-07;
+Limit_amount=100;
+Beneficiary=TEST NES;
+
+--Output
+Return_code_retrieved=;
+Error_Message_retreived=;
+Expected_error_message=BAG2441 - Le BBAN obligatoire.;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "Create_Beneficiary",
+          "stepName": "Create_Beneficiary",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario allows creation of Benficiary
+Request: createBeneficiary 
+",
+          "inputs": {
+            "account_Type": "@{var=Account_type}",
+            "ban_Account": "@{var=Ban_account}",
+            "ban_account_Negative": "@{var=Ban_account_negative}",
+            "beneficiary": "@{var=Beneficiary}",
+            "contract_Number": "@{var=Contract_number}",
+            "country_Code": "@{var=Country_code}",
+            "etab": "@{var=Etab}",
+            "expected_Errormessage": "@{var=Expected_error_message}",
+            "iban_Key": "@{var=Iban_key}",
+            "lang": "@{var=Lang}",
+            "limit_Amount": "@{var=Limit_amount}",
+            "start_Date": "@{var=Start_date}"
+          },
+          "outputs": {
+            "return_Code": "Return_code",
+            "error_message_Retreived": "Error_Message_retreived",
+            "return_code_Retrieved": "Return_code_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "getListOfHolderAndCoHolderBeneficiaryAgreements",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Input
+Range=6;
+Lang=1;
+Token=;
+Etab=0001;
+Client_number=0012177;
+Client_number_negative=00000;
+--Output
+Contract_number_retreived=;
+Expected_error_message=BAG0013 - Le numéro client est incorrect;
+Error_message_retrieved=;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "Get_List_Of_Holder_And_Co_Holder_Beneficiary_Agreements",
+          "stepName": "Get_List_Of_Holder_And_Co_Holder_Beneficiary_Agreements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to get list of holder and coholder BeneficiaryAgreements
+Req: getListOfHolderAndCoHolderBeneficiaryAgreements",
+          "inputs": {
+            "client_Number": "@{var=Client_number}",
+            "client_number_Negative": "@{var=Client_number_negative}",
+            "etab": "@{var=Etab}",
+            "expected_Errormessage": "@{var=Expected_error_message}",
+            "lang": "@{var=Lang}",
+            "range": "@{var=Range}"
+          },
+          "outputs": {
+            "contract_Number_Retreived": "Contract_number_retreived",
+            "error_message_Retrieved": "Error_message_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "CRUD_Beneficiary_SOAP",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Mode
+customMode=;
+
+--Input
+Lang=FR-fr;
+Etab=0001;
+Range=all;
+Beneficiary_identifier_negative=000000000000099;
+Beneficiary_identifier_update=000000000000026;
+Iban=FR7630003004140005620205555;
+Iban_negative=FR76300030041400056202055XX;
+Iban_update=FR7618206001380000005432115;
+Bic_code=SOGEFRPPXXX;
+Bic_code_update=AGRIFRPP882;
+Name1=TEST;
+Name2=Jessica;
+Birthdate=2000-01-01;
+Address1=25 rue du test WS Beneficiary;
+Address2=Beausoleil;
+Postal_code=56890;
+City=Vannes;
+Address_country=FR;
+Currency=EUR;
+
+
+--Output
+Beneficiary_identifier_retrieved=;
+Registration_code_create_retrieved=;
+Registration_code_retrieve_retrieved=;
+Registration_code_update_retrieved=;
+Registration_code_delete_retrieved=;
+Return_code_retrieved=;
+Name1_retrieved=;
+Name2_retrieved=;
+Birthdate_retrieved=;
+IbanCountry_retrieved=;
+IbanKey_retrieved=;
+BBan_retrieved=;
+BicCode_retrieved=;
+AddressCountry_retrieved=;
+Count_retrieved=;
+Update_error_message_retrieved=;
+Create_error_message_retrieved=;
+Delete_error_message_retrieved=;
+
+--Check
+Create_expected_error_message=BAS9418 - l'IBAN est incorrect;
+Update_expected_error_message=BAS9422 - Le compte SAB ou l'IBAN doivent être renseignés;
+Delete_expected_error_message=Message MNU0001 du fichier MNUMSG     non trouve (Erreur Base de Donnees?);",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CRUD_Beneficiary",
+          "stepName": "Beneficiary_CRUD_operation",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario validates the Beneficiary operations by executing a create beneficiary, retrieving beneficiary details, performing an update operation on a beneficiary, and ultimately deleting a baneficiary created.",
+          "inputs": {
+            "Create_expected_error_message": "@{var=Create_expected_error_message}",
+            "Delete_expected_error_message": "@{var=Delete_expected_error_message}",
+            "Update_expected_error_message": "@{var=Update_expected_error_message}",
+            "address1": "@{var=Address1}",
+            "address2": "@{var=Address2}",
+            "address_Country": "@{var=Address_country}",
+            "beneficiary_Identifier_negative": "@{var=Beneficiary_identifier_negative",
+            "beneficiary_identifier_Update": "@{var=Beneficiary_identifier_update}",
+            "bicCode_Update": "@{var=Bic_code_update}",
+            "bic_Code": "@{var=Bic_code}",
+            "birthdate": "@{var=Birthdate}",
+            "city": "@{var=City}",
+            "currency": "@{var=Currency}",
+            "customMode": "@{var=customMode}",
+            "etab": "@{var=Etab}",
+            "iban": "@{var=Iban}",
+            "iban_Negative": "@{var=Iban_negative}",
+            "iban_Update": "@{var=Iban_update}",
+            "lang": "@{var=Lang}",
+            "name1": "@{var=Name1}",
+            "name2": "@{var=Name2}",
+            "postal_Code": "@{var=Postal_code}",
+            "range": "@{var=Range}"
+          },
+          "outputs": {
+            "create_error_message_Retrieved": "Create_error_message_retrieved",
+            "delete_error_message_Retrieved": "Delete_error_message_retrieved",
+            "update_error_message_Retrieved": "Update_error_message_retrieved",
+            "name1_Retrieved": "Name1_retrieved",
+            "name2_retrieved": "Name2_retrieved",
+            "birthdate_retrieved": "Birthdate_retrieved",
+            "ibanCountry_retrieved": "IbanCountry_retrieved",
+            "ibanKey_retrieved": "IbanKey_retrieved",
+            "bban_retrieved": "BBan_retrieved",
+            "bicCode_retrieved": "BicCode_retrieved",
+            "addressCountry_retrieved": "AddressCountry_retrieved",
+            "count_Retrieved": "Count_retrieved",
+            "beneficiary_Identifier": "Beneficiary_identifier_retrieved",
+            "registration_Code_create": "Registration_code_create_retrieved",
+            "return_Code": "Return_code_retrieved",
+            "registration_code_Update": "Registration_code_update_retrieved",
+            "registration_code_Delete": "Registration_code_delete_retrieved"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "type": "subscenario",
+  "description": "This subscenario is used to get authorised signatory details
+Request : getAuthorisedSignatoryDetails",
+  "versionNumber": 2,
+  "parameters": [
+    "account_chart_Number",
+    "account_Number",
+    "enriched_data_Indicator",
+    "etab",
+    "lang",
+    "account_Number1",
+    "authorised_signatory_Name",
+    "client_Number",
+    "comment1",
+    "expected_ErrorMessage1",
+    "internal_proxy_Reference",
+    "issuance_Date",
+    "mandate_Amount",
+    "mandate_start_Date",
+    "maturity_Date",
+    "proxy_Reference",
+    "relationship_Code"
+  ],
+  "results": [
+    "account_number_Retrieved",
+    "authorised_signatory_Number"
+  ],
+  "steps": [
+    {
+      "type": "subscenario",
+      "name": "FWK_Sub_Custom_Mode_Selection",
+      "stepName": "Custom Mode Selection",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "inputs": {
+        "customMode": "@{var=customMode}"
+      },
+      "outputs": {}
+    },
+    {
+      "type": "section",
+      "name": "Custom Mode",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Custom Mode - Create Authorised Signatory",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'C' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "Flow is Positive",
+              "condition": "'@{config=webservicesflow}' == 'Positive'",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Create_Authorised_Signatory_Details",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "AccountService"
+                  },
+                  "binding": {
+                    "binding": "AccountPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "createAuthorisedSignatory"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Flow is Negative6",
+              "condition": "'@{config=webservicesflow}' == 'Negative'",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Create_Authorised_Signatory_Details1",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "AccountService"
+                  },
+                  "binding": {
+                    "binding": "AccountPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "createAuthorisedSignatory"
+                  }
+                },
+                {
+                  "type": "tsql",
+                  "name": "Validation of error message",
+                  "description": "",
+                  "script": "assert @{var=error_message_Retrieved1} == @{var=expected_ErrorMessage1}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Custom Mode - Get Authorised Signatory",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'R' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "Flow is Positive",
+              "condition": "'@{config=webservicesflow}' == 'Positive'",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Get_Authorised_Signatory_Details",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "AccountService"
+                  },
+                  "binding": {
+                    "binding": "AccountPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "getAuthorisedSignatoryDetails"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

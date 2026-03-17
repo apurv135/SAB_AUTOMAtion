@@ -1,0 +1,152 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Extraction des encours",
+      "description": "Extraction of outstanding balances",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "BAL_Sub_Extraction_Des_Encours",
+          "stepName": "Extraction_Des_Encours",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation Validation Des Encours",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "BAL_Sub_Consultation_Validation_Des_Encours",
+          "stepName": "Consultation_Validation_Des_Encours",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Calcul des expositions ",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "BAL_Sub_Calcul_Des_Expositions",
+          "stepName": "Calcul_Des_Expositions",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Affectation des créances aux catég",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "BAL_Sub_Affectation_Des_Creances_Aux_Categ",
+          "stepName": "Affectation_Des_Creances_Aux_Categ",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Calcul des expositions pondérées",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "BAL_Sub_Calcul_Des_Expositions_Ponderees",
+          "stepName": "Calcul des expositions pondérées",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Prise en compte des réducteurs de risque",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "BAL_Sub_Prise_En_Compte_Des_Reducteurs_De_Risque",
+          "stepName": "Prise_En_Compte_Des_Reducteurs_De_Risque",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        },
+        {
+          "type": "section",
+          "name": "Database Validation",
+          "description": "Connect to the database using SQL and verify that the files/tables are populated on the analysis date. ",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "SQL queries to check the files/tables data on the analysis date. ",
+              "description": "",
+              "script": "DB_ZBALEXP0 = SELECT BALEXPDTA, BALEXPPHA FROM SABSTD.ZBALEXP0 WHERE BALEXPDTA = YYYYMMDD GROUP BY BALEXPDTA, BALEXPPHA ORDER BY BALEXPDTA, BALEXPPHA;
+
+DB_ZBALHIM0 = SELECT COUNT(*) FROM SABSTD.ZBALHIM0 WHERE BALHIMDTA = YYYYMMDD AND BALHIMETA = 1 AND BALHIMPHA = 5;
+
+DB_ZBALHID0 = SELECT COUNT(*) FROM SABSTD.ZBALHID0 WHERE BALHIDDTA = YYYYMMDD AND BALHIDETA = 1 AND BALHIDPHA = 5;
+
+DB_ZBALANO0 = SELECT COUNT(*) FROM SABSTD.ZBALANO0 WHERE BALANOETA = 1 AND BALANODTA = YYYYMMDD AND BALANOPHA = 5 AND BALANOTYA = '1';"
+            },
+            {
+              "type": "tsql",
+              "name": "Assert the SQL queries",
+              "description": "",
+              "script": "assert @{var=DB_ZBALEXP0} >0
+assert @{var=DB_ZBALHIM0} > 0
+assert @{var=DB_ZBALHID0} > 0
+assert @{var=DB_ZBALANO0} = 0"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
