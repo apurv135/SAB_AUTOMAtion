@@ -111,6 +111,49 @@ Done on the basis of - Direction of flow - Vente(Sale) ",
           "outputs": {}
         }
       ]
+    },
+    {
+      "type": "section",
+      "name": "P60 ÉPURATION CLI Batch Execution",
+      "description": "P60 ÉPURATION CLI Batch Execution",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Preparation_Envoi",
+          "name": "Running Batch Job",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Code_Traitement=JOUR;
+Numero_d_option=12;
+Option_Traiter_En_Batch=Oui;
+Periodicite_Controler=Non;
+ZEUPH2A0_DB=0;
+
+",
+              "campaign": "",
+              "name": "Define Input and Output Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Batch_Execution",
+              "stepName": "P60 ÉPURATION CLI",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub-scenario executes batch P60 ÉPURATION CLI, where Processing Code is JOUR.",
+              "inputs": {
+                "code_Traitement": "@{var=Code_Traitement}",
+                "numero_D_Option": "@{var=Numero_d_option}",
+                "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
+                "periodicite_Controler": "@{var=Periodicite_Controler}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
     }
   ]
 }
