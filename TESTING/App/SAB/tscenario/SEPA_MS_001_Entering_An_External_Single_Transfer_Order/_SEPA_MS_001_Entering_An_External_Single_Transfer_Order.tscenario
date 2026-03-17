@@ -197,7 +197,7 @@ ttool.print(AccountBalance);",
           "scenario": "Compte=0011892CAV0;
 Code_Operation=A0V;
 Nature_d_operation=EX1;
-Montant=19,00;
+Montant=24,00;
 Destinataire_Pays=DE;
 Destinataire_Chiffre=28;
 Destinataire_IBAN=100196100000000001;
@@ -253,9 +253,16 @@ Amit",
           "description": "",
           "groupingSteps": [
             {
+              "type": "tjython",
+              "name": "This jython script is used to set the default values",
+              "description": "",
+              "script": "if ttool.getVariable('unix') is None:
+\tttool.setVariable('unix', 'N')"
+            },
+            {
               "type": "tsetup",
-              "scenario": "Code_Traitement=JOURB1;
-Numero_d_option=8490;
+              "scenario": "Code_Traitement=JOURBC;
+Numero_d_option=41;
 Option_Traiter_En_Batch=Oui;
 Periodicite_Controler=Non;
 File=EUPED005P1;
@@ -278,33 +285,60 @@ OutputFileName=;
                 "code_Traitement": "@{var=Code_Traitement}",
                 "numero_D_Option": "@{var=Numero_d_option}",
                 "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
-                "periodicite_Controler": "@{var=Periodicite_Controler}"
+                "periodicite_Controler": "@{var=Periodicite_Controler}",
+                "unix": "N"
               },
               "outputs": {}
             },
             {
-              "type": "tsql",
-              "name": "EU3 8490",
-              "description": "",
-              "script": "ZEUPH2A0_DB = select COUNT(*) from sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = '1' and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ANUM = '@{var=DB_NumOPeration}' and EUPH2AEVE = 'PREPAR' and EUPH2ACTA = '1' ;
+              "type": "if",
+              "name": "Unix is Y",
+              "description": "This is in the case of unix env when we are checking DB of R&D.",
+              "condition": "'@{var=unix}' == 'Y'",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "EU3 8490",
+                  "description": "",
+                  "script": "ZEUPH2A0_DB = select COUNT(*) from sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = '1' and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ANUM = '@{var=DB_NumOPeration}' and EUPH2AEVE = 'PREPAR' and EUPH2ACTA = '1' ;
 
 assert '@{var=ZEUPH2A0_DB}' == '1' "
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Download_File_From_Server",
+                  "stepName": "EUPED005P1 - File Download",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "EUPED005P1 - File Download",
+                  "inputs": {
+                    "fichierPath": "OUT",
+                    "file": "@{var=File}",
+                    "fileIdentifier_Name": "Y",
+                    "numOperation": "@{var=DB_NumOPeration}",
+                    "outputFileName": "@{var=OutputFileName}"
+                  },
+                  "outputs": {}
+                }
+              ]
             },
             {
-              "type": "subscenario",
-              "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "EUPED005P1 - File Download",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "EUPED005P1 - File Download",
-              "inputs": {
-                "fichierPath": "OUT",
-                "file": "@{var=File}",
-                "fileIdentifier_Name": "Y",
-                "numOperation": "@{var=DB_NumOPeration}",
-                "outputFileName": "@{var=OutputFileName}"
-              },
-              "outputs": {}
+              "type": "if",
+              "name": "Unix is N",
+              "description": "This is in the case of unix env when we are checking DB of MS",
+              "condition": "'@{var=unix}' == 'N'",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "EU3 41",
+                  "description": "",
+                  "script": "ZEUPH2A0_DB = SELECT COUNT(*) FROM SAB169.ZEUPH2A0 WHERE EUPH2AETB = 1 AND EUPH2ACOP = '@{var=Code_Operation}'  AND EUPH2ANUM = '@{var=DB_NumOPeration}'  AND EUPH2AEVE = 'PREPAR' AND EUPH2ACTA=1;
+
+assert '@{var=ZEUPH2A0_DB}' == '1' 
+
+"
+                }
+              ]
             }
           ]
         },
@@ -314,9 +348,16 @@ assert '@{var=ZEUPH2A0_DB}' == '1' "
           "description": "",
           "groupingSteps": [
             {
+              "type": "tjython",
+              "name": "This jython script is used to set the default values",
+              "description": "",
+              "script": "if ttool.getVariable('unix') is None:
+\tttool.setVariable('unix', 'N')"
+            },
+            {
               "type": "tsetup",
-              "scenario": "Code_Traitement=JOURB1;
-Numero_d_option=8495;
+              "scenario": "Code_Traitement=JOURBC;
+Numero_d_option=44;
 Option_Traiter_En_Batch=Oui;
 Periodicite_Controler=Non;
 File1 = EUPED010P1;
@@ -338,99 +379,127 @@ OutputFileName=;
                 "code_Traitement": "@{var=Code_Traitement}",
                 "numero_D_Option": "@{var=Numero_d_option}",
                 "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
-                "periodicite_Controler": "@{var=Periodicite_Controler}"
+                "periodicite_Controler": "@{var=Periodicite_Controler}",
+                "unix": "N"
               },
               "outputs": {}
             },
             {
-              "type": "tsql",
-              "name": "EU4 8495",
-              "description": "",
-              "script": "ZEUPH2A0_DB = select COUNT(*) from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_Operation}' AND EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 1 ;
+              "type": "if",
+              "name": "Unix is Y",
+              "description": "This is in the case of unix env when we are checking DB of R&D.",
+              "condition": "'@{var=unix}' == 'Y'",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "EU4 8495",
+                  "description": "",
+                  "script": "ZEUPH2A0_DB = select COUNT(*) from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_Operation}' AND EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 1 ;
 
 assert '@{var=ZEUPH2A0_DB}' == '1';
 "
-            },
-            {
-              "type": "subscenario",
-              "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "EUPED010P1 - File Download",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "inputs": {
-                "fichierPath": "OUT",
-                "file": "@{var=File1}",
-                "fileIdentifier_Name": "Y",
-                "numOperation": "@{var=DB_NumOPeration}",
-                "outputFileName": "@{var=OutputFileName}"
-              },
-              "outputs": {}
-            },
-            {
-              "type": "tshell",
-              "name": "Retrieving the Latest File generated - PGFANOP1_*.txt",
-              "description": "This Process will get the latest file generated with name starting with PGFANOP1_%.txt",
-              "command": "find /data/sab/sabcore/prints/PRT01 -type f -name \"PGFANOP1_*.txt\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
-              "variableResult": "Status",
-              "serverName": "bes",
-              "stdOutVariable": "PGFileName"
-            },
-            {
-              "type": "subscenario",
-              "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "PGFANOP1 - File Download",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "inputs": {
-                "fichierPath": "OUT",
-                "file": "@{var=File2}",
-                "fileIdentifier_Name": "N",
-                "numOperation": "@{var=DB_NumOPeration}",
-                "outputFileName": "@{var=PGFileName}"
-              },
-              "outputs": {}
-            },
-            {
-              "type": "tsql",
-              "name": "Get the XML File name from Database generated against Num d Operation",
-              "description": "Get the XML File name from Database generated against Num d Operation",
-              "script": "XMLFileName= select EUPG3CRF1 from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = 'A0V' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 1 ;
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Download_File_From_Server",
+                  "stepName": "EUPED010P1 - File Download",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "inputs": {
+                    "fichierPath": "OUT",
+                    "file": "@{var=File1}",
+                    "fileIdentifier_Name": "Y",
+                    "numOperation": "@{var=DB_NumOPeration}",
+                    "outputFileName": "@{var=OutputFileName}"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "tshell",
+                  "name": "Retrieving the Latest File generated - PGFANOP1_*.txt",
+                  "description": "This Process will get the latest file generated with name starting with PGFANOP1_%.txt",
+                  "command": "find /data/sab/sabcore/prints/PRT01 -type f -name \"PGFANOP1_*.txt\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
+                  "variableResult": "Status",
+                  "serverName": "bes",
+                  "stdOutVariable": "PGFileName"
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Download_File_From_Server",
+                  "stepName": "PGFANOP1 - File Download",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "inputs": {
+                    "fichierPath": "OUT",
+                    "file": "@{var=File2}",
+                    "fileIdentifier_Name": "N",
+                    "numOperation": "@{var=DB_NumOPeration}",
+                    "outputFileName": "@{var=PGFileName}"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "tsql",
+                  "name": "Get the XML File name from Database generated against Num d Operation",
+                  "description": "Get the XML File name from Database generated against Num d Operation",
+                  "script": "XMLFileName= select EUPG3CRF1 from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = 'A0V' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 1 ;
 Path=;"
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Download_File_From_Server",
+                  "stepName": "Download PCAS8 - File generated - XML file",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "inputs": {
+                    "fichierFolderName": "ISOALOPT",
+                    "fichierPath": "IN",
+                    "numOperation": "@{var=DB_NumOPeration}",
+                    "outputFileName": "@{var=XMLFileName}"
+                  },
+                  "outputs": {
+                    "path": "Path"
+                  }
+                },
+                {
+                  "type": "txmlvalidator",
+                  "name": "Validate generated XML with XSD",
+                  "xmlFile": "@{var=Path}",
+                  "xsdFile": "@{config=xsd.validation.path}FIToFICustomerCreditTransferV08.xsd",
+                  "variableResult": "XML_Validation_Status"
+                },
+                {
+                  "type": "tsql",
+                  "name": "Assert XML Validation Status",
+                  "description": "Assert XML Validation Status",
+                  "script": "assert '@{var=XML_Validation_Status}' == 'Success'",
+                  "variableResult": "XML_Validation_Status"
+                }
+              ]
             },
             {
-              "type": "subscenario",
-              "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "Download PCAS8 - File generated - XML file",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "inputs": {
-                "fichierFolderName": "ISOALOPT",
-                "fichierPath": "IN",
-                "numOperation": "@{var=DB_NumOPeration}",
-                "outputFileName": "@{var=XMLFileName}"
-              },
-              "outputs": {
-                "path": "Path"
-              }
-            },
-            {
-              "type": "txmlvalidator",
-              "name": "Validate generated XML with XSD",
-              "xmlFile": "@{var=Path}",
-              "xsdFile": "@{config=xsd.validation.path}FIToFICustomerCreditTransferV08.xsd",
-              "variableResult": "XML_Validation_Status"
-            },
-            {
-              "type": "tsql",
-              "name": "Assert XML Validation Status",
-              "description": "Assert XML Validation Status",
-              "script": "assert '@{var=XML_Validation_Status}' == 'Success'",
-              "variableResult": "XML_Validation_Status"
+              "type": "if",
+              "name": "Unix is N",
+              "description": "This is in the case of unix env when we are checking DB of MS",
+              "condition": "'@{var=unix}' == 'N'",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "EU4 44",
+                  "description": "",
+                  "script": "ZEUPH2A0_DB1 = SELECT COUNT(*) FROM SAB169.ZEUPH2A0, SAB169.ZEUPG3C0 WHERE EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = '@{var=Code_Operation}' AND EUPH2ACOP = EUPG3COPE AND EUPH2ANUM =  '@{var=NumOperation}' AND EUPH2AEVE = 'ENVOYE' AND EUPH2ACTA = 3 AND EUPG3CREM = EUPH2AREM AND EUPG3CETA = 1 ;
+
+assert '@{var=ZEUPH2A0_DB1}' == '1';
+
+
+
+"
+                }
+              ]
             }
           ]
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
