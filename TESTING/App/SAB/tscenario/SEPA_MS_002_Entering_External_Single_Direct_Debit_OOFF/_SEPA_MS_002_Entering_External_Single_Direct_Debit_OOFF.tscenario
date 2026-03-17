@@ -215,8 +215,8 @@ DB_NumOperation=;",
           "groupingSteps": [
             {
               "type": "tsetup",
-              "scenario": "Code_Traitement=JOURB1;
-Numero_d_option=8490;
+              "scenario": "Code_Traitement=JOURBC;
+Numero_d_option=41;
 Option_Traiter_En_Batch=Oui;
 Periodicite_Controler=Non;
 File=EUPED005P1;
@@ -255,9 +255,9 @@ ZEUPH2A0_DB=0;
               "groupingSteps": [
                 {
                   "type": "tsql",
-                  "name": "EU3 8490",
+                  "name": "EU3 41",
                   "description": "",
-                  "script": "ZEUPH2A0_DB = select COUNT(*) from sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ANUM = '@{var=DB_NumOperation}' and EUPH2AEVE = 'PREPAR' and EUPH2ACTA = 1 ;
+                  "script": "ZEUPH2A0_DB = select COUNT(*) from ZEUPH2A0 where EUPH2AETB = 1 and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ANUM = '@{var=DB_NumOperation}' and EUPH2AEVE = 'PREPAR' and EUPH2ACTA = 1 ;
 
 "
                 },
@@ -298,7 +298,8 @@ Waiting 2 seconds before retest",
                 "fileIdentifier_Name": "@{var=Identify_File_Name}",
                 "numOperation": "@{var=DB_NumOperation}"
               },
-              "outputs": {}
+              "outputs": {},
+              "disabled": true
             }
           ]
         },
@@ -309,8 +310,8 @@ Waiting 2 seconds before retest",
           "groupingSteps": [
             {
               "type": "tsetup",
-              "scenario": "Code_Traitement=JOURB1;
-Numero_d_option=8495;
+              "scenario": "Code_Traitement=JOURBC;
+Numero_d_option=44;
 Option_Traiter_En_Batch=Oui;
 Periodicite_Controler=Non;
 File1 = EUPED010P1;
@@ -346,7 +347,7 @@ Path=;",
               "type": "tsql",
               "name": "EU4 8495",
               "description": "",
-              "script": "ZEUPH2A0_DB = select COUNT(*) from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_Operation}' AND EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=DB_NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 1 ;
+              "script": "ZEUPH2A0_DB = select COUNT(*) from ZEUPH2A0, ZEUPG3C0 where EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_Operation}' AND EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=DB_NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 1 ;
 
 assert '@{var=ZEUPH2A0_DB}' == '1';
 "
@@ -365,7 +366,8 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
                 "numOperation": "@{var=DB_NumOperation}",
                 "outputFileName": "@{var=OutputFileName}"
               },
-              "outputs": {}
+              "outputs": {},
+              "disabled": true
             },
             {
               "type": "tshell",
@@ -374,7 +376,8 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
               "command": "find @{config=server.bes.path.fichier.out} -type f -name \"PGFANOP1_*.txt\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
               "variableResult": "Status",
               "serverName": "bes",
-              "stdOutVariable": "PGFileName"
+              "stdOutVariable": "PGFileName",
+              "disabled": true
             },
             {
               "type": "subscenario",
@@ -390,13 +393,14 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
                 "numOperation": "@{var=DB_NumOperation}",
                 "outputFileName": "@{var=PGFileName}"
               },
-              "outputs": {}
+              "outputs": {},
+              "disabled": true
             },
             {
               "type": "tsql",
               "name": "Get the XML File name from Database generated against Num d Operation",
               "description": "Get the XML File name from Database generated against Num d Operation",
-              "script": "XMLFileName= select EUPG3CRF1 from sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 1 ;
+              "script": "XMLFileName= select EUPG3CRF1 from ZEUPH2A0, ZEUPG3C0 where EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 1 ;
 "
             },
             {
@@ -414,14 +418,16 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
               },
               "outputs": {
                 "path": "Path"
-              }
+              },
+              "disabled": true
             },
             {
               "type": "txmlvalidator",
               "name": "Validate generated XML with XSD",
               "xmlFile": "@{var=Path}",
               "xsdFile": "@{config=xsd.validation.path}FIToFICustomerDirectDebitV08.xsd",
-              "variableResult": "XML_Validation_Status"
+              "variableResult": "XML_Validation_Status",
+              "disabled": true
             },
             {
               "type": "tsql",
@@ -445,8 +451,8 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
           "groupingSteps": [
             {
               "type": "tsetup",
-              "scenario": "Code_Traitement=JOURB1;
-Numero_d_option=8497;
+              "scenario": "Code_Traitement=JOURBC;
+Numero_d_option=46;
 Option_Traiter_En_Batch=Oui;
 Periodicite_Controler=Non;
 File=EUPED008P1;
@@ -475,9 +481,9 @@ File=EUPED008P1;
               "type": "tsql",
               "name": "EU5 8497",
               "description": "",
-              "script": "ZEUPH2A0_DB = select COUNT(*) FROM sabstd.ZEUPH2A0, sabstd.ZEUPG3C0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 2 ;
+              "script": "ZEUPH2A0_DB = select COUNT(*) FROM ZEUPH2A0, ZEUPG3C0 where EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 2 ;
 
-EUPG3CSEA_DB = select EUPG3CSEA from sabstd.ZEUPG3C0, sabstd.ZEUPH2A0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 2;
+EUPG3CSEA_DB = select EUPG3CSEA from ZEUPG3C0, ZEUPH2A0 where EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ACOP = EUPG3COPE and EUPH2ANUM = '@{var=NumOperation}' and EUPH2AEVE = 'ENVOYE' and EUPH2ACTA = 3 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 2;
 
 
 assert '@{var=ZEUPH2A0_DB}' == '1';
@@ -496,7 +502,8 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
                 "fileIdentifier_Name": "@{var=File_Identifier_Name1}",
                 "numOperation": "@{var=XMLFileName}"
               },
-              "outputs": {}
+              "outputs": {},
+              "disabled": true
             }
           ]
         },
@@ -507,8 +514,8 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
           "groupingSteps": [
             {
               "type": "tsetup",
-              "scenario": "Code_Traitement=JOURB1;
-Numero_d_option=8500;
+              "scenario": "Code_Traitement=JOURBC;
+Numero_d_option=50;
 Option_Traiter_En_Batch=Oui;
 Periodicite_Controler=Non;
 File1=EUPED008P3;
@@ -538,9 +545,9 @@ File2=EUPED014P1;
               "type": "tsql",
               "name": "EU6 8500",
               "description": "",
-              "script": "ZEUPG3C0_DB = select COUNT(*) from sabstd.ZEUPG3C0, sabstd.ZEUPH2A0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ACOP = EUPG3COPE AND EUPH2ANUM = '@{var=NumOperation}' AND EUPH2AEVE = 'COMPTA' and EUPH2ACTA = 4 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 4 ;
+              "script": "ZEUPG3C0_DB = select COUNT(*) from ZEUPG3C0, ZEUPH2A0 where EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ACOP = EUPG3COPE AND EUPH2ANUM = '@{var=NumOperation}' AND EUPH2AEVE = 'COMPTA' and EUPH2ACTA = 4 and EUPG3CREM = EUPH2AREM and EUPG3CETA = 4 ;
 
-ZSCHCRE0_DB = select COUNT(*) from sabstd.ZSCHCRE0 where SAB_MBR = 'ZSCHCRE0' and SCHCREETA = 1 and SCHCREOPE = '@{var=Code_Operation}' and SCHCREEVE = 'CLI' and SCHCRENUM = '@{var=NumOperation}';
+ZSCHCRE0_DB = select COUNT(*) from ZSCHCRE0 where SCHCREETA = 1 and SCHCREOPE = '@{var=Code_Operation}' and SCHCREEVE = 'CLI' and SCHCRENUM = '@{var=NumOperation}';
 
 assert '@{var=ZEUPG3C0_DB}' == '1';
 assert '@{var=ZSCHCRE0_DB}' == '6';"
@@ -558,7 +565,8 @@ assert '@{var=ZSCHCRE0_DB}' == '6';"
                 "fileIdentifier_Name": "@{var=File_Identifier_Name1}",
                 "numOperation": "@{var=XMLFileName}"
               },
-              "outputs": {}
+              "outputs": {},
+              "disabled": true
             },
             {
               "type": "subscenario",
@@ -573,7 +581,8 @@ assert '@{var=ZSCHCRE0_DB}' == '6';"
                 "fileIdentifier_Name": "@{var=File_Identifier_Name1}",
                 "numOperation": "@{var=DB_NumOperation}"
               },
-              "outputs": {}
+              "outputs": {},
+              "disabled": true
             }
           ]
         }

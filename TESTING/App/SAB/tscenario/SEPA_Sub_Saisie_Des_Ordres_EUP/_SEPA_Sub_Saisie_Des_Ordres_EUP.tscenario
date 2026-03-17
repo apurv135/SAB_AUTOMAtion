@@ -59,7 +59,7 @@ Nature of Operation is EXT",
           "type": "if",
           "name": "Nature Operation is EXT",
           "description": "Code Operation is of type A0P",
-          "condition": "'@{var=nature_D_Operation}' == 'EXT'",
+          "condition": "'@{var=nature_D_Operation}' == 'EXT' || '@{var=nature_D_Operation}' == 'CRE'",
           "groupingSteps": [
             {
               "type": "sab",
@@ -83,13 +83,13 @@ Nature of Operation is EXT",
                   "type": "tsql",
                   "name": "Retrieve Results",
                   "description": "",
-                  "script": "EUPG9ANUM=select EUPG9ANUM from sabstd.ZEUPG9A0 where EUPG9ACRI='A0P';
+                  "script": "EUPG9ANUM=select EUPG9ANUM from ZEUPG9A0 where EUPG9ACRI='A0P';
 
-ZEUPG2A0_DB = select COUNT(*) from sabstd.ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = 'A0P' and EUPG2ANUM = @{var=numOperation} ;
+ZEUPG2A0_DB = select COUNT(*) from ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = 'A0P' and EUPG2ANUM = @{var=numOperation} ;
 
-ZEUPH2A0_DB = select COUNT(*) from sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2ACOP = 'A0P' and EUPH2AEVE = 'CREATI' AND EUPH2ANUM = @{var=numOperation} ;
+ZEUPH2A0_DB = select COUNT(*) from ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2ACOP = 'A0P' and EUPH2AEVE = 'CREATI' AND EUPH2ANUM = @{var=numOperation} ;
 
-ZMDTG2A0_DB = select COUNT(*) from sabstd.ZMDTG2A0 where SAB_MBR = 'ZMDTG2A0' and MDTG2AETB = 1 and MDTG2AOPE = 'A0P' and MDTG2AORD = @{var=numOperation} ;
+ZMDTG2A0_DB = select COUNT(*) from ZMDTG2A0 where SAB_MBR = 'ZMDTG2A0' and MDTG2AETB = 1 and MDTG2AOPE = 'A0P' and MDTG2AORD = @{var=numOperation} ;
 
 
 
