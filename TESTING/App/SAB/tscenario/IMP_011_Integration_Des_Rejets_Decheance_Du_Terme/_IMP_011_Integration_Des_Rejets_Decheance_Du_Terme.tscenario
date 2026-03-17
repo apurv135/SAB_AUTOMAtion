@@ -569,7 +569,8 @@ Request : create",
                 "error_message_Retrived": "Error_message_retrieved"
               }
             }
-          ]
+          ],
+          "disabled": true
         },
         {
           "type": "section",
@@ -952,7 +953,121 @@ Request : create",
                 "accountnumber_Retrieved": "Numcpt"
               }
             }
-          ]
+          ],
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Entree_A_Relation_Complete",
+      "description": "Client Creation",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Civilite_Forme = MR;
+Nature_des_relation = TIERS CLIENT;
+Agence = 0001;
+Responsable_commercial = PAT;
+Date_d_entree_en_relation = 10/03/2021;
+Motif_d_entree_en_relation = SPONTANEE;
+
+Nom_de_famille = SAMBOU12;
+Prenom = HAROUN;
+Nom_patronymique = SAMBOU12HAROUN;
+Date_de_naissance = 10/03/1998;
+
+Pays_de_naissance = FR;
+Commune_de_naissance = L'ABERGEMENT-CLEMENCIAT;
+Pays_de_nationalite = FR;
+Departement_de_naissance = 01;
+Departement_de_naissance = 001;
+
+Immeuble_batiment_residence = IMM LE BOULEVARD;
+Mention_speciale_lieu_dit = AZERTY;
+Numero_et_nom_de_la_voie = LE GRAND BOULEVARD DE LA CORNICH;
+Code_postal = 01001;
+Localite = L_ABERGEMENT-CLEMENCIAT;
+Date_effet = 10/04/2022;
+
+Qualite_du_tiers = PAR;
+Pays_de_residence = FR;
+Profession = 0015;
+Responsable_commercial = PAT;
+EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Entree_A_Relation_Complete",
+          "stepName": "Entree_A_Relation_Complete",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario aims to create a client",
+          "inputs": {
+            "agence": "@{var=Agence}",
+            "centre_interet": "@{var=EmptyVar}",
+            "civilte": "@{var=Civilite_Forme}",
+            "codePostal": "@{var=Code_postal}",
+            "codepostal": "@{var=Code_postal}",
+            "commune_de_naissance": "@{var=Commune_de_naissance}",
+            "date_dentree_en_relation": "@{var=Date_d_entree_en_relation}",
+            "localite": "@{var=Localite}",
+            "motifdentreeenRelation": "@{var=Motif_d_entree_en_relation}",
+            "naturedesRelation": "@{var=Nature_des_relation}",
+            "nomDeFamille": "@{var=Nom_de_famille}",
+            "nsecurite_Social": "@{var=EmptyVar}",
+            "numeroEtNomDeLaVoie": "@{var=Numero_et_nom_de_la_voie}",
+            "paydeNaissance": "@{var=Pays_de_naissance}",
+            "paydeNationalite": "@{var=Pays_de_nationalite}",
+            "paysResidence": "@{var=Pays_de_residence}",
+            "prenom": "@{var=Prenom}",
+            "profession": "@{var=Profession}",
+            "qualiteTiers": "@{var=Qualite_du_tiers}",
+            "responsableCommercial": "@{var=Responsable_commercial}",
+            "typeIdentifiant": "@{var=EmptyVar}"
+          },
+          "outputs": {
+            "identifiant": "Identifiant"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Creation_Clients_Comptes",
+      "description": "Account Creation",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Code_compte = CAV;
+Devise=EUR;
+Compte_principal=Oui;
+Check_compte_plan=001;
+Check_num_titulaires=@{var=Identifiant};
+Check_rubrique=251190;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Creation_Clients_Comptes",
+          "stepName": "Creation_Clients_Comptes",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario aims to create the account ",
+          "inputs": {
+            "check_compte_plan": "@{var=Check_compte_plan}",
+            "check_num_titulaires": "@{var=Check_num_titulaires}",
+            "check_rubrique": "@{var=Check_rubrique}",
+            "client": "@{var=Identifiant}",
+            "code_Compte": "@{var=Code_compte}",
+            "compte_principal": "@{var=Compte_principal}"
+          },
+          "outputs": {}
         }
       ]
     },
