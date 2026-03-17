@@ -25,26 +25,27 @@ Compte=A10010037CP;\t
 Etat=VALIDE;
 Etat_Du_Contrat=VALIDE;
 Etat_Du_Contrat_1=RESILIE;
-Motif_Resil=;
+Motif_Resil=CLIENT;
 Date_Resil=;
 ",
       "campaign": "",
       "name": "Dry_Run",
-      "file": ""
-    },
-    {
-      "type": "tsql",
-      "name": "Fetching Numero_De_Contract",
-      "description": "",
-      "script": "Numero_De_Contract= SELECT MAX (BAGABONUM) FROM ZBAGABO0 where BAGABOCET = 2 AND BAGABOAGE = 9999;
-"
+      "file": "",
+      "disabled": true
     },
     {
       "type": "ddtGrouping",
-      "dataSet": "",
-      "name": "BAG_MS_002_Modification_Termination_Of_Agreement",
+      "dataSet": "BAG_MS_002_Modification_Resiliation_De_Convention",
+      "name": "BAG_MS_002_Modification_Resiliation_De_Convention",
       "description": "",
       "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Fetching Numero_De_Contract",
+          "description": "",
+          "script": "Numero_De_Contract= SELECT MAX (BAGABONUM) FROM ZBAGABO0 where BAGABOCET = 2 AND BAGABOAGE = 9999;
+"
+        },
         {
           "type": "section",
           "name": " Mise à jour des conventions",
@@ -111,7 +112,12 @@ Date_Resil=;
               "stepName": "Resiliation_Convention",
               "application": "SAB",
               "technicalGroup": "SAB",
-              "inputs": {},
+              "inputs": {
+                "date_de_resiliantion": "@{var=CurrentDate}",
+                "motif_resiliation": "@{var=Motif_Resil}",
+                "numero_de_contract": "@{var=Numero_De_Contract}",
+                "unix": "N"
+              },
               "outputs": {}
             }
           ]
@@ -127,7 +133,20 @@ Date_Resil=;
               "stepName": "Consulation_Conventions",
               "application": "SAB",
               "technicalGroup": "SAB",
-              "inputs": {},
+              "inputs": {
+                "client": "@{var=Client}",
+                "convention_1": "@{var=Convention_1}",
+                "convention_2": "@{var=Convention_2}",
+                "day": "@{var=Day}",
+                "etat": "@{var=Etat_Du_Contrat_1}",
+                "etat_du_contrat_1": "@{var=Etat_Du_Contrat_1}",
+                "month": "@{var=Month}",
+                "motif_resil": "@{var=Motif_Resil}",
+                "numCli": "@{var=Client}",
+                "numero_de_contrat": "@{var=Numero_De_Contract}",
+                "unix": "N",
+                "year": "@{var=Year}"
+              },
               "outputs": {}
             }
           ]
