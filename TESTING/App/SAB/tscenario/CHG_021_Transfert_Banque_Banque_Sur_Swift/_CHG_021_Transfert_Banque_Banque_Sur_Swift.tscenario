@@ -1,0 +1,167 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": true,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to the environment"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Changement Agence",
+      "description": "Change of Agence",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CHG_Sub_Changement_Agence",
+          "stepName": "Changement Agence",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario will change the agence value",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Saisie opérat.- Validat.avec compta",
+      "description": "MENU CHANGE/TRANSFERT ->  MENU GESTION CHANGE -> Saisie opérat.- Validat.avec compta",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Validat_Avec_Compta",
+          "name": "Saisie opérat.- Validat.avec compta",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Output
+Reference_Message_Retrieved=;",
+              "campaign": "",
+              "name": "",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CHG_Sub_Saisie_Operat_Validat_Avec_Compta",
+              "stepName": "Saisie opérat.- Validat.avec compta",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This transactions aims to do transaction entry - Validation with accounting
+Done on the basis of - Direction of flow - Vente(Sale) ",
+              "inputs": {
+                "beneficiaire_BIC": "@{var=Beneficiaire_BIC}",
+                "bque_du_beneficiaire_BIC": "@{var=Bque_Du_Beneficiaire_BIC}",
+                "check_code_bdf": "@{var=CodeBDF}",
+                "check_code_operation": "@{var=Code_Operation}",
+                "check_code_pays": "@{var=Code_Pays}",
+                "check_compte_reception_c": "@{var=Compte_Reception_C}",
+                "check_compte_reception_d": "@{var=Check_Compte}",
+                "check_cours": "@{var=Cours}",
+                "check_detail_d_operation": "@{var=Detail_Operation}",
+                "check_devise": "@{var=Devise}",
+                "check_devise2": "@{var=Devise2}",
+                "check_donneur_d_ordre": "@{var=Identifiant}",
+                "check_identifiant": "@{var=Identifiant}",
+                "check_montant": "@{var=Retrieve_Montant}",
+                "check_nature_operation": "@{var=Nature_Operation}",
+                "check_nom_raison_sociale": "@{var=Check_Raison_Sociale}",
+                "check_reglement_compte1": "@{var=Check_Compte}",
+                "check_reglement_compte2": "@{var=Compte_Reception_C}",
+                "check_reglement_devise1": "@{var=Devise2}",
+                "check_reglement_devise2": "@{var=Devise}",
+                "check_reglement_reception_c": "@{var=Reglement_Reception_C}",
+                "check_reglement_reception_d": "@{var=Reglement_Reception_C}",
+                "check_sens_de_operation": "@{var=Sens_De_Operation}",
+                "code_bdf": "@{var=CodeBDF}",
+                "code_contrepartie": "@{var=Code_Contrepartie}",
+                "code_operation": "@{var=Code_Operation}",
+                "code_pays": "@{var=Code_Pays}",
+                "compte_reception_c": "@{var=Compte_Reception_C}",
+                "compte_reception_d": "@{var=Compte_Reception_D}",
+                "devise": "@{var=Devise}",
+                "montant": "@{var=Montant}",
+                "nature_operation": "@{var=Nature_Operation}",
+                "numoperation": "@{var=NumOperation}",
+                "reglement_reception_c": "@{var=Reglement_Reception_C}",
+                "reglement_reception_d": "@{var=Reglement_Reception_D}",
+                "sens_de_operation": "@{var=Sens_De_Operation}",
+                "type_message": "@{var=Type_Message}",
+                "type_select_message": "@{var=Type_Select_message}"
+              },
+              "outputs": {
+                "reference_message_Retrieved": "Reference_Message_Retrieved"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "EU5 8497 VALIDATION ENVOI",
+      "description": "Scheduler task « EU5 – VALIDATION ENVOI EUP »",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "EU5",
+          "name": "EU5 8497 VALIDATION ENVOI",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Batch_Execution",
+              "stepName": "8497 EU5 VALIDATION ENVOI",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub-scenario executes batch 8497 EU5 VALIDATION ENVOI for validation of sending SEPA direct debit payment, where Processing Code is JOURB1 i.e. it is a kind of operation perfomed on daily basis.",
+              "inputs": {
+                "code_Traitement": "@{var=Code_Traitement}",
+                "numero_D_Option": "@{var=Numero_d_option}",
+                "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
+                "periodicite_Controler": "@{var=Periodicite_Controler}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
