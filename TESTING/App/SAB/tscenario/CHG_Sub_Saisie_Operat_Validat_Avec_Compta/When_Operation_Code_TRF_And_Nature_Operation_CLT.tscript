@@ -11,7 +11,7 @@
             {
               "type": "simple",
               "locator": "//*[@title='TFLD_FMA_OPERA_R03C015' and @class='x3Text']",
-              "value": "@{var=code_Operation}"
+              "value": "@{var=code_operation}"
             },
             {
               "type": "simple",
@@ -36,23 +36,18 @@
           "inputs": [
             {
               "type": "simple",
-              "locator": "//*[@title='COMB_FMD_CALC1_R07C026' and @class='x3Combo']",
-              "value": ""
-            },
-            {
-              "type": "simple",
-              "locator": "//*[@title='TFLD_FMD_CONTR_R09C020' and @class='x3Text']",
+              "locator": "//table[@class='x3GridMain']/tbody//td/input[@title='TFLD_FMB_CONTR_R09C020' and @class='x3Text']",
               "value": "@{var=code_Contrepartie}"
             },
             {
               "type": "simple",
-              "locator": "//*[@title='TFLD_FMD_COBDF_R11C064' and @class='x3Text']",
+              "locator": "//table[@class='x3GridMain']/tbody//td/input[@title='TFLD_FMB_COBDF_R11C064' and @class='x3Text']",
               "value": "@{var=code_bdf}"
             },
             {
               "type": "simple",
-              "locator": "//*[@title='TFLD_FMD_GEOGR_R12C044' and @class='x3Text']",
-              "value": "@{var=code_pays}"
+              "locator": "//table[@class='x3GridMain']/tbody//td/input[@title='TFLD_FMB_GEOGR_R12C044' and @class='x3Text']",
+              "value": "@{var=code_Pays}"
             },
             {
               "type": "simple",
@@ -70,6 +65,10 @@
               "value": "Emis"
             }
           ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF19_Ecransuivant (link)"
+          },
           "closure": {
             "sendKeys": [
               {
@@ -138,12 +137,12 @@
             {
               "type": "simple",
               "locator": "//*[@title='TFLD_FMB_ABANBE_R10C031']",
-              "value": "@{var=bic}"
+              "value": "@{var=banque_BIC}"
             },
             {
               "type": "simple",
               "locator": "//*[@title='TFLD_FMB_CBENEF_R12C021']",
-              "value": "@{var=client_Type}"
+              "value": "@{var=client_Code}"
             },
             {
               "type": "select",
@@ -153,7 +152,7 @@
             {
               "type": "select",
               "locator": "//*[@title='COMB_FMB_TBENEF_R12C019']",
-              "value": "Client de passage"
+              "value": "@{var=client_Type}"
             }
           ],
           "validatePage": {
@@ -201,6 +200,100 @@
           "validatePage": {
             "type": "sbflinkbutton",
             "name": "ABTN_ActionF19_Ecransuivant (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "CHG_Saisie_Operat_Validat_Avec_Compta_13",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF5_Valider (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "CHG_Saisie_Operat_Validat_Avec_Compta_14",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_TABL_SF1_R14C002_0 (link)"
+          },
+          "closure": {
+            "tableActions": [
+              {
+                "type": "CheckBoxTableValue",
+                "locator": "//*[@title='TABL_SF1_R14C002']",
+                "element": "CHECKBOX",
+                "lineValues": [
+                  {
+                    "headerElement": "Type message",
+                    "value": "@{var=type_message}"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "CHG_Saisie_Operat_Validat_Avec_Compta_14",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF5_Poursuivre (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "CHG_Saisie_Operat_Validat_Avec_Compta_13",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF5_Valider (link)"
+          },
+          "closure": {
+            "stores": [
+              {
+                "type": "field",
+                "variableName": "reference_message_Retrieved",
+                "expression": "//*[@title='STAT_SF1_REFER_R04C024']"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "CHG_Saisie_Operat_Validat_Avec_Compta_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF3_Quitter (link)"
           }
         }
       ]

@@ -65,7 +65,18 @@ TRF has below mentioned Nature of operations
     "check_type_donneur_ordre",
     "check_vos_references",
     "code_autorisation",
-    "numoperation"
+    "numoperation",
+    "banque_Type",
+    "banque_BIC",
+    "code_Contrepartie",
+    "code_Pays",
+    "compte_1",
+    "reference_message_Retrieved",
+    "type_select_message",
+    "reglement",
+    "client_Type",
+    "client_Code",
+    "type_message"
   ],
   "results": [
     "numoperation"
@@ -162,13 +173,18 @@ if __name__ == \"__main__\":
             {
               "type": "if",
               "name": "Nature of Operation is CLT ",
-              "condition": "@{var=nature_operation} == 'CLT'",
+              "condition": "'@{var=nature_operation}' == 'CLT'",
               "groupingSteps": [
                 {
                   "type": "if",
                   "name": "Type select message is 1",
-                  "condition": "@{var=type_select_message}=='1'",
-                  "groupingSteps": []
+                  "condition": "'@{var=type_select_message}'=='1'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "When_Operation_Code_TRF_And_Nature_Operation_CLT"
+                    }
+                  ]
                 },
                 {
                   "type": "if",
