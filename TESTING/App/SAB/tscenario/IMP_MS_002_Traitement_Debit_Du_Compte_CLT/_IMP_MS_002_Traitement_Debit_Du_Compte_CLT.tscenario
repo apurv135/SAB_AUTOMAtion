@@ -11,10 +11,57 @@
       "name": "Login to SAB Application"
     },
     {
+      "type": "section",
+      "name": "Changement_Agence",
+      "description": "Changement_Agence",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "IF BANK IS FINIFAC",
+          "description": "This is condition will be executed when we have Bank type FINIFAC.",
+          "condition": "'@{config=Bank}'=='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Session-> Changement Agence(0001/PE/PE | FINIFAC      / PEC          / PEC         )",
+              "name": "Changement Agence for FINIFAC"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "IF BANK IS NOT FINIFAC",
+          "description": "This is condition will be executed when we do not have Bank type FINIFAC.",
+          "condition": "'@{config=Bank}' !='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CHG_Sub_Changement_Agence",
+              "stepName": "Changement_Agence",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario will change the agence value.
+This subscenario aims to change the agence value to \"9999/BO/BO|",
+              "inputs": {},
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
       "type": "tsql",
       "name": "Script to fetch numeroDossier",
       "description": "",
-      "script": "NumeroDossier = SELECT LPAD(MAX(IMPECHNUM), 7, '0') FROM sab169.zimpech0 WHERE IMPECHCOE = 1 AND IMPECHMON > 100;"
+      "script": "NumeroDossier = SELECT LPAD(MAX(IMPECHNUM), 7, '0') FROM sab169.zimpech0 WHERE IMPECHCOE = 1 AND IMPECHMON > 100;",
+      "disabled": true
+    },
+    {
+      "type": "tsql",
+      "name": "Script to fetch numeroDossier",
+      "description": "",
+      "script": "NumeroDossier = SELECT max (IMPECHNUM) FROM sab114W.zimpech0 where IMPECHCOE = 1 and IMPECHMON > 100;"
     },
     {
       "type": "tsetup",
