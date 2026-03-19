@@ -111,6 +111,64 @@ Done on the basis of - Direction of flow - Vente(Sale) ",
           "outputs": {}
         }
       ]
+    },
+    {
+      "type": "section",
+      "name": "5SW ENVOI DES SWIFTS AU FORMAT XML SWI SWIFT Batch Execution",
+      "description": "5SW ENVOI DES SWIFTS AU FORMAT XML SWI SWIFT Batch Execution",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "5SW",
+          "name": "5SW",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Batch_Execution",
+              "stepName": "P60 ÉPURATION CLI",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub-scenario executes batch P60 ÉPURATION CLI, where Processing Code is JOUR.",
+              "inputs": {
+                "code_Traitement": "@{var=Code_Traitement}",
+                "numero_D_Option": "@{var=Numero_d_option}",
+                "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
+                "periodicite_Controler": "@{var=Periodicite_Controler}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download file from server",
+      "description": "Download file from server",
+      "groupingSteps": [
+        {
+          "type": "tshell",
+          "name": "New",
+          "description": "",
+          "command": "find /data/sab/sabcore/SABSTD/fichiers_externes/SWI/SO -type f -name \"SWI*.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "variableResult": "Status",
+          "serverName": "bes",
+          "stdOutVariable": "File"
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download XML file from server",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "/data/sab/sabcore/SABSTD/fichiers_externes/SWI/SO",
+          "variablePath": "path",
+          "criteria": {
+            "fileContent": "@{var=Reference_message_retrieved}",
+            "nameContent": "@{var=File}"
+          }
+        }
+      ]
     }
   ]
 }
