@@ -145,8 +145,14 @@ SQL query to confirm the end of the processing
       "description": "XML Generation and Uploading",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "--Input Variables
+          "type": "ddtGrouping",
+          "dataSet": "XML_Generation",
+          "name": "XML_Generation Data-Driven Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
 CurrentDate=@{date=_today};
 NbOfTxs=2;
 CtrlSum=30;
@@ -170,43 +176,45 @@ RandomID=@{number=random(1,1000)};
 [CdtrEndToEndId]=EndToEndId,EndToEndId,EndToEndId,EndToEndId;
 Structured_address=true;
 ",
-          "campaign": "",
-          "name": "Define Input Variables",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "SEPA_Sub_PG_Process_PGV11",
-          "stepName": "PGV11 Generation and Uploading With Structured Address",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario generates and desposit the pain.001.01.09.xml in the incoming directory (/data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6/) on the server with the name API.PGV11.",
-          "inputs": {
-            "[cdtrBICFI]": "[CdtrBICFI]",
-            "[cdtrEndToEndId]": "[CdtrEndToEndId]",
-            "[cdtrIBAN]": "[CdtrIBAN]",
-            "[cdtrNm]": "[CtdrNm]",
-            "[instdAmt]": "[InstdAmt]",
-            "[instrId]": "[CtdrNm]",
-            "anyBIC": "@{var=AnyBIC}",
-            "btchBookg": "@{var=BtchBookg}",
-            "chrgBr": "@{var=ChrgBr}",
-            "ctrlSum": "@{var=CtrlSum}",
-            "dbtrBICFI": "@{var=DbtrBICFI}",
-            "dbtrCcy": "@{var=Ccy}",
-            "dbtrIBAN": "@{var=DbtrIBAN}",
-            "dbtrNm": "@{var=DbtrNm}",
-            "instrPrty": "@{var=InstrPrty}",
-            "nb": "@{var=NbOfTxs}",
-            "nbOfTxs": "@{var=NbOfTxs}",
-            "pmtMtd": "@{var=PmtMtd}",
-            "remotePath": "@{var=RemotePath}",
-            "structuredAddress": "@{var=Structured_address}",
-            "svcLvlCd": "@{var=SvcLvlCd}"
-          },
-          "outputs": {
-            "fileName": "XML_File"
-          }
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "SEPA_Sub_PG_Process_PGV11",
+              "stepName": "PGV11 Generation and Uploading With Structured Address",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario generates and desposit the pain.001.01.09.xml in the incoming directory (/data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6/) on the server with the name API.PGV11.",
+              "inputs": {
+                "[cdtrBICFI]": "[CdtrBICFI]",
+                "[cdtrEndToEndId]": "[CdtrEndToEndId]",
+                "[cdtrIBAN]": "[CdtrIBAN]",
+                "[cdtrNm]": "[CtdrNm]",
+                "[instdAmt]": "[InstdAmt]",
+                "[instrId]": "[CtdrNm]",
+                "anyBIC": "@{var=AnyBIC}",
+                "btchBookg": "@{var=BtchBookg}",
+                "chrgBr": "@{var=ChrgBr}",
+                "ctrlSum": "@{var=CtrlSum}",
+                "dbtrBICFI": "@{var=DbtrBICFI}",
+                "dbtrCcy": "@{var=Ccy}",
+                "dbtrIBAN": "@{var=DbtrIBAN}",
+                "dbtrNm": "@{var=DbtrNm}",
+                "instrPrty": "@{var=InstrPrty}",
+                "nb": "@{var=NbOfTxs}",
+                "nbOfTxs": "@{var=NbOfTxs}",
+                "pmtMtd": "@{var=PmtMtd}",
+                "remotePath": "@{var=RemotePath}",
+                "structuredAddress": "@{var=Structured_address}",
+                "svcLvlCd": "@{var=SvcLvlCd}"
+              },
+              "outputs": {
+                "fileName": "XML_File"
+              }
+            }
+          ]
         }
       ]
     },
@@ -264,47 +272,43 @@ It will pull the latest date from unix server and update the same on SAB env.",
           "description": "",
           "groupingSteps": [
             {
-              "type": "tsetup",
-              "scenario": "--Input Variables
-Code_Flux=MLTCLI6;
-Selectionne=Oui;
-Numero_D_Option=0020565;
-
-",
-              "campaign": "",
-              "name": "Define input variables",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "SEPA_Sub_Integration_D_Un_Flux_Entrant",
-              "stepName": "Validate the incoming SCT file - PAIN9",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This subscenario Validates the incoming SCT file - pain.001.01.09.xml inorder to ensure compliance with SEPA standards and reduce errors during payment initiation.",
-              "inputs": {
-                "code_Flux": "@{var=Code_Flux}",
-                "fichier": "@{var=XML_File}",
-                "selectionne": "@{var=Selectionne}"
-              },
-              "outputs": {}
-            },
-            {
-              "type": "tpause",
-              "description": "Wait for file availability",
-              "timeout": 10
-            },
-            {
-              "type": "subscenario",
-              "name": "FWK_Sub_Check_Status_Batch_Execution",
-              "stepName": "Loop until Query execute to get correct results based on Num d Operation",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "The aim of this scenario is to check that an operation is correctly executed after batch execution. For that purpose, table SABSTD.ZMNUTRT0 is scanned for a specific operation reference 0020565.",
-              "inputs": {
-                "numero_D_Option": "@{var=Numero_D_Option}"
-              },
-              "outputs": {}
+              "type": "ddtGrouping",
+              "dataSet": "Payment_Processing",
+              "name": "Payment_Processing Data-Driven Iterator",
+              "description": "",
+              "groupingSteps": [
+                {
+                  "type": "subscenario",
+                  "name": "SEPA_Sub_Integration_D_Un_Flux_Entrant",
+                  "stepName": "Validate the incoming SCT file - PAIN9",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This subscenario Validates the incoming SCT file - pain.001.01.09.xml inorder to ensure compliance with SEPA standards and reduce errors during payment initiation.",
+                  "inputs": {
+                    "code_Flux": "@{var=Code_Flux}",
+                    "fichier": "@{var=XML_File}",
+                    "selectionne": "@{var=Selectionne}"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "tpause",
+                  "description": "Wait for file availability",
+                  "timeout": 10
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Check_Status_Batch_Execution",
+                  "stepName": "Loop until Query execute to get correct results based on Num d Operation",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "The aim of this scenario is to check that an operation is correctly executed after batch execution. For that purpose, table SABSTD.ZMNUTRT0 is scanned for a specific operation reference 0020565.",
+                  "inputs": {
+                    "numero_D_Option": "@{var=Numero_D_Option}"
+                  },
+                  "outputs": {}
+                }
+              ]
             },
             {
               "type": "section",
@@ -312,81 +316,76 @@ Numero_D_Option=0020565;
               "description": "Download files and assert the values in database",
               "groupingSteps": [
                 {
-                  "type": "tsetup",
-                  "scenario": "--Input Variables
-File_Name=EUPED011P2;
-File_Name1=PGFANOP1;
-Identify_File_Name=Y;
-Identify_File_Name1=N;
-Fichier_Path_OUT=OUT;
-Code_Operation=A0V;",
-                  "campaign": "",
-                  "name": "Provide the name of file to be downloaded ",
-                  "file": ""
-                },
-                {
-                  "type": "tsql",
-                  "name": "Retrieve the Num Operation",
-                  "description": "Retrieve the Num Operation",
-                  "script": "DB_NumOperation=SELECT EUPG9ANUM-2 FROM SABSTD.ZEUPG9A0 WHERE EUPG9ACRI = 'A0V';"
-                },
-                {
-                  "type": "subscenario",
-                  "name": "FWK_Sub_Download_File_From_Server",
-                  "stepName": "Download Text file - EUPED011P2",
-                  "application": "SAB",
-                  "technicalGroup": "SAB",
-                  "parentDescription": "This subscenario downloads a text file naming EUPED011P2. It contains Operation number and the transaction information which was present in the pain.001.01.09 xml file uploaded on the server in the incoming directory.",
-                  "inputs": {
-                    "fichierPath": "@{var=Fichier_Path_OUT}",
-                    "file": "@{var=File_Name}",
-                    "fileIdentifier_Name": "@{var=Identify_File_Name}",
-                    "numOperation": "@{var=DB_NumOperation}"
-                  },
-                  "outputs": {}
-                },
-                {
-                  "type": "tshell",
-                  "name": "Retrieving the Latest File generated - PGFANOP1_*.txt",
-                  "description": "This Process will get the latest file generated with name starting with PGFANOP1_%.txt",
-                  "command": "find /data/sab/sabcore/prints/PRT01 -type f -name \"PGFANOP1_*.txt\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
-                  "variableResult": "Status",
-                  "serverName": "bes",
-                  "stdOutVariable": "PGFileName"
-                },
-                {
-                  "type": "subscenario",
-                  "name": "FWK_Sub_Download_File_From_Server",
-                  "stepName": "PGFANOP1 - File Download",
-                  "application": "SAB",
-                  "technicalGroup": "SAB",
-                  "parentDescription": "PGFANOP1 - File Download based on XML File name uploaded on server.",
-                  "inputs": {
-                    "fichierPath": "@{var=Fichier_Path_OUT}",
-                    "file": "@{var=File_Name1}",
-                    "fileIdentifier_Name": "@{var=Identify_File_Name1}",
-                    "numOperation": "@{var=XML_File}",
-                    "outputFileName": "@{var=PGFileName}"
-                  },
-                  "outputs": {}
-                },
-                {
-                  "type": "tsql",
-                  "name": "Fetch status from DB based on num operation",
-                  "description": "Fetch status from DB based on num operation",
-                  "script": "DB_ZEUPG2A0=SELECT COUNT(*) FROM SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0, SABSTD.ZEUPG5A0, SABSTD.ZPGFVAR0 WHERE ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPG5A0.SAB_MBR = 'ZEUPG5A0' AND ZPGFVAR0.SAB_MBR = 'ZPGFVAR0' AND EUPG2AETB = 1 AND EUPG3AETB = 1 AND EUPG5AETB = 1 AND EUPG2AOPE = '@{var=Code_Operation}' AND EUPG2AOPE = EUPG3AOPE AND EUPG2ANUM = EUPG3ANUM AND EUPG5AOPE = EUPG2AOPE AND EUPG2ANUM = EUPG5ANUM AND EUPG5ACOD = 'REFPGF' AND PGFVARETA = 1 AND PGFVARRFL = EUPG5AREF AND PGFVARSTA = '05' AND EUPG3ANUM = @{var=DB_NumOperation};
+                  "type": "ddtGrouping",
+                  "dataSet": "Download1",
+                  "name": "Download1 Data-Driven Iterator",
+                  "description": "",
+                  "groupingSteps": [
+                    {
+                      "type": "tsql",
+                      "name": "Retrieve the Num Operation",
+                      "description": "Retrieve the Num Operation",
+                      "script": "DB_NumOperation=SELECT EUPG9ANUM-2 FROM SABSTD.ZEUPG9A0 WHERE EUPG9ACRI = 'A0V';"
+                    },
+                    {
+                      "type": "subscenario",
+                      "name": "FWK_Sub_Download_File_From_Server",
+                      "stepName": "Download Text file - EUPED011P2",
+                      "application": "SAB",
+                      "technicalGroup": "SAB",
+                      "parentDescription": "This subscenario downloads a text file naming EUPED011P2. It contains Operation number and the transaction information which was present in the pain.001.01.09 xml file uploaded on the server in the incoming directory.",
+                      "inputs": {
+                        "fichierPath": "@{var=Fichier_Path_OUT}",
+                        "file": "@{var=File_Name}",
+                        "fileIdentifier_Name": "@{var=Identify_File_Name}",
+                        "numOperation": "@{var=DB_NumOperation}"
+                      },
+                      "outputs": {}
+                    },
+                    {
+                      "type": "tshell",
+                      "name": "Retrieving the Latest File generated - PGFANOP1_*.txt",
+                      "description": "This Process will get the latest file generated with name starting with PGFANOP1_%.txt",
+                      "command": "find /data/sab/sabcore/prints/PRT01 -type f -name \"PGFANOP1_*.txt\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
+                      "variableResult": "Status",
+                      "serverName": "bes",
+                      "stdOutVariable": "PGFileName"
+                    },
+                    {
+                      "type": "subscenario",
+                      "name": "FWK_Sub_Download_File_From_Server",
+                      "stepName": "PGFANOP1 - File Download",
+                      "application": "SAB",
+                      "technicalGroup": "SAB",
+                      "parentDescription": "PGFANOP1 - File Download based on XML File name uploaded on server.",
+                      "inputs": {
+                        "fichierPath": "@{var=Fichier_Path_OUT}",
+                        "file": "@{var=File_Name1}",
+                        "fileIdentifier_Name": "@{var=Identify_File_Name1}",
+                        "numOperation": "@{var=XML_File}",
+                        "outputFileName": "@{var=PGFileName}"
+                      },
+                      "outputs": {}
+                    },
+                    {
+                      "type": "tsql",
+                      "name": "Fetch status from DB based on num operation",
+                      "description": "Fetch status from DB based on num operation",
+                      "script": "DB_ZEUPG2A0=SELECT COUNT(*) FROM SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0, SABSTD.ZEUPG5A0, SABSTD.ZPGFVAR0 WHERE ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPG5A0.SAB_MBR = 'ZEUPG5A0' AND ZPGFVAR0.SAB_MBR = 'ZPGFVAR0' AND EUPG2AETB = 1 AND EUPG3AETB = 1 AND EUPG5AETB = 1 AND EUPG2AOPE = '@{var=Code_Operation}' AND EUPG2AOPE = EUPG3AOPE AND EUPG2ANUM = EUPG3ANUM AND EUPG5AOPE = EUPG2AOPE AND EUPG2ANUM = EUPG5ANUM AND EUPG5ACOD = 'REFPGF' AND PGFVARETA = 1 AND PGFVARRFL = EUPG5AREF AND PGFVARSTA = '05' AND EUPG3ANUM = @{var=DB_NumOperation};
 
 DB_ZEUPG3A0=SELECT COUNT(*) FROM SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0, SABSTD.ZEUPAD20, SABSTD.ZEUPAD30 WHERE ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPAD20.SAB_MBR = 'ZEUPAD20' AND ZEUPAD30.SAB_MBR = 'ZEUPAD30' AND EUPG2AETB = 1 AND EUPAD2ETB = 1 AND EUPG3AETB = 1 AND EUPAD3ETB = 1 AND EUPG2AOPE = EUPAD2OPE AND EUPG2ANUM = EUPAD2NUM AND EUPG2ACRE = EUPAD2CRE AND EUPG2AOPE = EUPG3AOPE AND EUPG2ANUM = EUPG3ANUM AND EUPG2ACRE = EUPG3ACRE AND EUPG3AOPE = EUPAD3OPE AND EUPG3ADET = EUPAD3NUM AND EUPG3ACRE = EUPAD3CRE AND EUPG2AOPE = '@{var=Code_Operation}' AND EUPG2ANUM = @{var=DB_NumOperation} ;
 
 "
-                },
-                {
-                  "type": "tsql",
-                  "name": "Assert the querry results",
-                  "description": "",
-                  "script": "assert '@{var=DB_ZEUPG2A0}' == '2';
+                    },
+                    {
+                      "type": "tsql",
+                      "name": "Assert the querry results",
+                      "description": "",
+                      "script": "assert '@{var=DB_ZEUPG2A0}' == '2';
 
 assert '@{var=DB_ZEUPG3A0}' == '2';"
+                    }
+                  ]
                 }
               ]
             }
@@ -405,66 +404,58 @@ assert '@{var=DB_ZEUPG3A0}' == '2';"
           "description": "EU3 8490 PREPARATION ENVOI",
           "groupingSteps": [
             {
-              "type": "tsetup",
-              "scenario": "Code_Traitement=JOURB1;
-Numero_d_option=8490;
-Option_Traiter_En_Batch=Oui;
-Periodicite_Controler=Non;
-File=EUPED005P1;
-Identify_File_Name=Y;
-Fichier_Path=OUT;
-ZEUPH2A0_DB=0;
-ZEUPG1C0_DB=0;
-",
-              "campaign": "",
-              "name": "Define Input and Output Variables",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "FWK_Sub_Batch_Execution",
-              "stepName": "8490 EU3 PREPARATION ENVOI",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This sub-scenario executes batch 8490 EU3 PREPARATION ENVOI for SEPA direct debit payment initiation, where Processing Code is JOURB1 i.e. it is a kind of operation perfomed on daily basis.",
-              "inputs": {
-                "code_Traitement": "@{var=Code_Traitement}",
-                "numero_D_Option": "@{var=Numero_d_option}",
-                "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
-                "periodicite_Controler": "@{var=Periodicite_Controler}"
-              },
-              "outputs": {}
-            },
-            {
-              "type": "tsql",
-              "name": "EU3 8490",
+              "type": "ddtGrouping",
+              "dataSet": "EU3_8490",
+              "name": "EU3_8490 Data-Driven Iterator",
               "description": "",
-              "script": "ZEUPH2A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPH2A0 WHERE SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2ACOP = '@{var=Code_Operation}' AND EUPH2ANUM = @{var=DB_NumOperation} AND EUPH2AEVE = 'PREPAR' AND EUPH2ACTA = 1 ;
+              "groupingSteps": [
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Batch_Execution",
+                  "stepName": "8490 EU3 PREPARATION ENVOI",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This sub-scenario executes batch 8490 EU3 PREPARATION ENVOI for SEPA direct debit payment initiation, where Processing Code is JOURB1 i.e. it is a kind of operation perfomed on daily basis.",
+                  "inputs": {
+                    "code_Traitement": "@{var=Code_Traitement}",
+                    "numero_D_Option": "@{var=Numero_d_option}",
+                    "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
+                    "periodicite_Controler": "@{var=Periodicite_Controler}"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "tsql",
+                  "name": "EU3 8490",
+                  "description": "",
+                  "script": "ZEUPH2A0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPH2A0 WHERE SAB_MBR = 'ZEUPH2A0' AND EUPH2AETB = 1 AND EUPH2ACOP = '@{var=Code_Operation}' AND EUPH2ANUM = @{var=DB_NumOperation} AND EUPH2AEVE = 'PREPAR' AND EUPH2ACTA = 1 ;
 
 ZEUPG1C0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPG1C0, SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0 , SABSTD.ZEUPG1A0 WHERE ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG1A0.SAB_MBR = 'ZEUPG1A0' AND EUPG1AETB = 1 AND EUPG1CETB = 1 AND EUPG3AETB = 1 AND EUPG2AETB = 1 AND EUPG3AOPE = '@{var=Code_Operation}' AND EUPG3AOPE = EUPG1COOR AND EUPG3ADET = EUPG1CNOR AND EUPG3ANUM = EUPG2ANUM AND EUPG1CETA = 1 AND EUPG1AOPE = EUPG1COPE AND EUPG1ASEA = EUPG1CDTS AND EUPG1AREM = EUPG1CLOT AND EUPG2ANUM = @{var=DB_NumOperation} ;"
-            },
-            {
-              "type": "tsql",
-              "name": "Assert the querry results",
-              "description": "",
-              "script": "assert '@{var=ZEUPH2A0_DB}' == '1';
+                },
+                {
+                  "type": "tsql",
+                  "name": "Assert the querry results",
+                  "description": "",
+                  "script": "assert '@{var=ZEUPH2A0_DB}' == '1';
 
 assert '@{var=ZEUPG1C0_DB}' == '1';"
-            },
-            {
-              "type": "subscenario",
-              "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "Download file EUPED005P1",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This subscenario aims to download file EUPED005P1 edition and verify operation number written inside it.",
-              "inputs": {
-                "fichierPath": "@{var=Fichier_Path}",
-                "file": "@{var=File}",
-                "fileIdentifier_Name": "@{var=Identify_File_Name}",
-                "numOperation": "@{var=DB_NumOperation}"
-              },
-              "outputs": {}
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Download_File_From_Server",
+                  "stepName": "Download file EUPED005P1",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This subscenario aims to download file EUPED005P1 edition and verify operation number written inside it.",
+                  "inputs": {
+                    "fichierPath": "@{var=Fichier_Path}",
+                    "file": "@{var=File}",
+                    "fileIdentifier_Name": "@{var=Identify_File_Name}",
+                    "numOperation": "@{var=DB_NumOperation}"
+                  },
+                  "outputs": {}
+                }
+              ]
             }
           ]
         },
@@ -474,46 +465,40 @@ assert '@{var=ZEUPG1C0_DB}' == '1';"
           "description": "EU4 8495 ENVOI",
           "groupingSteps": [
             {
-              "type": "tsetup",
-              "scenario": "Code_Traitement=JOURB1;
-Numero_d_option=8495;
-Option_Traiter_En_Batch=Oui;
-Periodicite_Controler=Non;
-File1 = EUPED010P1;
-File2 = PGFANOP1;
-OutputFileName=;
-XSD_Name = CustomerCreditTransferInitiationV09;
-File_Identifier_Name1 = Y;
-File_Identifier_Name2 = N;
-Fichier_Path_OUT=OUT;
-Fichier_Path_IN=IN;
-Fichier_Folder_Name=ISOALOPT;
+              "type": "ddtGrouping",
+              "dataSet": "EU4_8495",
+              "name": "EU4_8495 Data-Driven Iterator",
+              "description": "",
+              "groupingSteps": [
+                {
+                  "type": "tsetup",
+                  "scenario": "OutputFileName=;
 OperationNumberPlusOne = @{number=calculate($DB_NumOperation + 1)};
 Path=;",
-              "campaign": "",
-              "name": "Input Variables",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "FWK_Sub_Batch_Execution",
-              "stepName": "8495 EU4 ENVOI",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This sub-scenario executes batch 8495 EU4 ENVOI for sending SEPA direct debit payment, where Processing Code is JOURB1 i.e. it is a kind of operation perfomed on daily basis.",
-              "inputs": {
-                "code_Traitement": "@{var=Code_Traitement}",
-                "numero_D_Option": "@{var=Numero_d_option}",
-                "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
-                "periodicite_Controler": "@{var=Periodicite_Controler}"
-              },
-              "outputs": {}
-            },
-            {
-              "type": "tsql",
-              "name": "EU4 8495 Query and assert the result",
-              "description": "",
-              "script": "ZEUPH2A0_DB = SELECT COUNT(*) FROM SABSTD.ZEUPH2A0, SABSTD.ZEUPH3A0, SABSTD.ZEUPG3C0
+                  "campaign": "",
+                  "name": "Input Variables",
+                  "file": ""
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Batch_Execution",
+                  "stepName": "8495 EU4 ENVOI",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This sub-scenario executes batch 8495 EU4 ENVOI for sending SEPA direct debit payment, where Processing Code is JOURB1 i.e. it is a kind of operation perfomed on daily basis.",
+                  "inputs": {
+                    "code_Traitement": "@{var=Code_Traitement}",
+                    "numero_D_Option": "@{var=Numero_d_option}",
+                    "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
+                    "periodicite_Controler": "@{var=Periodicite_Controler}"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "tsql",
+                  "name": "EU4 8495 Query and assert the result",
+                  "description": "",
+                  "script": "ZEUPH2A0_DB = SELECT COUNT(*) FROM SABSTD.ZEUPH2A0, SABSTD.ZEUPH3A0, SABSTD.ZEUPG3C0
 WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND ZEUPH3A0.SAB_MBR = 'ZEUPH3A0' AND ZEUPG3C0.SAB_MBR = 'ZEUPG3C0'
 AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = '@{var=Code_Operation}' AND EUPH2ACOP = EUPG3COPE AND EUPH2AEVE = 'ENVOYE' AND EUPH2AEVE = EUPH3AEVE AND EUPH2ACTA = 3 AND EUPG3CREM = EUPH3AREM AND EUPG3CETA = 1 AND EUPH2AETB = EUPH3AETB AND EUPH2ACOP = EUPH3AOPE AND EUPH2ANUM = EUPH3ANUM AND EUPH2ANUM = '@{var=DB_NumOperation}' ;
 
@@ -522,83 +507,85 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
 
 
 "
-            },
-            {
-              "type": "subscenario",
-              "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "Download file EUPED010P1",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This subscenario aims to download file EUPED010P1 edition and verify operation number written inside it.",
-              "inputs": {
-                "fichierPath": "@{var=Fichier_Path_OUT}",
-                "file": "@{var=File1}",
-                "fileIdentifier_Name": "@{var=File_Identifier_Name1}",
-                "numOperation": "@{var=OperationNumberPlusOne}"
-              },
-              "outputs": {}
-            },
-            {
-              "type": "tshell",
-              "name": "Retrieving the Latest File generated - PGFANOP1_*.txt",
-              "description": "This Process will get the latest file generated with name starting with PGFANOP1_%.txt",
-              "command": "find /data/sab/sabcore/prints/PRT01 -type f -name \"PGFANOP1_*.txt\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
-              "variableResult": "Status",
-              "serverName": "bes",
-              "stdOutVariable": "PGFileName"
-            },
-            {
-              "type": "subscenario",
-              "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "Download file PGFANOP1",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This subscenario aims to download file PGFANOP1 edition and verify operation number written inside it.",
-              "inputs": {
-                "fichierPath": "@{var=Fichier_Path_OUT}",
-                "file": "@{var=File2}",
-                "fileIdentifier_Name": "@{var=File_Identifier_Name2}",
-                "outputFileName": "@{var=PGFileName}"
-              },
-              "outputs": {}
-            },
-            {
-              "type": "tsql",
-              "name": "Get the XML File name from Database generated against Num d Operation",
-              "description": "Get the XML File name from Database generated against Num d Operation",
-              "script": "XMLFileName= SELECT EUPG3CRF1 FROM SABSTD.ZEUPH2A0, SABSTD.ZEUPH3A0, SABSTD.ZEUPG3C0
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Download_File_From_Server",
+                  "stepName": "Download file EUPED010P1",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This subscenario aims to download file EUPED010P1 edition and verify operation number written inside it.",
+                  "inputs": {
+                    "fichierPath": "@{var=Fichier_Path_OUT}",
+                    "file": "@{var=File1}",
+                    "fileIdentifier_Name": "@{var=File_Identifier_Name1}",
+                    "numOperation": "@{var=OperationNumberPlusOne}"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "tshell",
+                  "name": "Retrieving the Latest File generated - PGFANOP1_*.txt",
+                  "description": "This Process will get the latest file generated with name starting with PGFANOP1_%.txt",
+                  "command": "find /data/sab/sabcore/prints/PRT01 -type f -name \"PGFANOP1_*.txt\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
+                  "variableResult": "Status",
+                  "serverName": "bes",
+                  "stdOutVariable": "PGFileName"
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Download_File_From_Server",
+                  "stepName": "Download file PGFANOP1",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This subscenario aims to download file PGFANOP1 edition and verify operation number written inside it.",
+                  "inputs": {
+                    "fichierPath": "@{var=Fichier_Path_OUT}",
+                    "file": "@{var=File2}",
+                    "fileIdentifier_Name": "@{var=File_Identifier_Name2}",
+                    "outputFileName": "@{var=PGFileName}"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "tsql",
+                  "name": "Get the XML File name from Database generated against Num d Operation",
+                  "description": "Get the XML File name from Database generated against Num d Operation",
+                  "script": "XMLFileName= SELECT EUPG3CRF1 FROM SABSTD.ZEUPH2A0, SABSTD.ZEUPH3A0, SABSTD.ZEUPG3C0
 WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND ZEUPH3A0.SAB_MBR = 'ZEUPH3A0' AND ZEUPG3C0.SAB_MBR = 'ZEUPG3C0' AND EUPH2AETB = 1 AND EUPH2AETB = EUPG3CETB AND EUPH2ACOP = 'A0V' AND EUPH2ACOP = EUPG3COPE AND EUPH2AEVE = 'ENVOYE' AND EUPH2AEVE = EUPH3AEVE AND EUPH2ACTA = 3 AND EUPG3CREM = EUPH3AREM AND EUPG3CETA = 1 AND EUPH2AETB = EUPH3AETB AND EUPH2ACOP = EUPH3AOPE AND EUPH2ANUM = EUPH3ANUM AND EUPH2ANUM = @{var=DB_NumOperation};"
-            },
-            {
-              "type": "subscenario",
-              "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "Download XML",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This subscenario aims to download XML file for verification with FIToFICustomerDirectDebitV08 XSD",
-              "inputs": {
-                "fichierFolderName": "@{var=Fichier_Folder_Name}",
-                "fichierPath": "@{var=Fichier_Path_IN}",
-                "numOperation": "@{var=DB_NumOperation}",
-                "outputFileName": "@{var=XMLFileName}"
-              },
-              "outputs": {
-                "path": "Path"
-              }
-            },
-            {
-              "type": "txmlvalidator",
-              "name": "Validate generated XML with XSD",
-              "description": "Validate generated XML with XSD - CustomerCreditTransferInitiationV09",
-              "xmlFile": "@{var=Path}",
-              "xsdFile": "@{config=xsd.validation.path}FIToFICustomerCreditTransferV08.xsd",
-              "variableResult": "XML_Validation_Status"
-            },
-            {
-              "type": "tsql",
-              "name": "Assert XML Validation Status",
-              "description": "Assert XML Validation Status",
-              "script": "assert '@{var=XML_Validation_Status}' == 'Success'"
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Download_File_From_Server",
+                  "stepName": "Download XML",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This subscenario aims to download XML file for verification with FIToFICustomerDirectDebitV08 XSD",
+                  "inputs": {
+                    "fichierFolderName": "@{var=Fichier_Folder_Name}",
+                    "fichierPath": "@{var=Fichier_Path_IN}",
+                    "numOperation": "@{var=DB_NumOperation}",
+                    "outputFileName": "@{var=XMLFileName}"
+                  },
+                  "outputs": {
+                    "path": "Path"
+                  }
+                },
+                {
+                  "type": "txmlvalidator",
+                  "name": "Validate generated XML with XSD",
+                  "description": "Validate generated XML with XSD - CustomerCreditTransferInitiationV09",
+                  "xmlFile": "@{var=Path}",
+                  "xsdFile": "@{config=xsd.validation.path}FIToFICustomerCreditTransferV08.xsd",
+                  "variableResult": "XML_Validation_Status"
+                },
+                {
+                  "type": "tsql",
+                  "name": "Assert XML Validation Status",
+                  "description": "Assert XML Validation Status",
+                  "script": "assert '@{var=XML_Validation_Status}' == 'Success'"
+                }
+              ]
             }
           ]
         }
@@ -615,57 +602,51 @@ WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' AND ZEUPH3A0.SAB_MBR = 'ZEUPH3A0' AND ZEUPG3
           "description": "EU5 8497 VALIDATION ENVOI",
           "groupingSteps": [
             {
-              "type": "tsetup",
-              "scenario": "--Input Variables
-Code_Traitement=JOURB1;
-Numero_d_option=8497;
-Option_Traiter_En_Batch=Oui;
-Periodicite_Controler=Non;
-File=EUPED008P1;
-
-",
-              "campaign": "",
-              "name": "Input Variables",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "FWK_Sub_Batch_Execution",
-              "stepName": "8497 EU5 VALIDATION ENVOI",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This sub-scenario executes batch 8497 EU5 VALIDATION ENVOI for validation of sending SEPA direct debit payment, where Processing Code is JOURB1 i.e. it is a kind of operation perfomed on daily basis.",
-              "inputs": {
-                "code_Traitement": "@{var=Code_Traitement}",
-                "numero_D_Option": "@{var=Numero_d_option}",
-                "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
-                "periodicite_Controler": "@{var=Periodicite_Controler}"
-              },
-              "outputs": {}
-            },
-            {
-              "type": "tsql",
-              "name": "EU5 8497",
+              "type": "ddtGrouping",
+              "dataSet": "EU5_8497",
+              "name": "EU5_8497 Data-Driven Iterator",
               "description": "",
-              "script": "ZEUPH2A0_DB=select count(*) from sabstd.ZEUPH2A0, sabstd.ZEUPH3A0, sabstd.ZEUPG3C0 WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and ZEUPH3A0.SAB_MBR = 'ZEUPH3A0' and ZEUPG3C0.SAB_MBR = 'ZEUPG3C0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ACOP = EUPG3COPE and EUPH2AEVE = 'ENVOYE' and EUPH2AEVE = EUPH3AEVE and EUPH2ACTA = 3 and EUPG3CREM = EUPH3AREM and EUPG3CETA = 2 and EUPH2AETB = EUPH3AETB and EUPH2ACOP = EUPH3AOPE and EUPH2ANUM = EUPH3ANUM and EUPH2ANUM = '@{var=DB_NumOperation}' ;
+              "groupingSteps": [
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Batch_Execution",
+                  "stepName": "8497 EU5 VALIDATION ENVOI",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This sub-scenario executes batch 8497 EU5 VALIDATION ENVOI for validation of sending SEPA direct debit payment, where Processing Code is JOURB1 i.e. it is a kind of operation perfomed on daily basis.",
+                  "inputs": {
+                    "code_Traitement": "@{var=Code_Traitement}",
+                    "numero_D_Option": "@{var=Numero_d_option}",
+                    "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
+                    "periodicite_Controler": "@{var=Periodicite_Controler}"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "tsql",
+                  "name": "EU5 8497",
+                  "description": "",
+                  "script": "ZEUPH2A0_DB=select count(*) from sabstd.ZEUPH2A0, sabstd.ZEUPH3A0, sabstd.ZEUPG3C0 WHERE ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and ZEUPH3A0.SAB_MBR = 'ZEUPH3A0' and ZEUPG3C0.SAB_MBR = 'ZEUPG3C0' and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ACOP = EUPG3COPE and EUPH2AEVE = 'ENVOYE' and EUPH2AEVE = EUPH3AEVE and EUPH2ACTA = 3 and EUPG3CREM = EUPH3AREM and EUPG3CETA = 2 and EUPH2AETB = EUPH3AETB and EUPH2ACOP = EUPH3AOPE and EUPH2ANUM = EUPH3ANUM and EUPH2ANUM = '@{var=DB_NumOperation}' ;
 
 assert '@{var=ZEUPH2A0_DB}' == '1';
 "
-            },
-            {
-              "type": "subscenario",
-              "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "Download file EUPED008P1",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This subscenario aims to download file EUPED008P1 edition and check flow support (bank remittance) on it.",
-              "inputs": {
-                "fichierPath": "@{var=Fichier_Path_OUT}",
-                "file": "@{var=File}",
-                "fileIdentifier_Name": "@{var=File_Identifier_Name1}",
-                "numOperation": "@{var=XMLFileName}"
-              },
-              "outputs": {}
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Download_File_From_Server",
+                  "stepName": "Download file EUPED008P1",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This subscenario aims to download file EUPED008P1 edition and check flow support (bank remittance) on it.",
+                  "inputs": {
+                    "fichierPath": "@{var=Fichier_Path_OUT}",
+                    "file": "@{var=File}",
+                    "fileIdentifier_Name": "@{var=File_Identifier_Name1}",
+                    "numOperation": "@{var=XMLFileName}"
+                  },
+                  "outputs": {}
+                }
+              ]
             }
           ]
         },
@@ -675,83 +656,78 @@ assert '@{var=ZEUPH2A0_DB}' == '1';
           "description": "EU6 8500 COMPTABILITÉ ÉCHÉANCES ALLER",
           "groupingSteps": [
             {
-              "type": "tsetup",
-              "scenario": "Code_Traitement=JOURB1;
-Numero_d_option=8500;
-Option_Traiter_En_Batch=Oui;
-Periodicite_Controler=Non;
-File1=EUPED008P3;
-File2=EUPED014P1;
-",
-              "campaign": "",
-              "name": "Input Variables",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "FWK_Sub_Batch_Execution",
-              "stepName": "8500 EU6 COMPTABILITÉ ÉCHÉANCES ALLER",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This sub-scenario executes batch 8500 EU6 COMPTABILITÉ ÉCHÉANCES ALLER for accounting deadlines of SEPA direct debit payment, where Processing Code is JOURB1 i.e. it is a kind of operation perfomed on daily basis.",
-              "inputs": {
-                "code_Operation": "@{var=Code_Operation}",
-                "code_Traitement": "@{var=Code_Traitement}",
-                "numero_D_Option": "@{var=Numero_d_option}",
-                "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
-                "periodicite_Controler": "@{var=Periodicite_Controler}"
-              },
-              "outputs": {}
-            },
-            {
-              "type": "tsql",
-              "name": "EU6 8500",
+              "type": "ddtGrouping",
+              "dataSet": "EU6_8500",
+              "name": "EU6_8500 Data-Driven Iterator",
               "description": "",
-              "script": "ZEUPG3C0_DB = select count(*) from sabstd.ZEUPH2A0, sabstd.ZEUPH3A0, sabstd.ZEUPG3C0
+              "groupingSteps": [
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Batch_Execution",
+                  "stepName": "8500 EU6 COMPTABILITÉ ÉCHÉANCES ALLER",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This sub-scenario executes batch 8500 EU6 COMPTABILITÉ ÉCHÉANCES ALLER for accounting deadlines of SEPA direct debit payment, where Processing Code is JOURB1 i.e. it is a kind of operation perfomed on daily basis.",
+                  "inputs": {
+                    "code_Operation": "@{var=Code_Operation}",
+                    "code_Traitement": "@{var=Code_Traitement}",
+                    "numero_D_Option": "@{var=Numero_d_option}",
+                    "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
+                    "periodicite_Controler": "@{var=Periodicite_Controler}"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "tsql",
+                  "name": "EU6 8500",
+                  "description": "",
+                  "script": "ZEUPG3C0_DB = select count(*) from sabstd.ZEUPH2A0, sabstd.ZEUPH3A0, sabstd.ZEUPG3C0
 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and ZEUPH3A0.SAB_MBR = 'ZEUPH3A0' and ZEUPG3C0.SAB_MBR = 'ZEUPG3C0'
 and EUPH2AETB = 1 and EUPH2AETB = EUPG3CETB and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2ACOP = EUPG3COPE and EUPH2AEVE = 'ENVOYE' and EUPH2AEVE = EUPH3AEVE and EUPH2ACTA = 4 and EUPG3CREM = EUPH3AREM and EUPG3CETA = 4 and EUPH2AETB = EUPH3AETB and EUPH2ACOP = EUPH3AOPE and EUPH2ANUM = EUPH3ANUM and EUPH2ANUM = @{var=DB_NumOperation} ;
 
 ZEUPH2A0_DB = select count(*) from sabstd.ZEUPH2A0 where ZEUPH2A0.SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2ACOP = '@{var=Code_Operation}' and EUPH2AEVE = 'COMPTA' and EUPH2ACTA = 4 and EUPH2ANUM = '@{var=DB_NumOperation}' ;
 
 ZSCHCRE0_DB = select count(*) from sabstd.ZSCHCRE0 where SAB_MBR = 'ZSCHCRE0' and SCHCREETA = 1 and SCHCREOPE = '@{var=Code_Operation}' and SCHCREEVE = 'CLI' and SCHCRENUM = '@{var=DB_NumOperation}';"
-            },
-            {
-              "type": "tsql",
-              "name": "Assert the query results",
-              "description": "",
-              "script": "assert '@{var=ZEUPG3C0_DB}' == '1';
+                },
+                {
+                  "type": "tsql",
+                  "name": "Assert the query results",
+                  "description": "",
+                  "script": "assert '@{var=ZEUPG3C0_DB}' == '1';
 assert '@{var=ZEUPH2A0_DB}' == '1';
 assert '@{var=ZSCHCRE0_DB}' == '6';"
-            },
-            {
-              "type": "subscenario",
-              "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "Download file EUPED008P3",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This subscenario aims to download file EUPED008P3 edition and check flow support (bank remittance) on it.",
-              "inputs": {
-                "fichierPath": "@{var=Fichier_Path_OUT}",
-                "file": "@{var=File1}",
-                "fileIdentifier_Name": "@{var=File_Identifier_Name1}",
-                "numOperation": "@{var=XMLFileName}"
-              },
-              "outputs": {}
-            },
-            {
-              "type": "subscenario",
-              "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "Download file EUPED014P1",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This subscenario aims to download file EUPED014P1 edition and check flow support (bank remittance) on it.",
-              "inputs": {
-                "fichierPath": "@{var=Fichier_Path_OUT}",
-                "file": "@{var=File2}",
-                "fileIdentifier_Name": "@{var=File_Identifier_Name1}",
-                "numOperation": "@{var=DB_NumOperation}"
-              },
-              "outputs": {}
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Download_File_From_Server",
+                  "stepName": "Download file EUPED008P3",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This subscenario aims to download file EUPED008P3 edition and check flow support (bank remittance) on it.",
+                  "inputs": {
+                    "fichierPath": "@{var=Fichier_Path_OUT}",
+                    "file": "@{var=File1}",
+                    "fileIdentifier_Name": "@{var=File_Identifier_Name1}",
+                    "numOperation": "@{var=XMLFileName}"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Download_File_From_Server",
+                  "stepName": "Download file EUPED014P1",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This subscenario aims to download file EUPED014P1 edition and check flow support (bank remittance) on it.",
+                  "inputs": {
+                    "fichierPath": "@{var=Fichier_Path_OUT}",
+                    "file": "@{var=File2}",
+                    "fileIdentifier_Name": "@{var=File_Identifier_Name1}",
+                    "numOperation": "@{var=DB_NumOperation}"
+                  },
+                  "outputs": {}
+                }
+              ]
             }
           ]
         }
@@ -768,42 +744,36 @@ assert '@{var=ZSCHCRE0_DB}' == '6';"
           "description": "Processing of the internal operation - EU1",
           "groupingSteps": [
             {
-              "type": "tsetup",
-              "scenario": "Code_Traitement=JOURB1;
-Numero_d_option=8520;
-Option_Traiter_En_Batch=Oui;
-Periodicite_Controler=Non;
-
-",
-              "campaign": "",
-              "name": "Input Variables",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "FWK_Sub_Batch_Execution",
-              "stepName": "8520 Batch Execution",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This sub-scenario executes batch 8520 EU1 VALIDATION DES REMISES RECUES for VALIDATION OF DISCOUNTS RECEIVED on SEPA direct debit payment, where Processing Code is JOURB1 i.e. it is a kind of operation perfomed on daily basis.",
-              "inputs": {
-                "code_Traitement": "@{var=Code_Traitement}",
-                "numero_D_Option": "@{var=Numero_d_option}",
-                "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
-                "periodicite_Controler": "@{var=Periodicite_Controler}"
-              },
-              "outputs": {}
-            },
-            {
-              "type": "tpause",
-              "description": "Wait for processing to complete",
-              "timeout": 10
-            },
-            {
-              "type": "tsql",
-              "name": "EU1 8520 - Query execution after batch executed",
-              "description": "Query execution after batch executed",
-              "script": "ZEUPG1C0_DB = select count(*) from sabstd.ZEUPG1C0, sabstd.ZEUPG2A0, sabstd.ZEUPG3A0 , sabstd.ZEUPG1A0 where ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' and ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' and ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' and ZEUPG1A0.SAB_MBR = 'ZEUPG1A0' and EUPG1AETB = 1 and EUPG1CETB = 1 and EUPG3AETB = 1 and EUPG2AETB = 1 and EUPG3AOPE = '@{var=Code_Operation}' and EUPG3AOPE = EUPG1COOR and EUPG3ADET = EUPG1CNOR and EUPG3ANUM = EUPG2ANUM and EUPG1CETA = 2 and EUPG1AOPE = EUPG1COPE and EUPG1ASEA = EUPG1CDTS and EUPG1AREM = EUPG1CLOT and EUPG1AETA = 2 and EUPG2ANUM = '@{var=DB_NumOperation}' ;
+              "type": "ddtGrouping",
+              "dataSet": "EU1_8520",
+              "name": "EU1_8520 Data-Driven Iterator",
+              "description": "",
+              "groupingSteps": [
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Batch_Execution",
+                  "stepName": "8520 Batch Execution",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This sub-scenario executes batch 8520 EU1 VALIDATION DES REMISES RECUES for VALIDATION OF DISCOUNTS RECEIVED on SEPA direct debit payment, where Processing Code is JOURB1 i.e. it is a kind of operation perfomed on daily basis.",
+                  "inputs": {
+                    "code_Traitement": "@{var=Code_Traitement}",
+                    "numero_D_Option": "@{var=Numero_d_option}",
+                    "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
+                    "periodicite_Controler": "@{var=Periodicite_Controler}"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "tpause",
+                  "description": "Wait for processing to complete",
+                  "timeout": 10
+                },
+                {
+                  "type": "tsql",
+                  "name": "EU1 8520 - Query execution after batch executed",
+                  "description": "Query execution after batch executed",
+                  "script": "ZEUPG1C0_DB = select count(*) from sabstd.ZEUPG1C0, sabstd.ZEUPG2A0, sabstd.ZEUPG3A0 , sabstd.ZEUPG1A0 where ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' and ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' and ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' and ZEUPG1A0.SAB_MBR = 'ZEUPG1A0' and EUPG1AETB = 1 and EUPG1CETB = 1 and EUPG3AETB = 1 and EUPG2AETB = 1 and EUPG3AOPE = '@{var=Code_Operation}' and EUPG3AOPE = EUPG1COOR and EUPG3ADET = EUPG1CNOR and EUPG3ANUM = EUPG2ANUM and EUPG1CETA = 2 and EUPG1AOPE = EUPG1COPE and EUPG1ASEA = EUPG1CDTS and EUPG1AREM = EUPG1CLOT and EUPG1AETA = 2 and EUPG2ANUM = '@{var=DB_NumOperation}' ;
 
 ZEUPADR0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPG1C0, SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0 , SABSTD.ZEUPADR0 WHERE ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPADR0.SAB_MBR = 'ZEUPADR0' AND EUPADRETA = 1 AND EUPG1CETB = 1 AND EUPG3AETB = 1 AND EUPG2AETB = 1 AND EUPG3AOPE = '@{var=Code_Operation}' AND EUPG3AOPE = EUPG1COOR AND EUPG3ADET = EUPG1CNOR AND EUPG3ANUM = EUPG2ANUM AND EUPG1CETA = 2 AND EUPADROPE = EUPG1COPE AND EUPADRORD = EUPG1CORD AND EUPADRCRE = EUPG1CCRE AND EUPG2ANUM = @{var=DB_NumOperation} ;
 
@@ -814,14 +784,16 @@ ZEUPADR0_DB=SELECT COUNT(*) FROM SABSTD.ZEUPG1C0, SABSTD.ZEUPG2A0, SABSTD.ZEUPG3
 
 
 "
-            },
-            {
-              "type": "tsql",
-              "name": "Assert the query results",
-              "description": "",
-              "script": "assert '@{var=ZEUPG1C0_DB}' == '1';
+                },
+                {
+                  "type": "tsql",
+                  "name": "Assert the query results",
+                  "description": "",
+                  "script": "assert '@{var=ZEUPG1C0_DB}' == '1';
 
 assert '@{var=ZEUPADR0_DB}' == '2';"
+                }
+              ]
             }
           ]
         },
@@ -831,48 +803,44 @@ assert '@{var=ZEUPADR0_DB}' == '2';"
           "description": "Accounting of the internal operation - EU2",
           "groupingSteps": [
             {
-              "type": "tsetup",
-              "scenario": "Code_Traitement=JOURB1;
-Numero_d_option=8530;
-Option_Traiter_En_Batch=Oui;
-Periodicite_Controler=Non;
-
-",
-              "campaign": "",
-              "name": "Input Variables",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "FWK_Sub_Batch_Execution",
-              "stepName": "8530 Batch Execution",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This sub-scenario executes batch 8530 EU2 COMPTABILITÉ ÉCHÉANCES RETOUR for accounting deadlines return on SEPA direct debit payment, where Processing Code is JOURB1 i.e. it is a kind of operation perfomed on daily basis.",
-              "inputs": {
-                "code_Traitement": "@{var=Code_Traitement}",
-                "numero_D_Option": "@{var=Numero_d_option}",
-                "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
-                "periodicite_Controler": "@{var=Periodicite_Controler}"
-              },
-              "outputs": {}
-            },
-            {
-              "type": "tpause",
-              "description": "Wait for processing to complete",
-              "timeout": 10
-            },
-            {
-              "type": "tsql",
-              "name": "EU2 8530 -Query execution after batch executed",
-              "description": "Query execution after batch executed",
-              "script": "ZEUPG1C0_DB = select count(*) from sabstd.ZEUPG1C0, sabstd.ZEUPG2A0, sabstd.ZEUPG3A0 , sabstd.ZEUPG1A0 where ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' and ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' and ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' and ZEUPG1A0.SAB_MBR = 'ZEUPG1A0' and EUPG1AETB = 1 and EUPG1CETB = 1 and EUPG3AETB = 1 and EUPG2AETB = 1 and EUPG3AOPE = '@{var=Code_Operation}' and EUPG3AOPE = EUPG1COOR and EUPG3ADET = EUPG1CNOR and EUPG3ANUM = EUPG2ANUM and EUPG1CETA = 4 and EUPG1AOPE = EUPG1COPE and EUPG1ASEA = EUPG1CDTS and EUPG1AREM = EUPG1CLOT and EUPG1AETA = 4 and EUPG2ANUM = '@{var=DB_NumOperation}' ;
+              "type": "ddtGrouping",
+              "dataSet": "EU2_8530",
+              "name": "EU2_8530 Data-Driven Iterator",
+              "description": "",
+              "groupingSteps": [
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Batch_Execution",
+                  "stepName": "8530 Batch Execution",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This sub-scenario executes batch 8530 EU2 COMPTABILITÉ ÉCHÉANCES RETOUR for accounting deadlines return on SEPA direct debit payment, where Processing Code is JOURB1 i.e. it is a kind of operation perfomed on daily basis.",
+                  "inputs": {
+                    "code_Traitement": "@{var=Code_Traitement}",
+                    "numero_D_Option": "@{var=Numero_d_option}",
+                    "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
+                    "periodicite_Controler": "@{var=Periodicite_Controler}"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "tpause",
+                  "description": "Wait for processing to complete",
+                  "timeout": 10
+                },
+                {
+                  "type": "tsql",
+                  "name": "EU2 8530 -Query execution after batch executed",
+                  "description": "Query execution after batch executed",
+                  "script": "ZEUPG1C0_DB = select count(*) from sabstd.ZEUPG1C0, sabstd.ZEUPG2A0, sabstd.ZEUPG3A0 , sabstd.ZEUPG1A0 where ZEUPG1C0.SAB_MBR = 'ZEUPG1C0' and ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' and ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' and ZEUPG1A0.SAB_MBR = 'ZEUPG1A0' and EUPG1AETB = 1 and EUPG1CETB = 1 and EUPG3AETB = 1 and EUPG2AETB = 1 and EUPG3AOPE = '@{var=Code_Operation}' and EUPG3AOPE = EUPG1COOR and EUPG3ADET = EUPG1CNOR and EUPG3ANUM = EUPG2ANUM and EUPG1CETA = 4 and EUPG1AOPE = EUPG1COPE and EUPG1ASEA = EUPG1CDTS and EUPG1AREM = EUPG1CLOT and EUPG1AETA = 4 and EUPG2ANUM = '@{var=DB_NumOperation}' ;
 
 assert '@{var=ZEUPG1C0_DB}' == '1';
 
 
 
 "
+                }
+              ]
             }
           ]
         }

@@ -1,0 +1,607 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "TC : BEL_001_Extraction_Calcul_Affection_Consulation_Validation
+
+- Set the enviorement date 
+- Extraction of outstanding balances
+- Consultation/Validation of outstanding balances
+- Calculation of 
+- Allocation of receivables to categories
+- Calculation of weighted exposures
+- Consideration of risk reducers",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to application"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation date comptable",
+          "description": "Consultation date comptable 1",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;
+Day=;
+Month=;
+Year=;
+CurrentDate=;",
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation date comptable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Updating env date to system date. ",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Extraction des encours",
+      "description": "Extraction of outstanding balances",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+PreviousYear=@{number=calculate($Year-1)};
+
+EndOfYear=@{date=eoy($NewDate)};
+Day_End=@{date=day($EndOfYear)};
+Month_End=@{date=month($EndOfYear)};
+
+Status=en cours;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "tjython",
+          "name": "Get date in format - '1AAMMJJ'  ",
+          "description": "Formatted date for DB",
+          "script": "from datetime import datetime, timedelta
+
+# Get current date
+today = datetime.today()
+
+# Format the year as YY
+formatted_year = today.strftime(\"%y\")
+formatted_prev_year = (datetime.today()-timedelta(days=365)).strftime(\"%y\")
+ttool.setVariable('formattedYear', formatted_year)
+ttool.setVariable('formattedPreviousYear', formatted_prev_year)
+
+# Format the date as YYMMDD
+formatted_date = today.strftime(\"%y%m%d\")
+
+# Add '1' at the beginning
+final_date = \"1\" + formatted_date
+
+print(\"final_date\",final_date)
+ttool.setVariable('appendedDate', final_date)"
+        },
+        {
+          "type": "tsql",
+          "name": "Fetch  batch status before processing",
+          "description": "",
+          "script": "ZSAUBAT0_DB_1=select count(*) from sabstd.zsaubat0 where saubatuti='@{var=_userid}'  and saubatdat='@{var=appendedDate}' and saubatlib LIKE '%Extraction des encours%' ;
+
+ZDWHGAR0_DB_1=select count(*) from sabstd.zdwhgar0 where dwhgardtx='@{var=PreviousYear}@{var=Month_End}@{var=Day_End}';
+ZDWHEXP0_DB_1=select count(*) from sabstd.zdwhexp0 where dwhexpdta='@{var=PreviousYear}@{var=Month_End}@{var=Day_End}';
+
+assert @{var=ZDWHGAR0_DB_1} > 0;
+assert @{var=ZDWHEXP0_DB_1} > 0;"
+        },
+        {
+          "type": "subscenario",
+          "name": "BAL_Sub_Extraction_Des_Encours",
+          "stepName": "Extraction_Des_Encours",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "In this sub scenrio Outstanding balance extraction is done for  unpaid amounts owed by customers across loans, credit cards, or accounts. This batch run on the date of DWH extraction .",
+          "inputs": {
+            "day_End": "@{var=Day_End}",
+            "dayx": "@{var=Day_End}",
+            "month_End": "@{var=Month_End}",
+            "monthx": "@{var=Month_End}",
+            "previousYear": "@{var=PreviousYear}",
+            "yearx": "@{var=PreviousYear}"
+          },
+          "outputs": {}
+        },
+        {
+          "type": "loop",
+          "name": "Check Extraction_Des_Encours batch status after",
+          "condition": "'@{var=Status}' != 'Success'",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "Check Extraction_Des_Encours batch status after",
+              "description": "Fetch Extraction_Des_Encours batch count after batch execution from UI",
+              "script": "ZSAUBAT0_DB_2=select count(*) from sabstd.zsaubat0 where saubatuti='@{var=_userid}'  and saubatdat='@{var=appendedDate}' and saubatlib LIKE '%Extraction des encours%' ;
+
+assert @{var=ZSAUBAT0_DB_2} > @{var=ZSAUBAT0_DB_1};
+",
+              "variableResult": "Status"
+            }
+          ]
+        },
+        {
+          "type": "tsql",
+          "name": "DB Query",
+          "description": "",
+          "script": "ZBALOPE0_DB_1=select count(*) from sabstd.ZBALOPE0 where balopedta = '@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' and balopeeta = 1;
+ZBALEHB0_DB_1=select count(*) from sabstd.ZBALEHB0 where balehbdta = '@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' and balehbeta = 1;
+ZBALHIM0_DB_1=select count(*) from sabstd.ZBALHIM0 where balhimdta = '@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' and balhimeta = 1 and BALHIMPHA = 1;
+ZBALHID0_DB_1=select count(*) from sabstd.ZBALHID0 where balhiddta = '@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' and balhideta = 1 and BALHIDPHA = 1;
+ZBALANO0_DB_1=select count(*) from sabstd.ZBALANO0 where balanoeta = 1 and balanodta = '@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' and balanopha = 01 and balanotya = '1';
+ZBALANO0_DB_2=select BALANOREF from sabstd.ZBALANO0 where balanodta = '@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' and balanoeta = 1;
+
+ZBALEHB0_DB_2=SELECT
+    COUNT(*)
+FROM
+    sabstd.zbalehb0,
+    sabstd.zdwhexp0
+WHERE
+        balehbeta = 1
+    AND balehbdta = '@{var=PreviousYear}@{var=Month_End}@{var=Day_End}'
+    AND balehbeta = dwhexpeta
+    AND balehbage = dwhexpage
+    AND balehbser = dwhexpser
+    AND balehbsse = dwhexpsse
+    AND balehbdta = dwhexpdta
+    AND balehbope = dwhexpope
+    AND balehbnat = dwhexpnat
+    AND balehbnum = dwhexpnum
+    AND dwhexpope = 'PNU'
+    AND balehbden <> dwhexpden;
+\t
+ZDWHCPT0_DB_2=SELECT
+    COUNT(*)
+FROM
+    sabstd.zbalehb0,
+    sabstd.zdwhcpt0 where balehbeta
+= 1 AND BALEHBETA = DWHCPTETA AND BALEHBAGE = DWHCPTAGE AND BALEHBDTA = '@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' AND BALEHBDTA = DWHCPTDTX AND BALEHBOPE = 'PNU' AND BALEHBNAT ='PNU' AND BALEHBTYA = '2' AND BALEHBCPA = DWHCPTCOM AND BALEHBDDM < > DWHCPTDDM;
+
+ZBALOPE0_DB_2=SELECT
+    balopeope,
+    balopenat,
+    balopenum,
+    balopeden,
+    dwhexpden,
+    balopedcr,
+    dwhexpdcr,
+    balopeddi,
+    dwhexpddi
+FROM
+    sabstd.zbalope0,
+    sabstd.zdwhexp0
+WHERE
+        balopeeta = 1
+    AND balopeeta = dwhexpeta
+    AND balopeage = dwhexpage
+    AND balopeser = dwhexpser
+    AND balopesse = dwhexpsse
+    AND balopedta = '20251231'
+    AND balopeope = 'CRE'
+    AND balopedta = dwhexpdta
+    AND balopeope = dwhexpope
+    AND balopenat = dwhexpnat
+    AND balopenum = substr(dwhexpnum, 1, 9)
+    AND balopecli = dwhexpcli
+    AND ( balopeden <> dwhexpden
+          OR balopedcr <> dwhexpdcr
+          OR balopeddi <> dwhexpddi );"
+        },
+        {
+          "type": "tsql",
+          "name": "DB Query Result Verification",
+          "description": "",
+          "script": "assert @{var=ZBALOPE0_DB_1}>0;
+assert @{var=ZBALEHB0_DB_1}>0;
+assert @{var=ZBALHIM0_DB_1}>0;
+assert @{var=ZBALHID0_DB_1}>0;
+assert @{var=ZBALANO0_DB_1}==0;
+assert @{var=ZBALANO0_DB_2} != 'BAL0036';
+assert @{var=ZBALEHB0_DB_2}==0;
+assert @{var=ZDWHCPT0_DB_2}==0;
+assert @{var=ZBALOPE0_DB_2}==0;"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation Validation Des Encours",
+      "description": "Consultation and Validation of Outstanding Assets",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+PreviousYear=@{number=calculate($Year-1)};
+
+EndOfYear=@{date=eoy($NewDate)};
+Day_End=@{date=day($EndOfYear)};
+Month_End=@{date=month($EndOfYear)};
+
+Status=Extraction en cours;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "BAL_Sub_Consultation_Validation_Des_Encours",
+          "stepName": "Consultation_Validation_Des_Encours",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "In this sub scenario Consultation and Validation of Outstanding Assets process will be done",
+          "inputs": {
+            "day": "@{var=Day_End}",
+            "month": "@{var=Month_End}",
+            "year": "@{var=PreviousYear}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Calcul des expositions ",
+      "description": "Calcul des expositions ",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Status=en cours;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "tsql",
+          "name": "DB before batch",
+          "description": "",
+          "script": "ZBALOHB0_DB=select count(*) from sabstd.ZBALOHB0 where BALOHBETA=1; 
+ZBALNHB0_DB=select count(*) from sabstd.ZBALNHB0;
+ZBALAHB0_DB=select count(*) from sabstd.ZBALAHB0;
+
+assert @{var=ZBALOHB0_DB} >0;
+assert @{var=ZBALNHB0_DB} >0;
+assert @{var=ZBALAHB0_DB} >0;
+
+
+ZSAUBAT0_DB_1=select count(*) from sabstd.zsaubat0 where saubatuti='@{var=_userid}'  and saubatdat='@{var=appendedDate}' and saubatlib LIKE '%Calcul des expositions%' ;"
+        },
+        {
+          "type": "subscenario",
+          "name": "BAL_Sub_Calcul_Des_Expositions",
+          "stepName": "Calcul_Des_Expositions",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "In this sub scenrio measuring unpaid debts total .It is a core part of credit risk management and regulatory capital requirements (Basel II/III).",
+          "inputs": {
+            "day_End": "@{var=Day_End}",
+            "month_End": "@{var=Month_End}",
+            "previousYear": "@{var=PreviousYear}",
+            "status": "@{var=Status}"
+          },
+          "outputs": {}
+        },
+        {
+          "type": "loop",
+          "name": "Check Extraction_Des_Encours batch status after",
+          "condition": "'@{var=Status}' != 'Success'",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "Check  batch status after processing",
+              "description": "Fetch  batch count after batch execution from UI",
+              "script": "ZSAUBAT0_DB_2=select count(*) from sabstd.zsaubat0 where saubatuti='@{var=_userid}'  and saubatdat='@{var=appendedDate}' and saubatlib LIKE '%Calcul des expositions%' ;
+
+assert @{var=ZSAUBAT0_DB_2} > @{var=ZSAUBAT0_DB_1};
+",
+              "variableResult": "Status"
+            }
+          ]
+        },
+        {
+          "type": "tsql",
+          "name": "DB Query",
+          "description": "",
+          "script": "ZBALCAT0_DB=select count(*) from sabstd.ZBALCAT0 where balcatdta='@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' and balcateta=1;
+ZBALEHB0_DB=select count(*) from sabstd.ZBALEHB0 where balehbdta='@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' and balehbeta=1;
+ZBALOPE0_DB=select count(*) from sabstd.ZBALOPE0 where balopedta='@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' and balopeeta=1;
+ZBALHIM0_DB=select count(*) from sabstd.ZBALHIM0 where balhimdta='@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' and balhimeta=1;
+ZBALHID0_DB=select count(*) from sabstd.ZBALHID0 where balhiddta='@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' and balhideta=1;
+ZBALANO0_DB=select count(*) from sabstd.ZBALANO0 where balanoeta=1 and balanodta='@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' and balanopha=02 and balanotya='1';"
+        },
+        {
+          "type": "tsql",
+          "name": "DB Query Result Verification",
+          "description": "",
+          "script": "assert @{var=ZBALCAT0_DB} ==0;
+assert @{var=ZBALEHB0_DB} ==0;
+assert @{var=ZBALOPE0_DB} > 0;
+assert @{var=ZBALHIM0_DB} >0;
+assert @{var=ZBALHID0_DB} >0;
+assert @{var=ZBALANO0_DB} ==0;"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Affectation des créances aux catég",
+      "description": "Affectation des créances aux catég",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Status=en cours;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "tsql",
+          "name": "Fetch  batch status before processing",
+          "description": "",
+          "script": "ZSAUBAT0_DB_1=select count(*) from sabstd.zsaubat0 where saubatuti='@{var=_userid}'  and saubatdat='@{var=appendedDate}' and saubatlib LIKE '%Affectation des créances aux catég.%' ;"
+        },
+        {
+          "type": "subscenario",
+          "name": "BAL_Sub_Affectation_Des_Creances_Aux_Categ",
+          "stepName": "Affectation_Des_Creances_Aux_Categ",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "In this sub scenario assigning receivables to categories means classifying loans and credit exposures into predefined regulatory or accounting categories based on their level of risk, performance, and characteristics.",
+          "inputs": {
+            "day_End": "@{var=Day_End}",
+            "month_End": "@{var=Month_End}",
+            "previousYear": "@{var=PreviousYear}"
+          },
+          "outputs": {}
+        },
+        {
+          "type": "loop",
+          "name": "Check Extraction_Des_Encours batch status after",
+          "condition": "'@{var=Status}' != 'Success'",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "Check  batch status after processing",
+              "description": "Fetch Extraction_Des_Encours batch count after batch execution from UI",
+              "script": "ZSAUBAT0_DB_2=select count(*) from sabstd.zsaubat0 where saubatuti='@{var=_userid}'  and saubatdat='@{var=appendedDate}' and saubatlib LIKE '%Affectation des créances aux catég.%' ;
+
+assert @{var=ZSAUBAT0_DB_2} > @{var=ZSAUBAT0_DB_1};
+",
+              "variableResult": "Status"
+            }
+          ]
+        },
+        {
+          "type": "tsql",
+          "name": "DB Query",
+          "description": "",
+          "script": "ZBALGPR0_DB_2 = select count(*) from sabstd.ZBALGPR0 where balgprdta='@{var=PreviousYear}@{var=Month_End}@{var=Day_End}';
+
+ZBALHIM0_DB_2 = SELECT COUNT(*) FROM SABSTD.ZBALHIM0 WHERE BALHIMDTA = '@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' AND BALHIMETA = 1 AND BALHIMPHA = 3;
+ 
+ZBALHID0_DB_2 = SELECT COUNT(*) FROM SABSTD.ZBALHID0 WHERE BALHIDDTA = '@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' AND BALHIDETA = 1 AND BALHIDPHA = 3;
+ 
+ZBALANO0_DB_2 = SELECT COUNT(*) FROM SABSTD.ZBALANO0 WHERE BALANOETA = 1 AND BALANODTA = '@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' AND BALANOPHA = 03 AND BALANOTYA = '1';"
+        },
+        {
+          "type": "tsql",
+          "name": "DB Query 2 FOR ZBALEX10_DB",
+          "description": "",
+          "script": "ZBALEX10_DB_1=SELECT
+    COUNT(*)
+FROM
+    sabstd.zbalex10,
+    sabstd.zbalehb0
+WHERE
+        balex1eta = 1
+    AND balehbeta = balex1eta
+    AND balex1dta = '@{var=PreviousYear}@{var=Month_End}@{var=Day_End}'
+    AND balehbdta = balex1dta
+    AND balex1ope = balehbope
+    AND balex1nat = balehbnat
+    AND balex1num = balehbnum
+    AND balex1ddm <> balehbddm
+    AND balehbope IN ('CDI','PNU','CAUENG','CDE');
+
+ZBALEX10_DB_2=SELECT
+   count(*)
+FROM
+    sabstd.zbalex10,
+    sabstd.zbalope0
+WHERE
+        balex1eta = 1
+    AND balex1eta = balopeeta
+    AND balex1dta = '@{var=PreviousYear}@{var=Month_End}@{var=Day_End}'
+    AND balex1dta = balopedta
+    AND balex1ope = balopeope
+    AND balopeope IN ( 'CDI', 'PNU', 'CAUENG', 'CDE' )
+    AND balex1nat = balopenat
+    AND balex1num = balopenum
+    AND ( balex1ddi <> balopeddi
+          OR balex1den <> balopeden
+          OR balex1dcr <> balopedcr );
+
+ZBALEX10_DB_3=SELECT
+COUNT(*)
+FROM
+    sabstd.zbalex10,
+    sabstd.zbalgpr0
+WHERE
+        balex1eta = 1
+    AND balex1eta = balgpreta
+    AND balex1dta = '@{var=PreviousYear}@{var=Month_End}@{var=Day_End}'
+    AND balgprdta = balex1dta
+    AND balex1age = balgprage
+    AND balex1ser = balgprser
+    AND balex1sse = balgprsse
+    AND balex1ope = balgprope
+    AND balex1nat = balgprnat
+    AND balex1num = balgprnum ;"
+        },
+        {
+          "type": "tsql",
+          "name": "DB query result validation",
+          "description": "",
+          "script": "assert @{var=ZBALGPR0_DB_2} >0;
+assert @{var=ZBALHIM0_DB_2} > 0;
+assert @{var=ZBALHID0_DB_2} > 0;
+assert @{var=ZBALANO0_DB_2} ==0;
+assert @{var=ZBALEX10_DB_1} ==0;
+assert @{var=ZBALEX10_DB_2} ==0;
+assert @{var=ZBALEX10_DB_3} ==0;"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Calcul des expositions pondérées",
+      "description": "Calcul des expositions pondérées",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Status=en cours;",
+          "campaign": "",
+          "name": "Define Input Variables",
+          "file": ""
+        },
+        {
+          "type": "tsql",
+          "name": "Fetch  batch status before processing",
+          "description": "",
+          "script": "ZSAUBAT0_DB_1=select count(*) from sabstd.zsaubat0 where saubatuti='@{var=_userid}'  and saubatdat='@{var=appendedDate}' and saubatlib LIKE '%Calcul des expositions pondérées%' ;"
+        },
+        {
+          "type": "subscenario",
+          "name": "BAL_Sub_Calcul_Des_Expositions_Ponderees",
+          "stepName": "Calcul des expositions pondérées",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "In this sub scenario calculating risk‑weighted exposures means taking the bank’s credit exposures (loans, receivables, commitments) and adjusting them by a risk weight to reflect how risky each exposure is.",
+          "inputs": {
+            "day_End": "@{var=Day_End}",
+            "month_End": "@{var=Month_End}",
+            "previousYear": "@{var=PreviousYear}"
+          },
+          "outputs": {}
+        },
+        {
+          "type": "loop",
+          "name": "Check Extraction_Des_Encours batch status after",
+          "condition": "'@{var=Status}' != 'Success'",
+          "groupingSteps": [
+            {
+              "type": "tsql",
+              "name": "Check  batch status after processing",
+              "description": "Fetch Extraction_Des_Encours batch count after batch execution from UI",
+              "script": "ZSAUBAT0_DB_2=select count(*) from sabstd.zsaubat0 where saubatuti='@{var=_userid}'  and saubatdat='@{var=appendedDate}' and saubatlib LIKE '%Calcul des expositions pondérées%' ;
+
+assert @{var=ZSAUBAT0_DB_2} > @{var=ZSAUBAT0_DB_1};
+",
+              "variableResult": "Status"
+            }
+          ]
+        },
+        {
+          "type": "tsql",
+          "name": "DB Query",
+          "description": "",
+          "script": "ZBALHIM0_DB_1=select count(*) from sabstd.ZBALHIM0 where balhimdta='@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' and balhimeta=1 and BALHIMPHA=4;
+ZBALHID0_DB_1=select count(*) from sabstd.zbalhid0 where balhiddta='@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' and balhideta=1 and BALHIDPHA=4;
+ZBALANO0_DB_1=select count(*) from sabstd.zbalano0 where balanoeta=1 and balanodta='@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' and balanopha=04 and balanotya='1';
+
+ZBALEX20_DB=SELECT 
+COUNT (*)
+FROM SABSTD.zbalex20, SABSTD.zbalex10 WHERE balex2dta='@{var=PreviousYear}@{var=Month_End}@{var=Day_End}'and balex1eta=1
+and balex2ope=balex1ope and balex2nat=balex1nat and balex2num=balex1num and balex1dta=balex2dta and BALEX2ETA=BALEX1ETA
+and BALEX2AGE=BALEX1AGE and BALEX2SER=BALEX1SER and BALEX2SSE=BALEX1SSE and BALEX2PLA=BALEX1PLA and (BALEX2HBA<>BALEX1HBA or BALEX2MEC<>BALEX1MEC or 
+BALEX2DDM<>BALEX1DDM or BALEX2DDI<>BALEX1DDI or balex2dcr <> balex1dcr
+OR balex2den <> balex1den);
+
+ZDWHEXP0_DB_2=SELECT
+    COUNT(*)
+    from sabstd.zbalex20, sabstd.ZDWHEXP0 where balex2dta='@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' and balex2dta=DWHEXPDTA and balex2ope=DWHEXPope and balex2nat=DWHEXPnat and balex2num=DWHEXPNUm and BALEX2ETA=DWHEXPETA and BALEX2AGE=DWHEXPAGE and BALEX2SER=DWHEXPSER and BALEX2SSE=DWHEXPSSE and BALEX2PLA=DWHEXPPLA and (BALEX2HBA<>DWHEXPHBA or BALEX2MEC<>DWHEXPMEC or BALEX2MEP<>DWHEXPMEP or BALEX2DDI<>DWHEXPDDI
+or BALEX2DCR<>DWHEXPDCR or BALEX2DEN<>DWHEXPDEN or BALEX2EPA<>DWHEXPEPA or BALEX2GRD<>DWHEXPGRD);
+"
+        },
+        {
+          "type": "tsql",
+          "name": "DB Verification",
+          "description": "",
+          "script": "assert @{var=ZBALHIM0_DB_1}>0;
+assert @{var=ZBALHID0_DB_1}>0;
+assert @{var=ZBALANO0_DB_1}==0;
+assert @{var=ZBALEX20_DB}==0;
+assert@{var=ZDWHEXP0_DB_2}==0;"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Prise en compte des réducteurs de risque",
+      "description": "Prise en compte des réducteurs de risque",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "BAL_Sub_Prise_En_Compte_Des_Reducteurs_De_Risque",
+          "stepName": "Prise_En_Compte_Des_Reducteurs_De_Risque",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "In this sub scenario reducing the amount of risk a bank must recognize by considering protections that lower potential losses if a borrower defaults.",
+          "inputs": {},
+          "outputs": {}
+        },
+        {
+          "type": "tsql",
+          "name": "DB Query",
+          "description": "",
+          "script": "ZBALEXP0_DB = SELECT COUNT(*) FROM SABSTD.ZBALEXP0 WHERE BALEXPDTA = '@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' GROUP BY BALEXPDTA, BALEXPPHA ORDER BY BALEXPDTA, BALEXPPHA;
+ 
+ZBALHIM0_DB = SELECT COUNT(*) FROM SABSTD.ZBALHIM0 WHERE BALHIMDTA = '@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' AND BALHIMETA = 1 AND BALHIMPHA = 5;
+ 
+ZBALHID0_DB = SELECT COUNT(*) FROM SABSTD.ZBALHID0 WHERE BALHIDDTA = '@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' AND BALHIDETA = 1 AND BALHIDPHA = 5;
+ 
+ZBALANO0_DB = SELECT COUNT(*) FROM SABSTD.ZBALANO0 WHERE BALANOETA = 1 AND BALANODTA = '@{var=PreviousYear}@{var=Month_End}@{var=Day_End}' AND BALANOPHA = 5 AND BALANOTYA = '1';"
+        },
+        {
+          "type": "tsql",
+          "name": "DB Verification",
+          "description": "",
+          "script": "assert @{var=ZBALEXP0_DB} >0;
+assert @{var=ZBALHIM0_DB} > 0;
+assert @{var=ZBALHID0_DB} > 0;
+assert @{var=ZBALANO0_DB} ==0;"
+        }
+      ]
+    }
+  ]
+}

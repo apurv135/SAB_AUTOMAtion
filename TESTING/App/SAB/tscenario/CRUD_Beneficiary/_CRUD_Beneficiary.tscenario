@@ -1,0 +1,372 @@
+{
+  "type": "subscenario",
+  "description": "This sub-scenario validates the Beneficiary operations by executing a create beneficiary, retrieving beneficiary details, performing an update operation on a beneficiary, and ultimately deleting a baneficiary created.
+
+This subscenario has a custom mode and four operations
+Create - Creation of a Beneficiary
+Retrieve - Fetching the details of Beneficiary
+Modify - Update Beneficiary details
+Delete - Delete a Beneficiary
+If the customMode is specified (C,R, U, D), the customSwitch will be activated and the fullModeSwitch will be forced at \"N\".
+If the customMode is empty, the fullModeSwitch will not be modified.",
+  "versionNumber": 2,
+  "parameters": [
+    "lang",
+    "etab",
+    "iban",
+    "iban_Negative",
+    "bic_Code",
+    "name1",
+    "name2",
+    "birthdate",
+    "address1",
+    "address2",
+    "postal_Code",
+    "city",
+    "address_Country",
+    "currency",
+    "beneficiary_Identifier_negative",
+    "beneficiary_identifier_Update",
+    "iban_Update",
+    "bicCode_Update",
+    "range",
+    "customMode",
+    "Create_expected_error_message",
+    "Update_expected_error_message",
+    "Delete_expected_error_message"
+  ],
+  "results": [
+    "beneficiary_Identifier",
+    "registration_Code_create",
+    "return_Code",
+    "create_error_message_Retrieved",
+    "delete_error_message_Retrieved",
+    "registration_code_Update",
+    "registration_code_Delete",
+    "update_error_message_Retrieved",
+    "name1_Retrieved",
+    "name2_retrieved",
+    "birthdate_retrieved",
+    "ibanCountry_retrieved",
+    "ibanKey_retrieved",
+    "bban_retrieved",
+    "bicCode_retrieved",
+    "addressCountry_retrieved",
+    "count_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "subscenario",
+      "name": "FWK_Sub_Custom_Mode_Selection",
+      "stepName": "Custom Mode Selection",
+      "application": "SAB",
+      "technicalGroup": "SAB",
+      "parentDescription": "This subsceanrio is used to used to set values of Custom Mode and Ful Mode Switch",
+      "inputs": {
+        "customMode": "@{var=customMode}"
+      },
+      "outputs": {
+        "fullModeSwitch": "fullModeSwitch",
+        "customSwitch": "customSwitch"
+      }
+    },
+    {
+      "type": "section",
+      "name": "Custom Mode",
+      "description": "C: Create Beneficiary
+R: Get list of beneficiaries
+U: Update beneficiary
+D: Delete beneficiary",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Create",
+          "timeBased": true,
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'C' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N') || ('@{var=customMode}' == 'D' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "Flow is Positive",
+              "condition": "'@{config=webservicesflow}' == 'Positive'",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Create",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "Beneficiary"
+                  },
+                  "binding": {
+                    "binding": "BeneficiaryPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "create"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Flow is Negative",
+              "condition": "'@{config=webservicesflow}' == 'Negative'",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Create_Negative",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "Beneficiary"
+                  },
+                  "binding": {
+                    "binding": "BeneficiaryPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "create"
+                  }
+                },
+                {
+                  "type": "tsql",
+                  "name": "Validaion of error message",
+                  "description": "",
+                  "script": "assert @{var=create_error_message_Retrieved} == @{var=Create_expected_error_message}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Retrieve",
+          "timeBased": true,
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'R' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "Flow is Positive",
+              "condition": "'@{config=webservicesflow}' == 'Positive'",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Get_List_Of_Beneficiary",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "Beneficiary"
+                  },
+                  "binding": {
+                    "binding": "BeneficiaryPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "getListOfBeneficiaries"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Flow is Negative",
+              "condition": "'@{config=webservicesflow}' == 'Negative'",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Get_List_Of_Beneficiary_Neg",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "Beneficiary"
+                  },
+                  "binding": {
+                    "binding": "BeneficiaryPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "getListOfBeneficiaries"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Update",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'U' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "Flow is Positive",
+              "condition": "'@{config=webservicesflow}' == 'Positive'",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Update",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "Beneficiary"
+                  },
+                  "binding": {
+                    "binding": "BeneficiaryPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "update"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Flow is Negative",
+              "condition": "'@{config=webservicesflow}' == 'Negative'",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Update_Neg",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "Beneficiary"
+                  },
+                  "binding": {
+                    "binding": "BeneficiaryPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "update"
+                  }
+                },
+                {
+                  "type": "tsql",
+                  "name": "Validaion of error message",
+                  "description": "",
+                  "script": "assert @{var=update_error_message_Retrieved} == @{var=Update_expected_error_message}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Delete",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'D' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "Flow is Positive",
+              "condition": "'@{config=webservicesflow}' == 'Positive'",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Delete",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "Beneficiary"
+                  },
+                  "binding": {
+                    "binding": "BeneficiaryPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "delete"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Flow is Negative",
+              "condition": "'@{config=webservicesflow}' == 'Negative'",
+              "groupingSteps": [
+                {
+                  "type": "tsoap",
+                  "name": "Delete_Neg",
+                  "connexionData": {
+                    "channelSwitch": {
+                      "channel": "SAB",
+                      "profile": "officer",
+                      "name": "",
+                      "isActivated": true
+                    },
+                    "isChannelSwitch": true
+                  },
+                  "wsdl": {
+                    "application": "trans",
+                    "name": "Beneficiary"
+                  },
+                  "binding": {
+                    "binding": "BeneficiaryPortTypeSoapBinding"
+                  },
+                  "action": {
+                    "operation": "delete"
+                  }
+                },
+                {
+                  "type": "tsql",
+                  "name": "Validaion of error message",
+                  "description": "",
+                  "script": "assert @{var=delete_error_message_Retrieved} == @{var=Delete_expected_error_message}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

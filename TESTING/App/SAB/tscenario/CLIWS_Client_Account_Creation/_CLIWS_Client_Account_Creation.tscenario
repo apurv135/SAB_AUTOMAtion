@@ -894,6 +894,65 @@ Request : create",
     },
     {
       "type": "section",
+      "name": "Account getRib ",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=1;
+Token=;
+User=QA008;
+Etab=0001;
+Account_referenceCode=;
+Account_number=@{var=AccountNumber};
+Account_number_negative=1234567;
+External_return=;
+External_referenceCode=;
+Address_code=02;
+Account_referencecode_negative=CT;
+
+Error_message_retrieved=;
+Expected_error_message=BAS0252 - Le code référence est inconnu;
+
+
+--Output Varibale--
+Electronic_iban_code_retrieved=;
+Bic_code_retrieved=;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_Rib",
+          "stepName": "Get_Rib",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario allows the printing of the bank account details
+Request: getRib 
+",
+          "inputs": {
+            "account_Number": "@{var=Account_number}",
+            "account_ReferenceCode": "@{var=Account_referenceCode}",
+            "account_number_Negative": "@{var=Account_number_negative}",
+            "account_referencecode_Negative": "@{var=Account_referencecode_negative}",
+            "address_Code": "@{var=Address_code}",
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "external_ReferenceCode": "@{var=External_referenceCode}",
+            "external_Return": "@{var=External_return}",
+            "lang": "@{var=Lang}"
+          },
+          "outputs": {
+            "error_message_Retrieved": "Error_message_retrieved",
+            "bic_code_Retrieved": "Bic_code_retrieved",
+            "electronic_code_Retrieved": "Electronic_iban_code_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Create Address Request",
       "description": "",
       "groupingSteps": [
@@ -949,6 +1008,87 @@ Return_code=;",
           },
           "outputs": {
             "return_Code": "Return_code"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Create SEPA Direct Debit",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "CurrentDate=2025-11-13;
+EmptyVar=;
+
+---Header Section
+Lang=1;
+User=QA018;
+Etab=0001;
+
+--Request Data
+Branch=9999;
+Ordering_Account=010000149CA;
+Receiver_Iban=FR7615519173140000000000145;
+Transaction_Amount=20;
+Status_Code=002;
+Receiver_Name=CREANCIER STAR;
+Receiving_Department=1;
+Outward_Forced_Flow=01;
+Outward_Flow=ISOAL6;
+Creditor_Identifier=FR04ZZZ243117;
+Mandate_Code=MA1;
+Signature_Date=20231130;
+Reference_Code=REFMAN;
+Reference_Description=TEST;
+Reference_Short_Name=T2;
+Reference=FR04ZZZ243117@11;
+Immediate_Posting=1
+
+--Output
+Transaction_Code_Retrieved=;
+Transaction_Number_Retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "SEPAWS_Sub_Create_Sepa_Direct_Debit",
+          "stepName": "Create_Sepa_Direct_Debit",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to create the SEPA Direct Debit with all the required details.
+
+Endpoint: http://dlnxsabu24xat625.marc.fr.ssg:9086/arrows/services/EuropeanPayment
+Request: createSepaDirectDebitRequest",
+          "inputs": {
+            "branch": "@{var=Branch}",
+            "creditor_Identifier": "@{var=Creditor_Identifier}",
+            "etab": "@{var=Etab}",
+            "immediate_Posting": "@{var=Immediate_Posting}",
+            "lang": "@{var=Lang}",
+            "mandate_Code": "@{var=Mandate_Code}",
+            "ordering_Account": "@{var=Ordering_Account}",
+            "outward_Flow": "@{var=Outward_Flow}",
+            "outward_Forced_Flow": "@{var=Outward_Forced_Flow}",
+            "receiver_Iban": "@{var=Receiver_Iban}",
+            "receiver_Name": "@{var=Receiver_Name}",
+            "receiving_Department": "@{var=Receiving_Department}",
+            "reference": "@{var=Reference}",
+            "reference_Code": "@{var=Reference_Code}",
+            "reference_Description": "@{var=Reference_Description}",
+            "reference_Short_Name": "@{var=Reference_Short_Name}",
+            "signature_Date": "@{var=Signature_Date}",
+            "status_Code": "@{var=Status_Code}",
+            "transaction_Amount": "@{var=Transaction_Amount}",
+            "user": "@{var=User}"
+          },
+          "outputs": {
+            "transaction_Code_Retrieved": "Transaction_Code_Retrieved",
+            "": "Transaction_Number_Retrieved",
+            "transaction_Number_Retrieved": "Transaction_Number_Retrieved"
           }
         }
       ]
@@ -1072,140 +1212,442 @@ Reference = 122;",
     },
     {
       "type": "section",
-      "name": "Create SEPA Direct Debit",
+      "name": "Get List Of Bank References",
       "description": "",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "CurrentDate=2025-11-13;
-EmptyVar=;
-
----Header Section
+          "scenario": "Range=10;
 Lang=1;
-User=QA018;
 Etab=0001;
-
---Request Data
-Branch=9999;
-Ordering_Account=010000149CA;
-Receiver_Iban=FR7615519173140000000000145;
-Transaction_Amount=20;
-Status_Code=002;
-Receiver_Name=CREANCIER STAR;
-Receiving_Department=1;
-Outward_Forced_Flow=01;
-Outward_Flow=ISOAL6;
-Creditor_Identifier=FR04ZZZ243117;
-Mandate_Code=MA1;
-Signature_Date=20231130;
-Reference_Code=REFMAN;
-Reference_Description=TEST;
-Reference_Short_Name=T2;
-Reference=FR04ZZZ243117@11;
-Immediate_Posting=1
-
---Output
-Transaction_Code_Retrieved=;
-Transaction_Number_Retrieved=;",
+Client_number=0000529;
+Account_currency=EUR;
+Third_party_indicator=1;
+Linked_client=1;
+Enriched_data_indicator=1;
+Expected_error_message=BAS9026 - La rubrique est obligatoire;
+--Output variable
+Account_number_retrieved=;
+Account_title__retrieved=;
+Error_message_retrieved=;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
         },
         {
           "type": "subscenario",
-          "name": "SEPAWS_Sub_Create_Sepa_Direct_Debit",
-          "stepName": "Create_Sepa_Direct_Debit",
+          "name": "CPTWS_Sub_Get_List_Of_Bank_References",
+          "stepName": "Get_List_Of_Bank_References",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This sub-scenario is used to create the SEPA Direct Debit with all the required details.
-
-Endpoint: http://dlnxsabu24xat625.marc.fr.ssg:9086/arrows/services/EuropeanPayment
-Request: createSepaDirectDebitRequest",
+          "parentDescription": "This subscenario is used to get list of bank  references",
           "inputs": {
-            "branch": "@{var=Branch}",
-            "creditor_Identifier": "@{var=Creditor_Identifier}",
+            "account_Currency": "@{var=Account_currency}",
+            "client_Number": "@{var=Client_number}",
+            "enriched_data_Indicator": "@{var=Enriched_data_indicator}",
             "etab": "@{var=Etab}",
-            "immediate_Posting": "@{var=Immediate_Posting}",
+            "expected_error_Message": "@{var=Expected_error_message}",
             "lang": "@{var=Lang}",
-            "mandate_Code": "@{var=Mandate_Code}",
-            "ordering_Account": "@{var=Ordering_Account}",
-            "outward_Flow": "@{var=Outward_Flow}",
-            "outward_Forced_Flow": "@{var=Outward_Forced_Flow}",
-            "receiver_Iban": "@{var=Receiver_Iban}",
-            "receiver_Name": "@{var=Receiver_Name}",
-            "receiving_Department": "@{var=Receiving_Department}",
-            "reference": "@{var=Reference}",
-            "reference_Code": "@{var=Reference_Code}",
-            "reference_Description": "@{var=Reference_Description}",
-            "reference_Short_Name": "@{var=Reference_Short_Name}",
-            "signature_Date": "@{var=Signature_Date}",
-            "status_Code": "@{var=Status_Code}",
-            "transaction_Amount": "@{var=Transaction_Amount}",
-            "user": "@{var=User}"
+            "linked_Client": "@{var=Linked_client}",
+            "range": "@{var=Range}",
+            "third_party_Indicator": "@{var=Third_party_indicator}"
           },
           "outputs": {
-            "transaction_Code_Retrieved": "Transaction_Code_Retrieved",
-            "": "Transaction_Number_Retrieved",
-            "transaction_Number_Retrieved": "Transaction_Number_Retrieved"
+            "account_number_Retrieved": "Account_number_retrieved",
+            "account_title_Retrieved": "Account_title__retrieved",
+            "error_message_Retrieved": "Error_message_retrieved"
           }
         }
       ]
     },
     {
       "type": "section",
-      "name": "Account getRib ",
+      "name": "Get List Of Addresses",
       "description": "",
       "groupingSteps": [
         {
           "type": "tsetup",
           "scenario": "Lang=1;
-Token=;
-User=QA008;
 Etab=0001;
-Account_referenceCode=;
-Account_number=@{var=AccountNumber};
-Account_number_negative=1234567;
-External_return=;
-External_referenceCode=;
-Address_code=02;
-Account_referencecode_negative=CT;
+Client_number=0000529;
+Account_chart_number=001;
+Address_code=01;
+Validity_date=2021-10-19;
+Expected_error_message=BAS0002 - Le client ou le compte est obligatoire;
 
-Error_message_retrieved=;
-Expected_error_message=BAS0252 - Le code référence est inconnu;
-
-
---Output Varibale--
-Electronic_iban_code_retrieved=;
-Bic_code_retrieved=;",
+--Output Variable
+Address1_retrieved=;
+Address2_retrieved=;
+City_retrieved=;",
           "campaign": "",
-          "name": "Define the input variable",
+          "name": "Define the input variables",
           "file": ""
         },
         {
           "type": "subscenario",
-          "name": "CLIWS_Sub_Get_Rib",
-          "stepName": "Get_Rib",
+          "name": "CPTWS_Sub_Get_List_Of_Addresses",
+          "stepName": "Get_List_Of_Addresses",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This subscenario allows the printing of the bank account details
-Request: getRib 
-",
+          "parentDescription": "This subscenario is used to get list of addresses details",
+          "inputs": {
+            "account_chart_Number": "@{var=Account_chart_number}",
+            "address_Code": "@{var=Address_code}",
+            "client_Number": "@{var=Client_number}",
+            "etab": "@{var=Etab}",
+            "expected_error_Message": "@{var=Expected_error_message}",
+            "lang": "@{var=Lang}",
+            "validity_Date": "@{var=Validity_date}"
+          },
+          "outputs": {
+            "address1_Retrieved": "Address1_retrieved",
+            "address2_Retrieved": "Address2_retrieved",
+            "city_Retrieved": "City_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get Account Manager",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=1;
+Etab=0001;
+Account_number=010000529CA;
+Account_chart_number=001;
+Enhanced_data_indicator=1;
+Expected_error_message=BAS9514 - A renseigner soit le compte soit l'IBAN;
+
+--Output Variable
+Account_Number_Retrieved=;
+Account_Currency_Retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CPTWS_Sub_Get_Account_Manager",
+          "stepName": "Get_Account_Manager",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to get account manager detail",
           "inputs": {
             "account_Number": "@{var=Account_number}",
-            "account_ReferenceCode": "@{var=Account_referenceCode}",
-            "account_number_Negative": "@{var=Account_number_negative}",
-            "account_referencecode_Negative": "@{var=Account_referencecode_negative}",
-            "address_Code": "@{var=Address_code}",
+            "account_chart_Number": "@{var=Account_chart_number}",
+            "enhanced_data_Indicator": "@{var=Enhanced_data_indicator}",
+            "etab": "@{var=Etab}",
+            "expected_error_Message": "@{var=Expected_error_message}",
+            "lang": "@{var=Lang}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "CRD Agreement Beneficiary",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Etab=0001;
+Contract_number=6268;
+Return_code_expected=1;
+CustomMode=C;
+
+Contract_number1=546;
+Expected_error_message=BAG0436 - Le numéro du contrat n'existe pas dans ZBAGABO0 (séquence 07);
+
+--
+Contract_number_2=000006268;
+Range=10;
+Lang=1;
+Contract_number_3=00000357;
+---
+Contract_number_4=000001267;
+Contract_number_5=00000127;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "Agreement_Beneficiary_Operation",
+          "stepName": "Agreement_Beneficiary_Operation",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to get and create authorised signatory details
+Create Agreement Beneficiary
+Get Agreement Beneficiary
+Delete Agreement Beneficiary",
+          "inputs": {
+            "contract_Number": "@{var=Contract_number}",
+            "contract_Number1": "@{var=Contract_number1}",
+            "customMode": "@{var=CustomMode}",
             "etab": "@{var=Etab}",
             "expected_ErrorMessage": "@{var=Expected_error_message}",
-            "external_ReferenceCode": "@{var=External_referenceCode}",
-            "external_Return": "@{var=External_return}",
+            "lang": "@{var=Lang}",
+            "range": "@{var=Range}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get List Of CoHolders",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=1;
+Etab=0001;
+Client_number=0000443;
+Account_chart_number=001;
+Account_number=210000393CA;
+Account_number1=010001528CA;
+
+Expected_error_message=BAS0683 - Le client n'est pas titulaire du compte.;
+
+--Output Variable
+CoHolder_number_Retrieved=;
+Client_Name_Retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CPTWS_Sub_Get_List_Of_Co_Holders",
+          "stepName": "Get_List_Of_Co_Holders",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to get list of coholders attached with primary account",
+          "inputs": {
+            "account_Number": "@{var=Account_number}",
+            "account_Number1": "@{var=Account_number1}",
+            "account_chart_Number": "@{var=Account_chart_number}",
+            "client_Number": "@{var=Client_number}",
+            "etab": "@{var=Etab}",
+            "expected_error_Message": "@{var=Expected_error_message}",
             "lang": "@{var=Lang}"
           },
           "outputs": {
-            "error_message_Retrieved": "Error_message_retrieved",
-            "bic_code_Retrieved": "Bic_code_retrieved",
-            "electronic_code_Retrieved": "Electronic_iban_code_retrieved"
+            "client_name__Retrieved": "Client_Name_Retrieved",
+            "coHolder_Number__Retrieved": "CoHolder_number_Retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "CR Authorised Signatory Details Operations",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=1;
+Etab=0001;
+Account_chart_number=001;
+Account_number=010000531CA;
+Account_number1=610001131CA;
+Client_number=0001131;
+Enriched_data_indicator=1;
+Authorised_signatory_number=0001115;
+Maturity_date=2025-01-01;
+Mandate_start_date=2024-01-01;
+Mandate_amount=1234;
+Comment1=MANDAT;
+Relationship_code=MAN;
+Issuance_date=2024-01-01;
+Proxy_reference=REF01;
+Internal_proxy_reference=123;
+
+Expected_error_message=BAS0002 - Le client ou le compte est obligatoire;
+Expected_error_message1=BAS5342 - Le numéro de mandataire n'existe pase;
+CustomMode=C;
+
+--Output Variable
+Authorised_Signatory_Name_Retrieved=;
+Account_Number_Retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CPTWS_Sub_Authorised_Signatory_Operations",
+          "stepName": "Authorised_Signatory_Details_Operations",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to get  authorised signatory details",
+          "inputs": {
+            "account_Number": "@{var=Account_number}",
+            "account_Number1": "@{var=Account_number1}",
+            "account_chart_Number": "@{var=Account_chart_number}",
+            "authorised_signatory_Number": "@{var=Authorised_signatory_number}",
+            "client_Number": "@{var=Client_number}",
+            "comment1": "@{var=Comment1}",
+            "customMode": "@{var=CustomMode}",
+            "enriched_data_Indicator": "@{var=Enriched_data_indicator}",
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage1": "@{var=Expected_error_message1}",
+            "internal_proxy_Reference": "@{var=Internal_proxy_reference}",
+            "issuance_Date": "@{var=Issuance_date}",
+            "lang": "@{var=Lang}",
+            "mandate_Amount": "@{var=Mandate_amount}",
+            "mandate_start_Date": "@{var=Mandate_start_date}",
+            "maturity_Date": "@{var=Maturity_date}",
+            "proxy_Reference": "@{var=Proxy_reference}",
+            "relationship_Code": "@{var=Relationship_code}"
+          },
+          "outputs": {
+            "authorised_signatory_Number": "Authorised_Signatory_Name_Retrieved",
+            "account_number_Retrieved": "Account_Number_Retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get List Of Agents",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=1;
+Etab=0001;
+Account_number=010000529CA;
+Account_chart_number=001;
+Enhanced_data_ndicator=1;
+Account_reference=AN;
+Expected_error_message=BAS9514 - A renseigner soit le compte soit l'IBAN;
+
+--Output Variable
+Account_Number_Retrieved=;
+Account_Currency_Retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CPTWS_Sub_Get_List_Of_Agents",
+          "stepName": "Get_List_Of_Agents",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to get list of agents",
+          "inputs": {
+            "account_Number": "@{var=Account_number}",
+            "account_Reference": "@{var=Account_reference}",
+            "account_chart_Number": "@{var=Account_chart_number}",
+            "enhanced_data_Indicator": "@{var=Enhanced_data_ndicator}",
+            "etab": "@{var=Etab}",
+            "expected_error_Message": "@{var=Expected_error_message}",
+            "lang": "@{var=Lang}"
+          },
+          "outputs": {
+            "account_currency_Retrieved": "Account_Currency_Retrieved",
+            "account_number_Retrieved": "Account_Number_Retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get List Of Account Statements",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=1;
+Etab=0001;
+Account_number=010000529CA;
+Account_number1=110001371CA;
+Account_chart_number=001;
+Enhanced_data_ndicator=1;
+Account_reference=AN;
+Expected_error_message=BAS0089 - Le compte est inconnu;
+
+--Output Variable
+Account_Number_Retrieved=;
+Client_Number_Retrieved=;
+Account_Holder_Retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CPTWS_Sub_Get_List_Of_Account_Statements",
+          "stepName": "Get_List_Of_Account_Statements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "account_Number": "@{var=Account_number}",
+            "account_Number1": "@{var=Account_number1}",
+            "account_Reference": "@{var=Account_reference}",
+            "account_chart_Number": "@{var=Account_chart_number}",
+            "enhanced_data_Indicator": "@{var=Enhanced_data_indicator}",
+            "etab": "@{var=Etab}",
+            "expected_error_Message": "@{var=Expected_error_message}",
+            "lang": "@{var=Lang}"
+          },
+          "outputs": {
+            "account_holder_Retrieved": "Account_Holder_Retrieved",
+            "account_number_Retrieved": "Account_Number_Retrieved",
+            "client_number_Retrieved": "Client_Number_Retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get_List_Of_Account_References",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--USER =QA002;
+
+Lang=1;
+Etab=0001;
+Account_number=010012177CA;
+Account_number1=10001371CA;
+Account_chart_number=001;
+Enhanced_data_ndicator=1;
+Expected_error_message=BAS0089 - Le compte est inconnu;
+
+--Output Variable
+Account_Currency_Retrieved=;
+Account_Category_Description_Retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CPTWS_Sub_Get_List_Of_Account_References",
+          "stepName": "Get_List_Of_Account_References",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to get list of account references",
+          "inputs": {
+            "account_Number": "@{var=Account_number}",
+            "account_Number1": "@{var=Account_number1}",
+            "account_chart_Number": "@{var=Account_chart_number}",
+            "enhanced_data_Indicator": "@{var=Enhanced_data_indicator}",
+            "etab": "@{var=Etab}",
+            "expected_error_Message": "@{var=Expected_error_message}",
+            "lang": "@{var=Lang}"
+          },
+          "outputs": {
+            "account_category_description_Retrieved": "Account_Category_Description_Retrieved",
+            "account_currency_Retrieved": "Account_Currency_Retrieved"
           }
         }
       ]
@@ -2758,7 +3200,7 @@ Req: getListOfProducts",
         {
           "type": "tsetup",
           "scenario": "--Input Variables
-CustomMode=C;
+CustomMode=;
 
 --Input Variable
 Lang=1;
@@ -3187,6 +3629,560 @@ SDD_create_error_message_retrieved=;",
           "outputs": {
             "creation_date_Retrieved": "Creation_date_retrieved",
             "transaction_number_Retrieved": "Transaction_number_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Create Checkbook",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=1;
+Etab=0001;
+Token=;
+Account_reference=;
+Account_number=010012176CA;
+Account_currency=EUR;
+Checkbook_type=25CHQ;
+Checkbook_type_negative=PORT;
+Checkbook_number=001;
+Delivery_code=ENV;
+Delivery_branch=00001;
+Delivery_addresscode=CO;
+Expected_error_message=CHQ0162 - Paramétrage type carnet inconnu pour l'intégration;
+
+
+Control_code=;
+Token_number_retrieved=;
+Error_message_retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Create_Checkbook",
+          "stepName": "Create_Checkbook",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "account_Currency": "@{var=Account_currency}",
+            "account_Number": "@{var=Account_number}",
+            "account_Reference": "@{var=Account_reference}",
+            "checkbook_Number": "@{var=Checkbook_number}",
+            "checkbook_Type": "@{var=Checkbook_type}",
+            "checkbook_type_Negative": "@{var=Checkbook_type_negative}",
+            "control_Code": "@{var=Control_code}",
+            "delivery_Addresscode": "@{var=Delivery_addresscode}",
+            "delivery_Branch": "@{var=Delivery_branch}",
+            "delivery_Code": "@{var=Delivery_code}",
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "lang": "@{var=Lang}",
+            "token": "@{var=Token}"
+          },
+          "outputs": {
+            "token_number_Retrieved": "Token_number_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get list of Checkbooks",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Checkbook_type_short_name_retrieved=;
+Status_retrieved=;
+
+Range=3;
+Lang=1;
+Token=;
+User=QA002;
+Etab=0001;
+Client_reference=;
+Client_number=0012176;
+Account_number1=010012176CA;
+Account_number_negative=12345;
+Expected_error_message=CHQ0015 - Ce compte n'existe pas;
+Error_message_retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_List_Of_Checkbooks",
+          "stepName": "Get_List_Of_Checkbooks",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "account_Number1": "@{var=Account_number1}",
+            "account_number_Negative": "@{var=Account_number_negative}",
+            "client_Number": "@{var=Client_number}",
+            "client_Reference": "@{var=Client_reference}",
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "lang": "@{var=Lang}",
+            "range": "@{var=Range}"
+          },
+          "outputs": {
+            "checkbook_Type_short_name_Retrieved": "Checkbook_type_short_name_retrieved",
+            "error_message_Retreived": "Error_message_retrieved",
+            "status_Retrieved": "Status_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get List Of Checkbook Types By Account",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=1;
+Token=;
+User=QA025;
+Etab=0001;
+Principal_account=010000447CA;
+Principal_account_negative=12345;
+Expected_error_message=CHQ9027 - La rubrique est incorrecte.;
+Checkbook_shortname_retrieved=;
+Checktype_retrieved=;
+Error_message_retrieved=;
+Deliverybank_retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_List_Of_Checkbook_Types_By_Account",
+          "stepName": "Get_List_Of_Checkbook_Types_By_Account",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "",
+          "inputs": {
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "lang": "@{var=Lang}",
+            "principal_Account": "@{var=Principal_account}",
+            "principal_account_Negative": "@{var=Principal_account_negative}",
+            "token": "@{var=Token}"
+          },
+          "outputs": {
+            "checkbook_shortname_Retrieved": "Checkbook_shortname_retrieved",
+            "checktype_Retrieved": "Checktype_retrieved",
+            "deliverybank_Retrieved": "Deliverybank_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get List of Client Details",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=1;
+Token=;
+User=QA008;
+Etab=0001;
+Phone_number=1234567654;
+Phone_number_negative=;
+Client_number_retrieved=;
+Expected_error_message=Le numéro de téléphone est obligatoire;
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLIWS_Sub_Get_List_Of_Client_Details",
+          "stepName": "Get_List_Of_Client_Details",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to retrieve a list of client contact details from the system.
+You call it through the Contact Details web service by providing search criteria (like phone number etc)",
+          "inputs": {
+            "etab": "@{var=Etab}",
+            "expected_ErrorMessage": "@{var=Expected_error_message}",
+            "lang": "@{var=Lang}",
+            "phone_Number": "@{var=Phone_number}",
+            "phone_number_Negative": "@{var=Phone_number_negative}",
+            "token": "@{var=Token}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Create, Retrieve and Update Address of Account",
+      "description": "Create, Retrieve and Update Address of Account",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "CustomMode=C;          
+Lang=1;
+User=@{var=_userid};
+Etab=001;
+Reference=AN;
+Address_code=02;
+End_date=2025-11-01;
+Start_date=2025-11-01;
+Address_line4=TESTADR;
+Address_line1=TESTADR;
+Postal_code=13844;
+City=PARIS;
+Country_code=FR;
+Country=PARIS;
+Reference=CR;
+Address_line2=TESTADR;
+Expected_error_message=BAS5425 - Référence compte inconnue;
+Expected_error_message_retrieve=BAS5441 - Renseigner soit le client soit le compte;
+Client_number_neagtive=0000529;
+Error_message_retrieved=;
+
+Return_code=;
+Account_chart_retrieved=;
+Address1_retrieved=;
+Address3_retrieved=;
+Postal_code_retrieved=;
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CPTWS_Sub_Create_Address",
+          "stepName": "Create Address of Account",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is created to create, retrieve or update the address of account using the web service.",
+          "inputs": {
+            "account_Number": "@{var=AccountNumber}",
+            "address_Code": "@{var=Address_code}",
+            "address_Line1": "@{var=Address_line1}",
+            "address_Line2": "@{var=Address_line2}",
+            "address_Line4": "@{var=Address_line4}",
+            "city": "@{var=City}",
+            "client_number_Negative": "@{var=Client_number_neagtive}",
+            "country": "@{var=Country}",
+            "country_Code": "@{var=Country_code}",
+            "customMode": "@{var=CustomMode}",
+            "end_Date": "@{var=End_date}",
+            "etab": "@{var=Etab}",
+            "expected_errorMessage": "@{var=Expected_error_message}",
+            "expected_get_errorMessage": "@{var=Expected_error_message_retrieve}",
+            "lang": "@{var=Lang}",
+            "postal_Code": "@{var=Postal_code}",
+            "reference": "@{var=Reference}",
+            "start_Date": "@{var=Start_date}",
+            "user": "@{var=User}"
+          },
+          "outputs": {
+            "return_Code": "Return_Code",
+            "account_chart_Retrieved": "Account_chart_retrieved",
+            "postal_Code_Retrieved": "Postal_code_retrieved",
+            "address1_Retrieved": "Address1_retrieved",
+            "address3_Retrieved": "Address3_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Update Account Attributes",
+      "description": "Modification of account attributes",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "External_reference_retrieved=;
+AccountNumber=010012177CA;
+Connector_version=005;
+Flow_name=FLXCPT;
+Integration_sequence=00000001;
+Address_code=02;
+Account_code=CAV;
+Address_city=PARIS;
+Account_branch=0001;
+Account_currency=EUR;
+Address_country_code=FR;
+Opening_date=2025-11-01;
+Chart_number=001;
+Address_line1=RUE LES JASMINS;
+Address_line2=RUE LES JASMINS;
+Occurence_number=01;
+Sequence_number00=00;
+Sequence_number01=01;
+Sequence_number02=02;
+Sequence_number99=99;
+Officer=1;
+Main_holder=1;
+Main_account=1;
+Identifiant=0012177;
+Lang=1;
+User=@{var=_userid};
+Etab=001;
+Account_title=COMPTE A VUE;
+Account_category=251190;
+Blocking_reason=BLOQUE AU DEBIT;
+Blocking_reason_code=1;
+Estate_account=0;
+Function_code=1;
+Multiple_account=0;
+Security_class=01;
+
+Error_message_retrieved=;
+Expected_error_message=BAS0175 - Il existe déjà un compte principal pour ce titulaire;",
+          "campaign": "",
+          "name": "Define the input and output variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CPTWS_Sub_Update",
+          "stepName": "Update Account Attributes",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is created to update the account attributes using the web service.",
+          "inputs": {
+            "accountBranch": "@{var=Account_branch}",
+            "accountCode": "@{var=Account_code}",
+            "accountCurrency": "@{var=Account_currency}",
+            "account_Category": "@{var=Account_category}",
+            "account_Number": "@{var=AccountNumber}",
+            "account_Title": "@{var=Account_title}",
+            "addressCity": "@{var=Address_city}",
+            "addressCountryCode": "@{var=Address_country_code}",
+            "address_Code": "@{var=Address_code}",
+            "address_Line1": "@{var=AddressLine1}",
+            "address_Line2": "@{var=AddressLine2}",
+            "blocking_Reason": "@{var=Blocking_reason}",
+            "blocking_reason_Code": "@{var=Blocking_reason_code}",
+            "chartNumber": "@{var=Chart_number}",
+            "connector_Version": "@{var=Connector_version}",
+            "estate_Account": "@{var=Estate_account}",
+            "etab": "@{var=Etab}",
+            "expected_errorMessage": "@{var=Expected_error_message}",
+            "flow_Name": "@{var=Flow_name}",
+            "function_Code": "@{var=Function_code}",
+            "holder_Number": "@{var=Identifiant}",
+            "integration_Sequence": "@{var=Integration_sequence}",
+            "lang": "@{var=Lang}",
+            "main_Account": "@{var=Main_account}",
+            "main_Holder": "@{var=Main_holder}",
+            "multiple_Account": "@{var=Multiple_account}",
+            "occurence_Number": "@{var=Occurence_number}",
+            "officer": "@{var=Officer}",
+            "openingDate": "@{var=Opening_date}",
+            "security_Class": "@{var=Security_class}",
+            "sequenceNumber00": "@{var=Sequence_number00}",
+            "sequenceNumber01": "@{var=Sequence_number01}",
+            "sequenceNumber02": "@{var=Sequence_number02}",
+            "sequenceNumber99": "@{var=Sequence_number99}",
+            "user": "@{var=User}"
+          },
+          "outputs": {
+            "externalReference_Retrieved": "External_reference_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get IBAN of Account",
+      "description": "Get IBAN of Account",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "AccountNumber=010000529CA;
+User= @{var=_userid};
+Lang=1;
+Etab=0001;
+Iban_retrieved=;
+
+Error_message_retrieved=;
+Expected_error_message=BAS0252 - Le code référence est inconnu;",
+          "campaign": "",
+          "name": "Define the input and output variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CPTWS_Sub_Get_Iban",
+          "stepName": "Get Iban of account",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is created to get the Iban of account using the web service.",
+          "inputs": {
+            "account_Number": "@{var=AccountNumber}",
+            "etab": "@{var=Etab}",
+            "expected_errorMessage": "@{var=Expected_error_message}",
+            "external_reference_Code": "@{var=AccountNumber}",
+            "lang": "@{var=Lang}",
+            "user": "@{var=User}"
+          },
+          "outputs": {
+            "iban_Retrieved": "Iban_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get New Account Number",
+      "description": "Get New Account Number",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=1;
+User=@{var=_userid};
+Etab=001;
+Address_code=02;
+Currency_code=EUR;
+Account_code=CCO;
+
+New_account_number_retrieved=;
+Error_message_retrieved=;
+
+Expected_error_message=BAS2155 - Le code compte est obligatoire.;",
+          "campaign": "",
+          "name": "Define the input and output variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CPTWS_WS_Get_New_Account_Number",
+          "stepName": "Get_New_Account_Number",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to get the new account number using the web service.",
+          "inputs": {
+            "account_Code": "@{var=Account_code}",
+            "addres_Code": "@{var=Address_code}",
+            "client_Reference": "@{var=Identifiant}",
+            "currency_Code": "@{var=Currency_code}",
+            "etab": "@{var=Etab}",
+            "expected_errorMessage": "@{var=Expected_error_message}",
+            "lang": "@{var=Lang}",
+            "user": "@{var=User}"
+          },
+          "outputs": {
+            "account_Number_Retrieved": "New_account_number_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get List of Duplicate Addresses",
+      "description": "Get List of Duplicate Address",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=1;
+Etab=001;
+Account_chart_number=001;
+Total_list=O;
+Total_list_negative=N;
+Mail_code=02;
+AccountNumber=010000529CA;
+
+Number_type_retrieved=;
+Error_message_retrieved=;
+Expected_error_message=BAS0844 - Le code référence est incorrect;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CPTWS_Sub_Get_List_Of_Duplicate_Addresses",
+          "stepName": "Get_List_Of_Duplicate_Addresses",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to get the list of duplicate addresses using the web service.",
+          "inputs": {
+            "account_Number": "@{var=AccountNumber}",
+            "account_chart_Number": "@{var=Account_chart_number}",
+            "etab": "@{var=Etab}",
+            "expected_errorMessage": "@{var=Expected_error_message}",
+            "lang": "@{var=Lang}",
+            "mail_Code": "@{var=Mail_code}",
+            "total_list_Negative": "@{var=Total_list_negative}"
+          },
+          "outputs": {
+            "number_type_Retrieved": "Number_type_retrieved",
+            "error_message_Retrieved": "Error_message_retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Get details of account",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Lang=1;
+Etab=001;
+Right_control_indicator=1;
+Update_control_indicator=1;
+Account_chart_number=0001;
+Source=1;
+User=@{var=_userid};
+
+Function_code_retrieved=;
+Function_code_shortname_retrieved=;
+Account_title_retrieved=;
+
+Expected_error_message=BAS0074 - Le plan est obligatoire;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CPTWS_Sub_Get_Details",
+          "stepName": "Get details of account",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to get the details of account using the web service.
+
+",
+          "inputs": {
+            "account_Number": "@{var=AccountNumber}",
+            "account_chart_Number": "@{var=Account_chart_number}",
+            "etab": "@{var=Etab}",
+            "expected_errorMessage": "@{var=Expected_error_message}",
+            "lang": "@{var=Lang}",
+            "right_control_Indicator": "@{var=Right_control_indicator}",
+            "source": "@{var=Source}",
+            "update_control_Indicator": "@{var=Update_control_indicator}",
+            "user": "@{var=User}"
+          },
+          "outputs": {
+            "account_title_Retrieved": "Account_title_retrieved",
+            "function_code_shortname_Retrieved": "Function_code_shortname_retrieved",
+            "function_code_Retrieved": "Function_code_retrieved"
           }
         }
       ]

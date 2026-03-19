@@ -5,19 +5,21 @@
   "description": "Scenario: GDPR_003_Rejection_Of_Cli_Due_To_Existing_Data_In_Other_App
 
 Steps:
+Steps:
 1. Login to SAB Application
-2. Consultation_Date_Compatable
-3. Gest Faconniers Par Groupe Carte
-4. Client Creation Back date
-5. Updating env date to previous date
-6. Account Creation
+2. Updating environment date to past date
+3. Client Creation
+4. Account Creation
+5. Update environment date to current date
+6. Gest Faconniers Par Groupe Carte
 7. Gestion des contrats carte
-8. Client Closure
-9. Compte Closure
-10. Consultation_Date_Compatable
-11. Setting Data Retention Periods
-12. EU3 8490 PREPARATION ENVOI
-13. Download file from Server",
+8. Updating environment date to next date
+9. Account Closure
+7. Client Closure
+8. Update environment date to current date
+9. Set the Depth date
+10. P60 ÉPURATION CLI Batch Execution
+11. Download file from server",
   "versionNumber": 2,
   "steps": [
     {
@@ -28,79 +30,44 @@ Steps:
     },
     {
       "type": "section",
-      "name": "Consultation_Date_Compatable",
-      "description": "Consultation_Date_Compatable",
+      "name": "Updating env date to previous date",
+      "description": "Updating env date to previous date",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "EmptyVar=;",
+          "scenario": "Current_date=@{date=_today};
+Date=@{date=before($Current_date, 2 , 1,6)};
+Day=@{date=day($Current_date)};
+Month=@{date=month($Current_date)};
+Year=@{date=year($Current_date)};
+PreviousDay=@{date=day($Date)};
+PreviousMonth=@{date=month($Date)};
+PreviousYear=@{date=year($Date)};
+Previous_date=@{var=PreviousDay}/@{var=PreviousMonth}/@{var=PreviousYear};
+
+EmptyVar=;",
           "campaign": "",
-          "name": "Define the input values",
+          "name": "Define the input variables",
           "file": ""
         },
         {
           "type": "subscenario",
-          "name": "CLI_Sub_Consultation_Date_Compatable",
-          "stepName": "Consultation_Date_Compatable",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Consultation date comptable 2",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario will update the date of the env to the system date. 
-It will pull the latest date from unix server  and update the same on SAB env.",
-          "inputs": {},
-          "outputs": {
-            "day": "Day",
-            "month": "Month",
-            "year": "Year",
-            "": "CurrentDate",
-            "formatted_date": "CurrentDate"
-          }
+          "parentDescription": "Updating env date",
+          "inputs": {
+            "accountingDate": "@{var=Previous_date}"
+          },
+          "outputs": {}
         }
       ]
     },
     {
       "type": "section",
-      "name": "Gest Faconniers Par Groupe Carte",
-      "description": "Gest Faconniers Par Groupe Carte",
-      "groupingSteps": [
-        {
-          "type": "ddtGrouping",
-          "dataSet": "Groupe_Carte",
-          "name": "Gest Faconniers Par Groupe Carte",
-          "description": "",
-          "groupingSteps": [
-            {
-              "type": "tsetup",
-              "scenario": "AccountingDate = ;",
-              "campaign": "",
-              "name": "Define input variables",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "CAR_Sub_Gest_Faconniers_Par_Groupe_Carte",
-              "stepName": "Creation of card by manufacturer",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "The aim of this subscenario is to get card to be supplied by the manufacturer, therefore we set Attribution du numéro de carte par le façonnier as Oui, Envoi automatique as Oui and Retour automatique as Non.",
-              "inputs": {
-                "attributionDuNumero": "@{var=AttributionDuNumero}",
-                "codeFaconnier": "@{var=CodeFaconnier}",
-                "envoiAutoMatique": "@{var=EnvoiAutoMatique}",
-                "groupeCarte": "@{var=GroupeCarte}",
-                "retourAutoMatique": "@{var=RetourAutoMatique}"
-              },
-              "outputs": {
-                "retrieveUpdatedAccountingDate": "AccountingDate"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Client Creation Back date",
-      "description": "Client Creation Back date",
+      "name": "Client Creation",
+      "description": "Client Creation",
       "groupingSteps": [
         {
           "type": "ddtGrouping",
@@ -146,7 +113,7 @@ PreviousYear=@{number=calculate($Year-6)};
               "stepName": "Client Creation on back date",
               "application": "SAB",
               "technicalGroup": "SAB",
-              "parentDescription": "This subscenario is used to create on the back date.",
+              "parentDescription": "This subscenario is used to create on the back date",
               "inputs": {
                 "agence": "@{var=Agence}",
                 "centre_interet": "@{var=Centre_interet}",
@@ -176,33 +143,6 @@ PreviousYear=@{number=calculate($Year-6)};
               }
             }
           ]
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Updating env date to previous date",
-      "description": "Updating env date to previous date",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Previous_date=@{var=Day}/@{var=Month}/@{number=calculate($Year-6)};
-PreviousYear=@{number=calculate($Year-5)};",
-          "campaign": "",
-          "name": "Define the input variables",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
-          "stepName": "Consultation date comptable 2",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "Updating env date to next echeance date",
-          "inputs": {
-            "accountingDate": "@{var=Previous_date}"
-          },
-          "outputs": {}
         }
       ]
     },
@@ -290,6 +230,70 @@ Num_Cli=;
     },
     {
       "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Gest Faconniers Par Groupe Carte",
+      "description": "Gest Faconniers Par Groupe Carte",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Groupe_Carte",
+          "name": "Gest Faconniers Par Groupe Carte",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "AccountingDate = ;",
+              "campaign": "",
+              "name": "Define input variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CAR_Sub_Gest_Faconniers_Par_Groupe_Carte",
+              "stepName": "Creation of card by manufacturer",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "The aim of this subscenario is to get card to be supplied by the manufacturer, therefore we set Attribution du numéro de carte par le façonnier as Oui, Envoi automatique as Oui and Retour automatique as Non.",
+              "inputs": {
+                "attributionDuNumero": "@{var=AttributionDuNumero}",
+                "codeFaconnier": "@{var=CodeFaconnier}",
+                "envoiAutoMatique": "@{var=EnvoiAutoMatique}",
+                "groupeCarte": "@{var=GroupeCarte}",
+                "retourAutoMatique": "@{var=RetourAutoMatique}"
+              },
+              "outputs": {
+                "retrieveUpdatedAccountingDate": "AccountingDate"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Gestion des contrats carte",
       "description": "Gestion des contrats carte",
       "groupingSteps": [
@@ -334,13 +338,79 @@ RetrieveNumContratCarte = ;",
     },
     {
       "type": "section",
+      "name": "Updating env date to next date",
+      "description": "Updating env date to next date",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Day1after = @{date=after($Date, 1)};
+NextDate=@{date=day($Day1after)}/@{date=month($Day1after)}/@{date=year($Day1after)};
+NextDay=@{date=day($Day1after)};
+NextMonth=@{date=month($Day1after)};
+NextYear=@{date=year($Day1after)};",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Consultation date comptable 2",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Updating env date",
+          "inputs": {
+            "accountingDate": "@{var=NextDate}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Compte Cloture",
+      "description": "Account closure",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Compte_Cloture",
+          "name": "Account Closure",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "",
+              "campaign": "",
+              "name": "Define the input variable",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CPT_Sub_Cloture_Compte",
+              "stepName": "Sub_Cloture_Compte",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to close the client account.",
+              "inputs": {
+                "code_Compte": "@{var=Code_Compte}",
+                "motif_de_Cloture": "@{var=Motif_de_cloture}",
+                "numCpt": "@{var=Numcpt}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Client Closure",
       "description": "This section updates the value of client for some fields",
       "groupingSteps": [
         {
           "type": "ddtGrouping",
           "dataSet": "Mise_Jour_Tiers",
-          "name": "Mise_A_Jour_Tiers",
+          "name": "Client Closure",
           "description": "",
           "groupingSteps": [
             {
@@ -354,47 +424,14 @@ RetrieveNumContratCarte = ;",
                 "": "@{var=}",
                 "civilte": "@{var=Civilte}",
                 "customMode": "@{var=EmptyVar}",
-                "day": "@{var=Day}",
-                "evenement_de_mise_jour": "@{var=Evenement_de_mis_jour}",
+                "day": "@{var=NextDay}",
                 "identifiant": "@{var=Identifiant}",
                 "index1": "@{var=Index1}",
                 "index2": "@{var=Index2}",
-                "languageCommunication_Update": "@{var=EmptyVar}",
-                "langue_de_communication1": "@{var=EmptyVar}",
-                "mise_a_jour_des_donnees1": "@{var=EmptyVar}",
-                "mise_a_jour_des_donnees2": "@{var=EmptyVar}",
-                "month": "@{var=Month}",
+                "month": "@{var=NextMonth}",
                 "motif": "@{var=Motif}",
                 "naturedesRelation": "@{var=Nature_Des_Relation}",
-                "year": "@{var=PreviousYear}"
-              },
-              "outputs": {}
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Compte Cloture",
-      "description": "Account closure",
-      "groupingSteps": [
-        {
-          "type": "ddtGrouping",
-          "dataSet": "Compte_Cloture",
-          "name": "Compte Cloture",
-          "description": "",
-          "groupingSteps": [
-            {
-              "type": "subscenario",
-              "name": "CPT_Sub_Cloture_Compte",
-              "stepName": "Sub_Cloture_Compte",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This subscenario is used to close the client account.",
-              "inputs": {
-                "motif_de_Cloture": "@{var=Motif_de_cloture}",
-                "numCpt": "@{var=Numcpt}"
+                "year": "@{var=NextYear}"
               },
               "outputs": {}
             }
@@ -428,13 +465,13 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     },
     {
       "type": "section",
-      "name": "Setting Data Retention Periods",
-      "description": "Parametrage Des Delais De Conservation Des Donnees",
+      "name": "Setting Depth date",
+      "description": "Parametrage_Des_Delais_De_Conservation_Des_Donnees",
       "groupingSteps": [
         {
           "type": "ddtGrouping",
-          "dataSet": "Compte_Cloture",
-          "name": "Update Depth date",
+          "dataSet": "Depth_date",
+          "name": "Depth date settings",
           "description": "",
           "groupingSteps": [
             {
@@ -443,7 +480,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
               "stepName": "Parametrage_Des_Delais_De_Conservation_Des_Donnees",
               "application": "SAB",
               "technicalGroup": "SAB",
-              "parentDescription": "This subscenario is for Setting the Data Retention Periods for CLI and CPT application.",
+              "parentDescription": "This subscenario is for Setting the Depth date",
               "inputs": {
                 "nombre": "@{var=Nombre}"
               },
@@ -455,22 +492,35 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     },
     {
       "type": "section",
-      "name": "EU3 8490 PREPARATION ENVOI",
-      "description": "Scheduler Task- « EU3 – PREPARATION ENVOI EUP »",
+      "name": "P60 ÉPURATION CLI Batch Execution",
+      "description": "P60 ÉPURATION CLI Batch Execution",
       "groupingSteps": [
         {
           "type": "ddtGrouping",
           "dataSet": "Preparation_Envoi",
-          "name": "PREPARATION ENVOI",
+          "name": "Running Batch Job",
           "description": "",
           "groupingSteps": [
             {
+              "type": "tsetup",
+              "scenario": "Code_Traitement=JOUR;
+Numero_d_option=12;
+Option_Traiter_En_Batch=Oui;
+Periodicite_Controler=Non;
+ZEUPH2A0_DB=0;
+
+",
+              "campaign": "",
+              "name": "Define Input and Output Variables",
+              "file": ""
+            },
+            {
               "type": "subscenario",
               "name": "FWK_Sub_Batch_Execution",
-              "stepName": "8490 EU3 PREPARATION ENVOI",
+              "stepName": "P60 ÉPURATION CLI",
               "application": "SAB",
               "technicalGroup": "SAB",
-              "parentDescription": "This sub-scenario executes batch 8490 EU3 PREPARATION ENVOI for SEPA direct debit payment initiation, where Processing Code is JOURB1 i.e. it is a kind of operation perfomed on daily basis.",
+              "parentDescription": "This sub-scenario executes batch P60 ÉPURATION CLI, where Processing Code is JOUR.",
               "inputs": {
                 "code_Traitement": "@{var=Code_Traitement}",
                 "numero_D_Option": "@{var=Numero_d_option}",
@@ -480,6 +530,11 @@ It will pull the latest date from unix server  and update the same on SAB env.",
               "outputs": {}
             }
           ]
+        },
+        {
+          "type": "tpause",
+          "description": "Pause for 60 seconds",
+          "timeout": 60
         }
       ]
     },
@@ -490,7 +545,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "[Files]=Rejected1.csv, Report.csv, PourEpuration.csv ;",
+          "scenario": "[Files]=PourEpuration.csv, Rejected.csv, Rejected1.csv, RejectedLOG_*.txt, Report.csv;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""

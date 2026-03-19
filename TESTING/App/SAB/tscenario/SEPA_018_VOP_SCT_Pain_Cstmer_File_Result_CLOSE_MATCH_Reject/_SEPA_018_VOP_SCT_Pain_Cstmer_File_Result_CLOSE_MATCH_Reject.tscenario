@@ -131,66 +131,58 @@ It will pull the latest date from unix server and update the same on SAB env.",
       "description": "",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "--Input Variables
-CurrentDate=@{date=_today};
-NbOfTxs=4;
-CtrlSum=100;
-InitgPtyNm=InitgPty-Nm;
-AnyBIC=GABKDE31XXX;
-PmtMtd=TRF;
-BtchBookg=true;
-InstrPrty=NORM;
-SvcLvlCd=SEPA;
-DbtrNm=Mr Debtor-T3;
-DbtrIBAN=FR921558956941010000012CA25;
-Ccy=EUR;
-DbtrBICFI=BOCEFRPPXXX;
-ChrgBr=SLEV;
-RemotePath=/data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6;
+          "type": "ddtGrouping",
+          "dataSet": "Generate_XML_and_upload_on_Server",
+          "name": "Generate_XML_and_upload_on_Server",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "CurrentDate=@{date=_today};
 RandomID=@{number=random(1,1000)};
 [InstdAmt]=10,20,30,40;
 [CdtrBICFI]=PSSTFRPPMAR,CMCIFR2AXXX,SOGEFRPPXXX,AKBKDEFFXXX;
 [CdtrIBAN]=FR7620041010080000001234518,FR7615519002900000000000783,FR7630003000200000000300058,DE28100196100000000001;
 [CdtrEndToEndId]=NOTPROVIDED,NOTPROVIDED,NOTPROVIDED,NOTPROVIDED;
-[CdtrNm]=Creditor Name One,MR BLACK ADAM,Creditor Name Three,Creditor Name Four;
-FileName=API.PGV11_ko.voi;",
-          "campaign": "",
-          "name": "Define Input Variables",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "SEPA_Sub_PG_Process_PGV11",
-          "stepName": "PGV11 Generation and Uploading",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "Deposit the pain.001.01.09_ko.voi file in the incoming directory « /data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6/ ».",
-          "inputs": {
-            "[cdtrBICFI]": "[CdtrBICFI]",
-            "[cdtrEndToEndId]": "[CdtrEndToEndId]",
-            "[cdtrIBAN]": "[CdtrIBAN]",
-            "[cdtrNm]": "[CdtrNm]",
-            "[instdAmt]": "[InstdAmt]",
-            "[instrId]": "[CdtrNm]",
-            "anyBIC": "@{var=AnyBIC}",
-            "btchBookg": "@{var=BtchBookg}",
-            "chrgBr": "@{var=ChrgBr}",
-            "ctrlSum": "@{var=CtrlSum}",
-            "dbtrBICFI": "@{var=DbtrBICFI}",
-            "dbtrCcy": "@{var=Ccy}",
-            "dbtrIBAN": "@{var=DbtrIBAN}",
-            "dbtrNm": "@{var=DbtrNm}",
-            "fileName": "@{var=FileName}",
-            "instrPrty": "@{var=InstrPrty}",
-            "nbOfTxs": "@{var=NbOfTxs}",
-            "pmtMtd": "@{var=PmtMtd}",
-            "remotePath": "@{var=RemotePath}",
-            "svcLvlCd": "@{var=SvcLvlCd}"
-          },
-          "outputs": {
-            "fileName": "XML_File"
-          }
+[CdtrNm]=Creditor Name One,MR BLACK ADAM,Creditor Name Three,Creditor Name Four;",
+              "campaign": "",
+              "name": "Define Input Variable",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "SEPA_Sub_PG_Process_PGV11",
+              "stepName": "PGV11 Generation and Uploading",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Deposit the pain.001.01.09_ko.voi file in the incoming directory « /data/sab/sabcore/SABSTD/fichiers_externes/EUP/RET/MLTCLIE6/ ».",
+              "inputs": {
+                "[cdtrBICFI]": "[CdtrBICFI]",
+                "[cdtrEndToEndId]": "[CdtrEndToEndId]",
+                "[cdtrIBAN]": "[CdtrIBAN]",
+                "[cdtrNm]": "[CdtrNm]",
+                "[instdAmt]": "[InstdAmt]",
+                "[instrId]": "[CdtrNm]",
+                "anyBIC": "@{var=AnyBIC}",
+                "btchBookg": "@{var=BtchBookg}",
+                "chrgBr": "@{var=ChrgBr}",
+                "ctrlSum": "@{var=CtrlSum}",
+                "dbtrBICFI": "@{var=DbtrBICFI}",
+                "dbtrCcy": "@{var=Ccy}",
+                "dbtrIBAN": "@{var=DbtrIBAN}",
+                "dbtrNm": "@{var=DbtrNm}",
+                "fileName": "@{var=FileName}",
+                "instrPrty": "@{var=InstrPrty}",
+                "nbOfTxs": "@{var=NbOfTxs}",
+                "pmtMtd": "@{var=PmtMtd}",
+                "remotePath": "@{var=RemotePath}",
+                "svcLvlCd": "@{var=SvcLvlCd}"
+              },
+              "outputs": {
+                "fileName": "XML_File"
+              }
+            }
+          ]
         }
       ]
     },
@@ -205,45 +197,43 @@ FileName=API.PGV11_ko.voi;",
           "description": "",
           "groupingSteps": [
             {
-              "type": "tsetup",
-              "scenario": "--Input Variables
-Code_Flux=MLTCLI6;
-Selectionne=Oui;
-Numero_D_Option=0020565;",
-              "campaign": "",
-              "name": "Define Input Variables",
-              "file": ""
-            },
-            {
-              "type": "subscenario",
-              "name": "SEPA_Sub_Integration_D_Un_Flux_Entrant",
-              "stepName": "Validate the incoming SCT file - PAIN9",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This subscenario Validates the incoming SCT file - pain.001.01.09.xml inorder to ensure compliance with SEPA standards and reduce errors during payment initiation.",
-              "inputs": {
-                "code_Flux": "@{var=Code_Flux}",
-                "fichier": "@{var=XML_File}",
-                "selectionne": "@{var=Selectionne}"
-              },
-              "outputs": {}
-            },
-            {
-              "type": "tpause",
-              "description": "Wait for file availability",
-              "timeout": 10
-            },
-            {
-              "type": "subscenario",
-              "name": "FWK_Sub_Check_Status_Batch_Execution",
-              "stepName": "Loop until Query execute to get correct results based on Num d Operation",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "The aim of this scenario is to check that an operation is correctly executed after batch execution. For that purpose, table SABSTD.ZMNUTRT0 is scanned for a specific operation reference 0020565.",
-              "inputs": {
-                "numero_D_Option": "@{var=Numero_D_Option}"
-              },
-              "outputs": {}
+              "type": "ddtGrouping",
+              "dataSet": "Payment_Processing",
+              "name": "Payment_Processing",
+              "description": "",
+              "groupingSteps": [
+                {
+                  "type": "subscenario",
+                  "name": "SEPA_Sub_Integration_D_Un_Flux_Entrant",
+                  "stepName": "Validate the incoming SCT file - PAIN9",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This subscenario Validates the incoming SCT file - pain.001.01.09.xml inorder to ensure compliance with SEPA standards and reduce errors during payment initiation.",
+                  "inputs": {
+                    "code_Flux": "@{var=Code_Flux}",
+                    "fichier": "@{var=XML_File}",
+                    "selectionne": "@{var=Selectionne}"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "tpause",
+                  "description": "Wait for file availability",
+                  "timeout": 10
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Check_Status_Batch_Execution",
+                  "stepName": "Loop until Query execute to get correct results based on Num d Operation",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "The aim of this scenario is to check that an operation is correctly executed after batch execution. For that purpose, table SABSTD.ZMNUTRT0 is scanned for a specific operation reference 0020565.",
+                  "inputs": {
+                    "numero_D_Option": "@{var=Numero_D_Option}"
+                  },
+                  "outputs": {}
+                }
+              ]
             }
           ]
         },
@@ -253,78 +243,75 @@ Numero_D_Option=0020565;",
           "description": "Download files and assert the values in database",
           "groupingSteps": [
             {
-              "type": "tsetup",
-              "scenario": "File_Name1=EUPED011P1;
-File_Name2=EUPED011P2;
-File_Name3=PGFANOP1;",
-              "campaign": "",
-              "name": "Define File  Variables",
-              "file": ""
-            },
-            {
-              "type": "tsql",
-              "name": "Retrieve the Num Operation",
-              "description": "Retrieve the Num Operation",
-              "script": "DB_NumOperation=SELECT EUPG9ANUM-4 FROM SABSTD.ZEUPG9A0 WHERE EUPG9ACRI = 'A0V';"
-            },
-            {
-              "type": "subscenario",
-              "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "Download - EUPED011P1",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This subscenario downloads a text file naming EUPED011P1. It contains Operation number and the transaction information which was present in the pain.001.01.09 xml file uploaded on the server in the incoming directory.",
-              "inputs": {
-                "fichierPath": "OUT",
-                "file": "@{var=File_Name1}",
-                "fileIdentifier_Name": "Y",
-                "numOperation": "@{var=DB_NumOperation}"
-              },
-              "outputs": {}
-            },
-            {
-              "type": "subscenario",
-              "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "Download - EUPED011P2",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "This subscenario downloads a text file naming EUPED011P2. It contains Operation number and the transaction information which was present in the pain.001.01.09 xml file uploaded on the server in the incoming directory.",
-              "inputs": {
-                "fichierPath": "OUT",
-                "file": "@{var=File_Name2}",
-                "fileIdentifier_Name": "Y",
-                "numOperation": "@{var=DB_NumOperation}"
-              },
-              "outputs": {}
-            },
-            {
-              "type": "tshell",
-              "name": "Retrieving the Latest File generated - PGFANOP1_*.txt",
-              "description": "This Process will get the latest file generated with name starting with PGFANOP1_%.txt",
-              "command": "find /data/sab/sabcore/prints/PRT01 -type f -name \"PGFANOP1_*.txt\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
-              "variableResult": "Status",
-              "serverName": "bes",
-              "stdOutVariable": "PGFileName"
-            },
-            {
-              "type": "subscenario",
-              "name": "FWK_Sub_Download_File_From_Server",
-              "stepName": "Download - PGFANOP1",
-              "application": "SAB",
-              "technicalGroup": "SAB",
-              "parentDescription": "PGFANOP1 - File Download based on XML File name uploaded on server.",
-              "inputs": {
-                "fichierPath": "OUT",
-                "fileIdentifier_Name": "N",
-                "outputFileName": "@{var=PGFileName}"
-              },
-              "outputs": {}
-            },
-            {
-              "type": "tsql",
-              "name": "Fetch status from DB based on num operation",
-              "description": "Fetch status from DB based on num operation",
-              "script": "DB_ZEUPG2A0=SELECT COUNT(*) FROM SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0, SABSTD.ZEUPG5A0, SABSTD.ZPGFVAR0 WHERE ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPG5A0.SAB_MBR = 'ZEUPG5A0' AND ZPGFVAR0.SAB_MBR = 'ZPGFVAR0' AND EUPG2AETB = 1 AND EUPG3AETB = 1 AND EUPG5AETB = 1 AND EUPG2AOPE = 'A0V' AND EUPG2AOPE = EUPG3AOPE AND EUPG2ANUM = EUPG3ANUM AND EUPG5AOPE = EUPG2AOPE AND EUPG2ANUM = EUPG5ANUM AND EUPG5ACOD = 'REFPGF' AND PGFVARETA = 1 AND PGFVARRFL = EUPG5AREF AND PGFVARSTA = '04' AND EUPG3ANUM = @{var=DB_NumOperation};
+              "type": "ddtGrouping",
+              "dataSet": "Download_files_and_assert_the_values_in_database",
+              "name": "Download_files_and_assert_the_values_in_database",
+              "description": "",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "Retrieve the Num Operation",
+                  "description": "Retrieve the Num Operation",
+                  "script": "DB_NumOperation=SELECT EUPG9ANUM-4 FROM SABSTD.ZEUPG9A0 WHERE EUPG9ACRI = 'A0V';"
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Download_File_From_Server",
+                  "stepName": "Download - EUPED011P1",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This subscenario downloads a text file naming EUPED011P1. It contains Operation number and the transaction information which was present in the pain.001.01.09 xml file uploaded on the server in the incoming directory.",
+                  "inputs": {
+                    "fichierPath": "OUT",
+                    "file": "@{var=File_Name1}",
+                    "fileIdentifier_Name": "Y",
+                    "numOperation": "@{var=DB_NumOperation}"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Download_File_From_Server",
+                  "stepName": "Download - EUPED011P2",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This subscenario downloads a text file naming EUPED011P2. It contains Operation number and the transaction information which was present in the pain.001.01.09 xml file uploaded on the server in the incoming directory.",
+                  "inputs": {
+                    "fichierPath": "OUT",
+                    "file": "@{var=File_Name2}",
+                    "fileIdentifier_Name": "Y",
+                    "numOperation": "@{var=DB_NumOperation}"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "tshell",
+                  "name": "Retrieving the Latest File generated - PGFANOP1_*.txt",
+                  "description": "This Process will get the latest file generated with name starting with PGFANOP1_%.txt",
+                  "command": "find /data/sab/sabcore/prints/PRT01 -type f -name \"PGFANOP1_*.txt\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename   ",
+                  "variableResult": "Status",
+                  "serverName": "bes",
+                  "stdOutVariable": "PGFileName"
+                },
+                {
+                  "type": "subscenario",
+                  "name": "FWK_Sub_Download_File_From_Server",
+                  "stepName": "Download - PGFANOP1",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "PGFANOP1 - File Download based on XML File name uploaded on server.",
+                  "inputs": {
+                    "fichierPath": "OUT",
+                    "fileIdentifier_Name": "N",
+                    "outputFileName": "@{var=PGFileName}"
+                  },
+                  "outputs": {}
+                },
+                {
+                  "type": "tsql",
+                  "name": "Fetch status from DB based on num operation",
+                  "description": "Fetch status from DB based on num operation",
+                  "script": "DB_ZEUPG2A0=SELECT COUNT(*) FROM SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0, SABSTD.ZEUPG5A0, SABSTD.ZPGFVAR0 WHERE ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPG5A0.SAB_MBR = 'ZEUPG5A0' AND ZPGFVAR0.SAB_MBR = 'ZPGFVAR0' AND EUPG2AETB = 1 AND EUPG3AETB = 1 AND EUPG5AETB = 1 AND EUPG2AOPE = 'A0V' AND EUPG2AOPE = EUPG3AOPE AND EUPG2ANUM = EUPG3ANUM AND EUPG5AOPE = EUPG2AOPE AND EUPG2ANUM = EUPG5ANUM AND EUPG5ACOD = 'REFPGF' AND PGFVARETA = 1 AND PGFVARRFL = EUPG5AREF AND PGFVARSTA = '04' AND EUPG3ANUM = @{var=DB_NumOperation};
 
 DB_ZEUPG3A0=SELECT COUNT(*) FROM SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0, SABSTD.ZEUPG4A0 WHERE ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPG4A0.SAB_MBR = 'ZEUPG4A0' AND EUPG2AETB = 1 AND EUPG3AETB = 1 AND EUPG4AETB = 1 AND EUPG2AOPE = 'A0V' AND EUPG2AOPE = EUPG3AOPE AND EUPG2ANUM = EUPG3ANUM AND EUPG4AOPE = EUPG3AOPE AND EUPG4ANUM = EUPG3ADET AND EUPG3ANUM = @{var=DB_NumOperation};
 
@@ -337,6 +324,8 @@ assert @{var=DB_ZEUPG2A0} == 4;
 assert @{var=DB_ZEUPG3A0} == 1;
 assert @{var=DB_ZVOPHIS0} == 3;
 assert @{var=DB_ZVOPHIS0_2} == 1;"
+                }
+              ]
             }
           ]
         }
@@ -348,27 +337,26 @@ assert @{var=DB_ZVOPHIS0_2} == 1;"
       "description": "",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "CodeOperation=A0V;
-
-Refuser=true;",
-          "campaign": "",
-          "name": "Define Input Variables",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "SEPA_Sub_Modification_Des_Remises_EUP",
-          "stepName": "Rejected the VOP",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "Rejected the VOP",
-          "inputs": {
-            "codeOperation": "@{var=CodeOperation}",
-            "numOperation": "@{var=DB_NumOperation}",
-            "refuser": "@{var=Refuser}"
-          },
-          "outputs": {}
+          "type": "ddtGrouping",
+          "dataSet": "Rejected_the_VOP",
+          "name": "Rejected the VOP",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "SEPA_Sub_Modification_Des_Remises_EUP",
+              "stepName": "Rejected the VOP",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Rejected the VOP",
+              "inputs": {
+                "codeOperation": "@{var=CodeOperation}",
+                "numOperation": "@{var=DB_NumOperation}",
+                "refuser": "@{var=Refuser}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
@@ -378,36 +366,35 @@ Refuser=true;",
       "description": "",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "CodeOperation=A0V;
-
-Supprimer=true;",
-          "campaign": "",
-          "name": "Define Input Variables",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "SEPA_Sub_Modification_Des_Remises_EUP",
-          "stepName": "Delete the operation",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "Delete the operation",
-          "inputs": {
-            "codeOperation": "@{var=CodeOperation}",
-            "numOperation": "@{var=DB_NumOperation}",
-            "supprimer": "@{var=Supprimer}"
-          },
-          "outputs": {}
-        },
-        {
-          "type": "tsql",
-          "name": "Confirm end of processing",
-          "description": "Confirm end of processing",
-          "script": "DB_ZEUPG2A0=SELECT COUNT(*) FROM SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0, SABSTD.ZEUPG5A0, SABSTD.ZPGFVAR0 WHERE ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPG5A0.SAB_MBR = 'ZEUPG5A0' AND ZPGFVAR0.SAB_MBR = 'ZPGFVAR0' AND EUPG2AETB = 1 AND EUPG3AETB = 1 AND EUPG5AETB = 1 AND EUPG2AOPE = 'A0V' AND EUPG2AOPE = EUPG3AOPE AND EUPG2ANUM = EUPG3ANUM AND EUPG5AOPE = EUPG2AOPE AND EUPG2ANUM = EUPG5ANUM AND EUPG2AETA = 9 AND EUPG5ACOD = 'REFPGF' AND PGFVARETA = 1 AND PGFVARRFL = EUPG5AREF AND PGFVARSTA = '08' AND EUPG3ANUM = @{var=DB_NumOperation};
+          "type": "ddtGrouping",
+          "dataSet": "Delete_the_operation",
+          "name": "Delete_the_operation",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "SEPA_Sub_Modification_Des_Remises_EUP",
+              "stepName": "Delete the operation",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Delete the operation",
+              "inputs": {
+                "codeOperation": "@{var=CodeOperation}",
+                "numOperation": "@{var=DB_NumOperation}",
+                "supprimer": "@{var=Supprimer}"
+              },
+              "outputs": {}
+            },
+            {
+              "type": "tsql",
+              "name": "Confirm end of processing",
+              "description": "Confirm end of processing",
+              "script": "DB_ZEUPG2A0=SELECT COUNT(*) FROM SABSTD.ZEUPG2A0, SABSTD.ZEUPG3A0, SABSTD.ZEUPG5A0, SABSTD.ZPGFVAR0 WHERE ZEUPG2A0.SAB_MBR = 'ZEUPG2A0' AND ZEUPG3A0.SAB_MBR = 'ZEUPG3A0' AND ZEUPG5A0.SAB_MBR = 'ZEUPG5A0' AND ZPGFVAR0.SAB_MBR = 'ZPGFVAR0' AND EUPG2AETB = 1 AND EUPG3AETB = 1 AND EUPG5AETB = 1 AND EUPG2AOPE = 'A0V' AND EUPG2AOPE = EUPG3AOPE AND EUPG2ANUM = EUPG3ANUM AND EUPG5AOPE = EUPG2AOPE AND EUPG2ANUM = EUPG5ANUM AND EUPG2AETA = 9 AND EUPG5ACOD = 'REFPGF' AND PGFVARETA = 1 AND PGFVARRFL = EUPG5AREF AND PGFVARSTA = '08' AND EUPG3ANUM = @{var=DB_NumOperation};
 
 
 assert @{var=DB_ZEUPG2A0} == 4;"
+            }
+          ]
         }
       ]
     }

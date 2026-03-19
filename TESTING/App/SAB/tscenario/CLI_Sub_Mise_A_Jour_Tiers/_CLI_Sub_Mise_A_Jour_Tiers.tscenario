@@ -74,7 +74,8 @@ Updates and Stores third party data.",
     "clas_sec_stored",
     "notationCT",
     "notationLT",
-    "commentaire"
+    "commentaire",
+    "code_Pays"
   ],
   "steps": [
     {
@@ -302,8 +303,26 @@ lien1=;",
                   "condition": "'@{var=civilte}' == 'MR'",
                   "groupingSteps": [
                     {
-                      "type": "sab",
-                      "name": "Mise_A_Jour_Tiers3"
+                      "type": "if",
+                      "name": "Structure Address is Disabled",
+                      "condition": "'@{config=StructureAddress}' == 'N'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Mise_A_Jour_Tiers3"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "if",
+                      "name": "Structure Address is Enabled",
+                      "condition": "'@{config=StructureAddress}' == 'Y'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Mise_A_Jour_Tiers31"
+                        }
+                      ]
                     }
                   ]
                 }
