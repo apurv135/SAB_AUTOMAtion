@@ -109,6 +109,8 @@ Done on the basis of - Direction of flow - Vente(Sale) ",
                 "check_reglement_reception_c": "@{var=Reglement_Reception_C}",
                 "check_reglement_reception_d": "@{var=Reglement_Reception_C}",
                 "check_sens_de_operation": "@{var=Sens_De_Operation}",
+                "code_Contrepartie": "@{var=Code_Contrepartie}",
+                "code_Pays": "@{var=Code_Pays}",
                 "code_bdf": "@{var=CodeBDF}",
                 "code_contrepartie": "@{var=Code_Contrepartie}",
                 "code_operation": "@{var=Code_Operation}",
@@ -160,6 +162,89 @@ Done on the basis of - Direction of flow - Vente(Sale) ",
               "outputs": {}
             }
           ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download File",
+      "description": "Download File",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path=/data/sab/sabcore/SABSTD/fichiers_externes/SWI/SO;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": "",
+          "disabled": true
+        },
+        {
+          "type": "ddtGrouping",
+          "dataSet": "Download_File",
+          "name": "Download File",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for SWI",
+              "description": "Process to find the latest file generatedx for SWI",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=SWI}.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "serverName": "bes",
+              "stdOutVariable": "SWI"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the SWI file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=SWI}"
+            },
+            {
+              "type": "tshell",
+              "name": "SWI File Size",
+              "description": "",
+              "command": "stat -c%s @{var=Download_Path}/@{var=SWI}",
+              "serverName": "bes",
+              "stdOutVariable": "FileSize_SWI"
+            },
+            {
+              "type": "tsql",
+              "name": "File size greater than 0",
+              "description": "",
+              "script": "assert @{var=FileSize_SWI} > 0"
+            }
+          ]
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "type": "section",
+      "name": "Download file from server",
+      "description": "Download file from server",
+      "groupingSteps": [
+        {
+          "type": "tshell",
+          "name": "New",
+          "description": "",
+          "command": "find /data/sab/sabcore/SABSTD/fichiers_externes/SWI/SO -type f -name \"SWI*.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "variableResult": "Status",
+          "serverName": "bes",
+          "stdOutVariable": "File"
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download XML file from server",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "/data/sab/sabcore/SABSTD/fichiers_externes/SWI/SO",
+          "variablePath": "path",
+          "criteria": {
+            "fileContent": "@{var=Reference_message_retrieved}",
+            "nameContent": "@{var=File}"
+          }
         }
       ]
     }
