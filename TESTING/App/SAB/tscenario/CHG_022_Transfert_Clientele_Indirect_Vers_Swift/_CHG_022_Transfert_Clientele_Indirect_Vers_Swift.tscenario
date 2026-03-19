@@ -74,41 +74,56 @@ It will pull the latest date from unix server  and update the same on SAB env.",
       "description": "MENU CHANGE/TRANSFERT ->  MENU GESTION CHANGE -> Saisie opérat.- Validat.avec compta",
       "groupingSteps": [
         {
-          "type": "subscenario",
-          "name": "CHG_Sub_Saisie_Operat_Validat_Avec_Compta",
-          "stepName": "Saisie opérat.- Validat.avec compta",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This transactions aims to do transaction entry - Validation with accounting
+          "type": "ddtGrouping",
+          "dataSet": "Saisie_Operation_Avec_Compta",
+          "name": "Saisie Operation Avec Compta",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Reference_message_retrieved=;",
+              "campaign": "",
+              "name": "Define the output variable",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CHG_Sub_Saisie_Operat_Validat_Avec_Compta",
+              "stepName": "Saisie opérat.- Validat.avec compta",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This transactions aims to do transaction entry - Validation with accounting
 Done on the basis of - Direction of flow - Vente(Sale) ",
-          "inputs": {
-            "check_code_bdf": "@{var=CodeBDF}",
-            "check_code_operation": "@{var=Code_Operation}",
-            "check_code_pays": "@{var=Code_Pays}",
-            "check_compte_reception_c": "@{var=Compte_Reception_C}",
-            "check_compte_reception_d": "@{var=Check_Compte}",
-            "check_cours": "@{var=Cours}",
-            "check_detail_d_operation": "@{var=Detail_Operation}",
-            "check_devise": "@{var=Devise}",
-            "check_devise2": "@{var=Devise2}",
-            "check_donneur_d_ordre": "@{var=Identifiant}",
-            "check_identifiant": "@{var=Identifiant}",
-            "check_montant": "@{var=Retrieve_Montant}",
-            "check_nature_operation": "@{var=Nature_Operation}",
-            "check_nom_raison_sociale": "@{var=Check_Raison_Sociale}",
-            "check_reglement_compte1": "@{var=Check_Compte}",
-            "check_reglement_compte2": "@{var=Compte_Reception_C}",
-            "check_reglement_devise1": "@{var=Devise2}",
-            "check_reglement_devise2": "@{var=Devise}",
-            "check_reglement_reception_c": "@{var=Reglement_Reception_C}",
-            "check_reglement_reception_d": "@{var=Reglement_Reception_C}",
-            "check_sens_de_operation": "@{var=Sens_De_Operation}",
-            "code_operation": "@{var=Code_Operation}",
-            "nature_operation": "@{var=Nature_Operation}",
-            "numoperation": "@{var=NumOperation}",
-            "sens_de_operation": "@{var=Sens_De_Operation}"
-          },
-          "outputs": {}
+              "inputs": {
+                "banque_BIC": "@{var=Banque_BIC}",
+                "banque_type": "@{var=Banque_type}",
+                "client_code": "@{var=Client_code}",
+                "client_type": "@{var=Client_type}",
+                "code_bdf": "@{var=CodeBDF}",
+                "code_operation": "@{var=Code_Operation}",
+                "code_pays": "@{var=Code_Pays}",
+                "compte_reception_c": "@{var=Compte_Reception_C}",
+                "couverture_code": "@{var=Couverture_code}",
+                "couverture_type": "@{var=Couverture_type}",
+                "day": "@{var=Day}",
+                "destinataire_code": "@{var=Destinataire_code}",
+                "destinataire_type": "@{var=Destinataire_type}",
+                "devise": "@{var=Devise}",
+                "identifiant": "@{var=Identifiant}",
+                "montant": "@{var=Montant}",
+                "month": "@{var=Month}",
+                "nature_operation": "@{var=Nature_Operation}",
+                "nom": "@{var=Nom}",
+                "numoperation": "@{var=NumOperation}",
+                "reglement": "@{var=Reglement_Reception_C}",
+                "sens_de_operation": "@{var=Sens_De_Operation}",
+                "type_select_message": "@{var=Type_select_message}"
+              },
+              "outputs": {
+                "reference_message_Retrieved": "Reference_message_retrieved"
+              }
+            }
+          ]
         }
       ]
     },
