@@ -15,7 +15,23 @@
     "month",
     "year",
     "motif_resil",
-    "etat_du_contrat"
+    "etat_du_contrat",
+    "code_Convention",
+    "compte_Convention",
+    "dayplus365",
+    "Create new variable to use as parameter",
+    "compte_Facturation",
+    "customMode",
+    "etat_du_Contrat",
+    "fullModeSwitch",
+    "monthplus365",
+    "numero_Contrat",
+    "numero_Contrat1",
+    "selectionne",
+    "service",
+    "service2",
+    "yearplus365",
+    "compte_Destinataire"
   ],
   "results": [],
   "steps": [
@@ -127,6 +143,115 @@
       "name": "Unix is N",
       "condition": "'@{var=unix}' == 'N'",
       "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Entry Mode",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'C')",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Saisie conventions - Enregistrement",
+              "name": "Open Entry Screen"
+            },
+            {
+              "type": "if",
+              "name": "Service is Coffre",
+              "condition": "'@{var=service}'=='Coffre'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_Conventions_Enregistrement_Coffre1"
+                },
+                {
+                  "type": "tjython",
+                  "name": "Remove leading zeros",
+                  "script": "numero=ttool.getVariable('numero_Contrat');ttool.setVariable('numero_Contrat1',numero.lstrip('0'))"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Service is Decouvert",
+              "condition": "'@{var=service}'=='decouvert'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_Conventions_Enregistrement_Decouvert1"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Service is BMA",
+              "condition": "'@{var=service}'=='BMA'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_Conventions_Enregistrement_BMA"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Service is BMI",
+              "condition": "'@{var=service}'=='BMI'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_Conventions_Enregistrement_BMI"
+                }
+              ]
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION ABONNEMENTS CONTRATS -> MENU ABONNEMENTS CONTRATS -> MENU AGENCE",
+              "name": "Close Menu"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Retrieve Mode",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'R')",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Consultation conventions",
+              "name": "Open Consultation"
+            },
+            {
+              "type": "if",
+              "name": "Service Consultation",
+              "condition": "'@{var=service}'=='excedent ***' || '@{var=service}'=='GENER1'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Consultation_Conventions1"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Service Consultation BMA",
+              "condition": "'@{var=service}'=='excedent ***' || '@{var=service}'=='GENER1' || '@{var=service}'=='BMA'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Consultation_Conventions_BMA"
+                }
+              ]
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION ABONNEMENTS CONTRATS -> MENU ABONNEMENTS CONTRATS -> MENU AGENCE",
+              "name": "Close Menu"
+            }
+          ]
+        },
         {
           "type": "tmenubar",
           "menu": "sab",
