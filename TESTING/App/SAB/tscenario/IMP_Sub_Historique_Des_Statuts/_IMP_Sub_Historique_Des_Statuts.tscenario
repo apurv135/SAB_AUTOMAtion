@@ -9,19 +9,47 @@ It helps track when, how, and by whom each recovery status was updated for contr
     "code_Gestionnaire",
     "code_Procedure",
     "code_Statu",
-    "mode_de_Reglement"
+    "nbre_decheances_Impayees",
+    "unix"
   ],
   "results": [],
   "steps": [
     {
+      "type": "tjython",
+      "name": "This jython script is used to set the default values",
+      "description": "",
+      "script": "if ttool.getVariable('unix') is None:
+\tttool.setVariable('unix', 'Y')"
+    },
+    {
       "type": "tmenubar",
       "menu": "sab",
       "item": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES -> Historique des statuts",
-      "name": ""
+      "name": "Menu to Open Historique Des Status"
     },
     {
-      "type": "sab",
-      "name": "Historique_Des_Statuts"
+      "type": "if",
+      "name": "Unix is Y",
+      "description": "Screen for R&D flow",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Historique_Des_Statuts"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Unix is N",
+      "description": "Screen for MS flow",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Historique_Des_Statuts1"
+        }
+      ]
     },
     {
       "type": "tmenubar",

@@ -1,0 +1,185 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Scenario (Managing Services): CAU0012 : Garantie_Recu_Modific_D_Une_Garantie_Modifi_Diver
+
+Steps:
+Login to SAB Application
+Changement_Agence
+Modification d'une garantie
+Consultation of guaranties received
+-------------------------------------------------
+Scenario (Managing Services): CAU0012: Warranty_Received_Modification_Of_A_Warranty_Modified_Miscellaneous
+
+Steps:
+Login to SAB Application
+Change_Agency
+Modify a warranty
+View received warranties",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Changement_Agence",
+      "description": "Changement_Agence",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "IF BANK IS FINIFAC",
+          "description": "This is condition will be executed when we have Bank type FINIFAC.",
+          "condition": "'@{config=Bank}'=='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Session-> Changement Agence(0001/PE/PE | FINIFAC      / PEC          / PEC         )",
+              "name": "Changement Agence for FINIFAC"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "IF BANK IS NOT FINIFAC",
+          "description": "This is condition will be executed when we do not have Bank type FINIFAC.",
+          "condition": "'@{config=Bank}' !='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CHG_Sub_Changement_Agence",
+              "stepName": "Changement_Agence",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario will change the agence value.
+This subscenario aims to change the agence value to \"9999/BO/BO|",
+              "inputs": {},
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "MS_Modification d'une garantie",
+      "description": "MS_Modification of a warranty",
+      "groupingSteps": [
+        {
+          "type": "tjython",
+          "name": "This code will help to get the current month , day and year.",
+          "description": "This code will help to get the current month , day and year.",
+          "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+        },
+        {
+          "type": "tjython",
+          "name": "This code will help to get the system date.",
+          "description": "This code will help to get the system date.",
+          "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+        },
+        {
+          "type": "tsetup",
+          "scenario": "Day_estimation=@{var=day};
+Month_estimation=@{var=month};
+Year_estimation=@{var=year};
+
+Today=@{date=_today};
+Day= @{date=day($Today)};
+Month=@{date=month($Today)};
+Year=@{date=year($Today)};
+CurrentDate=@{var=Today|_DATE[dd/MM/yyyy]};
+Action=Modifications diverses;
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "ddtGrouping",
+          "dataSet": "CAU_MS_012_Garantie_Recu_Modific_D_Une_Garantie_Modifi_Diver",
+          "name": "CAU_MS_012_Garantie_Recu_Modific_D_Une_Garantie_Modifi_Diver",
+          "description": "This data driver iterator will help to fetch test data for CAU_MS_012 TC",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CAU_Sub_Modification_D_Une_Garantie",
+              "stepName": "Modification d'une garantie",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to modify the warranty where Modifications diversese = Oui",
+              "inputs": {
+                "action": "@{var=Action}",
+                "action_type": "@{var=Action_Type}",
+                "day_Estimation": "@{var=Day_estimation}",
+                "dossier": "@{var=Numero_Dossier_Retrieved}",
+                "modifications_Diverses": "@{var=Modifications_diverses}",
+                "montant_Estime": "@{var=Montant_estime}",
+                "month_Estimation": "@{var=Month_estimation}",
+                "year_Estimation": "@{var=Year_estimation}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "MS_Consultation of guaranties received",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_MS_Consultation_Garanties_Recues",
+          "stepName": "Consultation_Garanties_Recues",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for consultation guarantees received",
+          "inputs": {
+            "devise": "@{var=Devise}",
+            "dossier_Button": "@{var=Dossier_button}",
+            "numero_dossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}

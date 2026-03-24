@@ -1,0 +1,347 @@
+{
+  "subType": "Regression Test",
+  "timeBased": true,
+  "dataDriven": false,
+  "description": "Scenario AUT_MS_001-Mise_En_Place_D_Une_Ligne_D_Autorisation_Sur_Comp
+
+1\tThe user chooses the browser (CHROME)\tChoose the browser\t\tCHROME
+2\tThe user opens theURL : (http://dlnxsabu21xat624.marc.fr.ssg:9087/CCLCom/Welcome.jsp?samewindow=yes)\tOpen URL\t\thttp://dlnxsabu21xat624.marc.fr.ssg:9087/CCLCom/Welcome.jsp?samewindow=yes
+3\tThe user logs in with the login and password \tEnter the data\tlogin\txxxxxx
+4\tThe user logs in with the login and password \tEnter the data\tpassword\txxxxxx
+5\tThe user opens the menu and submenu (Consultation date comptable)\tOpen menu and submenu\t\t
+6\t\tEnter the data\tDate traitement\t$DATEDUJOUR
+7\tThe user opens the menu and submenu (MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Saisie des autorisations clients)\tOpen menu and submenu\t\t
+8\t\tEnter the data\tNuméro client\tPick up a client & his account created in 017_EER_Creation_Consultation_Modification_Clients_Comptes
+9\t\tStore the data\tNuméro client\t#identifiant
+10\t\tClick on the button Soumettre\t\t
+11\t\t\tArea : Saisie d'une nouvelle autorisation (bottom of screen)\t
+12\t\tEnter the type of authorization\tType autorisation\tCompte
+13\t\tEnter the type of authorization\tCode autorisation\tAccount number
+14\t\tEnter the data\tDate début_autorisation\t$DATEDUJOUR
+15\t\tEnter the data\tDate fin_autorisation\t$DATEDUJOUR+365
+16\t\tEnter the data\tMontant\t5000
+17\t\tEnter the data\tType de controle\tMessage informatif
+18\t\tStore the data in variables\tDate début_autorisation\t#dateDebutACC
+19\t\tStore the data in variables\tDate début_autorisation\t#dateFinACC
+20\t\tClick on the button Ajouter l'autorisation à la fin\t\t
+21\t\t\tArea : Saisie d'une nouvelle autorisation (bottom of screen)\t
+22\t\tEnter the type of authorization\tType autorisation\tCode autorisation
+23\t\tEnter the type of authorization\tCode autorisation\tCON
+24\t\tEnter the data\tDate début_autorisation\t$DATEDUJOUR
+25\t\tEnter the data\tDate fin_autorisation\t$DATEDUJOUR+3650
+26\t\tEnter the data\tMontant\t400000
+27\t\tEnter the data\tType de controle\tMessage informatif
+28\t\tStore the data in variables\tDate début_autorisation\t#dateDebutCON
+29\t\tStore the data in variables\tDate début_autorisation\t#dateFinCON
+30\t\tClick on the button Ajouter l'autorisation à la fin\t\t
+31\t\tClick on the button Valider le système\t\t
+32\t\tClick on the button Quitter\t\t
+33\tThe user opens the menu and submenu (MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Consultation autorisations clients)\tOpen menu and submenu\t\t
+34\t\tEnter the data\tClient\t#identifiant
+35\t\tClick on the button Soumettre\t\t
+36\t\tVerify data\tCode autorisation\tCON
+37\t\tVerify data\tElémentaire\tOui
+38\t\tVerify data\tDate début\t#dateDebutCON
+39\t\tVerify data\tDate fin\t#dateFinCON
+40\t\tVerify data\tMontant\t400000
+41\t\tVerify data\tBlocage\tMessage
+42\t\tVerify data\tGarantie\tNon
+43\t\tVerify data\tEtat\tValidé
+44\t\tVerify data\tCode autorisation\tAccount number
+45\t\tVerify data\tElémentaire\tOui
+46\t\tVerify data\tDate début\t#dateDebutACC
+47\t\tVerify data\tDate fin\t#dateFinACC
+48\t\tVerify data\tMontant\t5000
+49\t\tVerify data\tBlocage\tMessage
+50\t\tVerify data\tGarantie\tNon
+51\t\tVerify data\tEtat\tValidé
+52\t\tClick on the button Quitter\t\t
+53\tThe user opens the menu and submenu (MENU BASE -> MENU AUTORISATIONS CLIENTS -> MENU GESTION AUTORISATIONS CLIENTS -> Vision Globale Client)\tOpen menu and submenu\t\t
+54\t\tOpen Tab\tRisque\t
+55\t\tEnter the data\tNuméro client\t#identifiant
+56\t\tClick on the button Afficher\t\t
+57\t\t\tArea : Notifications (bottom of screen)\t
+58\t\tVerify data\tEncours-Engagements\tAccount number line
+59\t\tVerify data\tMontant autorisé\t5000
+60\t\tVerify data\tDate fin\t#dateFinACC
+61\t\tVerify data\tEncours-Engagements\tCON - CREDIT CONSOMMATION
+62\t\tVerify data\tMontant autorisé\t400000
+63\t\tVerify data\tDate fin\t#dateFinCON
+64\t\tClick on the button Fermer\t\t",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to the application"
+    },
+    {
+      "type": "tjython",
+      "name": "This code will help to get the current month , day and year.",
+      "description": "This code will help to get the current month , day and year.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    Day = current_date.strftime(\"%d\")
+    Month = current_date.strftime(\"%m\")
+    Year = current_date.strftime(\"%Y\")
+    return Day, Month, Year
+
+# Example usage
+if __name__ == \"__main__\":
+    Day, Month, Year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", Day)        # Print the day
+    print(\"Month:\", Month)    # Print the month
+    print(\"Year:\", Year)      # Print the year
+    ttool.setVariable('Day', Day)  # Set the variable in your tool
+    ttool.setVariable('Month', Month)  # Set the variable in your tool
+    ttool.setVariable('Year', Year)  # Set the variable in your tool"
+    },
+    {
+      "type": "tjython",
+      "name": "This code will help to get the system date.",
+      "description": "This code will help to get the system date.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+    },
+    {
+      "type": "ddtGrouping",
+      "dataSet": "AUT_MS_001-Mise_En_Place_D_Une_Ligne_D_Autorisation_Sur_Comp",
+      "name": "AUT_MS_001-Mise_En_Place_D_Une_Ligne_D_Autorisation_Sur_Comp",
+      "description": "This is to retrieve the data from data driven sheet",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Prerequisite",
+          "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "If Bank is FINIFAC",
+              "condition": "'@{config=Bank}'=='FINIFAC'",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "Fetching Client Number",
+                  "description": "",
+                  "script": "Identifiant=SELECT MAX(c.CLIENACLI) AS MAX_CLIENACLI                            
+FROM ZCLIENA0 c                                                     
+WHERE c.CLIENAECO = 'PAR' 
+AND NOT EXISTS ( SELECT 1 FROM ZAUTSY10 a
+WHERE a.AUTSY1CLI = c.CLIENACLI);"
+                },
+                {
+                  "type": "tjython",
+                  "name": "Fetching Client ID",
+                  "description": "",
+                  "script": "def ebcdic_hex_to_string(hex_string, encoding=\"cp037\"):
+    # Convert hex string to bytearray manually
+    byte_data = bytearray()
+    for i in range(0, len(hex_string), 2):
+        byte_data.append(int(hex_string[i:i+2], 16))
+    # Decode using EBCDIC codec
+    return byte_data.decode(encoding)
+hex_value = ttool.getVariable(\"Identifiant\")
+result = ebcdic_hex_to_string(hex_value)
+ 
+print(result)
+ttool.setVariable('Identifiant', result)"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "If Bank is other than FINIFAC",
+              "condition": "'@{config=Bank}' !='FINIFAC'",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "Fetching Client Number",
+                  "description": "",
+                  "script": "Identifiant=SELECT MAX(c.CLIENACLI) AS MAX_CLIENACLI
+FROM ZCLIENA0 c
+WHERE c.CLIENAECO = 'PAR'
+  AND c.CLIENADOU = '0'
+  AND c.CLIENACLI < '0030000'
+  AND NOT EXISTS (
+        SELECT 1
+        FROM ZAUTSY10 a
+        WHERE a.AUTSY1CLI = c.CLIENACLI
+      );"
+                },
+                {
+                  "type": "tjython",
+                  "name": "Fetching Client ID",
+                  "description": "",
+                  "script": "def ebcdic_hex_to_string(hex_string, encoding=\"cp037\"):
+    # Convert hex string to bytearray manually
+    byte_data = bytearray()
+    for i in range(0, len(hex_string), 2):
+        byte_data.append(int(hex_string[i:i+2], 16))
+    # Decode using EBCDIC codec
+    return byte_data.decode(encoding)
+hex_value = ttool.getVariable(\"Identifiant\")
+result = ebcdic_hex_to_string(hex_value)
+ 
+print(result)
+ttool.setVariable('Identifiant', result)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Creating the Autorisation",
+          "description": "Creating the customer Autorisation",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "AUT_Sub_Gestion_Autorisations_Clients",
+              "stepName": "Saisie des autorisations clients",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This scenario is used to create customer authorizations on a client account ",
+              "inputs": {
+                "blocage": "@{var=Blocage}",
+                "client": "@{var=Identifiant}",
+                "code_Autorisation": "@{var=Code_autorisation}",
+                "code_Autorisation2": "@{var=Code_autorisation2}",
+                "customMode": "@{var=CustomMode}",
+                "day": "@{var=Day}",
+                "dayplusX": "@{var=DayPlus365}",
+                "devise": "@{var=Devise}",
+                "montant": "@{var=Montant}",
+                "montant2": "@{var=Montant2}",
+                "montant_One": "@{var=Montant}",
+                "montant_Two": "@{var=Montant2}",
+                "month": "@{var=Month}",
+                "monthplusX": "@{var=MonthPlus365}",
+                "niveau": "@{var=Niveau}",
+                "niveau_One": "@{var=Niveau_One}",
+                "niveau_Two": "@{var=Niveau_Two}",
+                "retrieveDossierCreConf": "@{var=Identifiant}",
+                "type_Autorisation": "@{var=Type_autorisation}",
+                "type_de_Controle": "@{var=Type_de_controle}",
+                "year": "@{var=Year}",
+                "yearplusX": "@{var=YearPlus365}"
+              },
+              "outputs": {
+                "retrieveDossierCreConf": "Identifiant",
+                "client": "Identifiant"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Retrieve the Autorisation details",
+          "description": "Retrieving  the Autorisation details",
+          "groupingSteps": [
+            {
+              "type": "tjython",
+              "name": "Setting the value of Custom Mode",
+              "description": "Setting the value of Custom Mode to R for retreiving the values",
+              "script": "ttool.setVariable('CustomMode', 'R')
+"
+            },
+            {
+              "type": "subscenario",
+              "name": "AUT_Sub_Gestion_Autorisations_Clients",
+              "stepName": "Consultation autorisations clients",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to retrieve the details of customer authorisations.",
+              "inputs": {
+                "blocage": "@{var=Blocage}",
+                "blocage_One": "@{var=Blocage}",
+                "blocage_Two": "@{var=Blocage}",
+                "client": "@{var=Identifiant}",
+                "codeCommission": "@{var=EmptyVar}",
+                "code_Autorisation": "@{var=Code_autorisation}",
+                "code_Autorisation2": "@{var=Code_autorisation2}",
+                "code_Autorisation_One": "@{var=Code_autorisation}",
+                "code_Autorisation_Two": "@{var=Code_autorisation2}",
+                "code_Garanties": "@{var=EmptyVar}",
+                "customMode": "@{var=CustomMode}",
+                "day": "@{var=Day}",
+                "delete": "@{var=EmptyVar}",
+                "elementaire": "@{var=Elementaire}",
+                "elementaire_One": "@{var=Elementaire1}",
+                "elementaire_Two": "@{var=Elementaire2}",
+                "etat": "@{var=Etat}",
+                "etat_One": "@{var=Etat}",
+                "etat_Two": "@{var=Etat}",
+                "garantie": "@{var=Garantie}",
+                "garantie_One": "@{var=Garantie}",
+                "garantie_Two": "@{var=Garantie}",
+                "montant": "@{var=Montant}",
+                "montant_One": "@{var=Montant}",
+                "montant_Two": "@{var=Montant}",
+                "month": "@{var=Month}",
+                "niveau": "@{var=Niveau}",
+                "niveau_One": "@{var=Niveau_One}",
+                "niveau_Two": "@{var=Niveau_Two}",
+                "renouveler": "@{var=Renouveler}",
+                "retrieveDossierCreConf": "@{var=Identifiant}",
+                "type_Autorisation": "@{var=Type_autorisation}",
+                "type_de_Controle": "@{var=Type_de_controle}",
+                "updated_code_autorisation": "@{var=Code_autorisation}",
+                "updated_montant": "@{var=Montant}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {
+                "retrieveDossierCreConf": "Identifiant",
+                "client": "Identifiant"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Global Client Vision",
+          "description": "Global Client Vision",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "AUT_Sub_Vision_Globale_Client",
+              "stepName": "Vision Globale Client",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used for vision global client.",
+              "inputs": {
+                "": "@{var=client}",
+                "client": "@{var=Identifiant}",
+                "code_Autorisation": "@{var=Code_autorisation}",
+                "devise": "@{var=Devise}",
+                "garantie": "@{var=Garantie}",
+                "montantUtilise": "@{var=Montant_Utilise}",
+                "montant_autorise": "@{var=Montant_Autorise}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

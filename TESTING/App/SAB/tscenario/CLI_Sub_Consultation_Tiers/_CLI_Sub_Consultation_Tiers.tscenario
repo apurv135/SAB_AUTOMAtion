@@ -32,9 +32,28 @@ Consult the data.",
     "modificationTiers",
     "check_evenement",
     "identifiant",
-    "blank"
+    "blank",
+    "consultationDesDonnees1",
+    "consultationDesDonnees2",
+    "Pays_Naitionalite",
+    "Pays_Consult",
+    "pays_Naitionalite",
+    "day_Consult",
+    "month_Consult",
+    "year_Consult",
+    "clas_sec_stored",
+    "notationCT",
+    "notationLT",
+    "voie",
+    "portable_stored",
+    "commentaire"
   ],
-  "results": [],
+  "results": [
+    "identifiant",
+    "day_stored",
+    "month_stored",
+    "year_stored"
+  ],
   "steps": [
     {
       "type": "tjython",
@@ -133,6 +152,57 @@ if ttool.getVariable('naturedesRelation') is None:
             {
               "type": "sab",
               "name": "Consultation_Tiers_MR_And_PROSPECT1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "When Client Type = M",
+      "condition": "'@{var=civilte}' == 'M'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "When tested for consultationDesDonnees are 'L'état civil'.",
+          "condition": "\"@{var=consultationDesDonnees}\" == \"L'état civil\"",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Tiers_M1"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When tested for consultationDesDonnees for Quality Du Tiers as PAR",
+          "condition": "\"@{var=consultationDesDonnees}\" != \"L'état civil\"",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Tiers_1"
+            },
+            {
+              "type": "tpause",
+              "description": "Slowness Handeled",
+              "timeout": 20
+            },
+            {
+              "type": "sab",
+              "name": "Consultation_Tiers_2"
+            },
+            {
+              "type": "tpause",
+              "description": "Slowness Handeled",
+              "timeout": 20
+            },
+            {
+              "type": "sab",
+              "name": "Consultation_Tiers_21"
+            },
+            {
+              "type": "sab",
+              "name": "Consultation_Tiers_3"
             }
           ]
         }

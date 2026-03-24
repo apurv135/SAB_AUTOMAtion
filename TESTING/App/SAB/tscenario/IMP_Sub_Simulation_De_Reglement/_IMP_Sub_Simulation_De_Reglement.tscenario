@@ -7,13 +7,23 @@
     "code_Operation",
     "numero_de_Pret",
     "numero_Dossier",
-    "dayplus5",
-    "monthplus5",
-    "yearplus5",
+    "today",
+    "unix",
+    "day",
+    "month",
+    "year"
+  ],
+  "results": [
     "identifiant"
   ],
-  "results": [],
   "steps": [
+    {
+      "type": "tjython",
+      "name": "Defining Unix value",
+      "description": "",
+      "script": "if ttool.getVariable('unix') is None:
+\tttool.setVariable('unix', 'Y')"
+    },
     {
       "type": "tmenubar",
       "menu": "sab",
@@ -21,8 +31,28 @@
       "name": "Open menu"
     },
     {
-      "type": "sab",
-      "name": "Simulation_De_Reglement"
+      "type": "if",
+      "name": "UNIX is Y",
+      "description": "Flow for R&D",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Simulation_De_Reglement"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "UNIX is N",
+      "description": "Flow for MS",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Simulation_De_Reglement1"
+        }
+      ]
     },
     {
       "type": "tmenubar",

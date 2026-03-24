@@ -1,0 +1,194 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Step\tMenu\tAction\tFields\tData KATREC
+1\tChoose the browser (CHROME)\t\t\t
+2\t\tOpen the URL\t\t
+3\t\tLog in\t\t
+4\t\tQuery : SELECT MAX (clienacli) FROM zcliena0 WHERE CLIENAECO = 'PAR'\t\t
+5\t\tStore the data\tTitulaire\t#titulaire
+6\tOpen the menu and submenu (Menu Saisie Tiers-> Menu Gestion Tiers ->Mise à jour tiers)\t\t\t
+7\t\tEnter the data\tIdentifiant\t#titulaire
+8\t\tClick on the button Soumettre\t\t
+9\tClick on the folder Mise à jour des données\t\t\t
+10\tClick on the button L'état civil\t\t\t
+11\t\tEnter the data\tDate de naissance\t20/10/1982
+12\t\tStore the data in variables\tDate de naissance\t#datenaisMAJ
+13\t\tEnter the data\tNuméro et nom de la voie\t2 RUE DE LA FEE MORGANE
+14\t\tStore the data in variables\tNuméro et nom de la voie\t#voie
+15\t\tEnter the data\tPortable \t0765432109
+16\t\tStore the data in variables\tPortable \t#portable
+17\t\tClick on the button valider\t\t
+18\tClick on the folder Mise à jour des données\t\t\t
+19\tClick on the button données Admin. et règlement.\t\t\t
+20\t\tEnter the data\tClasse de sécurité\tSENSIBLE
+21\t\tStore the data in variables\tClasse de sécurité\t#classe
+22\t\tEnter the data\tProfils 1\t
+23\t\tStore the data in variables\tProfils 1\t
+24\t\tClick on the button valider\t\t
+25\tClick on the folder Mise à jour des données\t\t\t
+26\tClick on the button Les notations\t\t\t
+27\t\tEnter the data\tDate de notation\tTODAY'S DATE
+28\t\tEnter the data\tSource de notation\tMOODY
+29\t\tEnter the data\tNotation court terme\tP-1
+30\t\tStore the data in variables\tNotation court terme\t#notationCT
+31\t\tEnter the data\tNotation long terme\tA1
+32\t\tStore the data in variables\tNotation long terme\t#notationLT
+33\t\tClick on the button Ajouter\t\t
+34\tClick on the folder Mise à jour des données\tClick on the button valider\t\t
+35\tClick on the button Les commentaires\t\t\t
+36\t\tEnter the data\tNote \tTEST TNR DE MISE A JOUR DE LA ZONE COMMENTAIRE
+37\t\tStore the data in variables\tNote \t#commentaire
+38\t\tClick on the button Ajouter\t\t
+39\t\tClick on the button valider\t\t
+40\t\tClick on the button Fermer\t\t
+41\tOpen the menu and submenu (Menu Saisie Tiers-> Menu Gestion Tiers ->Consultation tiers)\t\t\t
+42\t\tEnter the data\tIdentifiant\t#titulaire
+43\t\tClick on the button Soumettre\t\t
+44\tClick on the button L'état civil\t\t\t
+45\t\tCheck the data\tDate de naissance\t#datenaisMAJ
+46\t\tCheck the data\tNuméro et nom de la voie\t#voie
+47\t\tCheck the data\tPortable \t#portable
+48\tClick on the folder Mise à jour des données\t\t\t
+49\tClick on the button données Admin. et règlement.\t\t\t
+50\t\tCheck the data\tClasse de sécurité\t#classe
+51\t\tCheck the data\tProfils 1\t
+52\tClick on the folder Mise à jour des données\t\t\t
+53\tClick on the button Les notations\t\t\t
+54\t\tCheck the data\tNotation court terme\t#notationCT
+55\t\tCheck the data\tNotation long terme\t#notationLT
+56\tClick on the button Les commentaires\t\t\t
+57\t\tCheck the data\tNote \t#commentaire
+58\t\tClick on the button fermer\t\t
+59\t\tClick on the button Annuler\t\t",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Selecting Client number of PAR Type",
+      "description": "Pre-requisite : This Section is to fetch existing Client from DB query",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Client_Id=;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "tsql",
+          "name": "Select MAX client of PAR type.",
+          "description": "This query to select existing client ID of PAR type.",
+          "script": "Client_Id= SELECT MAX (clienacli) FROM zcliena0 WHERE CLIENAECO = 'PAR';
+Identifiant=@{var=Client_Id};"
+        },
+        {
+          "type": "tjython",
+          "name": "Encrypt text Format to Number format.",
+          "description": "DB output is in encrypted form and this Jython script will change it to number value.",
+          "script": "def ebcdic_hex_to_string(hex_string, encoding=\"cp037\"):
+    # Convert hex string to bytearray manually
+    byte_data = bytearray()
+    for i in range(0, len(hex_string), 2):
+        byte_data.append(int(hex_string[i:i+2], 16))
+    # Decode using EBCDIC codec
+    return byte_data.decode(encoding)
+hex_value = ttool.getVariable(\"Identifiant\")
+result = ebcdic_hex_to_string(hex_value)
+ 
+print(result)
+ttool.setVariable('Identifiant', result)"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Mise_A_Jour_Tiers",
+      "description": "Mise_A_Jour_Tiers",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "CLI_MS_008_EER_Mise_A_Jour_Donnee_Sensible",
+          "name": "CLI_MS_008_EER_Mise_A_Jour_Donnee_Sensible",
+          "description": "This is to run CLI_MS_008_EER_Mise_A_Jour_Donnee_Sensible",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Mise_A_Jour_Tiers",
+              "stepName": "CLI_Sub_Mise_A_Jour_Tiers_MS",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "clas_sec": "@{var=CLAS_SEC}",
+                "clienaeco": "@{var=CLIENAECO}",
+                "customMode": "@{var=CustomMode}",
+                "day": "@{var=Day}",
+                "identifiant": "@{var=Identifiant}",
+                "month": "@{var=Month}",
+                "naturedesRelation": "@{var=Nature_Des_Relation}",
+                "nom_de_Voie_1": "@{var=Numero_et_nom_de_la_voie}",
+                "not_court_terme": "@{var=Not_Court_Terme}",
+                "not_long_terme": "@{var=Not_Long_Terme}",
+                "note": "@{var=Note}",
+                "portable": "@{var=Portable}",
+                "profils_1": "@{var=Profils_1}",
+                "source_notation": "@{var=Source_Notation}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {
+                "day_stored": "Day_Stored",
+                "month_stored": "Month_Stored",
+                "year_stored": "Year_Stored",
+                "voie": "Voie",
+                "portable_stored": "Portable_Stored",
+                "clas_sec_stored": "Clas_Sec_Stored",
+                "notationCT": "NotationCT",
+                "notationLT": "NotationLT",
+                "commentaire": "Commentaire"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Tiers",
+      "description": "Consultation_Tiers",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Tiers",
+          "stepName": "MS_CLI_Sub_Consultation_Tiers",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "User consult data for M Client",
+          "inputs": {
+            "civilte": "@{var=Civilte}",
+            "clas_sec_stored": "@{var=Clas_Sec_Stored}",
+            "commentaire": "@{var=Commentaire}",
+            "consultationDesDonnees": "@{var=Consultation_des_donnees}",
+            "identifiant": "@{var=Identifiant}",
+            "notationCT": "@{var=NotationCT}",
+            "notationLT": "@{var=NotationLT}",
+            "portable_stored": "@{var=Portable_Stored}",
+            "voie": "@{var=Voie}"
+          },
+          "outputs": {
+            "identifiant": "Identifiant",
+            "day_stored": "Day_Stored",
+            "month_stored": "Month_Stored",
+            "year_stored": "Year_Stored"
+          }
+        }
+      ]
+    }
+  ]
+}

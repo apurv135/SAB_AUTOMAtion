@@ -1,0 +1,94 @@
+{
+  "description": "This Script will traverse all client creation screen for BCG bank with Client type EIM and Nature of Relation is RESEAU_DIRECT TIERS CLIENT.
+As per the user case - Updated the captured coordinates after the initial capture and then proceed with client creation.",
+  "screens": [
+    {
+      "screenName": "CLI_Str_Adr_Entree_En_Realation_Simple_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldPaysNat']",
+              "value": "@{var=pays_de_nationnalite}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldCP']",
+              "value": "@{var=code_postal}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldLocalite']",
+              "value": "@{var=localite}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldPays']",
+              "value": "@{var=pays}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldpaysNais']",
+              "value": "@{var=pays_de_naissance}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldTelDom']",
+              "value": "@{var=telephone}"
+            },
+            {
+              "type": "select",
+              "locator": "//*[@title='CmbSituatFam']",
+              "value": "@{var=situation_de_famille}"
+            },
+            {
+              "type": "select",
+              "locator": "//*[@title='CmbCapJur']",
+              "value": "@{var=capacite_juridique}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldNumNomVoie' and @class='x3Text']",
+              "value": "@{var=numero_et_nom_de_la_voie}"
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "BtnSui (link)"
+          },
+          "beforeControl": {
+            "stores": [
+              {
+                "type": "field",
+                "variableName": "identifiant",
+                "expression": "//*[@title='FldIdf']"
+              }
+            ]
+          },
+          "closure": {
+            "sendKeys": [
+              {
+                "locator": "//*[@title='FldPays']",
+                "value": "ENTER",
+                "type": "INPUT"
+              }
+            ]
+          },
+          "inputPhase": {
+            "sendKeys": [
+              {
+                "locator": "//*[@title='FldpaysNais']",
+                "value": "ENTER",
+                "type": "INPUT"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

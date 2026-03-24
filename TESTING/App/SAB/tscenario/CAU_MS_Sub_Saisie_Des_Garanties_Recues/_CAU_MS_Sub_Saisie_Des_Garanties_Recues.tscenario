@@ -1,0 +1,92 @@
+{
+  "type": "subscenario",
+  "description": "This sub scenario used for bank / creditor  enforced the collateral or security client  pledged (such as deposits, property, or a bank guarantee) because of default or breach of obligation.
+Beneficiaire  and montant needed .As output dossier number retrived
+ 
+We have automated Guarantee type for:
+1. GAGE ",
+  "versionNumber": 2,
+  "parameters": [
+    "amortissement_automatique",
+    "beneficiaire",
+    "couverture_tous_engagements",
+    "day",
+    "day_d_echeance",
+    "month",
+    "month_d_echeance",
+    "year",
+    "year_d_echeance",
+    "devise",
+    "donneur_d_Ordre",
+    "inventaire_automatique",
+    "montant_initial",
+    "nature_de_Garantie",
+    "garantie"
+  ],
+  "results": [
+    "numerodossier_Retrieved"
+  ],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU CAUTIONS -> GESTION DES GARANTIES RECUES -> Saisie des garanties reçues",
+      "name": "Open the menu"
+    },
+    {
+      "type": "if",
+      "name": "Nature de Garantie is GAGE",
+      "condition": " ('@{var=garantie}' == '' && '@{var=nature_de_Garantie}' == 'GAGE' || '@{var=nature_de_Garantie}' == 'CAUPER')",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Saisie_Des_Garanties_Recues_GAGE_Garantie"
+        },
+        {
+          "type": "tpause",
+          "description": "Slowness Handled",
+          "timeout": 20
+        },
+        {
+          "type": "if",
+          "name": "Montant Initial for FINIFAC",
+          "condition": "'@{config=Bank}'=='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Garanties_Recues_GAGE_Garantie1"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Montant Initial for OTHER Bank",
+          "condition": "'@{config=Bank}'!='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Garanties_Recues_GAGE_Garantie11"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Nature de Garantie is GAGE and Garantie is CAU",
+      "condition": "'@{var=garantie}' == 'CAU' && '@{var=nature_de_Garantie}' == 'GAGE' ",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Saisie_Des_Garanties_Recues_GAGE_Garantie_CAU"
+        }
+      ]
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "GESTION DES ENGAGEMENTS DONNES -> MENU CAUTIONS",
+      "name": "Closing the menu"
+    }
+  ]
+}

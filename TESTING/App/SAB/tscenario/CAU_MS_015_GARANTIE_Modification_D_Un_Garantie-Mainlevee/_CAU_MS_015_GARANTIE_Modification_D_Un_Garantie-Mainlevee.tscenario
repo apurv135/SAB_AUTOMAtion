@@ -1,0 +1,251 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "description": "Scenario (Managing Services): CAU0015 : GARANTIE_Modification_D_Un_Garantie-Mainlevee
+
+Steps:
+Login to SAB Application
+Changement_Agence
+Seizure of guaranties received
+Comptabilisation des garanties
+Consultation of guaranties received
+---------------------------------------------
+Scenario (Managing Services): CAU0015: Warranty Modification - Release
+
+Steps:
+Login to SAB Application
+Change Agency
+Seizure of received warranties
+Accounting for warranties
+Consultation of received warranties",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Date setup",
+      "description": "Doing date setup to be called in subscnerio",
+      "groupingSteps": [
+        {
+          "type": "tjython",
+          "name": "This code will help to get the current month , day and year.",
+          "description": "This code will help to get the current month , day and year.",
+          "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+        },
+        {
+          "type": "tjython",
+          "name": "This code will help to get the system date.",
+          "description": "This code will help to get the system date.",
+          "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+        },
+        {
+          "type": "tsetup",
+          "scenario": "Day=@{var=day};
+Month=@{var=month};
+Year=@{var=year};
+
+NewDate=@{date=convertfromto($formatted_date,dd/MM/yyyy,output)};
+Date_d_echeance = @{date=after($NewDate, 1825)};
+Day_d_echeance=@{date=day($Date_d_echeance)};
+Month_d_echeance=@{date=month($Date_d_echeance)};
+Year_d_echeance=@{date=year($Date_d_echeance)};
+
+
+
+Date_nouvelle = @{date=after($NewDate, 20)};
+Day_nouvelle=@{date=day($Date_nouvelle)};
+Month_nouvelle=@{date=month($Date_nouvelle)};
+Year_nouvelle=@{date=year($Date_nouvelle)};
+
+
+Etat=COMPTABILISE;
+Dossier_button=Y;
+Action=Main levée;
+Action_Type=MS_Main levée;
+Main_levee=Oui;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Changement Agence",
+      "description": "Change of Agence",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "IF BANK IS FINIFAC",
+          "description": "This is condition will be executed when we have Bank type FINIFAC.",
+          "condition": "'@{config=Bank}'=='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Session-> Changement Agence(0001/PE/PE | FINIFAC      / PEC          / PEC         )",
+              "name": "Changement Agence for FINIFAC"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "IF BANK IS NOT FINIFAC",
+          "description": "This is condition will be executed when we DO NOT have Bank type FINIFAC.",
+          "condition": "'@{config=Bank}' !='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CHG_Sub_Changement_Agence",
+              "stepName": "Changement Agence",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario will change the agence value",
+              "inputs": {},
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Seizure of guaranties received",
+      "description": "Seizure of guaranties received",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "CAU_MS_015_GARANTIE_Modification_D_Un_Garantie-Mainlevee",
+          "name": "CAU_MS_015_GARANTIE_Modification_D_Un_Garantie-Mainlevee",
+          "description": "This consist of data set excel for MS test case CAU_MS_015_GARANTIE_Modification_D_Un_Garantie-Mainlevee",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CAU_MS_Sub_Saisie_Des_Garanties_Recues",
+              "stepName": "Saisie_Des_Garanties_Recues",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario used for bank / creditor  enforced the collateral or security client  pledged (such as deposits, property, or a bank guarantee) because of default or breach of obligation.
+Beneficiaire  and montant needed .As output dossier number retrived
+ 
+We have automated Guarantee type for:
+1. GAGE",
+              "inputs": {
+                "amortissement_automatique": "@{var=Amortissement_automatique}",
+                "beneficiaire": "@{var=Beneficiaire}",
+                "couverture_tous_engagements": "@{var=Couverture_tous_engagements}",
+                "day": "@{var=Day}",
+                "day_d_echeance": "@{var=Day_d_echeance}",
+                "devise": "@{var=Devise}",
+                "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
+                "garantie": "@{var=Garantie}",
+                "inventaire_automatique": "@{var=Inventaire_automatique}",
+                "montant_initial": "@{var=Montant_initial}",
+                "month": "@{var=Month}",
+                "month_d_echeance": "@{var=Month_d_echeance}",
+                "nature_de_Garantie": "@{var=Nature_de_garantie}",
+                "year": "@{var=Year}",
+                "year_d_echeance": "@{var=Year_d_echeance}"
+              },
+              "outputs": {
+                "numerodossier_Retrieved": "Numero_Dossier_Retrieved"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Comptabilisation des garanties",
+      "description": "Comptabilisation des garanties",
+      "groupingSteps": [
+        {
+          "type": "tcomment",
+          "comment": "Post Batch job executed window pop-up is coming. It has to be manually handled."
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Comptabilisation_Des_Garanties",
+          "stepName": "Comptabilisation_Des_Garanties",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for run a batch for  accounting for guarantees.",
+          "inputs": {
+            "unix": "N"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation garanties recues",
+      "description": "Consultation garanties recues",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Consultation_Garanties_Recues",
+          "stepName": "Consultation_Garanties_Recues",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for consultation guarantees received",
+          "inputs": {
+            "beneficiaire": "@{var=Beneficiaire}",
+            "devise": "@{var=Devise}",
+            "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
+            "dossier_Button": "@{var=Dossier_button}",
+            "encours": "@{var=Montant_initial}",
+            "etat": "@{var=Etat}",
+            "montant_Estime": "@{var=Montant_initial}",
+            "nature_de_Garantie": "@{var=Nature_de_garantie}",
+            "numerodossier_Retrieved": "@{var=Numero_Dossier_Retrieved}"
+          },
+          "outputs": {
+            "cap_day_d_echeance": "Day_d_echeance",
+            "cap_month_d_echeance": "Month_d_echeance",
+            "cap_year_d_echeance": "Year_d_echeance"
+          }
+        }
+      ]
+    }
+  ]
+}

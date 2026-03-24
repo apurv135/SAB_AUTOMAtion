@@ -53,9 +53,30 @@ Updates and Stores third party data.",
     "day",
     "month",
     "year",
+    "index3",
+    "clienaeco",
+    "portable",
+    "nom_de_Voie",
+    "clas_sec",
+    "profils_1",
+    "source_notation",
+    "not_court_terme",
+    "not_long_terme",
+    "note",
+    "nom_de_Voie_1"
+  ],
+  "results": [
+    "day_stored",
+    "month_stored",
+    "year_stored",
+    "voie",
+    "portable_stored",
+    "clas_sec_stored",
+    "notationCT",
+    "notationLT",
+    "commentaire",
     "code_Pays"
   ],
-  "results": [],
   "steps": [
     {
       "type": "tjython",
@@ -80,6 +101,7 @@ if ttool.getVariable('residence') is None:
 --index2=Les liens;
 --customMode=;
 emptyVar=;
+--index3=EMPRUNTEUR;
 ",
       "campaign": "",
       "name": "Define Input Variables",
@@ -94,7 +116,9 @@ lieu_Dit=BOIS DE BELOGNE;
 appartement=LOTUS;
 residence=VILLE PARLE;
 etage=5TH;
-ville=L'ABERGEMENT-CLEMENCIAT;",
+ville=L'ABERGEMENT-CLEMENCIAT;
+group1=;
+lien1=;",
       "campaign": "",
       "name": "Input values for address",
       "file": ""
@@ -104,6 +128,98 @@ ville=L'ABERGEMENT-CLEMENCIAT;",
       "menu": "sab",
       "item": "Menu Saisie Tiers -> Mise à jour tiers",
       "name": "Mise a jour tiers"
+    },
+    {
+      "type": "if",
+      "name": "Client Type PAR",
+      "condition": "'@{var=clienaeco}' == 'PAR'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Mas_Je_Tours_Client_Login"
+        },
+        {
+          "type": "tpause",
+          "description": "Pause given to rest on screen for a while to proceed next due to application slowness.",
+          "timeout": 30
+        },
+        {
+          "type": "sab",
+          "name": "Mas_Je_Tours1"
+        },
+        {
+          "type": "tpause",
+          "description": "Pause given to rest on screen for a while to proceed next due to application slowness.",
+          "timeout": 40
+        },
+        {
+          "type": "sab",
+          "name": "Mas_Je_Tours1_Post_WAIT"
+        },
+        {
+          "type": "tpause",
+          "description": "Pause given to rest on screen for a while to proceed next due to application slowness.",
+          "timeout": 20
+        },
+        {
+          "type": "sab",
+          "name": "Mas_Je_Tours2"
+        },
+        {
+          "type": "tpause",
+          "description": "Pause given to rest on screen for a while to proceed next due to application slowness.",
+          "timeout": 20
+        },
+        {
+          "type": "sab",
+          "name": "Mas_Je_Tours2_Post_WAIT"
+        },
+        {
+          "type": "tpause",
+          "description": "Pause given to rest on screen for a while to proceed next due to application slowness.",
+          "timeout": 20
+        },
+        {
+          "type": "sab",
+          "name": "Mas_Je_Tours3"
+        },
+        {
+          "type": "tpause",
+          "description": "Pause given to rest on screen for a while to proceed next due to application slowness.",
+          "timeout": 20
+        },
+        {
+          "type": "sab",
+          "name": "Mas_Je_Tours3_Post_WAIT"
+        },
+        {
+          "type": "tpause",
+          "description": "Pause given to rest on screen for a while to proceed next due to application slowness.",
+          "timeout": 20
+        },
+        {
+          "type": "sab",
+          "name": "Mas_Je_Tours4"
+        },
+        {
+          "type": "tpause",
+          "description": "Pause given to rest on screen for a while to proceed next due to application slowness.",
+          "timeout": 20
+        },
+        {
+          "type": "sab",
+          "name": "Mas_Je_Tours4_Post_WAIT"
+        },
+        {
+          "type": "tpause",
+          "description": "Pause given to rest on screen for a while to proceed next due to application slowness.",
+          "timeout": 20
+        },
+        {
+          "type": "sab",
+          "name": "Mas_Je_Tours5"
+        }
+      ]
     },
     {
       "type": "if",
@@ -224,6 +340,42 @@ ville=L'ABERGEMENT-CLEMENCIAT;",
         {
           "type": "sab",
           "name": "Mise_A_Jour_Tiers_Client_Type_MR_And_Nature_Desr_Relation_PR"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "M & RESEAU DIRECT - TIERS CLIENT ",
+      "condition": "'@{var=civilte}' == 'M'  && '@{var=naturedesRelation}'== 'RESEAU DIRECT - TIERS CLIENT' ",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Les liens is EMPRUNTEUR or CO-EMPRUNTEUR",
+          "condition": "\"@{var=index3}\" == \"EMPRUNTEUR\"",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "New"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 20
+            },
+            {
+              "type": "sab",
+              "name": "New1"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 20
+            },
+            {
+              "type": "sab",
+              "name": "New11"
+            }
+          ]
         }
       ]
     },

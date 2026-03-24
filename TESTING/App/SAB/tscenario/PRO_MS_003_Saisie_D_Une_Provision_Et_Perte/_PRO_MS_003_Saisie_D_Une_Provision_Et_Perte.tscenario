@@ -1,0 +1,100 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "tsetup",
+      "scenario": "
+--Date Variables
+
+Today=@{date=_today};
+Day= @{date=day($Today)};
+Month=@{date=month($Today)};
+Year=@{date=year($Today)};
+Formatted_Date=@{var=Today|_DATE[dd/MM/yyyy]};",
+      "campaign": "",
+      "name": "Define the input values",
+      "file": ""
+    },
+    {
+      "type": "section",
+      "name": "Enregist. provision/perte/reprise",
+      "description": "This section allows the bank to record accounting adjustments (provisions, losses, or reversals) for doubtful receivables under litigation or collection.",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Num_Client=0010634;
+Evenement = PRO;
+Evenement_1=PER;
+Effet_d_actualisation = ;
+Date_de_valeur = @{var=Today};
+Montant_de_levenement=25,05;
+Montant_de_levenement_1=5;
+Montant_de_lencours=20;
+Montant_provisionne=10;
+Montant_des_pertes=5;
+
+--NewDate=@{date=convertfromto($CurrentDate,input,output)};
+--Date2after = @{date=after($NewDate, 2)};
+--DayPlus2=@{date=day($Date2after)};
+--MonthPlus2=@{date=month($Date2after)};
+--YearPlus2=@{date=year($Date2after)};",
+          "campaign": "",
+          "name": "Define input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "PRO_MS_Sub_Enregist_Provision_Perte_Repris",
+          "stepName": "Enregist_Provision_Perte_Repris",
+          "application": "sab",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "PRO_Comptabilisation_des_provisions",
+      "description": "PRO_Comptabilisation_des_provisions",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Comptabilisation_Des_Provisions",
+          "stepName": "MS_Sub_Comptabilisation_Des_Provisions",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation créances douteuses",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "PRO_Sub_Consultation_Creances_Douteuses",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "currentDate": "@{var=Today}",
+            "numCli": "@{var=Num_Client}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}

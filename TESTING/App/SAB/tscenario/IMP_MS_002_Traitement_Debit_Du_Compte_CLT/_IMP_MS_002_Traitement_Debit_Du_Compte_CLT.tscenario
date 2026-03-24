@@ -1,0 +1,487 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Changement_Agence",
+      "description": "Changement_Agence",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "IF BANK IS FINIFAC",
+          "description": "This is condition will be executed when we have Bank type FINIFAC.",
+          "condition": "'@{config=Bank}'=='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Session-> Changement Agence(0001/PE/PE | FINIFAC      / PEC          / PEC         )",
+              "name": "Changement Agence for FINIFAC"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "IF BANK IS NOT FINIFAC",
+          "description": "This is condition will be executed when we do not have Bank type FINIFAC.",
+          "condition": "'@{config=Bank}' !='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CHG_Sub_Changement_Agence",
+              "stepName": "Changement_Agence",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario will change the agence value.
+This subscenario aims to change the agence value to \"9999/BO/BO|",
+              "inputs": {},
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "tsql",
+      "name": "Script to fetch numeroDossier",
+      "description": "",
+      "script": "NumeroDossier = SELECT LPAD(MAX(IMPECHNUM), 7, '0') FROM sab169.zimpech0 WHERE IMPECHCOE = 1 AND IMPECHMON > 100;",
+      "disabled": true
+    },
+    {
+      "type": "tsql",
+      "name": "Script to fetch numeroDossier",
+      "description": "",
+      "script": "NumeroDossier = SELECT max (IMPECHNUM) FROM sab114W.zimpech0 where IMPECHCOE = 1 and IMPECHMON > 100;"
+    },
+    {
+      "type": "tsetup",
+      "scenario": "Numero_De_Dossier=@{var=NumeroDossier};
+Client=;
+Code_Operation=CRE;
+Numero_De_Pret=1;
+Agence=9999/BO/BO;
+--Code_Procedure=REC;
+--Code_Statut=IMP000;
+Code_Procedure=CTX;
+Code_Statut=DDT;
+Montant_Du_Reglement=200;
+Montant_Du_Reglement_Check=200,00;
+Devise=EUR;
+Mode_De_Reglement=CHQ;
+Libelle_Du_Reglement=TNR MS IMP;
+Contrepartie=;
+Code_Affectation=AFF;
+Agence_Beneficiaire=9999;
+Numero_Du_Reglement=;
+N_Reglement=@{var=Numero_Du_Reglement}
+Montant_Du_Reglement_1=100;
+Numero_De_Pret_1=;
+Devise_Des_Echeances_1=;
+Montant_Du_Reglement_1=100;
+Devise_Du_Reglement=EUR;
+Mode_Du_Reglement_1=CHQ;
+Libelle_Du_Reglement_1=TEST;
+Libelle_Du_Reglement_2=TNR;
+Montant_D_Amortissement=100;
+Montant_Des_Interets=;
+Numero_D_Evenement=;
+Amortissement=100;
+Motif=;
+Today=@{date=_today};\t
+Day=@{date=day($Today)};\t
+Month=@{date=month($Today)};\t
+Year=@{date=year($Today)};\t
+CurrentDate=@{var=Today|_DATE[dd/MM/yyyy]};",
+      "campaign": "",
+      "name": "Dry_run",
+      "file": "",
+      "disabled": true
+    },
+    {
+      "type": "section",
+      "name": "Changement Agence",
+      "description": "Change of Agence",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "IF BANK IS FINIFAC",
+          "description": "This is condition will be executed when we have Bank type FINIFAC.",
+          "condition": "'@{config=Bank}'=='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "tjython",
+              "name": "This code will help to get the current month , day and year.",
+              "description": "This code will help to get the current month , day and year.",
+              "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+            },
+            {
+              "type": "tjython",
+              "name": "This code will help to get the system date.",
+              "description": "This code will help to get the system date.",
+              "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+            },
+            {
+              "type": "tsetup",
+              "scenario": "NewDate=@{date=convertfromto($formatted_date,dd/MM/yyyy,output)};
+Date_d_echeance = @{date=after($NewDate, 30)};
+Day_d_echeance=@{date=day($Date_d_echeance)};
+Month_d_echeance=@{date=month($Date_d_echeance)};
+Year_d_echeance=@{date=year($Date_d_echeance)};
+Day= @{var=day};
+Month=@{var=month};
+Year=@{var=year};",
+              "campaign": "",
+              "name": "Handling of dates parameter",
+              "file": ""
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Session-> Changement Agence(0001/PE/PE | FINIFAC      / PEC          / PEC         )",
+              "name": "Changement Agence for FINIFAC"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "IF BANK IS OTHER THAN FINIFAC",
+          "description": "This is condition will be executed when we do not have Bank type as FINIFAC.",
+          "condition": "'@{config=Bank}' !='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "tjython",
+              "name": "This code will help to get the current month , day and year.",
+              "description": "This code will help to get the current month , day and year.",
+              "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+            },
+            {
+              "type": "tjython",
+              "name": "This code will help to get the system date.",
+              "description": "This code will help to get the system date.",
+              "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+            },
+            {
+              "type": "tsetup",
+              "scenario": "NewDate=@{date=convertfromto($formatted_date,dd/MM/yyyy,output)};
+Date_d_echeance = @{date=after($NewDate, 30)};
+Day_d_echeance=@{date=day($Date_d_echeance)};
+Month_d_echeance=@{date=month($Date_d_echeance)};
+Year_d_echeance=@{date=year($Date_d_echeance)};
+Day= @{var=day};
+Month=@{var=month};
+Year=@{var=year};",
+              "campaign": "",
+              "name": "Handling of dates parameter",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CHG_Sub_Changement_Agence",
+              "stepName": "Changement Agence",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario will change the agence value
+This subscenario aims to change the agence value to \"9999/BO/BO | AGENCE BO    / MOYENS PAY   / S-SERVICE MP\" .",
+              "inputs": {},
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ddtGrouping",
+      "dataSet": "IMP_MS_002_Traitement_Debit_Du_Compte_CLT",
+      "name": "IMP_MS_002_Traitement_Debit_Du_Compte_CLT",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Today=@{date=_today};\t
+Day=@{date=day($Today)};\t
+Month=@{date=month($Today)};\t
+Year=@{date=year($Today)};\t
+CurrentDate=@{var=Today|_DATE[dd/MM/yyyy]};",
+          "campaign": "",
+          "name": "Dates",
+          "file": ""
+        },
+        {
+          "type": "section",
+          "name": " Simulation de règlement",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Simulation_De_Reglement",
+              "stepName": "Simulation_De_Reglement",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "agence": "@{var=Agence}",
+                "code_Operation": "@{var=Code_Operation}",
+                "day": "@{var=Day}",
+                "month": "@{var=Month}",
+                "numero_Dossier": "@{var=NumeroDossier}",
+                "numero_de_Pret": "@{var=Numero_De_Pret}",
+                "today": "@{var=CurrentDate}",
+                "unix": "N",
+                "year": "@{var=Year}"
+              },
+              "outputs": {
+                "identifiant": "Client"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Gestion de l'historique",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Gestion_De_L_Historique",
+              "stepName": "Gestion_De_L_Historique",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "code_Procedure": "@{var=Code_Procedure}",
+                "code_Statut": "@{var=Code_Statut}",
+                "code_gestion": "@{var=Code_Gestion}",
+                "code_gestionnaire": "@{var=Code_Gestionnaire}",
+                "identifiant": "@{var=Client}",
+                "numero_de_Dossier": "@{var=NumeroDossier}",
+                "reference_du_Dossier": "@{var=NumeroDossier}",
+                "unix": "N"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Gestion des règlements",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "IMP_SUB_Gestion_Des_Reglements",
+              "stepName": "Gestion_Des_Reglements",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "agence_Beneficiare": "@{var=Agence_Beneficiaire}",
+                "code_Affection": "@{var=Code_Affectation}",
+                "code_Operation": "@{var=Code_Operation}",
+                "conterpartie": "@{var=Contrepartie}",
+                "day": "@{var=Day}",
+                "devise": "@{var=Devise}",
+                "libelle_du_reglement": "@{var=Libelle_Du_Reglement}",
+                "mode_de_Reglement": "@{var=Mode_De_Reglement}",
+                "montant_du_Reglement": "@{var=Montant_Du_Reglement}",
+                "month": "@{var=Month}",
+                "numero_de_Dossier": "@{var=NumeroDossier}",
+                "numero_de_Pret": "@{var=Numero_De_Pret}",
+                "payeur": "@{var=Client}",
+                "unix": "N",
+                "year": "@{var=Year}"
+              },
+              "outputs": {
+                "numero_de_reglement_Retrieved": "Numero_Du_Reglement"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Traitement par dossier",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Traitement_Par_Dossier",
+              "stepName": "Traitement_Par_Dossier",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "numero_de_dossier": "@{var=NumeroDossier}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Consultation des règlements",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Consultation_Des_Reglements",
+              "stepName": "Consultation_Des_Reglements",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "date_valeur": "@{var=CurrentDate}",
+                "devise": "@{var=Devise}",
+                "montant_reglement": "@{var=Montant_Du_Reglement}",
+                "montant_reglement_check": "@{var=Montant_Du_Reglement_Check}",
+                "n_reglement": "@{var=Numero_Du_Reglement}",
+                "unix": "N"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Saisie de règlement",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Saisie_De_Reglement",
+              "stepName": "Saisie_De_Reglement",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "code_Operation": "@{var=Code_Operation}",
+                "day": "@{var=Day}",
+                "devise_de_echeances": "@{var=Devise_Des_Echeances_1}",
+                "devise_du_Reglement": "@{var=Devise_Du_Reglement}",
+                "libelle1": "@{var=Libelle_Du_Reglement_1}",
+                "libelle2": "@{var=Libelle_Du_Reglement_2}",
+                "mode_du_Reglement": "@{var=Mode_Du_Reglement_1}",
+                "montant_d_Amortissement": "@{var=Montant_D_Amortissement}",
+                "montant_des_Interets": "@{var=Montant_Des_Interets}",
+                "montant_du_Reglement": "@{var=Montant_Du_Reglement_1}",
+                "month": "@{var=Month}",
+                "numero_de_Pret": "@{var=Numero_De_Pret_1}",
+                "numero_de_dossier": "@{var=NumeroDossier}",
+                "unix": "N",
+                "year": "@{var=Year}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Traitement par dossier",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Traitement_Par_Dossier",
+              "stepName": "Traitement_Par_Dossier",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "numero_de_dossier": "@{var=NumeroDossier}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Historique du règlement",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Historique_Du_Reglement",
+              "stepName": "Historique_Du_Reglement",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "amortissement": "@{var=Amortissement}",
+                "code_gestionnaire": "@{var=Code_Gestionnaire}",
+                "mode_de_reglement_Check": "@{var=Mode_Du_Reglement_1}",
+                "montant_du_reglement_Check": "@{var=Montant_Du_Reglement_1}",
+                "numero_de_Dossier": "@{var=NumeroDossier}",
+                "unix": "N"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -4,9 +4,11 @@
 
 Entry of provisions is based on 'Nature du credit' and 'Nature du pret':
 1. Nature du credit: AMO or OUV
-2. Nature du pret: AUT /CSM /CA2 / IMO
+2. Nature du pret: AUT or CSM or CA2
+3. Nature du credit: CON and Nature du pret: CSM
+4. Nature du pret: AUT / CSM / CA2 / IMO
 
-In IMO condition refrencesbancaries created to validated beneficiaries .",
+In IMO condition, references bancaires are created to validate beneficiaries.",
   "versionNumber": 2,
   "parameters": [
     "avis",
@@ -27,7 +29,10 @@ In IMO condition refrencesbancaries created to validated beneficiaries .",
     "warning",
     "refrencesbancaries"
   ],
-  "results": [],
+  "results": [
+    "nature_du_Credit",
+    "numero_de_Dossier"
+  ],
   "steps": [
     {
       "type": "tjython",
@@ -127,6 +132,42 @@ if ttool.getVariable('refrencesbancaries') is None:
             {
               "type": "sab",
               "name": "Saisie_Des_Mises_Disposition11"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Nature du crédit is CON",
+      "condition": "'@{var=nature_du_Credit}' == 'CON'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Nature du prêt is CSM",
+          "condition": "'@{var=nature_du_Pret}' == 'CSM'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Mises_Disposition1_MS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Nature du crédit is CR1",
+      "condition": "'@{var=nature_du_Credit}' == 'CR1'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Nature du prêt is COE",
+          "condition": "'@{var=nature_du_Pret}' == 'COE'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Mises_Disposition1_MS1"
             }
           ]
         }

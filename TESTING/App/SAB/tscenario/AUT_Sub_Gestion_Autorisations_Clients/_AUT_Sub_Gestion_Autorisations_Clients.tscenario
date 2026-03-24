@@ -83,10 +83,12 @@ Here dayplusX, monthplusX, yearplusX, dayplusY, monthplusY, yearplusY, dayplusZ,
     "montant_Amortissement",
     "autorization",
     "taux_de_Couverture",
-    "grant"
+    "grant",
+    "retrieveDossierCreConf"
   ],
   "results": [
-    "retrieveDossierCreConf"
+    "retrieveDossierCreConf",
+    "client"
   ],
   "steps": [
     {
@@ -112,32 +114,6 @@ if ttool.getVariable('grant') is None:
         "fullModeSwitch": "fullModeSwitch",
         "customSwitch": "customSwitch"
       }
-    },
-    {
-      "type": "tjython",
-      "name": "This code will help to get the current month , day and year.",
-      "description": "This code will help to get the current month , day and year.",
-      "script": "from datetime import datetime
-
-def get_system_date():
-    # Get current date
-    current_date = datetime.now()
-    # Extract day, month, and year
-    day = current_date.strftime(\"%d\")
-    month = current_date.strftime(\"%m\")
-    year = current_date.strftime(\"%Y\")
-    return day, month, year
-
-# Example usage
-if __name__ == \"__main__\":
-    day, month, year = get_system_date()  # Get day, month, and year
-    print(\"Day:\", day)        # Print the day
-    print(\"Month:\", month)    # Print the month
-    print(\"Year:\", year)      # Print the year
-    ttool.setVariable('day', day)  # Set the variable in your tool
-    ttool.setVariable('month', month)  # Set the variable in your tool
-    ttool.setVariable('year', year)  # Set the variable in your tool",
-      "disabled": true
     },
     {
       "type": "section",
@@ -230,59 +206,77 @@ if __name__ == \"__main__\":
               "groupingSteps": [
                 {
                   "type": "if",
-                  "name": "Code autorisation is AMO",
-                  "condition": "'@{var=code_Autorisation}' == 'AMO'",
+                  "name": "Code autorisation is AMO or ENG",
+                  "condition": "'@{var=code_Autorisation}' == 'AMO' || '@{var=code_Autorisation}' == 'ENG'",
                   "groupingSteps": [
                     {
                       "type": "if",
-                      "name": "When renouveler and code Garanties is blank",
-                      "condition": "'@{var=renouveler}' != 'Oui' && '@{var=code_Garanties}' != 'CAU'",
+                      "name": "IF BANK IS OTHER THAN FINIFAC",
+                      "condition": "'@{config=Bank}' !='FINIFAC'",
                       "groupingSteps": [
                         {
-                          "type": "sab",
-                          "name": "Entering_Customer_Authorizations_On_Loans"
+                          "type": "if",
+                          "name": "When renouveler and code Garanties is blank",
+                          "condition": "'@{var=renouveler}' != 'Oui' && '@{var=code_Garanties}' != 'CAU'",
+                          "groupingSteps": [
+                            {
+                              "type": "sab",
+                              "name": "Entering_Customer_Authorizations_On_Loans"
+                            },
+                            {
+                              "type": "tpause",
+                              "description": "",
+                              "timeout": 5
+                            },
+                            {
+                              "type": "sab",
+                              "name": "Entering_Customer_Authorizations_On_Loans1"
+                            },
+                            {
+                              "type": "tpause",
+                              "description": "",
+                              "timeout": 5
+                            },
+                            {
+                              "type": "sab",
+                              "name": "Entering_Customer_Authorizations_On_Loans11"
+                            }
+                          ]
                         },
                         {
-                          "type": "tpause",
-                          "description": "",
-                          "timeout": 5
+                          "type": "if",
+                          "name": "Code Garanties is CAU",
+                          "description": "4th Scenario",
+                          "condition": "'@{var=type_de_Controle}' == 'Message bloquant' && '@{var=code_Garanties}' == 'CAU'",
+                          "groupingSteps": [
+                            {
+                              "type": "sab",
+                              "name": "Attaching_A_Guarantee_To_An_Authorization_Code"
+                            }
+                          ]
                         },
                         {
-                          "type": "sab",
-                          "name": "Entering_Customer_Authorizations_On_Loans1"
-                        },
-                        {
-                          "type": "tpause",
-                          "description": "",
-                          "timeout": 5
-                        },
-                        {
-                          "type": "sab",
-                          "name": "Entering_Customer_Authorizations_On_Loans11"
+                          "type": "if",
+                          "name": "When Renouveler is Oui",
+                          "description": "7th Scenario",
+                          "condition": "'@{var=renouveler}' == 'Oui'",
+                          "groupingSteps": [
+                            {
+                              "type": "sab",
+                              "name": "Renewing_An_Authorization_On_An_Account"
+                            }
+                          ]
                         }
                       ]
                     },
                     {
                       "type": "if",
-                      "name": "Code Garanties is CAU",
-                      "description": "4th Scenario",
-                      "condition": "'@{var=type_de_Controle}' == 'Message bloquant' && '@{var=code_Garanties}' == 'CAU'",
+                      "name": "IF BANK IS FINIFAC",
+                      "condition": "'@{config=Bank}'=='FINIFAC'",
                       "groupingSteps": [
                         {
                           "type": "sab",
-                          "name": "Attaching_A_Guarantee_To_An_Authorization_Code"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "if",
-                      "name": "When Renouveler is Oui",
-                      "description": "7th Scenario",
-                      "condition": "'@{var=renouveler}' == 'Oui'",
-                      "groupingSteps": [
-                        {
-                          "type": "sab",
-                          "name": "Renewing_An_Authorization_On_An_Account"
+                          "name": "Setting_Up_A_Non-basic_Authorization_Line111"
                         }
                       ]
                     }
@@ -326,6 +320,56 @@ if __name__ == \"__main__\":
                       ]
                     }
                   ]
+                },
+                {
+                  "type": "if",
+                  "name": "Code autorisation is LGE",
+                  "condition": "'@{var=code_Autorisation}' == \"LGE\"",
+                  "groupingSteps": [
+                    {
+                      "type": "if",
+                      "name": "Second Code autorisation is EQU",
+                      "condition": "'@{var=code_Autorisation2}' == 'EQU'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Setting_Up_A_Non-basic_Authorization_Line1"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "if",
+                      "name": "Second Code autorisation is Compte",
+                      "description": "16th Scenario",
+                      "condition": "'@{var=code_Autorisation2}' == 'Compte'",
+                      "groupingSteps": [
+                        {
+                          "type": "sab",
+                          "name": "Cash_Facility_Setting_Up_And_Processing2"
+                        },
+                        {
+                          "type": "tpause",
+                          "description": "",
+                          "timeout": 10
+                        },
+                        {
+                          "type": "sab",
+                          "name": "Cash_Facility_Setting_Up_And_Processing11"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "Code autorisation is CON",
+                  "condition": "'@{var=code_Autorisation}' == \"CON\"",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Setting_Up_A_Non-basic_Authorization_Line11"
+                    }
+                  ]
                 }
               ]
             },
@@ -351,79 +395,27 @@ if __name__ == \"__main__\":
             },
             {
               "type": "if",
-              "name": "Code autorisation is AMO",
-              "condition": "'@{var=code_Autorisation}' == 'AMO'",
+              "name": "Code autorisation is AMO or ENG",
+              "condition": "'@{var=code_Autorisation}' == 'AMO' || '@{var=code_Autorisation}' == 'ENG'",
               "groupingSteps": [
                 {
-                  "type": "if",
-                  "name": "When renouveler and code Garanties is blank",
-                  "condition": "'@{var=renouveler}' != 'Oui' && '@{var=code_Garanties}' != 'CAU' && '@{var=codeCommission}' != 'COMPU' && '@{var=delete}' !='Y'",
-                  "groupingSteps": [
-                    {
-                      "type": "sab",
-                      "name": "Consultation_Autorisations_Clients_AMO_01"
-                    },
-                    {
-                      "type": "tpause",
-                      "description": "Wait for screen to load",
-                      "timeout": 2
-                    },
-                    {
-                      "type": "sab",
-                      "name": "Consultation_Autorisations_Clients_AMO_02"
-                    }
-                  ]
+                  "type": "sab",
+                  "name": "Consultation_Autorisations_Clients_AMO_01"
+                },
+                {
+                  "type": "tpause",
+                  "description": "Wait for screen to load",
+                  "timeout": 2
+                },
+                {
+                  "type": "sab",
+                  "name": "Consultation_Autorisations_Clients_AMO_02"
                 },
                 {
                   "type": "if",
-                  "name": "When renouveler and code Garanties is blank and Delete is True",
-                  "condition": "'@{var=renouveler}' != 'Oui' && '@{var=code_Garanties}' != 'CAU' && '@{var=codeCommission}' != 'COMPU' && '@{var=delete}' =='Y'",
-                  "groupingSteps": [
-                    {
-                      "type": "sab",
-                      "name": "Consultation_Autorisations_Clients_AMO_011"
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "name": "When Renouveler is Oui",
-                  "condition": "'@{var=renouveler}' == 'Oui'",
-                  "groupingSteps": [
-                    {
-                      "type": "sab",
-                      "name": "Consultation_Autorisations_Clients_AMO_Renouveler_01"
-                    },
-                    {
-                      "type": "tpause",
-                      "description": "Wait for screen to load",
-                      "timeout": 5
-                    },
-                    {
-                      "type": "sab",
-                      "name": "Consultation_Autorisations_Clients_AMO_Renouveler_02"
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "name": "When Code Commission is defined",
-                  "condition": "'@{var=codeCommission}' == 'COMPU'",
-                  "groupingSteps": [
-                    {
-                      "type": "sab",
-                      "name": "Consultation_Autorisations_Clients_AMO_Code_Commission_01"
-                    },
-                    {
-                      "type": "tpause",
-                      "description": "Wait for screen to load",
-                      "timeout": 2
-                    },
-                    {
-                      "type": "sab",
-                      "name": "Consultation_Autorisations_Clients_AMO_Code_Commission_02"
-                    }
-                  ]
+                  "name": "My Statement",
+                  "condition": "true",
+                  "groupingSteps": []
                 }
               ]
             },
@@ -449,12 +441,41 @@ if __name__ == \"__main__\":
             },
             {
               "type": "if",
-              "name": "Code autorisation is Compte",
-              "condition": "'@{var=code_Autorisation}' == 'Compte'",
+              "name": "Code autorisation is LGE",
+              "condition": "'@{var=code_Autorisation}' == 'LGE'",
               "groupingSteps": [
                 {
                   "type": "sab",
-                  "name": "Consultation_Autorisations_Clients_Compte"
+                  "name": "Consultation_Autorisations_Clients_FAC_011"
+                },
+                {
+                  "type": "tpause",
+                  "description": "Wait for screen to load",
+                  "timeout": 2
+                },
+                {
+                  "type": "sab",
+                  "name": "Consultation_Autorisations_Clients_FAC_021"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Code autorisation is CON",
+              "condition": "'@{var=code_Autorisation}' == 'CON'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Consultation_Autorisations_Clients_FAC_0111"
+                },
+                {
+                  "type": "tpause",
+                  "description": "Wait for screen to load",
+                  "timeout": 2
+                },
+                {
+                  "type": "sab",
+                  "name": "Consultation_Autorisations_Clients_FAC_0211"
                 }
               ]
             },

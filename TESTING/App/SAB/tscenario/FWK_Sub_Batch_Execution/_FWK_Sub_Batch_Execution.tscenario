@@ -16,7 +16,8 @@ Option Number can have values and operation performed by them are listed below:
     "code_Traitement",
     "numero_D_Option",
     "periodicite_Controler",
-    "option_Traiter_En_Batch"
+    "option_Traiter_En_Batch",
+    "unix"
   ],
   "results": [
     "retrieve_Numero_D_Option"
@@ -31,6 +32,30 @@ Option Number can have values and operation performed by them are listed below:
     {
       "type": "sab",
       "name": "Batch_Execution"
+    },
+    {
+      "type": "if",
+      "name": "Unix is N",
+      "description": "This is in the case of unix env when we are checking DB of MS",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Batch_Execution1_UNIX_N"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Unix is Y",
+      "description": "This is in the case of unix env when we are checking DB of R&D.",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Batch_Execution1_UNIX_Y"
+        }
+      ]
     },
     {
       "type": "tpause",
@@ -48,16 +73,24 @@ Option Number can have values and operation performed by them are listed below:
       "name": "Close - Lancement d'une option exploitation"
     },
     {
-      "type": "subscenario",
-      "name": "FWK_Sub_Check_Status_Batch_Execution",
-      "stepName": "FWK_Sub_Check_Status_Batch_Execution",
-      "application": "SAB",
-      "technicalGroup": "SAB",
-      "parentDescription": "This scenario is used to check the status of batch execution.",
-      "inputs": {
-        "numero_D_Option": "@{var=retrieve_Numero_D_Option}"
-      },
-      "outputs": {}
+      "type": "if",
+      "name": "Unix is Y",
+      "description": "This is in the case of unix env when we are checking DB of R&D.",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Check_Status_Batch_Execution",
+          "stepName": "FWK_Sub_Check_Status_Batch_Execution",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This scenario is used to check the status of batch execution.",
+          "inputs": {
+            "numero_D_Option": "@{var=retrieve_Numero_D_Option}"
+          },
+          "outputs": {}
+        }
+      ]
     }
   ]
 }

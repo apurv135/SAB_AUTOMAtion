@@ -6,14 +6,20 @@
     "beneficiaire",
     "donneur_d_Ordre",
     "nature_de_Garantie",
-    "numero_dossier_Retrieved",
     "etat",
     "encours",
     "dossier_Button",
+    "numerodossier_Retrieved",
     "montant_Estime",
-    "devise"
+    "devise",
+    "encours1",
+    "action"
   ],
-  "results": [],
+  "results": [
+    "cap_day_d_echeance",
+    "cap_month_d_echeance",
+    "cap_year_d_echeance"
+  ],
   "steps": [
     {
       "type": "tmenubar",
@@ -27,8 +33,28 @@
       "condition": "'@{var=dossier_Button}'=='N'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Consultation_Garanties_Recues"
+          "type": "if",
+          "name": "Bank FINIFAC and ACTION condition handeled.",
+          "description": "Bank FINIFAC and ACTION condition handeled.",
+          "condition": "'@{config=Bank}'=='FINIFAC'  && '@{var=action}'=='Prorogation'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Garanties_Recues"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Bank Other THAN FINIFAC and ACTION condition not for Prorogation",
+          "description": "Bank Other THAN FINIFAC and ACTION condition not for Prorogation",
+          "condition": "'@{var=action}'!='Prorogation'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Garanties_Recues2"
+            }
+          ]
         }
       ]
     },
@@ -38,8 +64,51 @@
       "condition": "'@{var=dossier_Button}'=='Y'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Consultation_Garanties_Recues1"
+          "type": "if",
+          "name": "Bank FINIFAC and Nature_de_Garantie condition handeled.",
+          "description": "Bank FINIFAC and Nature_de_Garantie condition handeled due to change in scenario functionality for FINIFAC.",
+          "condition": "'@{config=Bank}'=='FINIFAC'  && '@{var=nature_de_Garantie}'=='CAUPER'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Garanties_Recues11"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "OTHER Banks with no condition of Nature_de_Garantie and particular bank",
+          "description": "Other Banks flow with no condition of Nature_de_Garantie and particular bank.",
+          "condition": "'@{var=nature_de_Garantie}'!='CAUPER'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Garanties_Recues1"
+            },
+            {
+              "type": "if",
+              "name": "If Nature Garantie is equals to GAGE",
+              "description": "CAU_15 handling with CAU_12",
+              "condition": "'@{var=nature_de_Garantie}'=='GAGE'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Consultation_Garanties_Recues12"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "If Nature Garantie is NOT equals to GAGE",
+              "condition": "'@{var=nature_de_Garantie}'!='GAGE'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Consultation_Garanties_Recues121"
+                }
+              ]
+            }
+          ]
         }
       ]
     },

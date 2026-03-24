@@ -1,0 +1,153 @@
+{
+  "subType": "Regression Test",
+  "timeBased": true,
+  "dataDriven": true,
+  "description": "Scénario\tCLI_013_CTO_Controle_Liste_Des_Pays\t\t\t\t\t\t\t\t
+1\tthe user chooses the browser (CHROME)\t\t\t\t\t\t\t\t
+2\tThe user opens theURL : (https://kat-sab-p/CCLCom/Welcome.jsp?configuration=sabs&samewindow=yes) \t\t\t\t\t\t\t\t
+3\tthe user logs in with the login (QA002) and password (QA02002)\t\t\t\t\t\t\t\t
+4\tThe user opens the menu and submenu (Consultation date comptable)\t\t\t\t\t\t\t\t
+5\tthe user enters the screen data\t|Date traitement |\t$System Date\t\t\t\t\t\t
+6\tThe user clicks on the button\t| Valider |\t\t\t\t\t\t\t
+7\tThe user opens the menu and submenu (Menu Saisie Tiers -> Menu Gestion Tiers -> Entrée en relation complète)\t\t\t\t\t\t\t\t
+8\tThe user enters the data  : \t | Civilté / Forme | Nature des relation       |\tM\tRESEAU DIRECT - TIERS CLIENT\t\t\t\t\t
+9\t The user clicks on the button ENTER (FldCodaEta\t\t9999\tCLT\t$System Date\tSPONTANEE\t\t\t
+10\t  The user enters the data  \t| Agence| Responsable commercial | Date d'entrée en relation  | Motif d'entrée en relation |\t\t\t\t\t \t\t
+11\t The user enters the data  : \t| Nom de famille | Prénom |  Date de naissance |\tARMIN\tPARSA\t11/30/2002\tTEHERAN\t\t\t
+12\t The user clicks on the button :\t| Recherche doublons |\t| Recherche doublons |\t\t\t\t\t\t
+13\tThe user enters the data  :  \t| Date de naissance         | Pays de naissance   |  Numéro et nom de la voie | Code postal / Localité                   |Pays de nationalité  | Commune de naissance  | Date effet |\t 02/02/2000 \tIR\tRUE DU SHAH\t\tIR\tTEHERAN\t $SystemDate 
+14\tThe user stores the data in variables  :\t| Pays de naissance   |  Pays de nationalité  |\t| #paysnaiss  | #paysnat |\t\t\t\t\t\t
+15\tThe user clicks on the button :\t| Etape suivante |\tThe message (CTO0055 - The country of residence of the account holder belongs to the blacklist) is displayed\t\t\t\t\t\t
+16\tThe user clicks on the button :\t | Fermer |\t\t\t\t\t\t\t
+17\tThe user opens the menu and submenu (Menu Saisie Tiers -> Menu Gestion Tiers -> Mise à jour tiers)\t\t\t\t\t\t\t\t
+18\tThe user enters the data  :\t|Identificant| \t | 0000166     |\t\t\t\t\t\t
+19\tThe user clicks on the button :\t| Soumettre |\t| Soumettre |\t\t\t\t\t\t
+20\tThe user chooses the menu (Mise à jour des données) and the submenu (L'état civil) in the tab\t\t\t\t\t\t\t\t
+21\tThe user enters the data  : \t| Pays de naissance | Pays de nationalité | \t| #paysnaiss      | #paysnat |\t\t\t\t\t\t
+22\t The user clicks on the button :\t| Enregistrer |\t\t\t\t\t\t\t
+23\t  the message (CTO0055 - The country of residence of the account holder belongs to the blacklist) is displayed\t\t\t\t\t\t\t\t
+24\tThe user clicks on the button :\t| Fermer |\t| Fermer |\t\t\t\t\t\t
+25\tThe user clicks on the button :\t| Annuler |\t| Annuler |\t\t\t\t\t\t
+26\tThe user clicks on the button :\t| Fermer |\t| Fermer |\t\t\t\t\t\t
+27\tThe user disconnects from the application\t\t\t\t\t\t\t\t
+28\tThe user closes the browser\t\t\t\t\t\t\t\t",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login into SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Creation of M Client",
+      "description": "This Section is to Create  Complete Client
+Along with validation of error CTO0055",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "CLI_MS_013_CTO_Controle_Liste_Des_Pays",
+          "name": "CLI_MS_013_CTO_Controle_Liste_Des_Pays",
+          "description": "This Data Drive Iterator helps to fetch test data for CLI_MS_013_CTO_Controle_Liste_Des_Pays",
+          "groupingSteps": [
+            {
+              "type": "tjython",
+              "name": "This code will help to get the current month , day and year.",
+              "description": "This code will help to get the current month , day and year.",
+              "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+            },
+            {
+              "type": "tjython",
+              "name": "This code will help to get the system date.",
+              "description": "This code will help to get the system date.",
+              "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+            },
+            {
+              "type": "tsetup",
+              "scenario": "Day= @{var=day};
+Month=@{var=month};
+Year=@{var=year};
+EmptyVar=;
+CurrentDate=;",
+              "campaign": "",
+              "name": "Handling of dates parameter",
+              "file": ""
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Menu Saisie Tiers -> Entrée en relation complète",
+              "name": ""
+            },
+            {
+              "type": "sab",
+              "name": "When_Client_Type_M"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Entrée en relation complète -> Menu Saisie Tiers",
+              "name": "Closing the Menu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Mise_A_Jour_Tiers",
+      "description": "Mise_A_Jour_Tiers - validation of error CTO0055",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Menu Saisie Tiers -> Mise à jour tiers",
+          "name": "Mise a jour tiers"
+        },
+        {
+          "type": "sab",
+          "name": "Error_Message_Check_CTO0055"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "Mise à jour tiers -> Menu Saisie Tiers",
+          "name": "Closing the menu"
+        }
+      ]
+    }
+  ]
+}

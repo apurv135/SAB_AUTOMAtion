@@ -5,14 +5,25 @@ Select the data on the basic of numero du reglement .Verify different component 
 ",
   "versionNumber": 2,
   "parameters": [
-    "code_affection_Check",
-    "conterpartie_Check",
-    "mode_de_reglement_Check",
-    "numero_du_payeur_Check",
-    "n_reglement"
+    "date_valeur",
+    "devise",
+    "montant_reglement",
+    "unix",
+    "n_reglement",
+    "montant_reglement_check",
+    "numero_du_payeur"
   ],
-  "results": [],
+  "results": [
+    "numero_du_payeur"
+  ],
   "steps": [
+    {
+      "type": "tjython",
+      "name": "This jython script is used to set the default values",
+      "description": "",
+      "script": "if ttool.getVariable('unix') is None:
+\tttool.setVariable('unix', 'Y')"
+    },
     {
       "type": "tmenubar",
       "menu": "sab",
@@ -20,8 +31,28 @@ Select the data on the basic of numero du reglement .Verify different component 
       "name": "Open the menu"
     },
     {
-      "type": "sab",
-      "name": "Consultation_Des_Reglements"
+      "type": "if",
+      "name": "Unix is Y",
+      "description": "This is in the case of unix env when we are checking error messages",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Consultation_Des_Reglements"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Unix is N",
+      "description": "This is in the case of unix env when we are checking error messages",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Consultation_Des_Reglements1"
+        }
+      ]
     },
     {
       "type": "tmenubar",

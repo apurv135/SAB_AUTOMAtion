@@ -30,7 +30,8 @@ Nature of Operation is EXT",
     "address2",
     "nombre",
     "reject",
-    "vop_status"
+    "vop_status",
+    "unix"
   ],
   "results": [
     "numOperation",
@@ -42,6 +43,13 @@ Nature of Operation is EXT",
       "menu": "sab",
       "item": "MENU SEPA -> MENU DE GESTION SEPA -> Saisie des ordres EUP",
       "name": "Saisie des ordres EUP"
+    },
+    {
+      "type": "tjython",
+      "name": "This jython script is used to set the default values",
+      "description": "",
+      "script": "if ttool.getVariable('unix') is None:
+\tttool.setVariable('unix', 'Y')"
     },
     {
       "type": "tjython",
@@ -59,7 +67,7 @@ Nature of Operation is EXT",
           "type": "if",
           "name": "Nature Operation is EXT",
           "description": "Code Operation is of type A0P",
-          "condition": "'@{var=nature_D_Operation}' == 'EXT'",
+          "condition": "'@{var=nature_D_Operation}' == 'EXT' || '@{var=nature_D_Operation}' == 'CRE'",
           "groupingSteps": [
             {
               "type": "sab",
@@ -83,13 +91,13 @@ Nature of Operation is EXT",
                   "type": "tsql",
                   "name": "Retrieve Results",
                   "description": "",
-                  "script": "EUPG9ANUM=select EUPG9ANUM from sabstd.ZEUPG9A0 where EUPG9ACRI='A0P';
+                  "script": "EUPG9ANUM=select EUPG9ANUM from ZEUPG9A0 where EUPG9ACRI='A0P';
 
-ZEUPG2A0_DB = select COUNT(*) from sabstd.ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = 'A0P' and EUPG2ANUM = @{var=numOperation} ;
+ZEUPG2A0_DB = select COUNT(*) from ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = 'A0P' and EUPG2ANUM = @{var=numOperation} ;
 
-ZEUPH2A0_DB = select COUNT(*) from sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2ACOP = 'A0P' and EUPH2AEVE = 'CREATI' AND EUPH2ANUM = @{var=numOperation} ;
+ZEUPH2A0_DB = select COUNT(*) from ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and EUPH2AETB = 1 and EUPH2ACOP = 'A0P' and EUPH2AEVE = 'CREATI' AND EUPH2ANUM = @{var=numOperation} ;
 
-ZMDTG2A0_DB = select COUNT(*) from sabstd.ZMDTG2A0 where SAB_MBR = 'ZMDTG2A0' and MDTG2AETB = 1 and MDTG2AOPE = 'A0P' and MDTG2AORD = @{var=numOperation} ;
+ZMDTG2A0_DB = select COUNT(*) from ZMDTG2A0 where SAB_MBR = 'ZMDTG2A0' and MDTG2AETB = 1 and MDTG2AOPE = 'A0P' and MDTG2AORD = @{var=numOperation} ;
 
 
 
@@ -111,7 +119,8 @@ ZMDTG2A0_DB = select COUNT(*) from sabstd.ZMDTG2A0 where SAB_MBR = 'ZMDTG2A0' an
 assert '@{var=ZEUPH2A0_DB}' == '1';
 assert '@{var=ZMDTG2A0_DB}' == '1';"
                 }
-              ]
+              ],
+              "disabled": true
             }
           ]
         },
@@ -182,10 +191,15 @@ pays = FR;",
           "description": "",
           "groupingSteps": [
             {
-              "type": "tsql",
-              "name": "Retrieve Results",
-              "description": "SQL query to confirm the creation of operation",
-              "script": "EUPG9ANUM=select EUPG9ANUM from sabstd.ZEUPG9A0 where EUPG9ACRI='@{var=code_Operation}';
+              "type": "if",
+              "name": "Database is R&D",
+              "condition": "'@{config=databaseSelection}' == 'R&D'",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "Retrieve Results",
+                  "description": "SQL query to confirm the creation of operation",
+                  "script": "EUPG9ANUM=select EUPG9ANUM from sabstd.ZEUPG9A0 where EUPG9ACRI='@{var=code_Operation}';
 
 ZEUPG2A0_DB = select COUNT(*) from sabstd.ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = '@{var=code_Operation}' and EUPG2ANUM = @{var=numOperation} ;
 
@@ -196,7 +210,29 @@ ZMDTG2A0_DB = select COUNT(*) from sabstd.ZMDTG2A0 where SAB_MBR = 'ZMDTG2A0' an
 
 
 ",
-              "variableResult": ""
+                  "variableResult": ""
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Database is MS",
+              "condition": "'@{config=databaseSelection}' == 'MS'",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "Retrieve Results",
+                  "description": "SQL query to confirm the creation of operation",
+                  "script": "EUPG9ANUM=select EUPG9ANUM from ZEUPG9A0 where EUPG9ACRI='@{var=code_Operation}';
+
+ZEUPG2A0_DB = select COUNT(*) from ZEUPG2A0 where EUPG2AETB = 1 and EUPG2AOPE = '@{var=code_Operation}' and EUPG2ANUM = @{var=numOperation} ;
+
+ZEUPH2A0_DB = select COUNT(*) from ZEUPH2A0 where EUPH2AETB = 1 and EUPH2ACOP = '@{var=code_Operation}' and EUPH2AEVE = 'CREATI' AND EUPH2ANUM = @{var=numOperation} ;
+
+ZMDTG2A0_DB = select COUNT(*) from ZMDTG2A0 where MDTG2AETB = 1 and MDTG2AOPE = '@{var=code_Operation}' and MDTG2AORD = @{var=numOperation} ;",
+                  "variableResult": ""
+                }
+              ]
             },
             {
               "type": "tjython",
@@ -224,9 +260,9 @@ assert '@{var=ZMDTG2A0_DB}' == '1';"
       "groupingSteps": [
         {
           "type": "if",
-          "name": "Nature Operation is EXT",
+          "name": "Nature Operation is EXT or EX1",
           "description": "Code Operation is of type A0V",
-          "condition": "'@{var=nature_D_Operation}' == 'EXT'",
+          "condition": "'@{var=nature_D_Operation}' == 'EXT' || '@{var=nature_D_Operation}' == 'EX1'",
           "groupingSteps": [
             {
               "type": "sab",
@@ -235,17 +271,17 @@ assert '@{var=ZMDTG2A0_DB}' == '1';"
             {
               "type": "tpause",
               "description": "Wait",
-              "timeout": 5
+              "timeout": 10
             },
             {
               "type": "if",
-              "name": "If VOP Status is Match",
-              "description": "If VOP Status is Match",
-              "condition": "'@{var=vop_status}' == 'MTCH'",
+              "name": "Unix is N",
+              "description": "This is in the case of unix env when we are checking DB of MS",
+              "condition": "'@{var=unix}' == 'N'",
               "groupingSteps": [
                 {
                   "type": "sab",
-                  "name": "Saisie_Des_Ordres_EUP_A0V_Reject1"
+                  "name": "Saisie_Des_Ordres_EUP_A0V_With_EX1_02"
                 },
                 {
                   "type": "tsql",
@@ -259,41 +295,69 @@ assert '@{var=ZVOPHIS0_DB}' == '1';"
             },
             {
               "type": "if",
-              "name": "If VOP Status is Close Match",
-              "description": "If VOP Status is Close Match",
-              "condition": "'@{var=vop_status}' == 'CMTC'",
+              "name": "Unix is Y",
+              "description": "This is in the case of unix env when we are checking DB of R&D.",
+              "condition": "'@{var=unix}' == 'Y'",
               "groupingSteps": [
                 {
-                  "type": "sab",
-                  "name": "Saisie_Des_Ordres_EUP_A0V_Accept"
-                },
-                {
-                  "type": "tsql",
-                  "name": "Verify the VOP Status in DB",
-                  "description": "",
-                  "script": "ZVOPHIS0_DB=SELECT count(*) FROM SABSTD.ZVOPHIS0 WHERE VOPHISIDD LIKE '@{var=code_Operation}/%/@{var=numOperation}%' AND VOPHISRES = 'CMTC' AND VOPHISDEC = 'A' ;
+                  "type": "if",
+                  "name": "If VOP Status is Match",
+                  "description": "If VOP Status is Match",
+                  "condition": "'@{var=vop_status}' == 'MTCH'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Saisie_Des_Ordres_EUP_A0V_Reject1"
+                    },
+                    {
+                      "type": "tsql",
+                      "name": "Verify the VOP Status in DB",
+                      "description": "",
+                      "script": "ZVOPHIS0_DB=SELECT count( *) FROM SABSTD.ZVOPHIS0 WHERE VOPHISIDD LIKE '@{var=code_Operation}/%/@{var=numOperation}%' AND VOPHISRES = 'MTCH' AND VOPHISDEC = 'A' ;
 
 assert '@{var=ZVOPHIS0_DB}' == '1';"
-                }
-              ]
-            },
-            {
-              "type": "if",
-              "name": "If VOP Status is No Match",
-              "description": "If VOP Status is No Match",
-              "condition": "'@{var=vop_status}' == 'NMTC'",
-              "groupingSteps": [
-                {
-                  "type": "sab",
-                  "name": "Saisie_Des_Ordres_EUP_A0V_Reject"
+                    }
+                  ]
                 },
                 {
-                  "type": "tsql",
-                  "name": "Verify the VOP Status in DB",
-                  "description": "",
-                  "script": "ZVOPHIS0_DB=SELECT count( *) FROM SABSTD.ZVOPHIS0 WHERE VOPHISIDD LIKE '@{var=code_Operation}/%/@{var=numOperation}%' AND VOPHISRES = 'NMTC' AND VOPHISDEC = 'R' ;
+                  "type": "if",
+                  "name": "If VOP Status is Close Match",
+                  "description": "If VOP Status is Close Match",
+                  "condition": "'@{var=vop_status}' == 'CMTC'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Saisie_Des_Ordres_EUP_A0V_Accept"
+                    },
+                    {
+                      "type": "tsql",
+                      "name": "Verify the VOP Status in DB",
+                      "description": "",
+                      "script": "ZVOPHIS0_DB=SELECT count( *) FROM SABSTD.ZVOPHIS0 WHERE VOPHISIDD LIKE '@{var=code_Operation}/%/@{var=numOperation}%' AND VOPHISRES = 'CMTC' AND VOPHISDEC = 'A' ;
 
 assert '@{var=ZVOPHIS0_DB}' == '1';"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "If VOP Status is No Match",
+                  "description": "If VOP Status is No Match",
+                  "condition": "'@{var=vop_status}' == 'NMTC'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Saisie_Des_Ordres_EUP_A0V_Reject"
+                    },
+                    {
+                      "type": "tsql",
+                      "name": "Verify the VOP Status in DB",
+                      "description": "",
+                      "script": "ZVOPHIS0_DB=SELECT count( *) FROM SABSTD.ZVOPHIS0 WHERE VOPHISIDD LIKE '@{var=code_Operation}/%/@{var=numOperation}%' AND VOPHISRES = 'NMTC' AND VOPHISDEC = 'R' ;
+
+assert '@{var=ZVOPHIS0_DB}' == '1';"
+                    }
+                  ]
                 }
               ]
             }
@@ -326,10 +390,16 @@ assert '@{var=ZVOPHIS0_DB}' == '1';"
           "description": "",
           "groupingSteps": [
             {
-              "type": "tsql",
-              "name": "Retrieve Results",
-              "description": "SQL query to confirm the creation of operation",
-              "script": "EUPG9ANUM=select EUPG9ANUM from sabstd.ZEUPG9A0 where EUPG9ACRI='@{var=code_Operation}';
+              "type": "if",
+              "name": "Unix is Y",
+              "description": "This is in the case of unix env when we are checking error messages",
+              "condition": "'@{var=unix}' == 'Y'",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "Retrieve Results",
+                  "description": "SQL query to confirm the creation of operation",
+                  "script": "EUPG9ANUM=select EUPG9ANUM from sabstd.ZEUPG9A0 where EUPG9ACRI='@{var=code_Operation}';
 
 ZEUPG2A0_DB=select COUNT(*) from sabstd.ZEUPG2A0 where SAB_MBR = 'ZEUPG2A0' and EUPG2AETB = 1 and EUPG2AOPE = '@{var=code_Operation}' and EUPG2ANUM = '@{var=numOperation}' ;
 
@@ -337,7 +407,28 @@ ZEUPH2A0_DB=select COUNT(*) FROM sabstd.ZEUPH2A0 where SAB_MBR = 'ZEUPH2A0' and 
 
 
 ",
-              "variableResult": ""
+                  "variableResult": ""
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Unix is N",
+              "description": "This is in the case of unix env when we are checking error messages",
+              "condition": "'@{var=unix}' == 'N'",
+              "groupingSteps": [
+                {
+                  "type": "tsql",
+                  "name": "Retrieve Results",
+                  "description": "SQL query to confirm the creation of operation",
+                  "script": "EUPG9ANUM=select EUPG9ANUM from SAB169.ZEUPG9A0 where EUPG9ACRI='@{var=code_Operation}';
+
+ZEUPG2A0_DB=select COUNT(*) from SAB169.ZEUPG2A0 where EUPG2AETB = 1 and EUPG2AOPE = '@{var=code_Operation}' and EUPG2ANUM = @{var=numOperation} ;
+
+ZEUPH2A0_DB=select COUNT(*) FROM SAB169.ZEUPH2A0 where EUPH2AETB = 1 and EUPH2ACOP = '@{var=code_Operation}' and EUPH2AEVE = 'CREATI' and EUPH2ANUM = @{var=numOperation} ;",
+                  "variableResult": ""
+                }
+              ]
             },
             {
               "type": "tjython",

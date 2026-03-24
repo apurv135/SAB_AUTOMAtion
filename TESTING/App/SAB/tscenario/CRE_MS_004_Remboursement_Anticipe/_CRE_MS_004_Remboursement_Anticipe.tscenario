@@ -1,0 +1,667 @@
+{
+  "subType": "Regression Test",
+  "timeBased": true,
+  "dataDriven": false,
+  "description": "Scenario-CRE_MS_004_Remboursement_Anticipe
+1\tThe user chooses the browser (CHROME)\tChoose the browser\t\tCHROME
+2\tThe user opens theURL : (http://dlnxsabu21xat624.marc.fr.ssg:9087/CCLCom/Welcome.jsp?samewindow=yes)\tOpen URL\t\thttp://dlnxsabu21xat624.marc.fr.ssg:9087/CCLCom/Welcome.jsp?samewindow=yes
+3\t\tEnter the data\tlogin\txxxxxxxxx
+4\t\tEnter the data\tpassword\txxxxxxxxx
+9\t\tSearch a file number\t\tSELECT max (crepredos) FROM zcrepre0 WHERE CREPRECAP > 0 and creprecap < CREPREMON                                       
+10\t\tStore the data in variables\t\t#numéroDossier
+11\tThe user opens the menu and submenu (MENU CREDIT -> MENU GESTION DES CREDITS -> Remboursement anticipé)\tOpen menu and submenu\t\t
+12\t\tEnter the data\tDossier\t#numéroDossier
+13\t\tClick on the button Soumettre\t\t
+14\t\tTick the check box\tNuméro prêt\t01
+15\t\tClick on the button Choisir\t\t
+16\t\tClick on the button Autre Remboursement Anticipé\t\t
+17\t\tEnter the data\tRemboursement Total\tOui
+18\t\tEnter the data\tDate du remboursement\tToday date
+19\t\tEnter the data\tCalcul d'intérêts\tOui
+20\t\tEnter the data\tRecalcul de l'échéance\tOui
+21\t\tEnter the data\tBase de calcul \tMontant du remboursement anticpé
+22\t\tClick on the button Valider\t\t\"Display an information message CRE0323 Vous devez saisir les payeurs
+Display a button Payeurs, close to Valider button\"
+23\t\tClick on the button Fermer\t\tClose the message CRE0323 
+24\t\tClick on the button Payeurs\t\t
+25\t\tEnter the data\tMode de règlement\tCHQ
+26\t\tEnter the data\tDevise de règlement\tEUR
+27\t\tEnter the data\tPourcentage d'échéance\t100
+28\t\tClick on the button Valider\t\t
+29\t\tClick on the button Abandonner\t\tDisplay an information message CRE7666 RA validé
+30\t\tClick on the button Valider\t\t
+31\t\tClick on the button Fermer\t\tClose the message CRE7666
+32\t\tCheck the data\tEtat\tAttente
+33\t\tClick on the button Quitter\t\t
+34\tThe user opens the menu and submenu (MENU CREDIT -> MENU GESTION DES CREDITS -> Traitement des échéances/dossier)\tOpen menu and submenu\t\t
+35\t\tEnter the data\tNuméro dossier\t#numéroDossier
+36\t\tClick on the button Valider\t\tDisplay an information message CRE9046 Le travail a été lancé dans la file d'attente des travaux
+37\t\tClick on the button Fermer\t\tClose the message CRE9046
+38\t\tClick on the button Quitter\t\t
+39\tThe user opens the menu and submenu (MENU CREDIT -> MENU GESTION DES CREDITS -> Historique événements d'un prêt)\tOpen menu and submenu\t\t
+40\t\tEnter the data\tNuméro dossier\t#numéroDossier
+41\t\tClick on button Soumettre\t\t
+42\t\tCheck tha data (if necessary, click on the button Suivant till displaying the end of schedule table\tType d'événement\tRAT
+43\t\tCheck tha data (if necessary, click on the button Suivant till displaying the end of schedule table\tDate d'événement\tToday date",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to the application"
+    },
+    {
+      "type": "ddtGrouping",
+      "dataSet": "CRE_MS_004_Remboursement_Anticipe",
+      "name": "CRE_MS_004_Remboursement_Anticipe",
+      "description": "This is to retrieve the data from data driven sheet",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Saisie de dossier de crédit",
+          "description": "This Section is to Create Complete Client",
+          "groupingSteps": [
+            {
+              "type": "tjython",
+              "name": "This code will help to get the current month , day and year.",
+              "description": "This code will help to get the current month , day and year.",
+              "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+            },
+            {
+              "type": "tjython",
+              "name": "This code will help to get the system date.",
+              "description": "This code will help to get the system date.",
+              "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+            },
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+NewDate=@{date=convertfromto($formatted_date,dd/MM/yyyy,output)};
+Date120after = @{date=after($NewDate, 120)};
+DayPlus120=@{date=day($Date120after)};
+MonthPlus120=@{date=month($Date120after)};
+YearPlus120=@{date=year($Date120after)};
+
+Today = @{date=_today};
+Day = @{date=day($Today)};
+Month=@{date=month($Today)};
+Year=@{date=year($Today)};
+",
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "Saisie_De_Dossier_De_Credit_MS",
+              "stepName": "Saisie_De_Dossier_De_Credit_MS",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Creating an entry for the Credit file based on Credit Type and Loan Type
+ 
+Nature du crédit == Credit Type == CON
+Nature du Prét == Loan Type- == CSM
+
+Also following needs to be added:
+Prets
+Payuers
+Assurances",
+              "inputs": {
+                "assure": "@{var=Assure}",
+                "avis_d_Echeance": "@{var=Avis_d_echeance}",
+                "base2": "@{var=Base2}",
+                "base_de_Calcul": "@{var=Base_de_calcul}",
+                "code_Assurance": "@{var=Code_assurance}",
+                "code_Portefeuille": "@{var=Code_portefeuille}",
+                "code_autorisation": "@{var=Code_autorisation}",
+                "code_date": "@{var=Code_date}",
+                "day": "@{var=Day}",
+                "day_Au": "@{var=DayPlus120}",
+                "devise": "@{var=Devise}",
+                "differe_Amortissement": "@{var=Differe_amortissement}",
+                "differe_Total": "@{var=Differe_total}",
+                "emprunteurs": "@{var=Emprunteurs}",
+                "interets_separes_du_Capital": "@{var=Interets_separes_du_capital}",
+                "jour_de_echeance": "@{var=Jour_de_echeance}",
+                "jours_Reels": "@{var=Jours_reel}",
+                "libelle": "@{var=Libelle}",
+                "mode_de_Reglement": "@{var=Mode_de_reglement}",
+                "mode_de_Remboursement": "@{var=Mode_de_remboursement}",
+                "mode_reglement": "@{var=Mode_de_reglement}",
+                "montant": "@{var=Montant}",
+                "month": "@{var=Month}",
+                "month_Au": "@{var=MonthPlus120}",
+                "nature_du_Credit": "@{var=Nature_du_credit}",
+                "nature_du_Pret": "@{var=Nature_du_pret}",
+                "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
+                "objet": "@{var=Objet}",
+                "objet_pret": "@{var=Objet_pret}",
+                "ou_code_date": "@{var=Ou_code_date}",
+                "payeur": "@{var=Payeur}",
+                "periodicite": "@{var=Periodicite}",
+                "piece_exigee": "@{var=Piece_exigee}",
+                "pointage_action": "@{var=Pointage_Action}",
+                "pourcentage_Assure": "@{var=Pourcentage_assure}",
+                "pourcentage_d_Echeance": "@{var=Pourcentage_d_echeance}",
+                "prix_d_Achat": "@{var=Prix_d_achat}",
+                "ref_commande": "@{var=Ref_Commande}",
+                "reference_du_Client": "@{var=References_du_client}",
+                "taux3": "@{var=Taux3}",
+                "taux4": "@{var=Taux4}",
+                "type_de_Report": "@{var=Type_de_report}",
+                "year": "@{var=Year}",
+                "year_Au": "@{var=YearPlus120}"
+              },
+              "outputs": {
+                "numero_de_dossier": "Numero_de_Dossier",
+                "day": "Day",
+                "month": "Month",
+                "year": "Year"
+              }
+            }
+          ],
+          "disabled": true
+        },
+        {
+          "type": "section",
+          "name": "Changement Agence",
+          "description": "Change of Agence",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "IF BANK IS FINIFAC",
+              "description": "This is condition will be executed when we have Bank type FINIFAC.",
+              "condition": "'@{config=Bank}'=='FINIFAC'",
+              "groupingSteps": [
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Session-> Changement Agence(0001/PE/PE | FINIFAC      / PEC          / PEC         )",
+                  "name": "Changement Agence for FINIFAC"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "IF BANK IS OTHER THAN FINIFAC",
+              "description": "This is condition will be executed when we do not have Bank type as FINIFAC.",
+              "condition": "'@{config=Bank}' !='FINIFAC'",
+              "groupingSteps": [
+                {
+                  "type": "tjython",
+                  "name": "This code will help to get the current month , day and year.",
+                  "description": "This code will help to get the current month , day and year.",
+                  "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+                },
+                {
+                  "type": "tjython",
+                  "name": "This code will help to get the system date.",
+                  "description": "This code will help to get the system date.",
+                  "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+                },
+                {
+                  "type": "tsetup",
+                  "scenario": "NewDate=@{date=convertfromto($formatted_date,dd/MM/yyyy,output)};
+Date_d_echeance = @{date=after($NewDate, 30)};
+Day_d_echeance=@{date=day($Date_d_echeance)};
+Month_d_echeance=@{date=month($Date_d_echeance)};
+Year_d_echeance=@{date=year($Date_d_echeance)};
+Day= @{var=day};
+Month=@{var=month};
+Year=@{var=year};",
+                  "campaign": "",
+                  "name": "Handling of dates parameter",
+                  "file": ""
+                },
+                {
+                  "type": "subscenario",
+                  "name": "CHG_Sub_Changement_Agence",
+                  "stepName": "Changement Agence",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This subscenario will change the agence value
+This subscenario aims to change the agence value to \"9999/BO/BO | AGENCE BO    / MOYENS PAY   / S-SERVICE MP\" .",
+                  "inputs": {},
+                  "outputs": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Saisie de dossier de crédit",
+          "description": "This Section is to Create Complete Client",
+          "groupingSteps": [
+            {
+              "type": "tjython",
+              "name": "This code will help to get the current month , day and year.",
+              "description": "This code will help to get the current month , day and year.",
+              "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+            },
+            {
+              "type": "tjython",
+              "name": "This code will help to get the system date.",
+              "description": "This code will help to get the system date.",
+              "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+            },
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+NewDate=@{date=convertfromto($formatted_date,dd/MM/yyyy,output)};
+Date120after = @{date=after($NewDate, 120)};
+DayPlus120=@{date=day($Date120after)};
+MonthPlus120=@{date=month($Date120after)};
+YearPlus120=@{date=year($Date120after)};
+
+Today = @{date=_today};
+Day = @{date=day($Today)};
+Month=@{date=month($Today)};
+Year=@{date=year($Today)};
+",
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
+            },
+            {
+              "type": "tsql",
+              "name": "Fetching Titulaire",
+              "description": "",
+              "script": "Titulaire=SELECT MAX (clienacli) FROM zcliena0 WHERE CLIENAECO = 'PAR';"
+            },
+            {
+              "type": "tjython",
+              "name": "Fetching Titulaire",
+              "description": "",
+              "script": "def ebcdic_hex_to_string(hex_string, encoding=\"cp037\"):
+    # Convert hex string to bytearray manually
+    byte_data = bytearray()
+    for i in range(0, len(hex_string), 2):
+        byte_data.append(int(hex_string[i:i+2], 16))
+    # Decode using EBCDIC codec
+    return byte_data.decode(encoding)
+hex_value = ttool.getVariable(\"Titulaire\")
+result = ebcdic_hex_to_string(hex_value)
+ 
+print(result)
+ttool.setVariable('Titulaire', result)"
+            },
+            {
+              "type": "subscenario",
+              "name": "Saisie_De_Dossier_De_Credit_MS",
+              "stepName": "Saisie_De_Dossier_De_Credit_MS",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Creating an entry for the Credit file based on Credit Type and Loan Type
+ 
+Nature du crédit == Credit Type == CON
+Nature du Prét == Loan Type- == CSM
+
+Also following needs to be added:
+Prets
+Payuers
+Assurances",
+              "inputs": {
+                "assure": "@{var=Titulaire}",
+                "avis_d_Echeance": "@{var=Avis_d_echeance}",
+                "base2": "@{var=Base2}",
+                "base_de_Calcul": "@{var=Base_de_calcul}",
+                "code_Assurance": "@{var=Code_assurance}",
+                "code_Portefeuille": "@{var=Code_portefeuille}",
+                "code_autorisation": "@{var=Code_autorisation}",
+                "code_date": "@{var=Code_date}",
+                "day": "@{var=Day}",
+                "day_Au": "@{var=DayPlus120}",
+                "devise": "@{var=Devise}",
+                "differe_Amortissement": "@{var=Differe_amortissement}",
+                "differe_Total": "@{var=Differe_total}",
+                "emprunteurs": "@{var=Titulaire}",
+                "interets_separes_du_Capital": "@{var=Interets_separes_du_capital}",
+                "jour_de_echeance": "@{var=Jour_de_echeance}",
+                "jours_Reels": "@{var=Jours_reel}",
+                "libelle": "@{var=Libelle}",
+                "mode_de_Reglement": "@{var=Mode_de_reglement}",
+                "mode_de_Remboursement": "@{var=Mode_de_remboursement}",
+                "mode_reglement": "@{var=Mode_de_reglement}",
+                "montant": "@{var=Montant}",
+                "month": "@{var=Month}",
+                "month_Au": "@{var=MonthPlus120}",
+                "nature_du_Credit": "@{var=Nature_du_credit}",
+                "nature_du_Pret": "@{var=Nature_du_pret}",
+                "nombre_de_Periodes": "@{var=Nombre_de_periodes}",
+                "objet": "@{var=Objet}",
+                "objet_pret": "@{var=Objet_pret}",
+                "ou_code_date": "@{var=Ou_code_date}",
+                "payeur": "@{var=Titulaire}",
+                "periodicite": "@{var=Periodicite}",
+                "piece_exigee": "@{var=Piece_exigee}",
+                "pointage_action": "@{var=Pointage_Action}",
+                "pourcentage_Assure": "@{var=Pourcentage_assure}",
+                "pourcentage_d_Echeance": "@{var=Pourcentage_d_echeance}",
+                "prix_d_Achat": "@{var=Prix_d_achat}",
+                "ref_commande": "@{var=Ref_Commande}",
+                "reference_du_Client": "@{var=References_du_client}",
+                "taux3": "@{var=Taux3}",
+                "taux4": "@{var=Taux4}",
+                "type_de_Report": "@{var=Type_de_report}",
+                "year": "@{var=Year}",
+                "year_Au": "@{var=YearPlus120}"
+              },
+              "outputs": {
+                "numero_de_dossier": "Numero_de_Dossier",
+                "day": "Day",
+                "month": "Month",
+                "year": "Year"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Saisie des mises à disposition",
+          "description": "Entry of the provisions.",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CRE_Sub_Saisie_Des_Mises_A_Disposition",
+              "stepName": "CRE_MS_Sub_Saisie_Des_Mises_A_Disposition",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Entring the provisions for
+Nature du credit: CON
+Nature du pret: CSM",
+              "inputs": {
+                "avis": "@{var=Avis}",
+                "beneficiaire": "@{var=Titulaire}",
+                "day": "@{var=Day}",
+                "demarrage_du_Pret": "@{var=Demarrage_du_pret}",
+                "devise_de_Reglement": "@{var=Devise_de_reglement}",
+                "mode_d_Integration": "@{var=Mode_d_integration}",
+                "mode_de_Reglement": "@{var=Mode_de_reglement}",
+                "montant_MAD": "@{var=Montant_MAD}",
+                "month": "@{var=Month}",
+                "nature_du_Credit": "@{var=Nature_du_credit}",
+                "nature_du_Pret": "@{var=Nature_du_pret}",
+                "numero_de_Dossier": "@{var=Numero_de_Dossier}",
+                "references_du_Reglement": "@{var=Numero_de_Dossier}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {
+                "nature_du_Credit": "Nature_du_credit",
+                "numero_de_Dossier": "Numero_de_dossier"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Traitement des échéances/dossier 1",
+          "description": "Processing of deadlines/file 1",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
+              "stepName": "CRE_Sub_Traitement_Des_Echeances_Dossier",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Processing file based on numero de dossier",
+              "inputs": {
+                "dossier_de_Credit": "@{var=Numero_de_Dossier}",
+                "unix": "N"
+              },
+              "outputs": {
+                "dossier_de_Credit": "Numero_de_dossier"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Remboursement anticipé",
+          "description": "Early repayment",
+          "groupingSteps": [
+            {
+              "type": "tjython",
+              "name": "This code will help to get the current month , day and year.",
+              "description": "This code will help to get the current month , day and year.",
+              "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+            },
+            {
+              "type": "tjython",
+              "name": "This code will help to get the system date.",
+              "description": "This code will help to get the system date.",
+              "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+            },
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+NewDate=@{date=convertfromto($formatted_date,dd/MM/yyyy,output)};
+Date15after = @{date=after($NewDate, 15)};
+DayPlus15=@{date=day($Date15after)};
+MonthPlus15=@{date=month($Date15after)};
+YearPlus15=@{date=year($Date15after)};
+Date_echeance=@{date=convertfromto($formatted_date,dd/MM/yyyy,output)};
+Date_du_remboursement=@{date=convertfromto($formatted_date,dd/MM/yyyy,output)};",
+              "campaign": "",
+              "name": "Define Input Variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CRE_Sub_Remboursement_Anticipe",
+              "stepName": "Remboursement anticipé",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Performing early repayment",
+              "inputs": {
+                "base_de_calcul": "@{var=Base_de_calcul1}",
+                "calcul_d_interests": "@{var=Calcul_d_interets}",
+                "code_motif_du_remb_anti": "@{var=Code_motif_du_remboursement_anticipe}",
+                "day": "@{var=Day}",
+                "dayplusX": "@{var=DayPlus15}",
+                "devise_de_reglement": "@{var=Devise_de_reglement}",
+                "dossier": "@{var=Numero_de_dossier}",
+                "mode_de_reglement": "@{var=Mode_de_reglement}",
+                "montant": "@{var=Montant_du_remboursement_anticipe}",
+                "month": "@{var=Month}",
+                "monthplusX": "@{var=MonthPlus15}",
+                "payeur": "@{var=Titulaire}",
+                "pourcentage_echeance": "@{var=Pourcentage_d_echeance}",
+                "remboursement_total": "@{var=Remboursement_total}",
+                "unix": "N",
+                "year": "@{var=Year}",
+                "yearplusX": "@{var=YearPlus15}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Traitement des échéances/dossier 3",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CRE_Sub_Traitement_Des_Echeances_Dossier",
+              "stepName": "Traitement des échéances/dossier 3",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Processing file based on numero de dossier",
+              "inputs": {
+                "dossier_de_Credit": "@{var=Numero_de_dossier}",
+                "unix": "N"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Historique événements d'un prêt 3",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CRE_Sub_Historique_Evenements_D_Un_Pret",
+              "stepName": "Historique événements d'un prêt 3",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Retrieving loan event history and verifying data",
+              "inputs": {
+                "capital_Initial": "@{var=Capital_initial}",
+                "date_Echeance": "@{var=Date_echeance}",
+                "emprunteur": "@{var=Emprunteurs}",
+                "etat": "@{var=Etat}",
+                "montant_d_Amortissement": "@{var=Montant_d_amortissement}",
+                "montant_d_Assurance": "@{var=Montant_d_assurance}",
+                "montant_d_Eheance": "@{var=Montant_d_echeance}",
+                "montant_de_Commission": "@{var=Montant_de_commission}",
+                "montant_des_Interets": "@{var=Montant_des_Interets}",
+                "nature_du_Credit": "@{var=Nature_du_credit}",
+                "nombre_d_echeances_Echues": "@{var=Nombre_d_echeances_echues}",
+                "numero_de_Dossier": "@{var=Numero_de_dossier}",
+                "objet_du_Pret": "@{var=Objet_pret}",
+                "statut_d_Evenement": "@{var=Statut_d_evenement}",
+                "synthese_du_Pret": "@{var=Synthese_du_pret}",
+                "type_d_Evenent": "@{var=Type_d_evenement}",
+                "type_d_evenement": "@{var=Type_d_evenement}",
+                "updation": "@{var=Updation}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

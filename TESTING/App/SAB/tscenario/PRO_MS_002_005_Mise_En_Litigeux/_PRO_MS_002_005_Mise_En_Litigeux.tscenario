@@ -1,0 +1,156 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "tsql",
+      "name": "Fetching Client Number",
+      "description": "",
+      "script": "MS_Identifiant=select distinct(CREPAYNCL) from SAB169.zcrepay0 where exists (select 1 from SAB169.zcrepre0 where   
+creprecta = 7 and crepredos = crepaydos and crepaypre = creprepre)  
+and not exists (select 1 from SAB169.zprocco0 where proccocli = crepayncl) FETCH FIRST 1 ROW ONLY;"
+    },
+    {
+      "type": "tjython",
+      "name": "Script to fetch CLinet num",
+      "description": "",
+      "script": "def ebcdic_hex_to_string(hex_string, encoding=\"cp037\"):
+    # Convert hex string to bytearray manually
+    byte_data = bytearray()
+    for i in range(0, len(hex_string), 2):
+        byte_data.append(int(hex_string[i:i+2], 16))
+    # Decode using EBCDIC codec
+    return byte_data.decode(encoding)
+hex_value = ttool.getVariable(\"MS_Identifiant\")
+result = ebcdic_hex_to_string(hex_value)
+ 
+print(result)
+ttool.setVariable('MS_Identifiant', result)"
+    },
+    {
+      "type": "section",
+      "name": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
+      "description": "Section for Dispute Registration",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "PRO_MS_002_Placing_A_Client_In_Dispute_Status",
+          "name": "PRO_MS_002_005_Mise_En_Litigeux",
+          "description": "PRO_MS_002_Placing_A_Client_In_Dispute_Status",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "PRO_Sub_Enregistrement_Mise_En_Litigieux",
+              "stepName": "MS_Sub_Enregistrement_Mise_En_Litigieux",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is to make the client disputed",
+              "inputs": {
+                "code_Modif": "@{var=Code_Modif_MS}",
+                "code_Redact": "@{var=Code_Redact_MS}",
+                "day": "@{var=Day}",
+                "enregistrer": "@{var=Enregistrer}",
+                "identifiant": "@{var=MS_Identifiant}",
+                "month": "@{var=Month}",
+                "nouveau_Res": "@{var=Nouveau_Res_MS}",
+                "statut_Impaye": "@{var=Statut_Impaye_MS}",
+                "valid": "@{var=Valid}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "PRO_Sub_Consultation_Creances_Douteuses",
+      "description": "PRO_Sub_Consultation_Creances_Douteuses",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "PRO_Sub_Consultation_Creances_Douteuses",
+          "stepName": "MS_PRO_Sub_Consultation_Creances_Douteuses",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is uses to enquire the doubtful data.",
+          "inputs": {
+            "currentDate": "@{var=CurrentDate}",
+            "motif": "@{var=Code_Modif_MS}",
+            "numCli": "@{var=MS_Identifiant}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "PRO_Comptabilisation_des_provisions",
+      "description": "PRO_Comptabilisation_des_provisions",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Comptabilisation_Des_Provisions",
+          "stepName": "MS_Sub_Comptabilisation_Des_Provisions",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This menu is used to account for doubtful debts—that is, money owed by customers that might not be paid. Under this menu, the system allows you to record provisions, which are amounts set aside to cover potential losses from these risky debts. This ensures the company’s financial statements reflect the risk realistically, reducing reported profits if needed, and helps track debts that are in dispute or under legal recovery. Essentially, it’s the tool for recognizing and accounting for potential losses on unpaid customer amounts.",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "PRO_Comptabilisation_des_déclassements",
+      "description": "PRO_Comptabilisation_des_déclassements",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "PRO_Sub_Comptabilisation_Des_Declassements",
+          "stepName": "MS_PRO_Sub_Comptabilisation_Des_Declassements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenrio used for accounting for declassifications. Batch is running for accounting .",
+          "inputs": {
+            "unix": "N"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "PRO_ Enregist. repêchage client litigieux",
+      "description": "Register disputed customer.",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "PRO_Sub_Enreg_Repechage_Client_Litigieux",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario used for Disputed_Client_Record .
+As input please provide new modif code and identifiant/client number .",
+          "inputs": {
+            "code_Motif_New": "@{var=Motif_New}",
+            "day": "@{var=Day}",
+            "identifiant": "@{var=MS_Identifiant}",
+            "month": "@{var=Month}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}

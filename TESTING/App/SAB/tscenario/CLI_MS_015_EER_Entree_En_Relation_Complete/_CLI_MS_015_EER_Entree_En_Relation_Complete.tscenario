@@ -4,7 +4,70 @@
   "dataDriven": false,
   "description": "CLI_MS_015_EER_Entree_En_Relation_Complete
 This Script will traverse all client creation screen for BCG bank with Client type PMA and Nature of Relation is RESEAU_DIRECT TIERS CLIENT.
-As per the user case - Updated the captured coordinates after the initial capture and then proceed with client creation.",
+As per the user case - Updated the captured coordinates after the initial capture and then proceed with client creation.
+
+Scénario\tCLI_015_EER_PM_Entree_En_Relation_Complete_Client_Valide\t\tBanque BCG\t\t\t\t\t
+1\tthe user chooses the browser (CHROME)\t\t\t\t\t\t\t
+2\tThe user opens theURL : (http://dlnxsabu20xat624.marc.fr.ssg:9087/CCLCom/Welcome.jsp?samewindow=yes) \t\t\t\t\t\t\t
+3\tthe user logs in with the login (QA002)  and password (QA02002)\t\t\t\t\t\t\t
+4\tThe user opens the menu and submenu (Menu Saisie Tiers -> Menu Gestion Tiers -> Entrée en relation complète)\t\t\t\t\t\t\t
+5\tThe user enters the data  :\t| Civilté / Forme | Nature de relation  |\tPMA\tRESEAU DIRECT - TIERS CLIENT\t\t\t\t
+6\tThe user enters the data  :\t| Agence      | Responsable commercial | Date d'entrée en relation   | Motif d'entrée en relation      |\t9999\tCLT\t $SystemDate \t SPONTANEE \t\t
+6\tThe user enters the data  :\t| Raison social | suite de la raison social | SIREN | SIRET |\tTREKI\t\t\"import random
+
+def luhn_key(digits):
+    \"\"\"\"\"\"Calcule la clé de contrôle Luhn pour les 8 premiers chiffres.\"\"\"\"\"\"
+    total = 0
+    # Parcours des chiffres en partant de la droite
+    for i, d in enumerate(reversed(digits)):
+        n = int(d)
+        if i % 2 == 0:
+            n *= 2
+            if n > 9:
+                n -= 9
+        total += n
+    return (10 - (total % 10)) % 10
+
+def generate_siren():
+    \"\"\"\"\"\"Génère un numéro SIREN valide (9 chiffres).\"\"\"\"\"\"
+    first_8 = ''.join(str(random.randint(0, 9)) for _ in range(8))
+    key = luhn_key(first_8)
+    return first_8 + str(key)
+
+# Générer 100 numéros SIREN fictifs
+siren_list = [generate_siren() for _ in range(100)]
+
+# Afficher les numéros générés
+print(\"\"Liste de 100 numéros SIREN fictifs valides :\"\")
+print(\"\"\\n\"\".join(siren_list))\"\t11111\t\t
+7\tThe user clicks on the button :\t|  Recherche doublons |\t\t\t\t\t\t
+8\tThe user clicks on the button :\t|  Creer le tiers|\t\t\t\t\t\t
+9\tThe user enters the data  : \t| Code APE | Code juridique |Enseigne commerciale | Numéro et nom de la voie | Code postal | Localité\t3091Z\t55\tTREKI BIKES\tRUE DU COMMERCE\t56000\tVANNES
+9\tThe user enters the data  : \tNuméro de registre | Ville de registre | Date effet | Langue de communication |\t#siren\tvannes\t\t10/3/2024\tFrançais\t
+10\tThe user stores the data in variables  :\t| Numéro et nom de la voie |\t #numVoie \t\t\t\t\t
+11\t The user clicks on the button :\t |  Téléphone   |\t0612345678\t\t\t\t\t
+12\tThe user enters the data  :\t|  Indicatif pays  | Coordonnée  | OptIn   | \t\t\t\t\t\t
+13\tThe user clicks on the button :\t|  Valider   |\t\t\t\t\t\t
+14\t The user clicks on the button :\t|  Etape suivante   |\t\t\t\t\t\t
+15\tThe user clicks on the button  (Adresses area) : \t | Ajouter |\t\t\t\t\t\t
+16\tThe user enters the data  :\t|Type | Numéro et nom de la voie | Code postal/Localité | Pays | \t\t\t\t\t\t
+17\tThe user clicks on the button :\t | Valider |\t\t\t\t\t\t
+18\tThe user clicks on the button Modify (Coordonnées area) : \t | Ajouter |\t\t\t\t\t\t
+19\tThe user clicks on the button :\t | Valider |\tOUI\tOUI\t\t\t\t
+20\tThe user clicks on the button :\t | Etape suivante |\t\t\t\t\t\t
+21\tThe user clicks on the button :\t | Etape suivante |\t\t\t\t\t\t
+22\tThe user clicks on the button :\t | Etape suivante |\t\t\t\t\t\t
+23\tThe user enters the data  :\t|Qualité du tiers | Cotation interne | Secteur géographique |\tAEI\t001\t001\t\t\t
+24\tThe user stores the data in variables  :\t|Qualité du tiers | Cotation interne | Secteur géographique |\t\t\t\t\t\t
+25\tThe user clicks on the button :\t | Etape suivante |\t\t\t\t\t\t
+26\tThe user enters the data  :\tMIF: GESTION TITRES? | SIGNATURES REQUISES\t\t\t\t\t\t
+\tThe user clicks on the button :\t | Etape suivante |\t\t\t\t\t\t
+\tThe user enters the data  :\t|Capital social/Devise | Date de création de l'entité  | Effectif  | Activité commerciale |\t150000 EUR\t12/15/2020\t2\tFABRICATION VENTE\t\t
+\tThe user enters the data  :\t | Etape suivante |\t014\t01\t\t\t\t
+\tThe user clicks on the button :\t| Apporteur principal |Canal \t0000001\t2\t\t\t\t
+\tThe user clicks on the button :\t| Etape suivante |\t\t\t\t\t\t
+\tThe user clicks on the button :\t| Terminer |\t\t\t\t\t\t
+",
   "versionNumber": 2,
   "steps": [
     {
@@ -13,92 +76,54 @@ As per the user case - Updated the captured coordinates after the initial captur
       "profile": "officer"
     },
     {
-      "type": "section",
-      "name": "Date_Compatable",
-      "description": "Date_Compatable",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "EmptyVar=;",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "CLI_Sub_Consultation_Date_Compatable",
-          "stepName": "Consultation_Date_Compatable",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario will update the date of the env to the system date. 
-It will pull the latest date from unix server  and update the same on SAB env.",
-          "inputs": {},
-          "outputs": {
-            "day": "Day",
-            "month": "Month",
-            "year": "Year",
-            "": "CurrentDate",
-            "formatted_date": "CurrentDate"
-          }
-        }
-      ]
+      "type": "tjython",
+      "name": "This code will help to get the current month , day and year.",
+      "description": "This code will help to get the current month , day and year.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    Day = current_date.strftime(\"%d\")
+    Month = current_date.strftime(\"%m\")
+    Year = current_date.strftime(\"%Y\")
+    return Day, Month, Year
+
+# Example usage
+if __name__ == \"__main__\":
+    Day, Month, Year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", Day)        # Print the day
+    print(\"Month:\", Month)    # Print the month
+    print(\"Year:\", Year)      # Print the year
+    ttool.setVariable('Day', Day)  # Set the variable in your tool
+    ttool.setVariable('Month', Month)  # Set the variable in your tool
+    ttool.setVariable('Year', Year)  # Set the variable in your tool"
+    },
+    {
+      "type": "tjython",
+      "name": "This code will help to get the system date.",
+      "description": "This code will help to get the system date.",
+      "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
     },
     {
       "type": "section",
       "name": "Creation of PMA type of Client",
       "description": "Creation of PMA type of Client",
       "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "--Input Variables
-Civilte=PMA;
-Nature_Des_Relation=RESEAU DIRECT - TIERS CLIENT;
-
-Agence=9999;
-Responsable_Commercial=CLT;
-Date_dentree_en_relation=@{var=CurrentDate};
-Motif_dentree_en_relation=SPONTANE;
-
-Raison_Social=TREKI;
-Siren=693177289;
-Siret=111111;
-
-Code_APE=3091Z;
-Code_juridique=55;
-Enseigne_commerciale=TREKI BIKES;
-
-Numero_et_nom_de_la_voie=RUE DU COMMERCE;
-Code_postal=56000;
-Localite= VANNES;
-
-Numero_de_registre=vannes;
-Date_effet_day=10;
-Date_effet_month=03;
-Date_effet_year=2024;
-Telephone=0612345678;
-Langue_de_communication=FRANCAIS;
-
-OPT_IN=OUI;
-Top_MURCEF=OUI;
-Contact_prefere=OUI;
-
-Qualite_du_tiers=AEI;
-Cotation_interne=001;
-Secteur_geographique=001;
-
-Categorie_de_tiers=009;
-Capital_social=15000;
-Devise=EUR;
-Effectif=2;
-Activite_commerciale=FABRICATION VENTE;
-
---Output Variable
-Identifiant=;",
-          "campaign": "",
-          "name": "Setup",
-          "file": "Setup",
-          "disabled": true
-        },
         {
           "type": "ddtGrouping",
           "dataSet": "CLI_MS_015_EER_Entree_En_Relation_Complete",
@@ -122,28 +147,39 @@ Identifiant=;",
                 "code_juridique": "@{var=Code_juridique}",
                 "code_postal": "@{var=Code_postal}",
                 "contact_prefere": "@{var=Contact_prefere}",
+                "coordonnee": "@{var=Coordonnee}",
                 "cotation_interne": "@{var=Cotation_interne}",
                 "date_effet_day": "@{var=Date_effet_day}",
                 "date_effet_month": "@{var=Date_effet_month}",
                 "date_effet_year": "@{var=Date_effet_year}",
+                "day": "@{var=Day}",
                 "devise": "@{var=Devise}",
                 "effectif": "@{var=Effectif}",
+                "email": "@{var=Email}",
+                "email2": "@{var=Email2}",
                 "enseigne_commerciale": "@{var=Enseigne_commerciale}",
+                "interdit": "@{var=Interdit}",
                 "langue_de_communication": "@{var=Langue_de_communication}",
                 "localite": "@{var=Localite}",
+                "month": "@{var=Month}",
                 "motif_dentree_en_relation": "@{var=Motif_dentree_en_relation}",
                 "nature_Des_Relation": "@{var=Nature_Des_Relation}",
                 "numero_de_registre": "@{var=Numero_de_registre}",
                 "numero_et_nom_de_la_voie": "@{var=Numero_et_nom_de_la_voie}",
                 "opt_IN": "@{var=OPT_IN}",
+                "pays_de_nationnalite": "@{var=Pays}",
                 "qualite_du_tiers": "@{var=Qualite_du_tiers}",
                 "raison_Social": "@{var=Raison_Social}",
                 "responsable_Commercial": "@{var=Responsable_Commercial}",
+                "secteur_d_activite": "@{var=Secteur_D_Activite}",
                 "secteur_geographique": "@{var=Secteur_geographique}",
+                "sigle_usuel": "@{var=Sigle_usuel}",
                 "siren": "@{var=Siren}",
                 "siret": "@{var=Siret}",
                 "telephone": "@{var=Telephone}",
-                "top_MURCEF": "@{var=Top_MURCEF}"
+                "top_MURCEF": "@{var=Top_MURCEF}",
+                "type_coordonnee": "@{var=Type_Coordonnee}",
+                "year": "@{var=Year}"
               },
               "outputs": {
                 "identifiant": "Identifiant"

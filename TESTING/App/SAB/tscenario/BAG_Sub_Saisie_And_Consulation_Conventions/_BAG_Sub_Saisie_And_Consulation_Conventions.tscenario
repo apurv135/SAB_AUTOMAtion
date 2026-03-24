@@ -1,128 +1,75 @@
 {
   "type": "subscenario",
-  "description": "This sub scenario aims to create agreement for 'Saisie conventions - Enregistrement' screen, retrieve agreement for 'Consultation conventions' screen based on Code Convention and Service Type.
-Service Types
-1. excedent ***
-2. Coffre
-3. decouvert
-4. GENRE1
-5. GCS DEFICIT
-6. BAD PUR GCS
-
-This subscenario has 1 modes full mode, custom mode and three operations
-Entry - Creation
-Retrieve - Consultation
-
-If the customMode is specified (C,R), the customSwitch will be activated and the fullModeSwitch will be forced at \"N\".
-If the customMode is empty, the fullModeSwitch will not be modified.
-",
+  "description": "Create and retrieve agreements for Saisie conventions - Enregistrement and Consultation conventions screens.",
   "versionNumber": 2,
   "parameters": [
+    "unix",
+    "etat",
+    "numero_de_contrat",
+    "convention_1",
+    "convention_2",
+    "client",
+    "numCli",
+    "etat_du_contrat_1",
     "day",
     "month",
     "year",
-    "check_Modele",
+    "motif_resil",
+    "etat_du_contrat",
     "code_Convention",
-    "compte_Destinataire",
+    "compte_Convention",
+    "dayplus365",
+    "Create new variable to use as parameter",
     "compte_Facturation",
     "customMode",
-    "customSwitch",
-    "fullModeSwitch",
-    "montant",
-    "montant_Adaptable",
-    "numero_Contrat",
-    "service",
-    "type_de_Compte",
-    "check_Service",
-    "jour_debut_Autorisation",
-    "dayplus10",
-    "dayplus2",
-    "dayplus5",
-    "jour_Domiciliation",
-    "jour_fin_Autorisation",
-    "montant_Decouvert",
-    "monthplus10",
-    "motif_de_Resiliation",
-    "numCli",
-    "resiliation",
-    "type_de_Coffre",
-    "yearplus10",
-    "check_numCoffre",
-    "code_Commission",
-    "code_Commission1",
-    "code_Commission2",
-    "code_Commission3",
-    "code_Prestation",
-    "code_Service",
-    "currentDate",
-    "modification_Permanente",
-    "montant_Facturer1",
-    "montant_Facturer2",
-    "montant_Periodique",
-    "montant_Periodique1",
-    "montant_Periodique2",
-    "montant_Periodique3",
-    "numCoffre_Retrieved",
-    "taux",
-    "numero_Contrat1",
     "etat_du_Contrat",
-    "compte_Convention",
-    "modif_resiliation",
-    "compte_Emetteurs",
-    "monthplus2",
-    "etablissement",
-    "monthplus5",
-    "selectionne"
-  ],
-  "results": [
+    "fullModeSwitch",
+    "monthplus365",
     "numero_Contrat",
-    "numCoffre_Retrieved",
-    "compte_Facturation",
-    "compte_Convention"
+    "numero_Contrat1",
+    "selectionne",
+    "service",
+    "service2",
+    "yearplus365",
+    "compte_Destinataire"
   ],
+  "results": [],
   "steps": [
     {
-      "type": "subscenario",
-      "name": "FWK_Sub_Custom_Mode_Selection",
-      "stepName": "Custom_Mode_Selection",
-      "application": "SAB",
-      "technicalGroup": "SAB",
-      "parentDescription": "This subscenario defines the value of customSwitch and fullModeSwitch based on customMode.",
-      "inputs": {
-        "customMode": "@{var=customMode}"
-      },
-      "outputs": {
-        "fullModeSwitch": "fullModeSwitch",
-        "customSwitch": "customSwitch"
-      }
+      "type": "tjython",
+      "name": "Defining Unix value",
+      "script": "if ttool.getVariable('unix') is None:
+    ttool.setVariable('unix','Y')"
     },
     {
-      "type": "section",
-      "name": "Full Mode",
-      "description": "This is a full mode section for Entry and retrieval of Agreement",
+      "type": "if",
+      "name": "UNIX is Y",
+      "condition": "'@{var=unix}' == 'Y'",
       "groupingSteps": [
         {
+          "type": "subscenario",
+          "name": "FWK_Sub_Custom_Mode_Selection",
+          "stepName": "Custom_Mode_Selection",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "customMode": "@{var=customMode}"
+          },
+          "outputs": {
+            "fullModeSwitch": "fullModeSwitch",
+            "customSwitch": "customSwitch"
+          }
+        },
+        {
           "type": "if",
-          "name": "Custom Mode - Entry ",
-          "description": "Entry of Convention (Agreement)",
-          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'C' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "name": "Entry Mode",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'C')",
           "groupingSteps": [
             {
               "type": "tmenubar",
               "menu": "sab",
               "item": "MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Saisie conventions - Enregistrement",
-              "name": "Saisie conventions - Enregistrement"
-            },
-            {
-              "type": "if",
-              "name": "Service is excedent ***",
-              "condition": "'@{var=service}'=='excedent ***'",
-              "groupingSteps": [
-                {
-                  "type": "sab",
-                  "name": "Saisie_Conventions_Enregistrement_Excedent"
-                }
-              ]
+              "name": "Open Entry Screen"
             },
             {
               "type": "if",
@@ -135,97 +82,19 @@ If the customMode is empty, the fullModeSwitch will not be modified.
                 },
                 {
                   "type": "tjython",
-                  "name": "This script is used to remove extra zeros from Numero Contrat",
-                  "description": "",
-                  "script": "numero_Contrat1=ttool.getVariable('numero_Contrat');
-ttool.setVariable('numero_Contrat11',numero_Contrat1.lstrip('0'));"
-                },
-                {
-                  "type": "tpause",
-                  "description": "",
-                  "timeout": 5
-                },
-                {
-                  "type": "sab",
-                  "name": "Saisie_Conventions_Enregistrement_Coffre1"
+                  "name": "Remove leading zeros",
+                  "script": "numero=ttool.getVariable('numero_Contrat');ttool.setVariable('numero_Contrat1',numero.lstrip('0'))"
                 }
               ]
             },
             {
               "type": "if",
-              "name": "Service is GENER1",
-              "condition": "'@{var=service}'=='GENER1'",
-              "groupingSteps": [
-                {
-                  "type": "sab",
-                  "name": "Saisie_Conventions_Enregistrement_GENER1"
-                },
-                {
-                  "type": "tpause",
-                  "description": "",
-                  "timeout": 5
-                },
-                {
-                  "type": "sab",
-                  "name": "Saisie_Conventions_Enregistrement_GENER2"
-                }
-              ]
-            },
-            {
-              "type": "if",
-              "name": "Service is decouvert",
+              "name": "Service is Decouvert",
               "condition": "'@{var=service}'=='decouvert'",
               "groupingSteps": [
                 {
-                  "type": "if",
-                  "name": "Resiliation is False",
-                  "condition": "'@{var=resiliation}'=='false'",
-                  "groupingSteps": [
-                    {
-                      "type": "sab",
-                      "name": "Saisie_Conventions_Enregistrement_Decouvert"
-                    },
-                    {
-                      "type": "tpause",
-                      "description": "",
-                      "timeout": 5
-                    },
-                    {
-                      "type": "sab",
-                      "name": "Saisie_Conventions_Enregistrement_Decouvert1"
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "name": "Resiliation is True",
-                  "condition": "'@{var=resiliation}'=='true'",
-                  "groupingSteps": [
-                    {
-                      "type": "sab",
-                      "name": "Saisie_Conventions_Enregistrement_Decouvert21"
-                    },
-                    {
-                      "type": "tpause",
-                      "description": "",
-                      "timeout": 5
-                    },
-                    {
-                      "type": "sab",
-                      "name": "Saisie_Conventions_Enregistrement_Decouvert22"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "if",
-              "name": "Service is GCS DEFICIT",
-              "condition": "'@{var=service}'=='GCS DEFICIT'",
-              "groupingSteps": [
-                {
                   "type": "sab",
-                  "name": "Saisie_Conventions_Enregistrement_GCS_DEFICIT"
+                  "name": "Saisie_Conventions_Enregistrement_Decouvert"
                 }
               ]
             },
@@ -239,20 +108,19 @@ ttool.setVariable('numero_Contrat11',numero_Contrat1.lstrip('0'));"
         },
         {
           "type": "if",
-          "name": "Custom Mode - Retrieve ",
-          "description": "Retrieval of Convention (Agreement)",
-          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'R' && '@{var=customSwitch}' == 'Y' && '@{var=fullModeSwitch}' == 'N')",
+          "name": "Retrieve Mode",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'R')",
           "groupingSteps": [
             {
               "type": "tmenubar",
               "menu": "sab",
               "item": "MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Consultation conventions",
-              "name": "Consultation conventions"
+              "name": "Open Consultation"
             },
             {
               "type": "if",
-              "name": "Service is excedent *** OR GENER1",
-              "condition": "'@{var=service}'=='excedent ***'  || '@{var=service}'=='GENER1'",
+              "name": "Service Consultation",
+              "condition": "'@{var=service}'=='excedent ***' || '@{var=service}'=='GENER1'",
               "groupingSteps": [
                 {
                   "type": "sab",
@@ -261,44 +129,30 @@ ttool.setVariable('numero_Contrat11',numero_Contrat1.lstrip('0'));"
               ]
             },
             {
-              "type": "if",
-              "name": "Service is GCS DEFICIT",
-              "condition": "'@{var=service}'=='GCS DEFICIT'",
-              "groupingSteps": [
-                {
-                  "type": "sab",
-                  "name": "Consultation_Conventions_GCS_DEFICIT"
-                }
-              ]
-            },
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION ABONNEMENTS CONTRATS -> MENU ABONNEMENTS CONTRATS -> MENU AGENCE",
+              "name": "Close Menu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Unix is N",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Entry Mode",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'C')",
+          "groupingSteps": [
             {
-              "type": "if",
-              "name": "Service is decouvert",
-              "condition": "'@{var=service}'=='decouvert'",
-              "groupingSteps": [
-                {
-                  "type": "if",
-                  "name": "Resiliation is False",
-                  "condition": "'@{var=resiliation}'=='false'",
-                  "groupingSteps": [
-                    {
-                      "type": "sab",
-                      "name": "Consultation_Conventions_Decouvert"
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "name": "Resiliation is True",
-                  "condition": "'@{var=resiliation}'=='true'",
-                  "groupingSteps": [
-                    {
-                      "type": "sab",
-                      "name": "Consultation_Conventions_Decouvert1"
-                    }
-                  ]
-                }
-              ]
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Saisie conventions - Enregistrement",
+              "name": "Open Entry Screen"
             },
             {
               "type": "if",
@@ -306,73 +160,46 @@ ttool.setVariable('numero_Contrat11',numero_Contrat1.lstrip('0'));"
               "condition": "'@{var=service}'=='Coffre'",
               "groupingSteps": [
                 {
-                  "type": "if",
-                  "name": "Etablissement is SABSTD01",
-                  "condition": "'@{var=etablissement}' == 'SABSTD01'",
-                  "groupingSteps": [
-                    {
-                      "type": "if",
-                      "name": "Resiliation is false",
-                      "condition": "'@{var=resiliation}'=='false'",
-                      "groupingSteps": [
-                        {
-                          "type": "sab",
-                          "name": "Consultation_Conventions_Coffre"
-                        },
-                        {
-                          "type": "tpause",
-                          "description": "",
-                          "timeout": 10
-                        },
-                        {
-                          "type": "sab",
-                          "name": "Consultation_Conventions_Coffre3"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "if",
-                      "name": "Resiliation is true",
-                      "condition": "'@{var=resiliation}'=='true'",
-                      "groupingSteps": [
-                        {
-                          "type": "sab",
-                          "name": "Consultation_Conventions_Coffre2"
-                        }
-                      ]
-                    }
-                  ]
+                  "type": "sab",
+                  "name": "Saisie_Conventions_Enregistrement_Coffre1"
                 },
                 {
-                  "type": "if",
-                  "name": "Etablissement is SABSTD02",
-                  "condition": "'@{var=etablissement}' == 'SABSTD02'",
-                  "groupingSteps": [
-                    {
-                      "type": "sab",
-                      "name": "Consultation_Conventions_Coffre1"
-                    }
-                  ]
+                  "type": "tjython",
+                  "name": "Remove leading zeros",
+                  "script": "numero=ttool.getVariable('numero_Contrat');ttool.setVariable('numero_Contrat1',numero.lstrip('0'))"
                 }
               ]
             },
             {
               "type": "if",
-              "name": "Service is BAD POUR GCS",
-              "condition": "'@{var=service}'=='BAD POUR GCS'",
+              "name": "Service is Decouvert",
+              "condition": "'@{var=service}'=='decouvert'",
               "groupingSteps": [
                 {
                   "type": "sab",
-                  "name": "Consultation_Conventions_BAD"
-                },
-                {
-                  "type": "tpause",
-                  "description": "",
-                  "timeout": 5
-                },
+                  "name": "Saisie_Conventions_Enregistrement_Decouvert1"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Service is BMA",
+              "condition": "'@{var=service}'=='BMA'",
+              "groupingSteps": [
                 {
                   "type": "sab",
-                  "name": "Consultation_Conventions_BAD1"
+                  "name": "Saisie_Conventions_Enregistrement_BMA"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Service is BMI",
+              "condition": "'@{var=service2}'=='BMI'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Saisie_Conventions_Enregistrement_BMI"
                 }
               ]
             },
@@ -381,6 +208,89 @@ ttool.setVariable('numero_Contrat11',numero_Contrat1.lstrip('0'));"
               "menu": "sab",
               "item": "MENU GESTION ABONNEMENTS CONTRATS -> MENU ABONNEMENTS CONTRATS -> MENU AGENCE",
               "name": "Close Menu"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Retrieve Mode",
+          "condition": "('@{var=fullModeSwitch}' == 'Y') || ('@{var=customMode}' == 'R')",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Consultation conventions",
+              "name": "Open Consultation"
+            },
+            {
+              "type": "if",
+              "name": "Service Consultation",
+              "condition": "'@{var=service}'=='excedent ***' || '@{var=service}'=='GENER1'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Consultation_Conventions1"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "Service Consultation BMA",
+              "condition": "'@{var=service}'=='BMA'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Consultation_Conventions_BMA"
+                }
+              ]
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION ABONNEMENTS CONTRATS -> MENU ABONNEMENTS CONTRATS -> MENU AGENCE",
+              "name": "Close Menu"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Condition for Etat du contrat = VALIDE 2",
+          "condition": "'@{var=etat}' == 'VALIDE 2'   &&  '@{var=service}'!='BMA'  && '@{var=service2}'!='BMI'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Consultation conventions"
+            },
+            {
+              "type": "sab",
+              "name": "Consultation_Conventions_10"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION ABONNEMENTS CONTRATS -> MENU ABONNEMENTS CONTRATS -> MENU AGENCE"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Condition for Etat du contrat is not Valide",
+          "condition": "'@{var=etat}' != 'VALIDE 2'  && '@{var=service}'!='BMA'  && '@{var=service2}'!='BMI'",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Consultation conventions"
+            },
+            {
+              "type": "sab",
+              "name": "Consultation_Conventions_101"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION ABONNEMENTS CONTRATS -> MENU ABONNEMENTS CONTRATS -> MENU AGENCE"
             }
           ]
         }

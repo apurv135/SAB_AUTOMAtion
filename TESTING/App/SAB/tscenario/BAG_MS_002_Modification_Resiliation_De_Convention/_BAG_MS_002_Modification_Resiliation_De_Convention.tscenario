@@ -1,0 +1,138 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "ddtGrouping",
+      "dataSet": "BAG_MS_002_Modification_Resiliation_De_Convention",
+      "name": "BAG_MS_002_Modification_Resiliation_De_Convention",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Fetching Numero_De_Contract",
+          "description": "",
+          "script": "Numero_De_Contract= SELECT MAX (BAGABONUM) FROM ZBAGABO0 where BAGABOCET = 2 AND BAGABOAGE = 9999;
+"
+        },
+        {
+          "type": "section",
+          "name": " Mise à jour des conventions",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "BAG_Sub_Mise_A_Jour_Des_Conventions",
+              "stepName": "BAG_Sub_Mise_A_Jour_Des_Conventions",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "compte": "@{var=Compte}",
+                "current_date": "@{var=CurrentDate}",
+                "day": "@{var=Day}",
+                "month": "@{var=Month}",
+                "numero_contrat_retrieved": "@{var=Numero_De_Contract}",
+                "unix": "N",
+                "year": "@{var=Year}"
+              },
+              "outputs": {
+                "convention_2": "Convention_2",
+                "client": "Client",
+                "convention_1": "Convention_1"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Consultation conventions",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "BAG_Sub_Saisie_And_Consulation_Conventions",
+              "stepName": "BAG_Sub_Saisie_And_Consulation_Conventions",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "client": "@{var=Client}",
+                "compte": "@{var=Compte}",
+                "convention_1": "@{var=Convention_1}",
+                "convention_2": "@{var=Convention_2}",
+                "current_date": "@{var=CurrentDate}",
+                "customMode": "@{var=CustomMode}",
+                "etat": "@{var=Etat_Du_Contrat}",
+                "etat_du_contrat": "@{var=Etat_Du_Contrat}",
+                "fullModeSwitch": "N",
+                "numCli": "@{var=Client}",
+                "numero_de_contrat": "@{var=Numero_De_Contract}",
+                "service": "@{var=Service}",
+                "service2": "@{var=Service2}",
+                "unix": "N"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Résiliation convention",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "BAG_Sub_Resiliation_Convention",
+              "stepName": "Resiliation_Convention",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "date_de_resiliantion": "@{var=CurrentDate}",
+                "motif_resiliation": "@{var=Motif_Resil}",
+                "numero_de_contract": "@{var=Numero_De_Contract}",
+                "unix": "N"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Consultation conventions",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "BAG_Sub_Saisie_And_Consulation_Conventions",
+              "stepName": "Consulation_Conventions",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "client": "@{var=Client}",
+                "convention_1": "@{var=Convention_1}",
+                "convention_2": "@{var=Convention_2}",
+                "day": "@{var=Day}",
+                "etat": "@{var=Etat_Du_Contrat_1}",
+                "etat_du_contrat_1": "@{var=Etat_Du_Contrat_1}",
+                "month": "@{var=Month}",
+                "motif_resil": "@{var=Motif_Resil}",
+                "numCli": "@{var=Client}",
+                "numero_de_contrat": "@{var=Numero_De_Contract}",
+                "unix": "N",
+                "year": "@{var=Year}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

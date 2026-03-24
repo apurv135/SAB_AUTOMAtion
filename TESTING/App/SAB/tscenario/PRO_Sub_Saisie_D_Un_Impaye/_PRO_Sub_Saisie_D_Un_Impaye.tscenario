@@ -11,10 +11,23 @@ that a customer has failed to pay on time.",
     "code_Incident",
     "code_Contrepartie",
     "numero_Decheance",
-    "numero_de_Dossier"
+    "numero_de_Dossier",
+    "unix",
+    "highest_row_line"
   ],
-  "results": [],
+  "results": [
+    "Numero_de_Dossier",
+    "numDossier",
+    "Num_Dos_Reg"
+  ],
   "steps": [
+    {
+      "type": "tjython",
+      "name": "This jython script is used to set the default values",
+      "description": "",
+      "script": "if ttool.getVariable('unix') is None:
+\tttool.setVariable('unix', 'Y')"
+    },
     {
       "type": "tmenubar",
       "menu": "sab",
@@ -22,8 +35,64 @@ that a customer has failed to pay on time.",
       "name": "Open Menu"
     },
     {
-      "type": "sab",
-      "name": "Saisie_D_Un_Impaye"
+      "type": "if",
+      "name": "Unix is Y",
+      "description": "This is in the case of unix env when we are checking error messages",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Saisie_D_Un_Impaye"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Unix is N",
+      "description": "This is in the case of unix env when we are checking error messages",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Fetch the Numero dossier",
+          "description": "",
+          "script": "Num_Dossier= SELECT Max (CREPREDOS) FROM ZCREPRE0 WHERE CREPRECAP > 0 and CREPRECAP < CREPREMON and CREPREEXI = 'N' AND CREPREDET > '1240101';
+Numero_de_Dossier=@{var=Num_Dossier};"
+        },
+        {
+          "type": "tsql",
+          "name": "Fetch the Numero dossier QUERY 2",
+          "description": "",
+          "script": "Num_Dossier= SELECT MIN (IMPREGNUM) from zimpreg0;
+Numero_de_Dossier=@{var=Num_Dossier};
+
+",
+          "disabled": true
+        },
+        {
+          "type": "sab",
+          "name": "Saisie_D_Un_Impaye1"
+        },
+        {
+          "type": "tsql",
+          "name": "Fetch and use Numero dossier",
+          "description": "",
+          "script": "Num_Envm = SELECT max (creevenum) FROM sab169.zcreeve0 WHERE creevedos=@{var=Numero_de_Dossier};
+Numero_Decheance=@{var=Num_Envm};",
+          "disabled": true
+        },
+        {
+          "type": "tsql",
+          "name": "Fetch and use Numero dossier",
+          "description": "",
+          "script": "Num_Dos = SELECT MIN (IMPREGNUM) from zimpreg0 ;
+Num_Dos_Reg=@{var=Num_Dos};"
+        },
+        {
+          "type": "sab",
+          "name": "Saisie_D_Un_Impaye2"
+        }
+      ]
     },
     {
       "type": "tmenubar",

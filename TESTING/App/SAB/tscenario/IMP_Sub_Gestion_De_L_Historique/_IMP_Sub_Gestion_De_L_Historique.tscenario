@@ -1,7 +1,6 @@
 {
   "type": "subscenario",
-  "description": "This subscenario is used to consult and track the complete history of actions performed on an unpaid case (dossier).
-It allows users to view past events such as status changes, recovery actions, communications, and updates made during the impayé recovery process, ensuring traceability and audit control.",
+  "description": "This subscenario is used to consult and track the complete history of actions performed on an unpaid case (dossier). It allows users to view past events such as status changes, recovery actions, communications, and updates made during the impayé recovery process, ensuring traceability and audit control.",
   "versionNumber": 2,
   "parameters": [
     "code_Procedure",
@@ -9,7 +8,11 @@ It allows users to view past events such as status changes, recovery actions, co
     "numero_de_Dossier",
     "reference_du_Dossier",
     "code_Statut",
-    "nombre_des_echeances_Impayees"
+    "unix",
+    "code_gestionnaire",
+    "nombre_des_echeances_Impayees",
+    "unix",
+    "code_gestion"
   ],
   "results": [],
   "steps": [
@@ -20,14 +23,52 @@ It allows users to view past events such as status changes, recovery actions, co
       "name": "open menu"
     },
     {
-      "type": "sab",
-      "name": "Gestion_De_L_Historique"
+      "type": "if",
+      "name": "UNIX is Y",
+      "description": "Flow for R&D",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Gestion_De_L_Historique"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "UNIX is N",
+      "description": "Flow for MS",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "When Code Gestionnaire is LAU",
+          "condition": "'@{var=code_gestionnaire}' == 'LAU' || '@{var=code_gestion}' == 'LAU'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Gestion_De_L_Historique1"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "When Code Gestionnaire is Null",
+          "condition": "'@{var=code_gestionnaire}' != 'LAU'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Gestion_De_L_Historique2"
+            }
+          ]
+        }
+      ]
     },
     {
       "type": "tmenubar",
       "menu": "sab",
       "item": "GESTION IMPAYES -> MENU RECOUVREMENT DES IMPAYES   ",
-      "name": "Close menu"
+      "name": "Close Menu"
     }
   ]
 }

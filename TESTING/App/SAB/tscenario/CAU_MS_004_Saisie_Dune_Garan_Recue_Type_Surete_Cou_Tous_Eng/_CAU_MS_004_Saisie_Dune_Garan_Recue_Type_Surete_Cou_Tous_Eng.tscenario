@@ -1,0 +1,268 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": true,
+  "description": "Scenario (Managing Services): CAU004 : Saisie d'une garantie reçue de type Sûreté personnelle couvrant tous les engagements du client (The type of personal security guarantee received for all engagements of the client)
+
+Steps:
+Login to SAB Application
+Consultation Date Compatible
+Saisie des garanties reçues (Seizure of guarantees received)
+Comptabilisation des garanties (Accounting for guarantees)
+Consultation garanties reçues (Guaranteed consultation received)",
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login SAB"
+    },
+    {
+      "type": "section",
+      "name": "Changement Agence",
+      "description": "Change of Agence",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "IF BANK IS FINIFAC",
+          "description": "This is condition will be executed when we have Bank type FINIFAC.",
+          "condition": "'@{config=Bank}'=='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "tjython",
+              "name": "This code will help to get the current month , day and year.",
+              "description": "This code will help to get the current month , day and year.",
+              "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+            },
+            {
+              "type": "tjython",
+              "name": "This code will help to get the system date.",
+              "description": "This code will help to get the system date.",
+              "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+            },
+            {
+              "type": "tsetup",
+              "scenario": "NewDate=@{date=convertfromto($formatted_date,dd/MM/yyyy,output)};
+Date_d_echeance = @{date=after($NewDate, 30)};
+Day_d_echeance=@{date=day($Date_d_echeance)};
+Month_d_echeance=@{date=month($Date_d_echeance)};
+Year_d_echeance=@{date=year($Date_d_echeance)};
+Day= @{var=day};
+Month=@{var=month};
+Year=@{var=year};",
+              "campaign": "",
+              "name": "Handling of dates parameter",
+              "file": ""
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "Session-> Changement Agence(0001/PE/PE | FINIFAC      / PEC          / PEC         )",
+              "name": "Changement Agence for FINIFAC"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "IF BANK IS OTHER THAN FINIFAC",
+          "description": "This is condition will be executed when we do not have Bank type as FINIFAC.",
+          "condition": "'@{config=Bank}' !='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "tjython",
+              "name": "This code will help to get the current month , day and year.",
+              "description": "This code will help to get the current month , day and year.",
+              "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+            },
+            {
+              "type": "tjython",
+              "name": "This code will help to get the system date.",
+              "description": "This code will help to get the system date.",
+              "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+            },
+            {
+              "type": "tsetup",
+              "scenario": "NewDate=@{date=convertfromto($formatted_date,dd/MM/yyyy,output)};
+Date_d_echeance = @{date=after($NewDate, 30)};
+Day_d_echeance=@{date=day($Date_d_echeance)};
+Month_d_echeance=@{date=month($Date_d_echeance)};
+Year_d_echeance=@{date=year($Date_d_echeance)};
+Day= @{var=day};
+Month=@{var=month};
+Year=@{var=year};",
+              "campaign": "",
+              "name": "Handling of dates parameter",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CHG_Sub_Changement_Agence",
+              "stepName": "Changement Agence",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario will change the agence value
+This subscenario aims to change the agence value to \"9999/BO/BO | AGENCE BO    / MOYENS PAY   / S-SERVICE MP\" .",
+              "inputs": {},
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Seizure of guarantees received",
+      "description": "Received Seizure of guarantees",
+      "groupingSteps": [
+        {
+          "type": "ddtGrouping",
+          "dataSet": "CAU_MS_004_Saisie_Dune_Garan_Recue_Type_Surete_Cou_Tous_Eng",
+          "name": "CAU_MS_004_Saisie_Dune_Garan_Recue_Type_Surete_Cou_Tous_Eng",
+          "description": "CAU_MS_004_Saisie_Dune_Garan_Recue_Type_Surete_Cou_Tous_Eng",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CAU_MS_Sub_Saisie_Des_Garanties_Recues",
+              "stepName": "MS_Sub_Saisie_Des_Garanties_Recues",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario used for client to create  Seizure of guarantees as montant of 5.0000
+",
+              "inputs": {
+                "amortissement_automatique": "@{var=Amortissement_automatique}",
+                "beneficiaire": "@{var=Beneficiaire}",
+                "couverture_tous_engagements": "@{var=Couverture_tous_engagements}",
+                "day": "@{var=Day}",
+                "day_d_echeance": "@{var=Day_d_echeance}",
+                "devise": "@{var=Devise}",
+                "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
+                "garantie": "@{var=Garantie}",
+                "inventaire_automatique": "@{var=Inventaire_automatique}",
+                "montant_initial": "@{var=Montant_initial}",
+                "month": "@{var=Month}",
+                "month_d_echeance": "@{var=Month_d_echeance}",
+                "nature_de_Garantie": "@{var=Nature_de_garantie}",
+                "year": "@{var=Year}",
+                "year_d_echeance": "@{var=Year_d_echeance}"
+              },
+              "outputs": {
+                "numerodossier_Retrieved": "Numero_Dossier_retrieved"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Comptabilisation des garanties",
+      "description": "Comptabilisation des garanties",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Comptabilisation_Des_Garanties",
+          "stepName": "Comptabilisation_Des_Garanties",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for run a batch for  accounting for guarantees.",
+          "inputs": {
+            "unix": "N"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation garanties recues",
+      "description": "Consultation garanties recues",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Consultation_Garanties_Recues",
+          "stepName": "Consultation_Garanties_Recues",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario used for consultation guarantees received",
+          "inputs": {
+            "action": "@{var=Action}",
+            "beneficiaire": "@{var=Beneficiaire}",
+            "donneur_d_Ordre": "@{var=Donneur_d_ordre}",
+            "dossier_Button": "@{var=Dossier_button}",
+            "encours": "@{var=Montant_initial}",
+            "etat": "@{var=Etat}",
+            "nature_de_Garantie": "@{var=Nature_de_garantie}",
+            "numero_dossier_Retrieved": "@{var=Numero_Dossier_retrieved}",
+            "numerodossier_Retrieved": "@{var=Numero_Dossier_retrieved}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}

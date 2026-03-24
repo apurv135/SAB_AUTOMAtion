@@ -3,9 +3,12 @@
   "description": "This subscenario processes deadlines or files.",
   "versionNumber": 2,
   "parameters": [
+    "dossier_de_Credit",
+    "unix"
+  ],
+  "results": [
     "dossier_de_Credit"
   ],
-  "results": [],
   "steps": [
     {
       "type": "tmenubar",
@@ -14,8 +17,28 @@
       "name": "Open"
     },
     {
-      "type": "sab",
-      "name": "Traitement_Des_Echeances_Dossier"
+      "type": "if",
+      "name": "If Unix is N",
+      "description": "This is in the case of unix env when we are NOT checking error messages",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Traitement_Des_Echeances_Dossier1"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "If Unix is Y",
+      "description": "This is in the case of unix env when we are checking error messages",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Traitement_Des_Echeances_Dossier"
+        }
+      ]
     },
     {
       "type": "tmenubar",

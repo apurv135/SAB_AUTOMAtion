@@ -2,9 +2,18 @@
   "type": "subscenario",
   "description": "This subscenario is used to run the batch job for Auto Provision Allocation.",
   "versionNumber": 2,
-  "parameters": [],
+  "parameters": [
+    "unix"
+  ],
   "results": [],
   "steps": [
+    {
+      "type": "tjython",
+      "name": "This jython script is used to set the default values",
+      "description": "",
+      "script": "if ttool.getVariable('unix') is None:
+\tttool.setVariable('unix', 'Y')"
+    },
     {
       "type": "tmenubar",
       "menu": "sab",
@@ -12,8 +21,28 @@
       "name": "Open Affectation des provisions auto. Menu"
     },
     {
-      "type": "sab",
-      "name": "Affectation_Des_Provisions_Auto"
+      "type": "if",
+      "name": "Unix is Y",
+      "description": "This is in the case of unix env when we are checking error messages",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Affectation_Des_Provisions_Auto"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Unix is N",
+      "description": "This is in the case of unix env when we are NOT checking error messages",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Affectation_Des_Provisions_Auto1"
+        }
+      ]
     },
     {
       "type": "tmenubar",
