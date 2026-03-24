@@ -1,0 +1,114 @@
+{
+  "description": "This Script will traverse all client creation screen for BCG bank with Client type PMA and Nature of Relation is RESEAU_DIRECT TIERS CLIENT.
+As per the user case - Updated the captured coordinates after the initial capture and then proceed with client creation.",
+  "screens": [
+    {
+      "screenName": "CLI_Str_Adr_Entree_En_Realation_Simple_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldCodForJu']",
+              "value": "@{var=code_juridique}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldCodAPE']",
+              "value": "@{var=code_APE}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldEnsCom']",
+              "value": "@{var=enseigne_commerciale}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldNumReg']",
+              "value": "@{var=numero_de_registre}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldNumNomVoie']",
+              "value": "@{var=numero_et_nom_de_la_voie}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldCP']",
+              "value": "@{var=code_postal}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldLocalite']",
+              "value": "@{var=localite}"
+            },
+            {
+              "type": "select",
+              "locator": "//*[@title='CmbLangCom']",
+              "value": "@{var=langue_de_communication}"
+            },
+            {
+              "type": "inputdate",
+              "locator": "//*[@title='DateEffet']",
+              "date": {
+                "day": "@{var=date_effet_day}",
+                "month": "@{var=date_effet_month}",
+                "year": "@{var=date_effet_year}"
+              }
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='FldTelBureau']",
+              "value": "@{var=telephone}"
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "BtnSui (link)"
+          },
+          "beforeControl": {
+            "stores": [
+              {
+                "type": "field",
+                "variableName": "numero_et_nom_de_la_voie",
+                "expression": "//*[@title='FldNumNomVoie']"
+              },
+              {
+                "type": "field",
+                "variableName": "identifiant",
+                "expression": "//*[@title='FldIdf']"
+              }
+            ]
+          },
+          "inputPhase": {
+            "sendKeys": [
+              {
+                "locator": "//*[@title='FldCodForJu']",
+                "value": "ENTER",
+                "type": "INPUT"
+              },
+              {
+                "locator": "//*[@title='FldCodAPE']",
+                "value": "ENTER",
+                "type": "INPUT"
+              },
+              {
+                "locator": "//*[@title='FldNumReg']",
+                "value": "ENTER",
+                "type": "INPUT"
+              },
+              {
+                "locator": "//*[@title='FldLocalite']",
+                "value": "ENTER",
+                "type": "INPUT"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
