@@ -236,7 +236,7 @@
             {
               "type": "if",
               "name": "Service Consultation BMA",
-              "condition": "'@{var=service}'=='excedent ***' || '@{var=service}'=='GENER1' || '@{var=service}'=='BMA'",
+              "condition": "'@{var=service}'=='BMA'",
               "groupingSteps": [
                 {
                   "type": "sab",
@@ -253,36 +253,46 @@
           ]
         },
         {
-          "type": "tmenubar",
-          "menu": "sab",
-          "item": "MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Consultation conventions"
-        },
-        {
           "type": "if",
-          "name": "Condition for Etat du contrat = VALIDE",
-          "condition": "'@{var=etat}' == 'VALIDE 2'",
+          "name": "Condition for Etat du contrat = VALIDE 2",
+          "condition": "'@{var=etat}' == 'VALIDE 2'   &&  '@{var=service}'!='BMA'  && '@{var=service2}'!='BMI'",
           "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Consultation conventions"
+            },
             {
               "type": "sab",
               "name": "Consultation_Conventions_10"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION ABONNEMENTS CONTRATS -> MENU ABONNEMENTS CONTRATS -> MENU AGENCE"
             }
           ]
         },
         {
           "type": "if",
           "name": "Condition for Etat du contrat is not Valide",
-          "condition": "'@{var=etat}' != 'VALIDE 2'",
+          "condition": "'@{var=etat}' != 'VALIDE 2'  && '@{var=service}'!='BMA'  && '@{var=service2}'!='BMI'",
           "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU AGENCE -> MENU ABONNEMENTS CONTRATS -> MENU GESTION ABONNEMENTS CONTRATS -> Consultation conventions"
+            },
             {
               "type": "sab",
               "name": "Consultation_Conventions_101"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU GESTION ABONNEMENTS CONTRATS -> MENU ABONNEMENTS CONTRATS -> MENU AGENCE"
             }
           ]
-        },
-        {
-          "type": "tmenubar",
-          "menu": "sab",
-          "item": "MENU GESTION ABONNEMENTS CONTRATS -> MENU ABONNEMENTS CONTRATS -> MENU AGENCE"
         }
       ]
     }
