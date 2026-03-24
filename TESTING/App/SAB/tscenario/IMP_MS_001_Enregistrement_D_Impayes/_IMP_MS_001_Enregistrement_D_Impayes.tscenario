@@ -11,13 +11,175 @@
       "name": "Login into SAB application."
     },
     {
-      "type": "section",
-      "name": "Saisie d'un impayé",
-      "description": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES-> Saisie d'un impayé",
+      "type": "ddtGrouping",
+      "dataSet": "IMP_MS_001_Enregistrement_D_Impayes",
+      "name": "IMP_MS_001_Enregistrement_D_Impayes",
+      "description": "",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Annotation=;
+          "type": "section",
+          "name": "Changement Agence",
+          "description": "Change of Agence",
+          "groupingSteps": [
+            {
+              "type": "if",
+              "name": "IF BANK IS FINIFAC",
+              "description": "This is condition will be executed when we have Bank type FINIFAC.",
+              "condition": "'@{config=Bank}'=='FINIFAC'",
+              "groupingSteps": [
+                {
+                  "type": "tjython",
+                  "name": "This code will help to get the current month , day and year.",
+                  "description": "This code will help to get the current month , day and year.",
+                  "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+                },
+                {
+                  "type": "tjython",
+                  "name": "This code will help to get the system date.",
+                  "description": "This code will help to get the system date.",
+                  "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+                },
+                {
+                  "type": "tsetup",
+                  "scenario": "NewDate=@{date=convertfromto($formatted_date,dd/MM/yyyy,output)};
+Date_d_echeance = @{date=after($NewDate, 30)};
+Day_d_echeance=@{date=day($Date_d_echeance)};
+Month_d_echeance=@{date=month($Date_d_echeance)};
+Year_d_echeance=@{date=year($Date_d_echeance)};
+Day= @{var=day};
+Month=@{var=month};
+Year=@{var=year};",
+                  "campaign": "",
+                  "name": "Handling of dates parameter",
+                  "file": ""
+                },
+                {
+                  "type": "tmenubar",
+                  "menu": "sab",
+                  "item": "Session-> Changement Agence(0001/PE/PE | FINIFAC      / PEC          / PEC         )",
+                  "name": "Changement Agence for FINIFAC"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "IF BANK IS OTHER THAN FINIFAC",
+              "description": "This is condition will be executed when we do not have Bank type as FINIFAC.",
+              "condition": "'@{config=Bank}' !='FINIFAC'",
+              "groupingSteps": [
+                {
+                  "type": "tjython",
+                  "name": "This code will help to get the current month , day and year.",
+                  "description": "This code will help to get the current month , day and year.",
+                  "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+                },
+                {
+                  "type": "tjython",
+                  "name": "This code will help to get the system date.",
+                  "description": "This code will help to get the system date.",
+                  "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+                },
+                {
+                  "type": "tsetup",
+                  "scenario": "NewDate=@{date=convertfromto($formatted_date,dd/MM/yyyy,output)};
+Date_d_echeance = @{date=after($NewDate, 30)};
+Day_d_echeance=@{date=day($Date_d_echeance)};
+Month_d_echeance=@{date=month($Date_d_echeance)};
+Year_d_echeance=@{date=year($Date_d_echeance)};
+Day= @{var=day};
+Month=@{var=month};
+Year=@{var=year};",
+                  "campaign": "",
+                  "name": "Handling of dates parameter",
+                  "file": ""
+                },
+                {
+                  "type": "subscenario",
+                  "name": "CHG_Sub_Changement_Agence",
+                  "stepName": "Changement Agence",
+                  "application": "SAB",
+                  "technicalGroup": "SAB",
+                  "parentDescription": "This subscenario will change the agence value
+This subscenario aims to change the agence value to \"9999/BO/BO | AGENCE BO    / MOYENS PAY   / S-SERVICE MP\" .",
+                  "inputs": {},
+                  "outputs": {}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Saisie d'un impayé",
+          "description": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES-> Saisie d'un impayé",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Annotation=;
 Nature_de_limpaye=ECH;
 Nature_de_lecheance=ECH;
 Numero_decheance=;
@@ -27,67 +189,254 @@ Highest_row_line=;
 Numero_de_dossier_retreived=;
 Identifiant=;
 NumDossier1=;",
-          "campaign": "",
-          "name": "",
-          "file": ""
+              "campaign": "",
+              "name": "",
+              "file": "",
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "PRO_Sub_Saisie_D_Un_Impaye",
+              "stepName": "PRO_Sub_Saisie_D_Un_Impaye_MS",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to log and manage unpaid transactions in a financial application so that the institution can follow up with customers and ensure recovery.",
+              "inputs": {
+                "annotation": "@{var=Annotation}",
+                "code_Contrepartie": "@{var=Code_contrepartie}",
+                "code_Incident": "@{var=Code_incident}",
+                "highest_row_line": "@{var=Highest_row_line}",
+                "nature_de_lecheance": "@{var=Nature_de_lecheance}",
+                "nature_de_limpaye": "@{var=Nature_de_limpaye}",
+                "unix": "N"
+              },
+              "outputs": {
+                "numDossier": "Identifiant",
+                "Num_Dos_Reg": "NumDossier1",
+                "Numero_de_Dossier": "Numero_de_dossier_retreived"
+              }
+            }
+          ]
         },
         {
-          "type": "subscenario",
-          "name": "PRO_Sub_Saisie_D_Un_Impaye",
-          "stepName": "PRO_Sub_Saisie_D_Un_Impaye_MS",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario is used to log and manage unpaid transactions in a financial application so that the institution can follow up with customers and ensure recovery.",
-          "inputs": {
-            "annotation": "@{var=Annotation}",
-            "code_Contrepartie": "@{var=Code_contrepartie}",
-            "code_Incident": "@{var=Code_incident}",
-            "highest_row_line": "@{var=Highest_row_line}",
-            "nature_de_lecheance": "@{var=Nature_de_lecheance}",
-            "nature_de_limpaye": "@{var=Nature_de_limpaye}",
-            "unix": "N"
-          },
-          "outputs": {
-            "numDossier": "Identifiant",
-            "Num_Dos_Reg": "NumDossier1",
-            "Numero_de_Dossier": "Numero_de_dossier_retreived"
-          }
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Historique des statuts",
-      "description": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES -> Historique des statuts",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Code_statut=IMP000;
-Code_procedure=REC;
+          "type": "section",
+          "name": "Historique des statuts",
+          "description": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES -> Historique des statuts",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Code_statut=ATTCTX;
+Code_procedure=CTX;
 Code_gestionnaire=JAA;
 Mode_de_reglement=;
 Nbre_decheances_impayees=001;\t",
-          "campaign": "",
-          "name": "",
-          "file": ""
+              "campaign": "",
+              "name": "",
+              "file": "",
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Historique_Des_Statuts",
+              "stepName": "IMP_Sub_Historique_Des_Statuts_MS",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to view the complete history of status changes for an unpaid file. It shows when the file moved from one recovery status to another, who made the change, the date, and the applied procedure, ensuring traceability and audit control.",
+              "inputs": {
+                "code_Gestionnaire": "@{var=Code_gestionnaire}",
+                "code_Procedure": "@{var=Code_procedure1}",
+                "code_Statu": "@{var=Code_statut1}",
+                "identifiant": "@{var=Identifiant}",
+                "nbre_decheances_Impayees": "@{var=Nbre_decheances_impayees}",
+                "numero_de_dossier_Retrieved": "@{var=Numero_de_dossier_retreived}",
+                "unix": "N"
+              },
+              "outputs": {}
+            }
+          ]
         },
         {
-          "type": "subscenario",
-          "name": "IMP_Sub_Historique_Des_Statuts",
-          "stepName": "IMP_Sub_Historique_Des_Statuts_MS",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario is used to view the complete history of status changes for an unpaid file. It shows when the file moved from one recovery status to another, who made the change, the date, and the applied procedure, ensuring traceability and audit control.",
-          "inputs": {
-            "code_Gestionnaire": "@{var=Code_gestionnaire}",
-            "code_Procedure": "@{var=Code_procedure}",
-            "code_Statu": "@{var=Code_statut}",
-            "identifiant": "@{var=Identifiant}",
-            "nbre_decheances_Impayees": "@{var=Nbre_decheances_impayees}",
-            "numero_de_dossier_Retrieved": "@{var=Numero_de_dossier_retreived}",
-            "unix": "N"
-          },
-          "outputs": {}
+          "type": "section",
+          "name": "Modification informations dossiers",
+          "description": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES-> Modification informations dossiers",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Code_statut=ATTCTX;
+Code_etat=I;
+--Numero_de_dossier_retreived=30642;",
+              "campaign": "",
+              "name": "",
+              "file": "",
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Modification_Informations_Dossiers",
+              "stepName": "IMP_Sub_Modification_Informations_Dossiers_MS",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to allow authorized users to update and correct key information of an unpaid recovery file",
+              "inputs": {
+                "code_Procedure": "@{var=Code_procedure2}",
+                "code_Status": "@{var=Code_statut2}",
+                "code_Statut": "@{var=Code_statut2}",
+                "code_etat": "@{var=Code_etat}",
+                "numero_de_Dossier": "@{var=Numero_de_dossier_retreived}",
+                "unix": "N"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": " Gestion de l'historique",
+          "description": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES-> Gestion de l'historique",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Numero_de_dossier_retreived=30642;
+--Identifiant=11510;
+Code_gestion=LAU;
+Code_Procedure=;
+Code_Statut=IMP002;
+",
+              "campaign": "",
+              "name": "",
+              "file": "",
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Gestion_De_L_Historique",
+              "stepName": "New",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subscenario is used to consult and track the complete history of actions performed on an unpaid case (dossier).",
+              "inputs": {
+                "code_Procedure": "@{var=Code_procedure2}",
+                "code_Statut": "@{var=Code_Statut3}",
+                "code_gestion": "@{var=Code_gestion}",
+                "code_gestionnaire": "@{var=Code_gestionnaire}",
+                "identifiant": "@{var=Identifiant}",
+                "numero_de_Dossier": "@{var=Numero_de_dossier_retreived}",
+                "unix": "N"
+              },
+              "outputs": {}
+            }
+          ],
+          "disabled": true
+        },
+        {
+          "type": "section",
+          "name": "Consultation des règlements",
+          "description": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES-> Consultation des règlements",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+NewDate=@{date=convertfromto($formatted_date,dd/MM/yyyy,output)};
+Today = @{date=_today};
+Day = @{date=day($Today)};
+Month=@{date=month($Today)};
+Year=@{date=year($Today)};",
+              "campaign": "",
+              "name": "",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Consultation_Des_Reglements",
+              "stepName": "IMP_Sub_Consultation_Des_Reglements_MS",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "date_valeur": "@{var=NewDate}",
+                "devise": "@{var=Devise}",
+                "montant_reglement": "@{var=Montant_reglement}",
+                "montant_reglement_check": "@{var=Montant_reglement}",
+                "n_reglement": "@{var=N_reglement}",
+                "unix": "N"
+              },
+              "outputs": {
+                "numero_du_payeur": "Numero_du_payeur"
+              }
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Annulation de règlement",
+          "description": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES-> Annulation de règlement",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Code_Operation=CRE;
+Numero_de_pret=;
+Motif_d_annulation=REJ;
+--Numero_de_dossier_retreived=1003;",
+              "campaign": "",
+              "name": "",
+              "file": "",
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Annulation_De_Reglement",
+              "stepName": "IMP_Sub_Annulation_De_Reglement_MS",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "In this sub scenrio cancellation of settlement refers to undoing or reversing a loan settlement agreement. 
+Need to provide dossier number as input and reason for cancellation.",
+              "inputs": {
+                "code_Operation": "@{var=Code_Operation}",
+                "motif_d_Annulation": "@{var=Motif_d_annulation}",
+                "numero_de_Dossier": "@{var=NumDossier1}",
+                "numero_de_Pret": "@{var=Numero_de_pret}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Historique du règlement",
+          "description": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES-> Historique du règlement",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Etat_annulation_Check=Validé;
+--Mode_de_reglement_Check=;
+--Montant_du_reglement_Check=;
+--Numero_d_echeance_Check=
+--Numero_de_dossier_retreived=1003;
+Etat_annulation=Validé;
+Code_Check=LAU;
+",
+              "campaign": "",
+              "name": "",
+              "file": "",
+              "disabled": true
+            },
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Historique_Du_Reglement",
+              "stepName": "IMP_Sub_Historique_Du_Reglement_MS",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "In this sub scenrio checking cancellation of settlement of dossier .",
+              "inputs": {
+                "code_check": "@{var=Code_Check}",
+                "code_gestionnaire": "@{var=Code_Check}",
+                "etat_annulation": "@{var=Etat_annulation}",
+                "etat_annulation_Check": "@{var=Etat_annulation_Check}",
+                "numero_de_Dossier": "@{var=NumDossier1}",
+                "unix": "N"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
@@ -123,172 +472,6 @@ TEMP=0011510;",
         }
       ],
       "disabled": true
-    },
-    {
-      "type": "section",
-      "name": "Modification informations dossiers",
-      "description": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES-> Modification informations dossiers",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Code_statut=IMP002;
-Code_etat=I;
---Numero_de_dossier_retreived=30642;",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "IMP_Sub_Modification_Informations_Dossiers",
-          "stepName": "IMP_Sub_Modification_Informations_Dossiers_MS",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario is used to allow authorized users to update and correct key information of an unpaid recovery file",
-          "inputs": {
-            "code_Status": "@{var=Code_statut}",
-            "code_Statut": "@{var=Code_statut}",
-            "code_etat": "@{var=Code_etat}",
-            "numero_de_Dossier": "@{var=Numero_de_dossier_retreived}",
-            "unix": "N"
-          },
-          "outputs": {}
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": " Gestion de l'historique",
-      "description": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES-> Gestion de l'historique",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "--Numero_de_dossier_retreived=30642;
---Identifiant=11510;
-Code_gestion=LAU;
-Code_Procedure=;
-Code_Statut=IMP002;
-",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "IMP_Sub_Gestion_De_L_Historique",
-          "stepName": "New",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario is used to consult and track the complete history of actions performed on an unpaid case (dossier).",
-          "inputs": {
-            "code_Procedure": "@{var=Code_Procedure}",
-            "code_Statut": "@{var=Code_Statut}",
-            "code_gestion": "@{var=Code_gestion}",
-            "identifiant": "@{var=Identifiant}",
-            "numero_de_Dossier": "@{var=Numero_de_dossier_retreived}",
-            "unix": "N"
-          },
-          "outputs": {}
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Consultation des règlements",
-      "description": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES-> Consultation des règlements",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Numero_du_payeur=;",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "IMP_Sub_Consultation_Des_Reglements",
-          "stepName": "IMP_Sub_Consultation_Des_Reglements_MS",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {
-            "unix": "N"
-          },
-          "outputs": {
-            "numero_du_payeur": "Numero_du_payeur"
-          }
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Annulation de règlement",
-      "description": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES-> Annulation de règlement",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Code_Operation=CRE;
-Numero_de_pret=;
-Motif_d_annulation=REJ;
---Numero_de_dossier_retreived=1003;",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "IMP_Sub_Annulation_De_Reglement",
-          "stepName": "IMP_Sub_Annulation_De_Reglement_MS",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "In this sub scenrio cancellation of settlement refers to undoing or reversing a loan settlement agreement. 
-Need to provide dossier number as input and reason for cancellation.",
-          "inputs": {
-            "code_Operation": "@{var=Code_Operation}",
-            "motif_d_Annulation": "@{var=Motif_d_annulation}",
-            "numero_de_Dossier": "@{var=NumDossier1}",
-            "numero_de_Pret": "@{var=Numero_de_pret}"
-          },
-          "outputs": {}
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "name": "Historique du règlement",
-      "description": "MENU RECOUVREMENT DES IMPAYES -> GESTION IMPAYES-> Historique du règlement",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Etat_annulation_Check=Validé;
---Mode_de_reglement_Check=;
---Montant_du_reglement_Check=;
---Numero_d_echeance_Check=
---Numero_de_dossier_retreived=1003;
-Etat_annulation=Validé;
-Code_Check=LAU;
-",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "IMP_Sub_Historique_Du_Reglement",
-          "stepName": "IMP_Sub_Historique_Du_Reglement_MS",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "In this sub scenrio checking cancellation of settlement of dossier .",
-          "inputs": {
-            "code_check": "@{var=Code_Check}",
-            "code_gestionnaire": "@{var=Code_Check}",
-            "etat_annulation": "@{var=Etat_annulation}",
-            "etat_annulation_Check": "@{var=Etat_annulation_Check}",
-            "numero_de_Dossier": "@{var=NumDossier1}",
-            "unix": "N"
-          },
-          "outputs": {}
-        }
-      ]
     }
   ]
 }
