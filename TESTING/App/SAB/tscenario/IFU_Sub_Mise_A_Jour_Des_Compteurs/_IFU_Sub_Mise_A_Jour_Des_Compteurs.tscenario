@@ -1,13 +1,28 @@
 {
   "type": "subscenario",
+  "description": "IFU_Sub_Mise_A_Jour_Des_Compteurs",
   "versionNumber": 2,
   "parameters": [
     "compteur",
     "identifiant",
-    "valeur_de_Comptuer"
+    "valeur_de_Comptuer",
+    "unix",
+    "commentaires"
   ],
   "results": [],
   "steps": [
+    {
+      "type": "tjython",
+      "name": "This jython script is used to set the default values",
+      "description": "",
+      "script": "# Check and set 'unix' if not already set
+if ttool.getVariable('unix') is None:
+    ttool.setVariable('unix', 'Y')
+
+# Check and set 'commentaires' if not already set
+if ttool.getVariable('commentaires') is None:
+    ttool.setVariable('commentaires', '')"
+    },
     {
       "type": "tmenubar",
       "menu": "sab",
@@ -15,8 +30,40 @@
       "name": "Open the menu"
     },
     {
-      "type": "sab",
-      "name": "Counter_Update"
+      "type": "if",
+      "name": "Unix is Y",
+      "description": "This is in the case of unix env when we are checking error messages",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Counter_Update"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Unix is N and Capture compteur",
+      "description": "This is in the case of unix env when we are NOT checking the error messages",
+      "condition": "'@{var=unix}' == 'N'  &&  '@{var=compteur}' == ''",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Counter_Update1"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Unix is N and VALIDATE compteur",
+      "description": "This is in the case of unix env when we are NOT checking the error messages",
+      "condition": "'@{var=unix}' == 'N' && '@{var=compteur}' == 'validate'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Counter_Update11"
+        }
+      ]
     },
     {
       "type": "tmenubar",
