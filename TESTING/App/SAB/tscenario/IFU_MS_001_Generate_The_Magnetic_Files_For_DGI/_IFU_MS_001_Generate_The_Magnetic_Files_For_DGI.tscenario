@@ -2,6 +2,242 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "1. IFU Environment Initialization
+Steps
+
+Navigate to:
+MENU DÉCLARATIONS RÉGLEMENTAIRES → MENU IFU → GESTION IFU → Initialisation envir. IFU/Base Fisc
+Enter fields:
+
+Année de référence = Previous year
+Foyers fiscaux = Oui
+Informations administratives = Oui
+Compteurs agrégés = Oui
+Support d'extraction = Oui
+Historique des modifications = Oui
+Historique des modifications rectificatives = Oui
+Support des compteurs externes = Oui
+CRE fiscaux = [blank]
+
+
+Click Valider.
+
+Expected Result
+
+Message displayed: IFU9046 – Le travail a été lancé dans la file d'attente des travaux
+User can close and quit screens.
+
+
+2. IFU Extraction Launch
+Steps
+
+Navigate to:
+MENU IFU → GESTION IFU → Extraction de l’IFU
+Select checkboxes:
+
+Gestion Dépôts de Trésorerie
+Échelle d’Intérêt
+Épargne Réglementée
+Titres de Créances Négociables
+Trésorerie
+
+
+Click Valider.
+
+Expected Result
+
+Message: IFU9046 – Le travail a été lancé dans la file d'attente des travaux
+Close and quit successfully.
+
+
+3. Consultation Suivi Traitement IFU
+Steps
+
+Navigate to:
+GESTION IFU → Consultation suivi traitement IFU
+Enter Année fiscale = Previous year.
+Click Soumettre.
+
+Expected Result
+
+Libellé d’option = Extraction de l’IFU
+Début = Current date
+Exit application normally.
+
+
+4. Constitution Foyers Fiscaux (NV)
+Steps
+
+Navigate to:
+GESTION IFU → Constitution des foyers fiscaux (NV)
+Enter Année fiscale = Previous year
+Click Valider
+
+Expected Result
+
+Message: IFU9046 – Le travail a été lancé dans la file d'attente des travaux
+Close and quit screens.
+
+
+5. Constitution Données Administratives (NV)
+Steps
+
+Navigate to:
+GESTION IFU → Constitution données administratives (NV)
+Enter Année fiscale = Previous year
+Click Valider
+
+Expected Result
+
+Message: IFU9046 – Travail lancé
+Close and quit.
+
+
+6. Agrégation des Compteurs
+Steps
+
+Navigate to:
+GESTION IFU → Agrégation des compteurs
+Enter Année fiscale = Previous year
+Click Valider
+
+Expected Result
+
+Message: IFU9046 – Travail lancé
+Close and quit.
+
+
+7. Mise à jour des compteurs (1st Update)
+Steps
+
+Navigate to:
+GESTION IFU → Mise à jour des compteurs
+Foyer fiscal = 0010030
+Click Forçage
+Enter Valeur de compteur = 10
+Click Valider
+Enter Commentaire = TEST TNR IFU
+Click: Quitter → Enregistrer → Valider → Quitter
+
+Expected Result
+
+Counter updated for the fiscal household.
+
+
+8. Préparation fichiers DGI et contrôles
+Steps
+
+Navigate to:
+GESTION IFU → Préparat° fichiers DGI et contrôles
+Enter Année fiscale = Previous year
+Click Valider
+
+Expected Result
+
+Message: IFU9046 – Travail lancé
+Close and quit.
+
+
+9. Consultation fichiers intermédiaires DGI
+Steps
+
+Navigate to:
+GESTION IFU → Consult. fic. intermédiaires DGI
+Set Consultation = Fichier RCM
+Click Soumettre
+Select a record → Click Détail enregistrement début
+
+Expected Result
+
+Attribute = D001
+Total Count = 22
+Return to list.
+
+
+Select a record → Click Détail enregistrement fin
+
+Expected Result
+
+Attribute = T001
+Total Count = 14
+
+
+Quit twice to exit.
+
+
+10. Journal Contrôle de Cohérence (First Pass)
+Steps
+
+Navigate to:
+GESTION IFU → Journal contrôle de cohérence
+Select Année → Click Choisir
+
+Expected Result
+
+Foyer = <identifiant>
+Anomalie = Bloquante
+Store Zone = <zone>
+Quit.
+
+
+11. Mise à jour des compteurs (2nd Update for anomaly correction)
+Steps
+
+Navigate to:
+Mise à jour des compteurs
+Foyer fiscal = <identifiant>
+Click Forçage
+Set Compteur → Click Repositionner
+Enter Valeur de compteur = 10
+Click Valider
+Quit.
+
+
+12. Journal Contrôle de Cohérence (Re-Check)
+Steps
+Repeat navigation to journal.
+Expected Result
+
+Foyer = <identifiant>
+Anomalie = [updated value]
+Zone stored
+Quit
+
+
+13. Validation Constitution fichiers DGI
+Steps
+
+Navigate to:
+Validat° constitution des fich. DGI
+Enter Année fiscale = Previous year
+Click Validation avec anomalies bloquantes
+
+Expected Result
+
+Message: IFU9046 – Travail lancé
+Quit screens.
+
+
+14. Consultation fichiers DGI
+Steps
+
+Navigate to:
+Consultation fichiers DGI
+Set Consultation = Fichier RCM
+Click Soumettre
+Quit
+
+Expected Result
+
+File accessible and viewable.
+
+
+Final Expected Outcome
+
+All IFU environment initialization, extraction, consolidation, counter management, DGI preparation, and controls execute successfully.
+All tasks trigger the expected message: IFU9046 – Le travail a été lancé dans la file d'attente des travaux.
+Data checks match expected values (D001, T001, counts, anomalies).
+Counter correction resolves blocking anomalies.",
   "versionNumber": 2,
   "steps": [
     {
@@ -32,33 +268,58 @@ Year_Before = @{date=before($Today, 365)};
 Previous_Year=@{date=year($Year_Before)};",
       "campaign": "",
       "name": "Setup_DD",
-      "file": ""
+      "file": "",
+      "disabled": true
     },
     {
       "type": "section",
       "name": "Initialisation_Envir_IFU_Base_Fisc",
-      "description": "Initialisation_Envir_IFU_Base_Fisc",
+      "description": "IFU Environment Initialization
+",
       "groupingSteps": [
         {
-          "type": "subscenario",
-          "name": "IFU_Sub_Initialisation_Envir_IFU_Base_Fisc",
-          "stepName": "MS_Initialisation_Envir_IFU_Base_Fisc",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "This subscenario is used to initialize the environment",
-          "inputs": {
-            "unix": "N",
-            "value": "@{var=Value}",
-            "year": "@{var=Previous_Year}"
-          },
-          "outputs": {}
+          "type": "ddtGrouping",
+          "dataSet": "IFU_MS_001_Generate_the_magnetic_files_for_DGI",
+          "name": "IFU_MS_001_Generate_the_magnetic_files_for_DGI",
+          "description": "Data Sheet for IFU_MS_001_Generate_the_magnetic_files_for_DGI",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "IFU_Sub_Initialisation_Envir_IFU_Base_Fisc",
+              "stepName": "MS_Initialisation_Envir_IFU_Base_Fisc",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Navigate to:
+MENU DÉCLARATIONS RÉGLEMENTAIRES → MENU IFU → GESTION IFU → Initialisation envir. IFU/Base Fisc
+Enter fields:
+
+Année de référence = Previous year
+Foyers fiscaux = Oui
+Informations administratives = Oui
+Compteurs agrégés = Oui
+Support d'extraction = Oui
+Historique des modifications = Oui
+Historique des modifications rectificatives = Oui
+Support des compteurs externes = Oui
+CRE fiscaux = [blank]
+
+
+Click Valider.",
+              "inputs": {
+                "unix": "N",
+                "value": "@{var=Value}",
+                "year": "@{var=Previous_Year}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
     {
       "type": "section",
       "name": "Extraction_De_L_IFU",
-      "description": "Extraction_De_L_IFU",
+      "description": "IFU Extraction Launch",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -66,7 +327,20 @@ Previous_Year=@{date=year($Year_Before)};",
           "stepName": "MS_IFU_Sub_Extraction_De_L_IFU",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This subscenario is used to run the extraction job to fetch the SAB counters for a particular financial year provided on the screen.",
+          "parentDescription": "This subscenario is used to run the extraction job to fetch the SAB counters for a particular financial year provided on the screen.
+
+Navigate to:
+MENU IFU → GESTION IFU → Extraction de l’IFU
+Select checkboxes:
+
+Gestion Dépôts de Trésorerie
+Échelle d’Intérêt
+Épargne Réglementée
+Titres de Créances Négociables
+Trésorerie
+
+
+Click Valider.",
           "inputs": {
             "unix": "N",
             "value": "@{var=Value}"
@@ -78,7 +352,7 @@ Previous_Year=@{date=year($Year_Before)};",
     {
       "type": "section",
       "name": "Consultation_Suivi_Traitement_IFU",
-      "description": "Consultation_Suivi_Traitement_IFU",
+      "description": "Consultation Suivi Traitement IFU",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -90,7 +364,18 @@ Previous_Year=@{date=year($Year_Before)};",
 
 Generating the tax report
 Verifying revenues from savings, investments, insurance or PEA accounts
-Sending the IFU to both the client and the tax authority",
+Sending the IFU to both the client and the tax authority
+
+Navigate to:
+GESTION IFU → Consultation suivi traitement IFU
+Enter Année fiscale = Previous year.
+Click Soumettre.
+
+Expected Result
+
+Libellé d’option = Extraction de l’IFU
+Début = Current date
+Exit application normally.",
           "inputs": {
             "annee_Fiscale": "@{var=Previous_Year}",
             "libelle_d_option": "@{var=Libell_D_option}",
@@ -103,7 +388,7 @@ Sending the IFU to both the client and the tax authority",
     {
       "type": "section",
       "name": "Constitution des foyers fiscaux(NV)",
-      "description": "Constitution des foyers fiscaux(NV)",
+      "description": "Constitution Foyers Fiscaux (NV)",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -111,7 +396,17 @@ Sending the IFU to both the client and the tax authority",
           "stepName": "MS_IFU_Sub_Constitution_Des_Foyers_Fiscaux_NV",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This subscenario is used to run the extraction job to fetch the client for a particular financial year provided on the screen.",
+          "parentDescription": "This subscenario is used to run the extraction job to fetch the client for a particular financial year provided on the screen.
+
+Navigate to:
+GESTION IFU → Constitution des foyers fiscaux (NV)
+Enter Année fiscale = Previous year
+Click Valider
+
+Expected Result
+
+Message: IFU9046 – Le travail a été lancé dans la file d'attente des travaux
+Close and quit screens.",
           "inputs": {
             "annee_Fiscale": "@{var=Previous_Year}",
             "unix": "N"
@@ -123,7 +418,7 @@ Sending the IFU to both the client and the tax authority",
     {
       "type": "section",
       "name": "Constitution données adminstr. (NV)",
-      "description": "Constitution données adminstr. (NV)",
+      "description": "Constitution Données Administratives (NV)",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -131,7 +426,17 @@ Sending the IFU to both the client and the tax authority",
           "stepName": "MS_IFU_Sub_Constitution_Donnees_Adminstr_NV",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario used to run the batch for Constitution Data Adminstr NV",
+          "parentDescription": "This sub scenario used to run the batch for Constitution Data Adminstr NV
+
+Navigate to:
+GESTION IFU → Constitution données administratives (NV)
+Enter Année fiscale = Previous year
+Click Valider
+
+Expected Result
+
+Message: IFU9046 – Travail lancé
+Close and quit.",
           "inputs": {
             "annee_Fiscale": "@{var=Previous_Year}",
             "unix": "N"
@@ -151,7 +456,17 @@ Sending the IFU to both the client and the tax authority",
           "stepName": "MS_IFU_Sub_Agregation_Des_Compteurs",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This subscenario used for meter aggregation according to input year",
+          "parentDescription": "This subscenario used for meter aggregation according to input year
+
+avigate to:
+GESTION IFU → Agrégation des compteurs
+Enter Année fiscale = Previous year
+Click Valider
+
+Expected Result
+
+Message: IFU9046 – Travail lancé
+Close and quit.",
           "inputs": {
             "unix": "N",
             "year": "@{var=Previous_Year}"
@@ -163,7 +478,9 @@ Sending the IFU to both the client and the tax authority",
     {
       "type": "section",
       "name": "Mise à jour des compteurs (Counter update)",
-      "description": "Counter update",
+      "description": "Counter update
+
+Mise à jour des compteurs (1st Update)",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -171,6 +488,18 @@ Sending the IFU to both the client and the tax authority",
           "stepName": "MS_IFU_Sub_Mise_A_Jour_Des_Compteurs",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "Navigate to:
+GESTION IFU → Mise à jour des compteurs
+Foyer fiscal = 0010030
+Click Forçage
+Enter Valeur de compteur = 10
+Click Valider
+Enter Commentaire = TEST TNR IFU
+Click: Quitter → Enregistrer → Valider → Quitter
+
+Expected Result
+
+Counter updated for the fiscal household.",
           "inputs": {
             "commentaires": "@{var=Commentaires}",
             "compteur": "@{var=Compteur}",
@@ -193,7 +522,17 @@ Sending the IFU to both the client and the tax authority",
           "stepName": "MS_IFU_Sub_Preparat_Fichiers_DGI_Et_Controles",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This sub scenrio used for  Preparation of DGI files and controls for provided year",
+          "parentDescription": "This sub scenrio used for  Preparation of DGI files and controls for provided year.
+
+Navigate to:
+GESTION IFU → Préparat° fichiers DGI et contrôles
+Enter Année fiscale = Previous year
+Click Valider
+
+Expected Result
+
+Message: IFU9046 – Travail lancé
+Close and quit.",
           "inputs": {
             "unix": "N",
             "year": "@{var=Previous_Year}"
@@ -205,7 +544,8 @@ Sending the IFU to both the client and the tax authority",
     {
       "type": "section",
       "name": "Consult. fic. intermédiaires DGI",
-      "description": "Consult. fic. intermédiaires DGI",
+      "description": "Consult. fic. intermédiaires DGI
+Consultation fichiers intermédiaires DGI",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -213,7 +553,30 @@ Sending the IFU to both the client and the tax authority",
           "stepName": "MS_IFU_Sub_Consult_Fic_Intermediaires_DGI",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This sub scenario is used to check the intermediary files",
+          "parentDescription": "This sub scenario is used to check the intermediary files
+
+Navigate to:
+GESTION IFU → Consult. fic. intermédiaires DGI
+Set Consultation = Fichier RCM
+Click Soumettre
+Select a record → Click Détail enregistrement début
+
+Expected Result
+
+Attribute = D001
+Total Count = 22
+Return to list.
+
+
+Select a record → Click Détail enregistrement fin
+
+Expected Result
+
+Attribute = T001
+Total Count = 14
+
+
+Quit twice to exit.",
           "inputs": {
             "consultation": "@{var=Consultation}",
             "unix": "N",
@@ -226,7 +589,8 @@ Sending the IFU to both the client and the tax authority",
     {
       "type": "section",
       "name": "Journal contrôle de cohérence",
-      "description": "Consistency check log",
+      "description": "Consistency check log
+Journal Contrôle de Cohérence (First Pass)",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -234,7 +598,18 @@ Sending the IFU to both the client and the tax authority",
           "stepName": "MS_IFU_Sub_Journal_Controle_De_Coherence",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This subsceanrio is ued to check the errors in the files",
+          "parentDescription": "This subsceanrio is ued to check the errors in the files.
+
+Navigate to:
+GESTION IFU → Journal contrôle de cohérence
+Select Année → Click Choisir
+
+Expected Result
+
+Foyer = <identifiant>
+Anomalie = Bloquante
+Store Zone = <zone>
+Quit.",
           "inputs": {
             "anomalie": "@{var=Anomalie}",
             "identifiant": "@{var=Identifiant}",
@@ -248,7 +623,9 @@ Sending the IFU to both the client and the tax authority",
     {
       "type": "section",
       "name": "Mise à jour des compteurs (Post update)",
-      "description": "Mise à jour des compteurs (Post update)",
+      "description": "Mise à jour des compteurs (Post update)
+
+Mise à jour des compteurs (2nd Update for anomaly correction)",
       "groupingSteps": [
         {
           "type": "tjython",
@@ -262,7 +639,16 @@ Sending the IFU to both the client and the tax authority",
           "stepName": "MS_IFU_Sub_Mise_A_Jour_Des_Compteurs",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "IFU_Sub_Mise_A_Jour_Des_Compteurs",
+          "parentDescription": "IFU_Sub_Mise_A_Jour_Des_Compteurs.
+
+Navigate to:
+Mise à jour des compteurs
+Foyer fiscal = <identifiant>
+Click Forçage
+Set Compteur → Click Repositionner
+Enter Valeur de compteur = 10
+Click Valider
+Quit.",
           "inputs": {
             "commentaires": "@{var=Commentaires}",
             "compteur": "@{var=Compteur}",
@@ -277,7 +663,8 @@ Sending the IFU to both the client and the tax authority",
     {
       "type": "section",
       "name": "Journal contrôle de cohérence counter",
-      "description": "Consistency check log",
+      "description": "Consistency check log
+Journal Contrôle de Cohérence (Re-Check)",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -285,7 +672,16 @@ Sending the IFU to both the client and the tax authority",
           "stepName": "MS_IFU_Sub_Journal_Controle_De_Coherence",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This subsceanrio is ued to check the errors in the files",
+          "parentDescription": "This subsceanrio is ued to check the errors in the files
+
+Steps
+Repeat navigation to journal.
+Expected Result
+
+Foyer = <identifiant>
+Anomalie = [updated value]
+Zone stored
+Quit",
           "inputs": {
             "anomalie": "@{var=Anomalie}",
             "identifiant": "@{var=Identifiant}",
@@ -299,7 +695,8 @@ Sending the IFU to both the client and the tax authority",
     {
       "type": "section",
       "name": "Validat° constitution des fich. DGI",
-      "description": "Validat° constitution des fich. DGI",
+      "description": "Validat° constitution des fich. DGI
+Validation Constitution fichiers DGI",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -307,7 +704,16 @@ Sending the IFU to both the client and the tax authority",
           "stepName": "MS_Validat_Constitution_Des_Fich_DGI",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This sub-scenario is used to validate to generate the final files",
+          "parentDescription": "This sub-scenario is used to validate to generate the final files.
+Navigate to:
+Validat° constitution des fich. DGI
+Enter Année fiscale = Previous year
+Click Validation avec anomalies bloquantes
+
+Expected Result
+
+Message: IFU9046 – Travail lancé
+Quit screens.",
           "inputs": {
             "unix": "N",
             "year": "@{var=Previous_Year}"
@@ -327,7 +733,17 @@ Sending the IFU to both the client and the tax authority",
           "stepName": "MS_Consultation_Fichiers_DGI",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "This subscenario is used to check the final files which will be sent o DGI.",
+          "parentDescription": "This subscenario is used to check the final files which will be sent o DGI.
+
+Navigate to:
+Consultation fichiers DGI
+Set Consultation = Fichier RCM
+Click Soumettre
+Quit
+
+Expected Result
+
+File accessible and viewable.",
           "inputs": {
             "consultation": "@{var=Consultation}"
           },
