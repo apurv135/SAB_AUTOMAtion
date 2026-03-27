@@ -43,25 +43,33 @@ if ttool.getVariable('commentaires') is None:
     },
     {
       "type": "if",
-      "name": "Unix is N and Capture compteur",
+      "name": "Unix is N",
       "description": "This is in the case of unix env when we are NOT checking the error messages",
-      "condition": "'@{var=unix}' == 'N'  &&  '@{var=compteur}' == ''",
+      "condition": "'@{var=unix}' == 'N'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Counter_Update1"
-        }
-      ]
-    },
-    {
-      "type": "if",
-      "name": "Unix is N and VALIDATE compteur",
-      "description": "This is in the case of unix env when we are NOT checking the error messages",
-      "condition": "'@{var=unix}' == 'N' && '@{var=compteur}' == 'validate'",
-      "groupingSteps": [
+          "type": "if",
+          "name": "Unix is N and Capture compteur",
+          "description": "This is in the case of unix env when we are NOT checking the error messages",
+          "condition": "'@{var=compteur}' == ''",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Counter_Update1"
+            }
+          ]
+        },
         {
-          "type": "sab",
-          "name": "Counter_Update11"
+          "type": "if",
+          "name": "Unix is N and VALIDATE compteur",
+          "description": "This is in the case of unix env when we are NOT checking the error messages",
+          "condition": "'@{var=compteur}' == 'validate'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Counter_Update11"
+            }
+          ]
         }
       ]
     },
