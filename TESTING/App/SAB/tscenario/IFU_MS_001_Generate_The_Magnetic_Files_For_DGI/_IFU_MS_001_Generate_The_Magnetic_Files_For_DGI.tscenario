@@ -12,15 +12,15 @@
     },
     {
       "type": "tsetup",
-      "scenario": "
-Value=Oui;
+      "scenario": "Value=Oui;
 --Mise a jour des compueters 
 Compteur=;
-Valeur_de_comptuer=11,00;
+Valeur_de_comptuer=13,00;
 Identifiant=0010030;
 Commentaires=TEST TNR IFU;
 Consultation=Fichier RCM (Revenus de Capitaux Mobiliers);
---Arti=D001;
+Libell_D_option=Extraction de l'IFU;
+Arti=;
 Anomalie=Non bloquante;
 
 Today=@{date=_today};
@@ -79,8 +79,26 @@ Previous_Year=@{date=year($Year_Before)};",
       "type": "section",
       "name": "Consultation_Suivi_Traitement_IFU",
       "description": "Consultation_Suivi_Traitement_IFU",
-      "groupingSteps": [],
-      "disabled": true
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "IFU_Sub_Consultation_Suivi_Traitement_IFU",
+          "stepName": "MS_Consultation_Suivi_Traitement_IFU",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Consultation, Follow‑up, Treatment, Instructions for Use
+
+Generating the tax report
+Verifying revenues from savings, investments, insurance or PEA accounts
+Sending the IFU to both the client and the tax authority",
+          "inputs": {
+            "annee_Fiscale": "@{var=Previous_Year}",
+            "libelle_d_option": "@{var=Libell_D_option}",
+            "today_date": "@{var=Formatted_Date}"
+          },
+          "outputs": {}
+        }
+      ]
     },
     {
       "type": "section",
@@ -197,14 +215,13 @@ Previous_Year=@{date=year($Year_Before)};",
           "technicalGroup": "SAB",
           "parentDescription": "This sub scenario is used to check the intermediary files",
           "inputs": {
-            "arti": "@{var=Arti}",
             "consultation": "@{var=Consultation}",
+            "unix": "N",
             "year": "@{var=Previous_Year}"
           },
           "outputs": {}
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
@@ -252,6 +269,67 @@ Previous_Year=@{date=year($Year_Before)};",
             "identifiant": "@{var=Identifiant}",
             "unix": "N",
             "valeur_de_Comptuer": "@{var=Valeur_de_comptuer}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Journal contrôle de cohérence counter",
+      "description": "Consistency check log",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "IFU_Sub_Journal_Controle_De_Coherence",
+          "stepName": "MS_IFU_Sub_Journal_Controle_De_Coherence",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is ued to check the errors in the files",
+          "inputs": {
+            "anomalie": "@{var=Anomalie}",
+            "identifiant": "@{var=Identifiant}",
+            "unix": "N",
+            "year": "@{var=Previous_Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Validat° constitution des fich. DGI",
+      "description": "Validat° constitution des fich. DGI",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "IFU_Sub_Validat_Constitution_Des_Fich_DGI",
+          "stepName": "MS_Validat_Constitution_Des_Fich_DGI",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to validate to generate the final files",
+          "inputs": {
+            "unix": "N",
+            "year": "@{var=Previous_Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation fichiers DGI",
+      "description": "Consultation fichiers DGI",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "IFU_Sub_Consultation_Fichiers_DGI",
+          "stepName": "MS_Consultation_Fichiers_DGI",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to check the final files which will be sent o DGI.",
+          "inputs": {
+            "consultation": "@{var=Consultation}"
           },
           "outputs": {}
         }
