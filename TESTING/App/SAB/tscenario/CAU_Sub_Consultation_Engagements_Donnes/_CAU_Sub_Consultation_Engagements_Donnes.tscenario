@@ -16,7 +16,8 @@
     "taux",
     "date_mise_a_jour",
     "commission1",
-    "unix"
+    "unix",
+    "encours"
   ],
   "results": [],
   "steps": [
@@ -33,8 +34,26 @@
       "condition": "'@{var=action}' == ''",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Consultation_Engagements_Donnes"
+          "type": "if",
+          "name": "Unix is N_mdm",
+          "condition": "'@{var=unix}' == 'N'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Engagements_Donnes1"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Unix is Y_mdm",
+          "condition": "'@{var=unix}' == 'Y'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Engagements_Donnes"
+            }
+          ]
         }
       ]
     },
