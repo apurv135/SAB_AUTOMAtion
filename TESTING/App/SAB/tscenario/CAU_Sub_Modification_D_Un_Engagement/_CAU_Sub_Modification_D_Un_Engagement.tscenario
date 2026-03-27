@@ -9,7 +9,6 @@ We have different conditions based on actions:
 4. Action = Prorogation (Extension)",
   "versionNumber": 2,
   "parameters": [
-    "action",
     "cloture",
     "dossier",
     "code_Commission",
@@ -25,11 +24,17 @@ We have different conditions based on actions:
     "saisir_une_Commission",
     "commission1",
     "commission2",
-    "montant"
+    "montant",
+    "reference_acte",
+    "reference_client",
+    "unix",
+    "action"
   ],
   "results": [
-    "dossier",
-    "montant"
+    "montant",
+    "reference_acte",
+    "reference_client",
+    "dossier"
   ],
   "steps": [
     {
@@ -77,6 +82,17 @@ We have different conditions based on actions:
               "name": "Modification_D_Un_Engagement_Modifications_Diverses_Wo_Saisi"
             }
           ]
+        },
+        {
+          "type": "if",
+          "name": "Unix is N_md",
+          "condition": "'@{var=unix}' == 'N'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Modification_D_Un_Engagement_Modifications_Diverses1"
+            }
+          ]
         }
       ]
     },
@@ -108,17 +124,6 @@ We have different conditions based on actions:
       "menu": "sab",
       "item": "GESTION DES ENGAGEMENTS DONNES -> MENU CAUTIONS",
       "name": "Close Menu"
-    },
-    {
-      "type": "if",
-      "name": "Unix is N_md",
-      "condition": "'@{var=unix}' == 'N'",
-      "groupingSteps": [
-        {
-          "type": "sab",
-          "name": "Modification_D_Un_Engagement_Modifications_Diverses1"
-        }
-      ]
     }
   ]
 }

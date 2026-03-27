@@ -217,15 +217,16 @@ Document_remise=DOC TNR CAU ENG;",
     },
     {
       "type": "section",
-      "name": "Modification d'un engagement for Modification diverses",
-      "description": "Modification d'un engagement",
+      "name": "Modification diverses",
+      "description": "Modification d'un engagement for Modification diverses",
       "groupingSteps": [
         {
           "type": "tsetup",
           "scenario": "Action=Modifications diverses;
 Modifications_diverses=Oui;
-Numero_Dossier_Retrieved=337;
-",
+--Numero_Dossier_Retrieved=337;
+Reference_acte=TNR Ref Acte;
+Reference_client=TNR Ref Client;",
           "campaign": "",
           "name": "Define the input variables",
           "file": ""
@@ -244,16 +245,22 @@ Numero_Dossier_Retrieved=337;
             "dossier": "@{var=Numero_Dossier_Retrieved}",
             "mode_de_Reglement": "@{var=Mode_de_reglement}",
             "modifications_Diverses": "@{var=Modifications_diverses}",
-            "saisir_une_Commission": "N"
+            "reference_acte": "@{var=Reference_acte}",
+            "reference_client": "@{var=Reference_client}",
+            "unix": "N"
           },
-          "outputs": {}
+          "outputs": {
+            "reference_acte": "Reference_acte",
+            "reference_client": "Reference_client",
+            "montant": "Montant"
+          }
         }
       ]
     },
     {
       "type": "section",
-      "name": "Comptabilisation des engagements  for Modification diverses",
-      "description": "Comptabilisation des engagements",
+      "name": "Accounting for Modification diverses",
+      "description": "Comptabilisation des engagements  for Modification diverses",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -262,16 +269,30 @@ Numero_Dossier_Retrieved=337;
           "application": "SAB",
           "technicalGroup": "SAB",
           "parentDescription": "This sub-scenario is used to run the batch to process the guarantees issued.",
-          "inputs": {},
+          "inputs": {
+            "dossier": "@{var=Numero_Dossier_Retrieved}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "unix": "N"
+          },
           "outputs": {}
         }
       ]
     },
     {
       "type": "section",
-      "name": "Consultation engagements donnés for Modification diverses",
-      "description": "Consultation engagements donnés",
+      "name": "Consultation for Modification diverses",
+      "description": "Consultation engagements donnés for Modification diverses",
       "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action1=Dossier_md;
+Reference_acte=TNR Ref Acte;
+Reference_client=TNR Ref Client;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
         {
           "type": "subscenario",
           "name": "CAU_Sub_Consultation_Engagements_Donnes",
@@ -281,10 +302,14 @@ Numero_Dossier_Retrieved=337;
           "parentDescription": "This subscenario is used to consult the gurantees issued with the file number i.e. Dossier",
           "inputs": {
             "action": "@{var=EmptyVar}",
+            "action1": "@{var=Action1}",
             "dossier": "@{var=Numero_Dossier_Retrieved}",
             "identifiant": "@{var=Identifiant}",
             "montant": "@{var=Montant}",
-            "nature": "@{var=Nature_de_cautionnement}"
+            "nature": "@{var=Nature_de_cautionnement}",
+            "reference_acte": "@{var=Reference_acte}",
+            "reference_client": "@{var=Reference_client}",
+            "unix": "N"
           },
           "outputs": {}
         }
@@ -292,8 +317,8 @@ Numero_Dossier_Retrieved=337;
     },
     {
       "type": "section",
-      "name": "Modification d'un engagement  for Modification du montant",
-      "description": "Modification d'un engagement",
+      "name": "Modification du montant",
+      "description": "Modification d'un engagement for Modification du montant",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -326,7 +351,7 @@ Montant=;
             "modification_dune_engagement_date": "@{var=Modification_dune_engagement_date}",
             "modifications_Diverses": "@{var=Modifications_diverses}",
             "montant": "@{var=Montant}",
-            "saisir_une_Commission": "N"
+            "unix": "N"
           },
           "outputs": {
             "dossier": "Numero_Dossier_Retrieved1",
@@ -337,8 +362,8 @@ Montant=;
     },
     {
       "type": "section",
-      "name": "Comptabilisation des engagements  for Modification du montant",
-      "description": "Comptabilisation des engagements",
+      "name": "Accounting for Modification du montant",
+      "description": "Comptabilisation des engagements for Modification du montant",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -348,6 +373,9 @@ Montant=;
           "technicalGroup": "SAB",
           "parentDescription": "This sub-scenario is used to run the batch to process the guarantees issued.",
           "inputs": {
+            "dossier": "@{var=Numero_Dossier_Retrieved}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
             "unix": "N"
           },
           "outputs": {}
@@ -356,8 +384,8 @@ Montant=;
     },
     {
       "type": "section",
-      "name": "Consultation engagements donnés for Modification du montant",
-      "description": "Consultation engagements donnés",
+      "name": "Consultation for Modification du montant",
+      "description": "Consultation engagements donnés for Modification du montant",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -378,6 +406,7 @@ Encours=3.500,00;",
           "inputs": {
             "": "@{var=Modification_dune_engagement_amortissement}",
             "action": "@{var=Action}",
+            "action1": "@{var=Action1}",
             "dossier": "@{var=Numero_Dossier_Retrieved}",
             "encours": "@{var=Encours}",
             "identifiant": "@{var=Identifiant}",
@@ -391,8 +420,8 @@ Encours=3.500,00;",
     },
     {
       "type": "section",
-      "name": "Modification d'un engagement for Prorogation",
-      "description": "Modification d'un engagement",
+      "name": "Prorogation",
+      "description": "Modification d'un engagement for Prorogation",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -427,12 +456,13 @@ Modification_dune_engagement_amortissement=500;
           },
           "outputs": {}
         }
-      ]
+      ],
+      "disabled": true
     },
     {
       "type": "section",
-      "name": "Comptabilisation des engagements for Prorogation",
-      "description": "Comptabilisation des engagements",
+      "name": "Accounting for Prorogation",
+      "description": "Comptabilisation des engagements for Prorogation",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -446,12 +476,13 @@ Modification_dune_engagement_amortissement=500;
           },
           "outputs": {}
         }
-      ]
+      ],
+      "disabled": true
     },
     {
       "type": "section",
-      "name": "Consultation engagements donnés for Prorogation",
-      "description": "Consultation engagements donnés",
+      "name": "Consultation for Prorogation",
+      "description": "Consultation engagements donnés for Prorogation",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -476,7 +507,100 @@ Modification_dune_engagement_amortissement=500;
           },
           "outputs": {}
         }
-      ]
+      ],
+      "disabled": true
+    },
+    {
+      "type": "section",
+      "name": "Mainlevee",
+      "description": "Modification d'un engagement for Mainlevee",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action=Modification du montant;
+Modification_du_montant=Oui;
+Numero_Dossier_Retrieved1=328;
+Modification_dune_engagement_date=26/03/2026;
+Modification_dune_engagement_amortissement=500;
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Modification_D_Un_Engagement",
+          "stepName": "Modification d'un engagement",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to modify the expiry date of the guarantee.",
+          "inputs": {
+            "action": "@{var=Action}",
+            "cloture": "@{var=Cloture}",
+            "code_Commission": "@{var=Code_commission}",
+            "dossier": "@{var=Numero_Dossier_Retrieved1}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "modification_Du_Montant": "@{var=Modification_du_montant}",
+            "modification_dune_engagement_amortissement": "@{var=Modification_dune_engagement_amortissement}",
+            "modification_dune_engagement_date": "@{var=Modification_dune_engagement_date}",
+            "modifications_Diverses": "@{var=Modifications_diverses}",
+            "saisir_une_Commission": "N"
+          },
+          "outputs": {}
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "type": "section",
+      "name": "Accounting for Mainlevee",
+      "description": "Comptabilisation des engagements for Mainlevee",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Comptabilisation_Des_Engagements",
+          "stepName": "Comptabilisation des engagements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to run the batch to process the guarantees issued.",
+          "inputs": {
+            "unix": "N"
+          },
+          "outputs": {}
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "type": "section",
+      "name": "Consultation for Mainlevee",
+      "description": "Consultation engagements donnés for Mainlevee",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action=;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Consultation_Engagements_Donnes",
+          "stepName": "Consultation engagements donnés",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to consult the gurantees issued with the file number i.e. Dossier",
+          "inputs": {
+            "action": "@{var=Action}",
+            "dossier": "@{var=Numero_Dossier_Retrieved}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "nature": "@{var=Nature_de_cautionnement}"
+          },
+          "outputs": {}
+        }
+      ],
+      "disabled": true
     }
   ]
 }
