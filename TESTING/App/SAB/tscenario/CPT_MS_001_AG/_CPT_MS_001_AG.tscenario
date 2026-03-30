@@ -1,0 +1,131 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login"
+    },
+    {
+      "type": "section",
+      "name": "Duplication De Comptes",
+      "description": "Duplication De Comptes",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Numero_de_plan=1;
+Numero_de_compte=ASSO1000000000002;
+Intitule=ASSO TNR CPT;
+Devise=EUR;
+Compte=ASSO1000000000@{number=random(100,999)};",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CPT_SUB_MS_Duplication_De_Comptes",
+          "stepName": "CPT_SUB_MS_Duplication_De_Comptes",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "compte": "@{var=Compte}",
+            "devise": "@{var=Devise}",
+            "intitule": "@{var=Intitule}",
+            "numero_De_Compte": "@{var=Numero_de_compte}",
+            "numero_De_Plan": "@{var=Numero_de_plan}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Gestion des rubriques comptables",
+      "description": "Gestion des rubriques comptables",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Numero_de_plan=1;
+Rubrique=251190;
+",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CPT_SUB_MS_Gestion_Des_Rubriques_Comptables",
+          "stepName": "CPT_SUB_MS_Gestion_Des_Rubriques_Comptables",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "numero_De_Plan": "@{var=Numero_de_plan}",
+            "rubrique": "@{var=Rubrique}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Gestion des comptes généraux",
+      "description": "Gestion des comptes généraux",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Numero_de_plan=1;
+Numero_de_compte=ASSO1000000000001;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CPT_SUB_MS_Gestion_Des_Comptes_Generaux",
+          "stepName": "CPT_SUB_MS_Gestion_Des_Comptes_Generaux",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "numero_De_Compte": "@{var=Numero_de_compte}",
+            "numero_De_Plan": "@{var=Numero_de_plan}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Interrogation des pièces comptables",
+      "description": "Interrogation des pièces comptables",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Code_operation=CRE;
+Numero_de_plan=1;
+Numero_de_operation=30400;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CPT_SUB_MS_Interrogation_Des_Pieces_Comptables",
+          "stepName": "CPT_SUB_MS_Interrogation_Des_Pieces_Comptables",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "code_Operation": "@{var=Code_operation}",
+            "numero_De_Operation": "@{var=Numero_de_operation}",
+            "numero_De_Plan": "@{var=Numero_de_plan}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}
