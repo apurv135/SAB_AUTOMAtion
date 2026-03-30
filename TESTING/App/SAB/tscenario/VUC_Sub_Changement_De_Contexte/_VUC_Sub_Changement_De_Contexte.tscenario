@@ -3,44 +3,92 @@
   "description": "The menu path Menu Loi Eckert -> Menu Gestion Loi Eckert -> Changement de contexte in a banking system is designed to help bank staff manage compliance with the Eckert Law, which requires identifying and handling dormant or unclaimed accounts. The Changement de contexte (Context Change) option allows users to switch between different views or data sets—such as various customer groups, account types, or time periods—so they can efficiently focus on and process specific segments of accounts, ensuring accurate regulatory reporting and effective management of dormant assets.v",
   "versionNumber": 2,
   "parameters": [
-    "status"
+    "status",
+    "unix"
   ],
   "results": [
     "status"
   ],
   "steps": [
     {
-      "type": "tmenubar",
-      "menu": "sab",
-      "item": "MENU LOI ECKERT-->MENU GESTION LOI ECKERT -->Changement de contexte",
-      "name": "Open the Menu"
-    },
-    {
-      "type": "sab",
-      "name": "Changement_De_Contexte"
-    },
-    {
-      "type": "loop",
-      "name": "To check the status as Success",
-      "condition": "'@{var=status}' != 'Succès'",
-      "startIndexNumber": "1",
-      "maxIndexNumber": "60",
+      "type": "if",
+      "name": "UNIX is Y",
+      "condition": "'@{var=unix}' == 'Y'",
       "groupingSteps": [
         {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU LOI ECKERT-->MENU GESTION LOI ECKERT -->Changement de contexte",
+          "name": "Open the Menu"
+        },
+        {
           "type": "sab",
-          "name": "Changement_De_Contexte_Loop"
+          "name": "Changement_De_Contexte"
+        },
+        {
+          "type": "loop",
+          "name": "To check the status as Success",
+          "condition": "'@{var=status}' != 'Succès'",
+          "startIndexNumber": "1",
+          "maxIndexNumber": "60",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Changement_De_Contexte_Loop"
+            }
+          ]
+        },
+        {
+          "type": "sab",
+          "name": "Changement_De_Contexte1"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU GESTION LOI ECKERT-->MENU LOI ECKERT",
+          "name": "Close the Menu"
         }
       ]
     },
     {
-      "type": "sab",
-      "name": "Changement_De_Contexte1"
-    },
-    {
-      "type": "tmenubar",
-      "menu": "sab",
-      "item": "MENU GESTION LOI ECKERT-->MENU LOI ECKERT",
-      "name": "Close the Menu"
+      "type": "if",
+      "name": "UNIX is N",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU DECLARATIONS REGLEMENTAIRES--> MENU LOI ECKERT-->MENU GESTION LOI ECKERT -->Changement de contexte",
+          "name": ""
+        },
+        {
+          "type": "sab",
+          "name": "Changement_De_Contexte2"
+        },
+        {
+          "type": "loop",
+          "name": "To check the status as Success",
+          "condition": "'@{var=status}' != 'Succès'",
+          "startIndexNumber": "1",
+          "maxIndexNumber": "60",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Changement_De_Contexte_Loop1"
+            }
+          ]
+        },
+        {
+          "type": "sab",
+          "name": "Changement_De_Contexte11"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU GESTION LOI ECKERT-->MENU LOI ECKERT-->MENU DECLARATIONS REGLEMENTAIRES",
+          "name": ""
+        }
+      ]
     }
   ]
 }
