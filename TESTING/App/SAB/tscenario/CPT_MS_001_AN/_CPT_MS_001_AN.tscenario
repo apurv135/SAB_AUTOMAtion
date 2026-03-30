@@ -1,0 +1,143 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login into SAB Application."
+    },
+    {
+      "type": "tsetup",
+      "scenario": "Matrice=SABM;
+Today=@{date=_today};
+Day= @{date=day($Today)};
+Month=@{date=month($Today)};
+Year=@{date=year($Today)};
+Formatted_Date=@{var=Today|_DATE[dd/MM/yyyy]};",
+      "campaign": "",
+      "name": "TEMPORARY SETUP",
+      "file": ""
+    },
+    {
+      "type": "section",
+      "name": "Interrogation des comptes rendus",
+      "description": "Interrogation des comptes rendus",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CPT_Sub_Interrogation_Des_Comptes_Rendus",
+          "stepName": "Interrogation_Des_Comptes_Rendus",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Querying / Reviewing the reports.
+
+MENU COMPTABLE → MENU TRAVAUX COMPTABLES → Interrogation des comptes rendus
+
+Test Case: Interrogate Account Reports",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Interrogation des CRE en anomalie",
+      "description": "Interrogation des CRE en anomalie",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CPT_Sub_Interrogation_Des_CRE_En_Anomalie",
+          "stepName": "Interrogation_Des_CRE_En_Anomalie",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Identification of Anomalies of CRE.
+
+MENU COMPTABLE → MENU TRAVAUX COMPTABLES → Interrogation des CRE en anomalie
+Test Case: Interrogate Anomalous CRE",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Grand Livre",
+      "description": "Grand Livre",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU COMPTABLE -> MENU EDITIONS COMPTABLE -> Grand livre",
+          "name": "Open Menu"
+        },
+        {
+          "type": "sab",
+          "name": "Grand_Livre"
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU EDITIONS COMPTABLE -> MENU COMPTABLE",
+          "name": "Close Menu"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Journal des Mouvements",
+      "description": "Journal des Mouvements",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CPT_Sub_Journal_Des_Mouvements",
+          "stepName": "Journal_Des_Mouvements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Journal book:
+
+MENU COMPTABLE → MENU EDITIONS COMPTABLE → Journal des Mouvements
+Test Case: Generate Journal des Mouvements",
+          "inputs": {
+            "day": "@{var=Day}",
+            "matrice": "@{var=Matrice}",
+            "month": "@{var=Month}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Gestion des schémas",
+      "description": "Gestion des schémas",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU COMPTABLE -> MENU PARAMETRAGE/GESTION SCHEMAS -> Gestion des schémas",
+          "name": "Open Menu"
+        },
+        {
+          "type": "subscenario",
+          "name": "CPT_SUB_MS_Gestion_Des_Schemas",
+          "stepName": "New",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU PARAMETRAGE/GESTION SCHEMAS -> MENU COMPTABLE",
+          "name": "Close Menu"
+        }
+      ]
+    }
+  ]
+}

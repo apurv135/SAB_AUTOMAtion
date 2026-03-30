@@ -1,0 +1,163 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "tsetup",
+      "scenario": "Compte=ASSO10000000000@{number=random(00,99)};
+Numero_De_Plan=1;
+Operation=LB;
+Evenement=LIB;
+Today=@{date=_today};
+Day=@{date=day($Today)};\t
+Month=@{date=month($Today)};\t
+Year=@{date=year($Today)};\t
+CurrentDate=@{var=Today|_DATE[dd/MM/yyyy]};
+Montant=@{number=random(10,1000)};
+Compte_Debit=ASSO1000000000001;
+Compte_Credit=ASSO1000000000006;
+Libelle=TEST TNR CPT;
+
+",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "section",
+      "name": "Saisie_Des_OD_Preparametrees",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CPT_Sub_Saisie_Des_O_D_Preparametrees",
+          "stepName": "CPT_SUB_MS_Saisie_Des_OD_Preparametrees ",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "compte_Crediter": "@{var=Compte_Credit}",
+            "compte_Debiter": "@{var=Compte_Debit}",
+            "day": "@{var=Day}",
+            "evenement": "@{var=Evenement}",
+            "libelle": "@{var=Libelle}",
+            "montant_TTC": "@{var=Montant}",
+            "month": "@{var=Month}",
+            "numero_Operation": "$",
+            "operation": "@{var=Operation}",
+            "unix": "N",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Interrogation_Des_Soldes_Et_Mouvements",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
+          "stepName": "CPT_SUB_MS_Interrogation_Des_Soldes_Et_Mouvements ",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "numcpt": "@{var=Compte_Debit}",
+            "numcpt_1": "@{var=Compte_Credit}",
+            "unix": "N"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Duplication_De_Comptes",
+      "description": "",
+      "groupingSteps": []
+    },
+    {
+      "type": "section",
+      "name": "Gestion_Des_Rubriques_Comptables",
+      "description": "",
+      "groupingSteps": []
+    },
+    {
+      "type": "section",
+      "name": "Gestion_Des_Comptes_Generaux",
+      "description": "",
+      "groupingSteps": []
+    },
+    {
+      "type": "section",
+      "name": "Interrogation_Des_Pieces_Comptables",
+      "description": "",
+      "groupingSteps": []
+    },
+    {
+      "type": "section",
+      "name": "Consultation_De_La_Position_Minute",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CPT_SUB_MS_Consultation_De_La_Position_Minute",
+          "stepName": "CPT_SUB_MS_Consultation_De_La_Position_Minute",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Interrogation_Des_Comptes_Rendus",
+      "description": "",
+      "groupingSteps": []
+    },
+    {
+      "type": "section",
+      "name": " Interrogation_Des_CRE_En_Anomalie",
+      "description": "",
+      "groupingSteps": []
+    },
+    {
+      "type": "section",
+      "name": "Grand_Livre",
+      "description": "",
+      "groupingSteps": []
+    },
+    {
+      "type": "section",
+      "name": "Journal_Des_Mouvements",
+      "description": "",
+      "groupingSteps": []
+    },
+    {
+      "type": "section",
+      "name": "Gestion_Des_Schemas",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CPT_SUB_MS_Gestion_Des_Schemas",
+          "stepName": "CPT_SUB_MS_Gestion_Des_Schemas",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}
