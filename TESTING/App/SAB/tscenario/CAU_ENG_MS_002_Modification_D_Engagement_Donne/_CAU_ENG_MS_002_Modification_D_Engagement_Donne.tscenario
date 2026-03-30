@@ -1,0 +1,606 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to the application"
+    },
+    {
+      "type": "tsql",
+      "name": "Fetching Dossier number",
+      "description": "Fetching Dossier number",
+      "script": "Numero_Dossier_Retrieved1=SELECT MIN (CAUDOSDOS) FROM ZCAUDOS0 WHERE CAUDOSTRA = 1;",
+      "disabled": true
+    },
+    {
+      "type": "tjython",
+      "name": "Fetching Dossier number",
+      "description": "",
+      "script": "# Fetch value from TTool
+raw_value = ttool.getVariable(\"Numero_Dossier_Retrieved1\")
+
+# Debug (very important)
+print(\"RAW VALUE:\", raw_value)
+print(\"TYPE:\", type(raw_value))
+
+result = \"\"
+
+try:
+    # Convert to string safely
+    value = str(raw_value).strip()
+
+    # Check if value looks like HEX (only 0-9, A-F)
+    import re
+    is_hex = re.fullmatch(r'[0-9A-Fa-f]+', value)
+
+    if is_hex and len(value) % 2 == 0:
+        # Decode EBCDIC HEX
+        byte_data = bytes.fromhex(value)
+        result = byte_data.decode(\"cp037\").strip()
+        print(\"Decoded from EBCDIC:\", result)
+    else:
+        # Already usable value (most likely case)
+        result = value
+        print(\"Used as-is:\", result)
+
+except Exception as e:
+    print(\"Error during conversion:\", e)
+    result = str(raw_value).strip()
+
+# Set back to variable
+ttool.setVariable(\"Numero_Dossier_Retrieved1\", result)",
+      "disabled": true
+    },
+    {
+      "type": "section",
+      "name": "Saisie des engagements donnés ",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tjython",
+          "name": "This code will help to get the current month , day and year.",
+          "description": "This code will help to get the current month , day and year.",
+          "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Extract day, month, and year
+    day = current_date.strftime(\"%d\")
+    month = current_date.strftime(\"%m\")
+    year = current_date.strftime(\"%Y\")
+    return day, month, year
+
+# Example usage
+if __name__ == \"__main__\":
+    day, month, year = get_system_date()  # Get day, month, and year
+    print(\"Day:\", day)        # Print the day
+    print(\"Month:\", month)    # Print the month
+    print(\"Year:\", year)      # Print the year
+    ttool.setVariable('day', day)  # Set the variable in your tool
+    ttool.setVariable('month', month)  # Set the variable in your tool
+    ttool.setVariable('year', year)  # Set the variable in your tool"
+        },
+        {
+          "type": "tjython",
+          "name": "This code will help to get the system date.",
+          "description": "This code will help to get the system date.",
+          "script": "from datetime import datetime
+
+def get_system_date():
+    # Get current date
+    current_date = datetime.now()
+    # Format date as dd/mm/yyyy
+    formatted_date = current_date.strftime(\"%d/%m/%Y\")
+    return formatted_date
+
+# Example usage
+if __name__ == \"__main__\":
+    formatted_date = get_system_date()  # Call the function to get the formatted date
+    print(formatted_date)  # Print the formatted date
+    ttool.setVariable('formatted_date', formatted_date)  # Set the variable in your tool"
+        },
+        {
+          "type": "tsetup",
+          "scenario": "--Input Variables
+NewDate=@{date=convertfromto($formatted_date,dd/MM/yyyy,output)};
+Date365after = @{date=after($NewDate, 365)};
+Day_Echeance=@{date=day($Date365after)};
+Month_echeance=@{date=month($Date365after)};
+Year_echeance=@{date=year($Date365after)};
+
+Today = @{date=_today};
+Day_depart = @{date=day($Today)};
+Month_depart=@{date=month($Today)};
+Year_depart=@{date=year($Today)};
+
+
+Code_commission=FRDOS;
+Day_depart = 27;
+Day_Echeance = 27;
+Devise = EUR;
+Mode_de_reglement=CHQ;
+Montant = 4000,00;
+Month_depart = 03;
+Month_echeance = 03;
+Nature_de_cautionnement = ICPE;
+Pays_de_risque = FR;
+Year_depart = 2026;
+Year_echeance = 2027;
+Identifiant=0010003;
+Beneficiaire=0010340;
+Code_surveillance=CAU;
+Description=TEST TNR CAU ENG;
+Document_remise=DOC TNR CAU ENG;",
+          "campaign": "",
+          "name": "Input variables for date",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Saisie_Des_Engagements_Donnes",
+          "stepName": "Saisie des engagements donnés",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to enter the guarantees issued.",
+          "inputs": {
+            "beneficiaire": "@{var=Beneficiaire}",
+            "code_Commission": "@{var=Code_commission}",
+            "code_surveillance": "@{var=Code_surveillance}",
+            "day_Depart": "@{var=Day_depart}",
+            "day_Echeance": "@{var=Day_Echeance}",
+            "description": "@{var=Description}",
+            "devise": "@{var=Devise}",
+            "document_remise": "@{var=Document_remise}",
+            "identifiant": "@{var=Identifiant}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "montant": "@{var=Montant}",
+            "month_Depart": "@{var=Month_depart}",
+            "month_Echeance": "@{var=Month_echeance}",
+            "nature_de_Cautionnement": "@{var=Nature_de_cautionnement}",
+            "pays_de_Risque": "@{var=Pays_de_risque}",
+            "unix": "N",
+            "year_Depart": "@{var=Year_depart}",
+            "year_Echeance": "@{var=Year_echeance}"
+          },
+          "outputs": {
+            "numero_dossier_Retrieved": "Numero_Dossier_Retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Validation engagements workflow",
+      "description": "Validation engagements workflow",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Validation_Engagements_Workflow",
+          "stepName": "Validation engagements workflow",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to validate the guarantees issued added in above step.",
+          "inputs": {
+            "numero_Dossier": "@{var=Numero_Dossier_Retrieved}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Comptabilisation des engagements",
+      "description": "Comptabilisation des engagements",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Comptabilisation_Des_Engagements",
+          "stepName": "Comptabilisation des engagements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to run the batch to process the guarantees issued.",
+          "inputs": {
+            "dossier": "@{var=Numero_Dossier_Retrieved}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "unix": "N"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Modification diverses",
+      "description": "Modification d'un engagement for Modification diverses",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action=Modifications diverses;
+Modifications_diverses=Oui;
+--Numero_Dossier_Retrieved=337;
+Reference_acte=TNR Ref Acte;
+Reference_client=TNR Ref Client;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Modification_D_Un_Engagement",
+          "stepName": "Modification d'un engagement",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to modify the expiry date of the guarantee.",
+          "inputs": {
+            "action": "@{var=Action}",
+            "cloture": "@{var=Cloture}",
+            "code_Commission": "@{var=Code_commission}",
+            "dossier": "@{var=Numero_Dossier_Retrieved}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "modifications_Diverses": "@{var=Modifications_diverses}",
+            "reference_acte": "@{var=Reference_acte}",
+            "reference_client": "@{var=Reference_client}",
+            "unix": "N"
+          },
+          "outputs": {
+            "reference_acte": "Reference_acte",
+            "reference_client": "Reference_client",
+            "montant": "Montant"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Accounting for Modification diverses",
+      "description": "Comptabilisation des engagements  for Modification diverses",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Comptabilisation_Des_Engagements",
+          "stepName": "Comptabilisation des engagements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to run the batch to process the guarantees issued.",
+          "inputs": {
+            "dossier": "@{var=Numero_Dossier_Retrieved}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "unix": "N"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation for Modification diverses",
+      "description": "Consultation engagements donnés for Modification diverses",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action1=Dossier_md;
+Reference_acte=TNR Ref Acte;
+Reference_client=TNR Ref Client;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Consultation_Engagements_Donnes",
+          "stepName": "Consultation engagements donnés",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to consult the gurantees issued with the file number i.e. Dossier",
+          "inputs": {
+            "action": "@{var=EmptyVar}",
+            "action1": "@{var=Action1}",
+            "dossier": "@{var=Numero_Dossier_Retrieved}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "nature": "@{var=Nature_de_cautionnement}",
+            "reference_acte": "@{var=Reference_acte}",
+            "reference_client": "@{var=Reference_client}",
+            "unix": "N"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Modification du montant",
+      "description": "Modification d'un engagement for Modification du montant",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action=Modification du montant;
+Modification_du_montant=Oui;
+--Numero_Dossier_Retrieved1=331;
+Modification_dune_engagement_date=27/03/2026;
+Modification_dune_engagement_amortissement=500;
+Montant=;
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Modification_D_Un_Engagement",
+          "stepName": "Modification d'un engagement",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to modify the expiry date of the guarantee.",
+          "inputs": {
+            "action": "@{var=Action}",
+            "cloture": "@{var=Cloture}",
+            "code_Commission": "@{var=Code_commission}",
+            "dossier": "@{var=Numero_Dossier_Retrieved}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "modification_Du_Montant": "@{var=Modification_du_montant}",
+            "modification_dune_engagement_amortissement": "@{var=Modification_dune_engagement_amortissement}",
+            "modification_dune_engagement_date": "@{var=Modification_dune_engagement_date}",
+            "modifications_Diverses": "@{var=Modifications_diverses}",
+            "montant": "@{var=Montant}",
+            "unix": "N"
+          },
+          "outputs": {
+            "dossier": "Numero_Dossier_Retrieved1",
+            "montant": "Montant"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Accounting for Modification du montant",
+      "description": "Comptabilisation des engagements for Modification du montant",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Comptabilisation_Des_Engagements",
+          "stepName": "Comptabilisation des engagements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to run the batch to process the guarantees issued.",
+          "inputs": {
+            "dossier": "@{var=Numero_Dossier_Retrieved}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "unix": "N"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation for Modification du montant",
+      "description": "Consultation engagements donnés for Modification du montant",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action=;
+Modification_dune_engagement_amortissement=500;
+Encours=3.500,00;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Consultation_Engagements_Donnes",
+          "stepName": "Consultation engagements donnés",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to consult the gurantees issued with the file number i.e. Dossier",
+          "inputs": {
+            "": "@{var=Modification_dune_engagement_amortissement}",
+            "action": "@{var=Action}",
+            "action1": "@{var=Action1}",
+            "dossier": "@{var=Numero_Dossier_Retrieved}",
+            "encours": "@{var=Encours}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "nature": "@{var=Nature_de_cautionnement}",
+            "unix": "N"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Prorogation",
+      "description": "Modification d'un engagement for Prorogation",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action=Modification du montant;
+Modification_du_montant=Oui;
+Numero_Dossier_Retrieved1=328;
+Modification_dune_engagement_date=26/03/2026;
+Modification_dune_engagement_amortissement=500;
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Modification_D_Un_Engagement",
+          "stepName": "Modification d'un engagement",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to modify the expiry date of the guarantee.",
+          "inputs": {
+            "action": "@{var=Action}",
+            "cloture": "@{var=Cloture}",
+            "code_Commission": "@{var=Code_commission}",
+            "dossier": "@{var=Numero_Dossier_Retrieved1}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "modification_Du_Montant": "@{var=Modification_du_montant}",
+            "modification_dune_engagement_amortissement": "@{var=Modification_dune_engagement_amortissement}",
+            "modification_dune_engagement_date": "@{var=Modification_dune_engagement_date}",
+            "modifications_Diverses": "@{var=Modifications_diverses}",
+            "saisir_une_Commission": "N"
+          },
+          "outputs": {}
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "type": "section",
+      "name": "Accounting for Prorogation",
+      "description": "Comptabilisation des engagements for Prorogation",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Comptabilisation_Des_Engagements",
+          "stepName": "Comptabilisation des engagements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to run the batch to process the guarantees issued.",
+          "inputs": {
+            "unix": "N"
+          },
+          "outputs": {}
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "type": "section",
+      "name": "Consultation for Prorogation",
+      "description": "Consultation engagements donnés for Prorogation",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action=;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Consultation_Engagements_Donnes",
+          "stepName": "Consultation engagements donnés",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to consult the gurantees issued with the file number i.e. Dossier",
+          "inputs": {
+            "action": "@{var=Action}",
+            "dossier": "@{var=Numero_Dossier_Retrieved}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "nature": "@{var=Nature_de_cautionnement}"
+          },
+          "outputs": {}
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "type": "section",
+      "name": "Mainlevee",
+      "description": "Modification d'un engagement for Mainlevee",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action=Modification du montant;
+Modification_du_montant=Oui;
+Numero_Dossier_Retrieved1=328;
+Modification_dune_engagement_date=26/03/2026;
+Modification_dune_engagement_amortissement=500;
+",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Modification_D_Un_Engagement",
+          "stepName": "Modification d'un engagement",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to modify the expiry date of the guarantee.",
+          "inputs": {
+            "action": "@{var=Action}",
+            "cloture": "@{var=Cloture}",
+            "code_Commission": "@{var=Code_commission}",
+            "dossier": "@{var=Numero_Dossier_Retrieved1}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "modification_Du_Montant": "@{var=Modification_du_montant}",
+            "modification_dune_engagement_amortissement": "@{var=Modification_dune_engagement_amortissement}",
+            "modification_dune_engagement_date": "@{var=Modification_dune_engagement_date}",
+            "modifications_Diverses": "@{var=Modifications_diverses}",
+            "saisir_une_Commission": "N"
+          },
+          "outputs": {}
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "type": "section",
+      "name": "Accounting for Mainlevee",
+      "description": "Comptabilisation des engagements for Mainlevee",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Comptabilisation_Des_Engagements",
+          "stepName": "Comptabilisation des engagements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to run the batch to process the guarantees issued.",
+          "inputs": {
+            "unix": "N"
+          },
+          "outputs": {}
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "type": "section",
+      "name": "Consultation for Mainlevee",
+      "description": "Consultation engagements donnés for Mainlevee",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action=;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Consultation_Engagements_Donnes",
+          "stepName": "Consultation engagements donnés",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to consult the gurantees issued with the file number i.e. Dossier",
+          "inputs": {
+            "action": "@{var=Action}",
+            "dossier": "@{var=Numero_Dossier_Retrieved}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "nature": "@{var=Nature_de_cautionnement}"
+          },
+          "outputs": {}
+        }
+      ],
+      "disabled": true
+    }
+  ]
+}

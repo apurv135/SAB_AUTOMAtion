@@ -15,7 +15,12 @@
     "evenement",
     "taux",
     "date_mise_a_jour",
-    "commission1"
+    "commission1",
+    "unix",
+    "encours",
+    "action1",
+    "reference_acte",
+    "reference_client"
   ],
   "results": [],
   "steps": [
@@ -32,8 +37,26 @@
       "condition": "'@{var=action}' == ''",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Consultation_Engagements_Donnes"
+          "type": "if",
+          "name": "Unix is N_mdm",
+          "condition": "'@{var=unix}' == 'N'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Engagements_Donnes1"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Unix is Y_mdm",
+          "condition": "'@{var=unix}' == 'Y'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Engagements_Donnes"
+            }
+          ]
         }
       ]
     },
@@ -68,8 +91,58 @@
       "condition": "'@{var=action}' == 'Dossier'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Consultation_Engagements_Donnes_Amortissement11"
+          "type": "if",
+          "name": "Unix is N",
+          "description": "Unix is N for action Dossier",
+          "condition": "'@{var=unix}' == 'N'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Engagements_Donnes_Amortissement111"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Unix is Y",
+          "condition": "'@{var=unix}' == 'Y'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Engagements_Donnes_Amortissement11"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Action is Dossier for Modification Diverses",
+      "description": "If the action is Dossier",
+      "condition": "'@{var=action1}' == 'Dossier_md'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "Unix is N",
+          "description": "Unix is N for action Dossier",
+          "condition": "'@{var=unix}' == 'N'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Engagements_Donnes_Amortissement1111"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Unix is Y",
+          "condition": "'@{var=unix}' == 'Y'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Consultation_Engagements_Donnes_Amortissement112"
+            }
+          ]
         }
       ]
     },

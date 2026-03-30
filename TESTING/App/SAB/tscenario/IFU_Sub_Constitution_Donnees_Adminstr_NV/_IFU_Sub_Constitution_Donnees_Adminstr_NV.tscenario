@@ -3,10 +3,18 @@
   "description": "This sub scenario used to run the batch for Constitution Data Adminstr NV",
   "versionNumber": 2,
   "parameters": [
-    "annee_Fiscale"
+    "annee_Fiscale",
+    "unix"
   ],
   "results": [],
   "steps": [
+    {
+      "type": "tjython",
+      "name": "This jython script is used to set the default values",
+      "description": "",
+      "script": "if ttool.getVariable('unix') is None:
+\tttool.setVariable('unix', 'Y')"
+    },
     {
       "type": "tmenubar",
       "menu": "sab",
@@ -14,8 +22,28 @@
       "name": "Open the menu"
     },
     {
-      "type": "sab",
-      "name": "Constitution_Donnees_Adminstr_NV"
+      "type": "if",
+      "name": "Unix is Y",
+      "description": "This is in the case of unix env when we are checking error messages",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Constitution_Donnees_Adminstr_NV"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Unix is N",
+      "description": "This is in the case of unix env when we are NOT checking the error messages",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Constitution_Donnees_Adminstr_NV1"
+        }
+      ]
     },
     {
       "type": "tmenubar",

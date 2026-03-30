@@ -4,10 +4,18 @@
   "versionNumber": 2,
   "parameters": [
     "value",
-    "year"
+    "year",
+    "unix"
   ],
   "results": [],
   "steps": [
+    {
+      "type": "tjython",
+      "name": "This jython script is used to set the default values",
+      "description": "",
+      "script": "if ttool.getVariable('unix') is None:
+\tttool.setVariable('unix', 'Y')"
+    },
     {
       "type": "tmenubar",
       "menu": "sab",
@@ -15,8 +23,28 @@
       "name": "Open Menu"
     },
     {
-      "type": "sab",
-      "name": "Initialisation_Envir_IFU_Base_Fisc"
+      "type": "if",
+      "name": "Unix is Y",
+      "description": "This is in the case of unix env when we are checking error messages",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Initialisation_Envir_IFU_Base_Fisc"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Unix is N",
+      "description": "This is in the case of unix env when we are NOT checking error messages",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Initialisation_Envir_IFU_Base_Fisc1"
+        }
+      ]
     },
     {
       "type": "tmenubar",
