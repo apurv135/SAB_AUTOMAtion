@@ -1,0 +1,144 @@
+{
+  "screens": [
+    {
+      "screenName": "IFU_Mise_Jour_Des_Compteurs_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMA_FOYER_R04C016']",
+              "value": "@{var=identifiant}"
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF15_Forage (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "IFU_Mise_Jour_Des_Compteurs_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "init": {
+            "jythonScript": {
+              "name": "JYTHON FOR - SELECT 1 ROW BEFORE DESEIRED LOCATOR AND DO TAB OPERATION ",
+              "script": "if __name__ == \"__main__\":
+ 
+    xpath = '//table[contains(@class,\"x3Tabular\")]//input[contains(@class,\"x3Text\")]'
+    field_value = ttool.getVariable(\"valeur_de_Comptuer\")  # value to set after TAB
+ 
+    result = ttool.executeJavaScript(\"\"\"
+        var xpath = '\"\"\" + xpath + \"\"\"';
+        var valueToSet = '\"\"\" + field_value + \"\"\"';
+ 
+        // Find the first matching element
+        var element = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
+ 
+        if (!element) {
+            \"Element not found\";
+        } else {
+            // Click and focus the element
+            element.click();
+            element.focus();
+ 
+            // Find next focusable element (simulate TAB)
+            function getNextFocusable(el) {
+                var focusables = Array.prototype.slice.call(document.querySelectorAll('input, button, select, textarea, a[href], [tabindex]:not([tabindex=\"-1\"])'));
+                var index = focusables.indexOf(el);
+                if (index > -1 && index + 1 < focusables.length) {
+                    return focusables[index + 1];
+                } else {
+                    return null;
+                }
+            }
+ 
+            var next = getNextFocusable(element);
+            if (next) {
+                // Move focus to next field
+                next.focus();
+ 
+                // Set the desired value
+                if ('value' in next) {
+                    next.value = valueToSet;
+                } else {
+                    next.innerText = valueToSet; // fallback for contenteditable
+                }
+ 
+                return \"Clicked, TABbed, and value set\";
+            } else {
+                return \"Clicked, no next focusable element\";
+            }
+        }
+    \"\"\")
+ 
+    # Store result in tool variable
+    ttool.setVariable('result', result)"
+            }
+          },
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_TABL_SF1_R10C002_1 (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "IFU_Mise_Jour_Des_Compteurs_02",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMA_COMME_R10C001']",
+              "value": "@{var=commentaires}"
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF11_Enregistrer (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "IFU_Mise_Jour_Des_Compteurs_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF5_Valider (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "IFU_Mise_Jour_Des_Compteurs_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF3_Quitter (link)"
+          }
+        }
+      ]
+    }
+  ]
+}

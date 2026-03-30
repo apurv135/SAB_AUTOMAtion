@@ -5,10 +5,22 @@
   "parameters": [
     "consultation",
     "arti",
-    "year"
+    "year",
+    "unix"
   ],
   "results": [],
   "steps": [
+    {
+      "type": "tjython",
+      "name": "This jython script is used to set the default values",
+      "description": "",
+      "script": "if ttool.getVariable('unix') is None:
+\tttool.setVariable('unix', 'Y')
+
+# Check and set 'arti' if not already set
+if ttool.getVariable('arti') is None:
+    ttool.setVariable('arti', '')"
+    },
     {
       "type": "tmenubar",
       "menu": "sab",
@@ -16,8 +28,28 @@
       "name": "Consult. fic. intermédiaires DGI Menu"
     },
     {
-      "type": "sab",
-      "name": "Consult_Fic_Intermediaires_DGI"
+      "type": "if",
+      "name": "Unix is Y",
+      "description": "This is in the case of unix env when we are checking error messages",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Consult_Fic_Intermediaires_DGI"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Unix is N",
+      "description": "This is in the case of unix env when we are NOT checking error messages",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Consult_Fic_Intermediaires_DGI1"
+        }
+      ]
     },
     {
       "type": "tmenubar",

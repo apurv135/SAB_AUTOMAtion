@@ -16,7 +16,12 @@
     "year_Depart",
     "year_Echeance",
     "code_Commission",
-    "mode_de_Reglement"
+    "mode_de_Reglement",
+    "unix",
+    "beneficiaire",
+    "code_surveillance",
+    "description",
+    "document_remise"
   ],
   "results": [
     "numero_dossier_Retrieved"
@@ -29,8 +34,35 @@
       "name": "Open Menu"
     },
     {
-      "type": "sab",
-      "name": "Saisie_Des_Engagements_Donnes"
+      "type": "if",
+      "name": "Unix is N",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Saisie_Des_Engagements_Donnes1"
+        },
+        {
+          "type": "tpause",
+          "description": "",
+          "timeout": 5
+        },
+        {
+          "type": "sab",
+          "name": "Saisie_Des_Engagements_Donnes11"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Unix is Y",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Saisie_Des_Engagements_Donnes"
+        }
+      ]
     },
     {
       "type": "tmenubar",

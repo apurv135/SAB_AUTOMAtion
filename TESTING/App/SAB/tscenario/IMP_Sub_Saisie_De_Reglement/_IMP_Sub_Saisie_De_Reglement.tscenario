@@ -55,8 +55,26 @@
       "condition": "'@{var=unix}' == 'N'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Saisie_De_Reglement1"
+          "type": "if",
+          "name": "For Bank other then FINIFAC",
+          "condition": "'@{config=Bank}'!='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_De_Reglement11"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "For FINIFAC bank",
+          "condition": "'@{config=Bank}'=='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_De_Reglement1"
+            }
+          ]
         }
       ]
     },

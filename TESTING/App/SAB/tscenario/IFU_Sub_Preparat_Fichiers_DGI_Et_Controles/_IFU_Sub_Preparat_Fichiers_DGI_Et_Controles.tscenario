@@ -3,10 +3,18 @@
   "description": "This sub scenrio used for  Preparation of DGI files and controls for provided year",
   "versionNumber": 2,
   "parameters": [
-    "year"
+    "year",
+    "unix"
   ],
   "results": [],
   "steps": [
+    {
+      "type": "tjython",
+      "name": "This jython script is used to set the default values",
+      "description": "",
+      "script": "if ttool.getVariable('unix') is None:
+\tttool.setVariable('unix', 'Y')"
+    },
     {
       "type": "tmenubar",
       "menu": "sab",
@@ -14,8 +22,28 @@
       "name": "Open the menu"
     },
     {
-      "type": "sab",
-      "name": "Preparat_Fichiers_DGI_Et_Controles"
+      "type": "if",
+      "name": "Unix is Y",
+      "description": "This is in the case of unix env when we are checking error messages",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Preparat_Fichiers_DGI_Et_Controles"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Unix is N",
+      "description": "This is in the case of unix env when we are NOT checking error messages",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Preparat_Fichiers_DGI_Et_Controles1"
+        }
+      ]
     },
     {
       "type": "tmenubar",

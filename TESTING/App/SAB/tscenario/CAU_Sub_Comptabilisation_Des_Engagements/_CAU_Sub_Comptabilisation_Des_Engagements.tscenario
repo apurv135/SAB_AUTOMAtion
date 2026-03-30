@@ -2,7 +2,12 @@
   "type": "subscenario",
   "description": "This sub-scenario is used to run the batch to process the guarantees issued.",
   "versionNumber": 2,
-  "parameters": [],
+  "parameters": [
+    "unix",
+    "dossier",
+    "identifiant",
+    "montant"
+  ],
   "results": [],
   "steps": [
     {
@@ -12,8 +17,26 @@
       "name": "Open Menu"
     },
     {
-      "type": "sab",
-      "name": "Comptabilisation_Des_Engagements"
+      "type": "if",
+      "name": "Unix is N",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Comptabilisation_Des_Engagements1"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Unix is Y",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Comptabilisation_Des_Engagements"
+        }
+      ]
     },
     {
       "type": "tmenubar",

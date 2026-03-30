@@ -1,0 +1,145 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "",
+      "campaign": "",
+      "name": "",
+      "file": ""
+    },
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to the application"
+    },
+    {
+      "type": "section",
+      "name": "Saisie des engagements donnés ",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Autorisation = AMO;
+Code_commission=FRDOS;
+Day_depart = 26;
+Day_Echeance = 26;
+Devise = EUR;
+Mode_de_reglement=CHQ;
+Montant = 11.000,00;
+Month_depart = 03;
+Month_echeance = 03;
+Nature_de_cautionnement = ICPE;
+Pays_de_risque = FR;
+Year_depart = 2026;
+Year_echeance = 2027;
+Identifiant=0010003;
+Beneficiaire=0010340;
+Numero_Dossier_Retrieved=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Saisie_Des_Engagements_Donnes",
+          "stepName": "Saisie des engagements donnés",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to enter the guarantees issued.",
+          "inputs": {
+            "autorisation": "@{var=Autorisation}",
+            "beneficiaire": "@{var=Beneficiaire}",
+            "code_Commission": "@{var=Code_commission}",
+            "day_Depart": "@{var=Day_depart}",
+            "day_Echeance": "@{var=Day_Echeance}",
+            "devise": "@{var=Devise}",
+            "identifiant": "@{var=Identifiant}",
+            "mode_de_Reglement": "@{var=Mode_de_reglement}",
+            "montant": "@{var=Montant}",
+            "month_Depart": "@{var=Month_depart}",
+            "month_Echeance": "@{var=Month_echeance}",
+            "nature_de_Cautionnement": "@{var=Nature_de_cautionnement}",
+            "pays_de_Risque": "@{var=Pays_de_risque}",
+            "unix": "N",
+            "year_Depart": "@{var=Year_depart}",
+            "year_Echeance": "@{var=Year_echeance}"
+          },
+          "outputs": {
+            "numero_dossier_Retrieved": "Numero_Dossier_Retrieved"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Validation engagements workflow",
+      "description": "Validation engagements workflow",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Validation_Engagements_Workflow",
+          "stepName": "Validation engagements workflow",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to validate the guarantees issued added in above step.",
+          "inputs": {
+            "numero_Dossier": "@{var=Numero_Dossier_Retrieved}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Comptabilisation des engagements",
+      "description": "Comptabilisation des engagements",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Comptabilisation_Des_Engagements",
+          "stepName": "Comptabilisation des engagements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario is used to run the batch to process the guarantees issued.",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation engagements donnés",
+      "description": "Consultation engagements donnés",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Action=Dossier;",
+          "campaign": "",
+          "name": "",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CAU_Sub_Consultation_Engagements_Donnes",
+          "stepName": "Consultation engagements donnés",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario is used to consult the gurantees issued with the file number i.e. Dossier",
+          "inputs": {
+            "action": "@{var=Action}",
+            "dossier": "@{var=Numero_Dossier_Retrieved}",
+            "identifiant": "@{var=Identifiant}",
+            "montant": "@{var=Montant}",
+            "nature": "@{var=Nature_de_cautionnement}"
+          },
+          "outputs": {}
+        }
+      ]
+    }
+  ]
+}

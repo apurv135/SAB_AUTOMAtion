@@ -1,0 +1,368 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Launch the Application"
+    },
+    {
+      "type": "section",
+      "name": "Changement de contexte",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "InputStatus=En cours;
+
+--OutputVariable
+OutputStatus=;",
+          "campaign": "",
+          "name": "Define the inpur variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Changement_De_Contexte",
+          "stepName": "Changement_De_Contexte",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "The menu Menu Loi Eckert -> Menu Gestion Loi Eckert -> Changement de contexte lets bank users switch between different data views or account groups to manage dormant accounts under the Eckert Law efficiently.",
+          "inputs": {
+            "status": "@{var=InputStatus}",
+            "unix": "N"
+          },
+          "outputs": {
+            "status": "OutputStatus"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Extraction des déductions automatiques",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Status_check=Extraction en cours;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Extraction_Des_Deductions_Automatiques",
+          "stepName": "Extraction_Des_Deductions_Automatiques",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "The menu Menu Déclaration Réglementaires -> Menu Vue Unique Client -> Menu Gestion Vuc -> Extraction des déductions automatiques allows bank staff to automatically extract client deductions—such as fees or taxes—from consolidated client data to ensure accurate regulatory reporting and compliance.",
+          "inputs": {
+            "status_Check": "@{var=Status_check}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Integration_Des_Deductions_Automatiques",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Integration_InitialStatus=Intégration en cours;",
+          "campaign": "",
+          "name": "Define the Input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Integration_Des_Deductions_Automatiques",
+          "stepName": "Integration_Des_Deductions_Automatiques",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario deals with the automated integration of data adjustments or corrections made by the system to ensure the accuracy and consistency of client data before it is included in regulatory declarations.",
+          "inputs": {
+            "integration_InitialStatus": "@{var=Integration_InitialStatus}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Traitement_De_Calcul_De_Relevé",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "NewDate=@{date=convertfromto($CurrentDate,input,output)};
+Date2after = @{date=after($NewDate, 2)};
+DayPlus2=@{date=day($Date2after)};
+MonthPlus2=@{date=month($Date2after)};
+YearPlus2=@{date=year($Date2after)};
+Status= Calcul de relevé terminé;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Traitement_De_Calcul_De_Releve",
+          "stepName": "Traitement_De_Calcul_De_Releve",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "“Traitement de Calcul de Relevé” is the process that automatically calculates and consolidates client financial data—like balances and exposures—within the Vue Unique Client (VUC) system to prepare accurate information for regulatory reports sent",
+          "inputs": {
+            "day": "@{var=Day}",
+            "dayplus2": "@{var=DayPlus2}",
+            "month": "@{var=Month}",
+            "monthplus2": "@{var=MonthPlus2}",
+            "status": "@{var=Status}",
+            "year": "@{var=Year}",
+            "yearplus2": "@{var=YearPlus2}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Check in the database",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "To check the data in the database",
+          "description": "",
+          "script": "CurrentDate_Formatted=SELECT TO_CHAR(SYSDATE, 'DD-MM-YY') AS today_date FROM dual;
+Row_Count_VUCP0CPTCP=SELECT COUNT(*) AS ROW_COUNT FROM SABSJS.VUCP0CPTCP WHERE DATCRE LIKE '%@{var=CurrentDate_Formatted}%' ;
+Row_Count_VUCP0CLTSS=SELECT COUNT(*) AS ROW_COUNT FROM SABSJS.VUCP0CLTSS WHERE DATCRE LIKE '%@{var=CurrentDate_Formatted}%';
+Row_Count_VUCP0OPECP=SELECT COUNT(*) AS ROW_COUNT FROM SABSJS.VUCP0OPECP WHERE DATCRE LIKE '%@{var=CurrentDate_Formatted}%';
+"
+        },
+        {
+          "type": "tsql",
+          "name": "To check the row count greater than 0",
+          "description": "",
+          "script": "assert @{var=Row_Count_VUCP0CLTSS} > 0;
+assert @{var=Row_Count_VUCP0CPTCP} > 0;
+assert @{var=Row_Count_VUCP0OPECP} > 0;"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Extraction",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Extraction_InitialStatus=Extraction en cours;
+",
+          "campaign": "",
+          "name": "To define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Extraction",
+          "stepName": "Extraction",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "The user initiates the extraction process that gathers client data, loads it into the VUC database tables, and generates output files for regulatory or internal use.",
+          "inputs": {
+            "day": "@{var=Day}",
+            "extraction_InitialStatus": "@{var=Extraction_InitialStatus}",
+            "month": "@{var=Month}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Database check",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "To check in the database",
+          "description": "",
+          "script": "CurrentDate_Formatted=SELECT TO_CHAR(SYSDATE, 'DD-MM-YY') AS today_date FROM dual;
+ROW_COUNT=SELECT COUNT(*) FROM SABSJS.VUCG0VUC WHERE datagr like '%CurrentDate_Formatted%';"
+        },
+        {
+          "type": "tsql",
+          "name": "Assert to check row count greater than 0",
+          "description": "",
+          "script": "assert @{var=ROW_COUNT} > 0;
+"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Integration_Et_Controle",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "IntegrationEtControle_Status=Intégration en cours;
+
+",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Integration_Et_Controle",
+          "stepName": "Integration_Et_Controle",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "integrationetcontrole_Status": "@{var=IntegrationEtControle_Status}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Agregation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Agregation_InitialStatus=Intégration en cours;
+",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Agregation",
+          "stepName": "Agregation",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "The Agrégation menu under Menu Déclarations Réglementaires → Vue Unique Client → Gestion VUC is used to perform the aggregation of client data. This process consolidates information from various systems or accounts belonging to the same client into a single, unified profile (Vue Unique Client). It ensures data consistency, eliminates duplicates, and prepares the data for extraction and regulatory reporting.",
+          "inputs": {
+            "": "@"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Consultation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "To fetch Date of Aggregation",
+          "description": "",
+          "script": "Date_of_Agregation=SELECT TO_CHAR(TRUNC(SYSDATE), 'DD/MM/YYYY') || ' 00:00:00'  FROM DUAL;"
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Consultation",
+          "stepName": "Consultation",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "The Consultation menu under the same path allows users to view and verify the aggregated VUC data. Through this option, users can check client information, validate extraction or aggregation results, and ensure data accuracy before submission. It acts as a monitoring and review tool for the VUC data stored in the system.",
+          "inputs": {
+            "date_of_Aggregation": "@{var=Date_of_Aggregation}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Generation_Du_Fichier_Des",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "To extract Extraction_VUC date",
+          "description": "",
+          "script": "Extraction_VUC=SELECT TO_CHAR(TRUNC(SYSDATE), 'DD/MM/YYYY') || ' 00:00:00' FROM DUAL;"
+        },
+        {
+          "type": "tsetup",
+          "scenario": "Status=Disponible;
+Extraction_status=En cours;
+NomdefichierRCD_filename=;
+Nomdefichier_filename=;",
+          "campaign": "",
+          "name": "Define Input variable",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "VUC_Sub_Generation_Du_Fichier_Des",
+          "stepName": "Generation_Du_Fichier_Des",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "The Génération du fichiers des VUC menu is used to create the final VUC (Vue Unique Client) files containing consolidated client information. It compiles validated data into a structured format required for regulatory or internal reporting. The generated files are then stored in a predefined folder for further verification or submission.",
+          "inputs": {
+            "extraction_Status": "@{var=Extraction_status}",
+            "extraction_VUC": "@{var=Extraction_VUC}"
+          },
+          "outputs": {
+            "nomdefichier_Filename": "Nomdefichier_filename",
+            "nomdefichierRCD_Filename": "NomdefichierRCD_filename"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Check File",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path=/data/sab/sabcore/SABSTD/fichiers_externes/VUC/FGD;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "section",
+          "name": "File Download",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tdownfile",
+              "name": "Download the nomdefichierRCD file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=NomdefichierRCD_filename}"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the nomdefichier file",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}",
+              "variablePath": "path",
+              "fileName": "@{var=Nomdefichier_filename}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
