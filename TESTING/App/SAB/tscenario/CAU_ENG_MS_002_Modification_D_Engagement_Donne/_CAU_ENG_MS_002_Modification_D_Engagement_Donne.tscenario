@@ -222,7 +222,7 @@ Document_remise=DOC TNR CAU ENG;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Action=Modifications diverses;
+          "scenario": "Action1=Modifications diverses;
 Modifications_diverses=Oui;
 --Numero_Dossier_Retrieved=337;
 Reference_acte=TNR Ref Acte;
@@ -239,8 +239,7 @@ Reference_client=TNR Ref Client;",
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario is used to modify the expiry date of the guarantee.",
           "inputs": {
-            "action": "@{var=Action}",
-            "cloture": "@{var=Cloture}",
+            "action": "@{var=Action1}",
             "code_Commission": "@{var=Code_commission}",
             "dossier": "@{var=Numero_Dossier_Retrieved}",
             "mode_de_Reglement": "@{var=Mode_de_reglement}",
@@ -286,7 +285,7 @@ Reference_client=TNR Ref Client;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Action1=Dossier_md;
+          "scenario": "Action2=Modifications diverses;
 Reference_acte=TNR Ref Acte;
 Reference_client=TNR Ref Client;",
           "campaign": "",
@@ -301,8 +300,7 @@ Reference_client=TNR Ref Client;",
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario is used to consult the gurantees issued with the file number i.e. Dossier",
           "inputs": {
-            "action": "@{var=EmptyVar}",
-            "action1": "@{var=Action1}",
+            "action": "@{var=Action1}",
             "dossier": "@{var=Numero_Dossier_Retrieved}",
             "identifiant": "@{var=Identifiant}",
             "montant": "@{var=Montant}",
@@ -322,7 +320,7 @@ Reference_client=TNR Ref Client;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Action=Modification du montant;
+          "scenario": "Action2=Modification_du_montant;
 Modification_du_montant=Oui;
 --Numero_Dossier_Retrieved1=331;
 Modification_dune_engagement_date=27/03/2026;
@@ -341,8 +339,7 @@ Montant=;
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario is used to modify the expiry date of the guarantee.",
           "inputs": {
-            "action": "@{var=Action}",
-            "cloture": "@{var=Cloture}",
+            "action": "@{var=Action2}",
             "code_Commission": "@{var=Code_commission}",
             "dossier": "@{var=Numero_Dossier_Retrieved}",
             "mode_de_Reglement": "@{var=Mode_de_reglement}",
@@ -375,7 +372,6 @@ Montant=;
           "inputs": {
             "dossier": "@{var=Numero_Dossier_Retrieved}",
             "identifiant": "@{var=Identifiant}",
-            "montant": "@{var=Montant}",
             "unix": "N"
           },
           "outputs": {}
@@ -389,7 +385,7 @@ Montant=;
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Action=;
+          "scenario": "Action2=Modification_du_montant;
 Modification_dune_engagement_amortissement=500;
 Encours=3.500,00;",
           "campaign": "",
@@ -405,7 +401,7 @@ Encours=3.500,00;",
           "parentDescription": "This subscenario is used to consult the gurantees issued with the file number i.e. Dossier",
           "inputs": {
             "": "@{var=Modification_dune_engagement_amortissement}",
-            "action": "@{var=Action}",
+            "action": "@{var=Action2}",
             "action1": "@{var=Action1}",
             "dossier": "@{var=Numero_Dossier_Retrieved}",
             "encours": "@{var=Encours}",
@@ -425,11 +421,17 @@ Encours=3.500,00;",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Action=Modification du montant;
-Modification_du_montant=Oui;
-Numero_Dossier_Retrieved1=328;
-Modification_dune_engagement_date=26/03/2026;
-Modification_dune_engagement_amortissement=500;
+          "scenario": "Action3=Prorogation;
+Prorogation=Oui;
+Nouvelle_day=25;
+Nouvelle_month=10;
+Nouvelle_year=2033;
+
+--Numero_Dossier_Retrieved1=328;
+--Modification_dune_engagement_date=26/03/2026;
+--Modification_dune_engagement_amortissement=500;
+
+--Input Variables
 ",
           "campaign": "",
           "name": "Define the input variables",
@@ -443,21 +445,23 @@ Modification_dune_engagement_amortissement=500;
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario is used to modify the expiry date of the guarantee.",
           "inputs": {
-            "action": "@{var=Action}",
-            "cloture": "@{var=Cloture}",
+            "action": "@{var=Action3}",
             "code_Commission": "@{var=Code_commission}",
-            "dossier": "@{var=Numero_Dossier_Retrieved1}",
+            "dossier": "@{var=Numero_Dossier_Retrieved}",
             "mode_de_Reglement": "@{var=Mode_de_reglement}",
             "modification_Du_Montant": "@{var=Modification_du_montant}",
             "modification_dune_engagement_amortissement": "@{var=Modification_dune_engagement_amortissement}",
             "modification_dune_engagement_date": "@{var=Modification_dune_engagement_date}",
             "modifications_Diverses": "@{var=Modifications_diverses}",
-            "saisir_une_Commission": "N"
+            "nouvelle_Day": "@{var=Nouvelle_day}",
+            "nouvelle_Month": "@{var=Nouvelle_month}",
+            "nouvelle_Year": "@{var=Nouvelle_year}",
+            "prorogation": "@{var=Prorogation}",
+            "unix": "N"
           },
           "outputs": {}
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
@@ -472,12 +476,13 @@ Modification_dune_engagement_amortissement=500;
           "technicalGroup": "SAB",
           "parentDescription": "This sub-scenario is used to run the batch to process the guarantees issued.",
           "inputs": {
+            "dossier": "@{var=Numero_Dossier_Retrieved}",
+            "identifiant": "@{var=Identifiant}",
             "unix": "N"
           },
           "outputs": {}
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
@@ -486,7 +491,7 @@ Modification_dune_engagement_amortissement=500;
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Action=;",
+          "scenario": "Action3=Prorogation;",
           "campaign": "",
           "name": "",
           "file": ""
@@ -499,7 +504,7 @@ Modification_dune_engagement_amortissement=500;
           "technicalGroup": "SAB",
           "parentDescription": "This subscenario is used to consult the gurantees issued with the file number i.e. Dossier",
           "inputs": {
-            "action": "@{var=Action}",
+            "action": "@{var=Action3}",
             "dossier": "@{var=Numero_Dossier_Retrieved}",
             "identifiant": "@{var=Identifiant}",
             "montant": "@{var=Montant}",
@@ -507,8 +512,7 @@ Modification_dune_engagement_amortissement=500;
           },
           "outputs": {}
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
@@ -548,8 +552,7 @@ Modification_dune_engagement_amortissement=500;
           },
           "outputs": {}
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
@@ -568,8 +571,7 @@ Modification_dune_engagement_amortissement=500;
           },
           "outputs": {}
         }
-      ],
-      "disabled": true
+      ]
     },
     {
       "type": "section",
@@ -599,8 +601,7 @@ Modification_dune_engagement_amortissement=500;
           },
           "outputs": {}
         }
-      ],
-      "disabled": true
+      ]
     }
   ]
 }
