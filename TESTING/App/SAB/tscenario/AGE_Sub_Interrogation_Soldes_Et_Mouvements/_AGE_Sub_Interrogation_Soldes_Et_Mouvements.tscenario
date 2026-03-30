@@ -4,10 +4,15 @@
   "versionNumber": 2,
   "parameters": [
     "numcpt",
-    "check_Operation"
+    "check_Operation",
+    "numcpt_1",
+    "unix"
   ],
   "results": [
-    "montant_Retrieved"
+    "montant_Retrieved",
+    "montant_Retrieved_1",
+    "solde_Retrieved",
+    "solde_Retrieved_1"
   ],
   "steps": [
     {
@@ -24,8 +29,28 @@
       "name": "Open Menu"
     },
     {
-      "type": "sab",
-      "name": "Store_And_Check_Balance_And_Montant"
+      "type": "if",
+      "name": "Unix IS Y",
+      "description": "Flow for R&D",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Store_And_Check_Balance_And_Montant"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Unix is N",
+      "description": "Flow for MS",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Store_And_Check_Balance_And_Montant1"
+        }
+      ]
     },
     {
       "type": "tmenubar",

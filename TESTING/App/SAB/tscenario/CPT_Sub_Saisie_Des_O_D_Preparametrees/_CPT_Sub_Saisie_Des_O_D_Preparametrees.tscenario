@@ -22,7 +22,9 @@ Evenement=MA",
     "montant_TVA",
     "month",
     "operation",
-    "year"
+    "year",
+    "unix",
+    "numero_Operation"
   ],
   "results": [
     "numero_Operation"
@@ -40,8 +42,28 @@ Evenement=MA",
       "name": "Saisie_Des_O_D_Preparametrees Menu"
     },
     {
-      "type": "sab",
-      "name": "Saisie_Des_O_D_Preparametrees_MV"
+      "type": "if",
+      "name": "Unix is Y",
+      "description": "Flow for R&D",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Saisie_Des_O_D_Preparametrees_MV"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Unix is N",
+      "description": "Flow for MS",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Saisie_Des_O_D_Preparametrees_MV1"
+        }
+      ]
     },
     {
       "type": "tmenubar",
