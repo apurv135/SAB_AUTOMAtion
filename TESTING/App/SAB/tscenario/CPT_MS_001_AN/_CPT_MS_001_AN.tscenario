@@ -13,6 +13,11 @@
     {
       "type": "tsetup",
       "scenario": "Matrice=SABM;
+Operation=CRE;
+Evenement=ECH;
+Nature_Du_Dossier_De_Credit=EQU;
+Client_Douteux=2;
+
 Today=@{date=_today};
 Day= @{date=day($Today)};
 Month=@{date=month($Today)};
@@ -117,25 +122,20 @@ Test Case: Generate Journal des Mouvements",
       "description": "Gestion des schémas",
       "groupingSteps": [
         {
-          "type": "tmenubar",
-          "menu": "sab",
-          "item": "MENU COMPTABLE -> MENU PARAMETRAGE/GESTION SCHEMAS -> Gestion des schémas",
-          "name": "Open Menu"
-        },
-        {
           "type": "subscenario",
           "name": "CPT_SUB_MS_Gestion_Des_Schemas",
-          "stepName": "New",
+          "stepName": "Gestion_Des_Schemas",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "parentDescription": "Schema Management
+",
+          "inputs": {
+            "client_douteux": "@{var=Client_Douteux}",
+            "envement": "@{var=Evenement}",
+            "nature_du_dossier_de_credit": "@{var=Nature_Du_Dossier_De_Credit}",
+            "operation": "@{var=Operation}"
+          },
           "outputs": {}
-        },
-        {
-          "type": "tmenubar",
-          "menu": "sab",
-          "item": "MENU PARAMETRAGE/GESTION SCHEMAS -> MENU COMPTABLE",
-          "name": "Close Menu"
         }
       ]
     }
