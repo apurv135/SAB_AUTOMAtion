@@ -25,6 +25,20 @@ Montant=@{number=random(10,1000)};
 Compte_Debit=ASSO1000000000001;
 Compte_Credit=ASSO1000000000006;
 Libelle=TEST TNR CPT;
+Numero_De_Compte=ASSO1000000000002;
+Intitule=ASSO TNR CPT;
+Devise=EUR;
+Rubrique_Comptable=251190;
+Numero_De_Compte_1=ASSO1000000000005;
+Code_Operation=CRE;
+Numero_De_Operation=30400;
+Compte_Eur=EUR00010008;
+Client=0010008;
+Matrice=SABM;
+Operation_1=CRE;
+Evenement_1=ECH;
+Nature_Du_Dossier=EQU;
+Client_Douteux=2;
 
 ",
       "campaign": "",
@@ -50,7 +64,6 @@ Libelle=TEST TNR CPT;
             "libelle": "@{var=Libelle}",
             "montant_TTC": "@{var=Montant}",
             "month": "@{var=Month}",
-            "numero_Operation": "$",
             "operation": "@{var=Operation}",
             "unix": "N",
             "year": "@{var=Year}"
@@ -87,10 +100,16 @@ Libelle=TEST TNR CPT;
         {
           "type": "subscenario",
           "name": "CPT_SUB_MS_Duplication_De_Comptes",
-          "stepName": "New",
+          "stepName": "CPT_SUB_MS_Duplication_De_Comptes",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "compte": "@{var=Compte}",
+            "devise": "@{var=Devise}",
+            "intitule": "@{var=Intitule}",
+            "numero_De_Compte": "@{var=Numero_De_Compte}",
+            "numero_De_Plan": "@{var=Numero_De_Plan}"
+          },
           "outputs": {}
         }
       ]
@@ -103,10 +122,13 @@ Libelle=TEST TNR CPT;
         {
           "type": "subscenario",
           "name": "CPT_SUB_MS_Gestion_Des_Rubriques_Comptables",
-          "stepName": "New",
+          "stepName": "CPT_SUB_MS_Gestion_Des_Rubriques_Comptables",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "numero_De_Plan": "@{var=Numero_De_Plan}",
+            "rubrique": "@{var=Rubrique_Comptable}"
+          },
           "outputs": {}
         }
       ]
@@ -119,10 +141,13 @@ Libelle=TEST TNR CPT;
         {
           "type": "subscenario",
           "name": "CPT_SUB_MS_Gestion_Des_Comptes_Generaux",
-          "stepName": "New",
+          "stepName": "CPT_SUB_MS_Gestion_Des_Comptes_Generaux",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "numero_De_Compte": "@{var=Numero_De_Compte_1}",
+            "numero_De_Plan": "@{var=Numero_De_Plan}"
+          },
           "outputs": {}
         }
       ]
@@ -135,10 +160,14 @@ Libelle=TEST TNR CPT;
         {
           "type": "subscenario",
           "name": "CPT_SUB_MS_Interrogation_Des_Pieces_Comptables",
-          "stepName": "New",
+          "stepName": "CPT_SUB_MS_Interrogation_Des_Pieces_Comptables",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "inputs": {},
+          "inputs": {
+            "code_Operation": "@{var=Code_Operation}",
+            "numero_De_Operation": "@{var=Numero_De_Operation}",
+            "numero_De_Plan": "@{var=Numero_De_Plan}"
+          },
           "outputs": {}
         }
       ]
