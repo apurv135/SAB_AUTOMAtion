@@ -1,0 +1,352 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "ddtGrouping",
+      "dataSet": "CPT_MS_001_Administration_Des_Comptes",
+      "name": "CPT_MS_001_Administration_Des_Comptes",
+      "description": "Data driven for providing test data",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Compte=@{number=random(0000000001,9999999999)}EUR;
+Numero_De_Plan=1;
+Operation=FC;
+Evenement=001;
+Today=@{date=_today};
+Day=@{date=day($Today)};\t
+Month=@{date=month($Today)};\t
+Year=@{date=year($Today)};\t
+CurrentDate=@{var=Today|_DATE[dd/MM/yyyy]};
+Montant_Ht=@{number=random(10,1000)};
+Montant_Tva=;
+Compte_De_Produits=1200322XCCEUR;
+Compte_Client=1200321XCCEUR;
+Numero_De_Facture=FAC NUM TNR;
+Client_1=10040;
+Numero_De_Compte=1200320XCCEUR;
+Intitule=ACCOUNT TNR CPT;
+Devise=EUR;
+Rubrique_Comptable=251500;
+Numero_De_Compte_1=1110000000EUR;
+Code_Operation=*FL;
+Numero_De_Operation=3043;
+Compte_Eur=0067050578;
+Client=0100213;
+Matrice=GENE;
+Operation_1=CRE;
+Evenement_1=ECH;
+Nature_De_Pret=AUT;
+Client_Douteux=2;
+
+",
+          "campaign": "",
+          "name": "Dry_run",
+          "file": ""
+        },
+        {
+          "type": "tjython",
+          "name": "New",
+          "description": "",
+          "script": "import random
+
+# 1. Generate the random number (Montant)
+# Using randint(10, 1000) matches your @{number=random(10,1000)} logic
+montant_value = random.randint(10, 1000)
+
+# 2. Calculate 20% TVA
+# We use float multiplication and then round to 2 decimal places
+tva_value = round(montant_value * 0.20, 2)
+
+# 3. Export values to the Testing Tool's memory
+# This step is CRITICAL. Without this, the setup file stays blank.
+
+    # Standard syntax for many Jython-based tools
+ttool.setVariable(\"Montant_Ht\", str(montant_value))
+ttool.setVariable(\"Montant_Tva\", str(tva_value))
+
+    # Fallback if your tool uses 'context' or 'vars'
+
+
+# 4. Logging for your execution report (Python 2.7 compatible)
+print \"Generated Montant_Ht: %s\" % montant_value
+print \"Calculated Montant_Tva: %s\" % tva_value"
+        },
+        {
+          "type": "section",
+          "name": "Saisie_Des_OD_Preparametrees",
+          "description": "Section for Saisie_Des_OD_Preparametrees",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CPT_Sub_Saisie_Des_O_D_Preparametrees",
+              "stepName": "CPT_SUB_MS_Saisie_Des_OD_Preparametrees ",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "compte_Crediter": "@{var=Compte_Credit}",
+                "compte_Debiter": "@{var=Compte_Debit}",
+                "day": "@{var=Day}",
+                "evenement": "@{var=Evenement}",
+                "libelle": "@{var=Libelle}",
+                "montant_TTC": "@{var=Montant}",
+                "month": "@{var=Month}",
+                "operation": "@{var=Operation}",
+                "unix": "N",
+                "year": "@{var=Year}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Interrogation_Des_Soldes_Et_Mouvements",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "AGE_Sub_Interrogation_Soldes_Et_Mouvements",
+              "stepName": "CPT_SUB_MS_Interrogation_Des_Soldes_Et_Mouvements ",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "numcpt": "@{var=Compte_Debit}",
+                "numcpt_1": "@{var=Compte_Credit}",
+                "unix": "N"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Duplication_De_Comptes",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CPT_SUB_MS_Duplication_De_Comptes",
+              "stepName": "CPT_SUB_MS_Duplication_De_Comptes",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "compte": "@{var=Compte}",
+                "devise": "@{var=Devise}",
+                "intitule": "@{var=Intitule}",
+                "numero_De_Compte": "@{var=Numero_De_Compte}",
+                "numero_De_Plan": "@{var=Numero_De_Plan}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Gestion_Des_Rubriques_Comptables",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CPT_SUB_MS_Gestion_Des_Rubriques_Comptables",
+              "stepName": "CPT_SUB_MS_Gestion_Des_Rubriques_Comptables",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "numero_De_Plan": "@{var=Numero_De_Plan}",
+                "rubrique": "@{var=Rubrique_Comptable}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Gestion_Des_Comptes_Generaux",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CPT_SUB_MS_Gestion_Des_Comptes_Generaux",
+              "stepName": "CPT_SUB_MS_Gestion_Des_Comptes_Generaux",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "numero_De_Compte": "@{var=Numero_De_Compte_1}",
+                "numero_De_Plan": "@{var=Numero_De_Plan}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Interrogation_Des_Pieces_Comptables",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CPT_SUB_MS_Interrogation_Des_Pieces_Comptables",
+              "stepName": "CPT_SUB_MS_Interrogation_Des_Pieces_Comptables",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "code_Operation": "@{var=Code_Operation}",
+                "numero_De_Operation": "@{var=Numero_De_Operation}",
+                "numero_De_Plan": "@{var=Numero_De_Plan}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Consultation_De_La_Position_Minute",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CPT_SUB_MS_Consultation_De_La_Position_Minute",
+              "stepName": "CPT_SUB_MS_Consultation_De_La_Position_Minute",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "client": "@{var=Client}",
+                "compte_eur": "@{var=Compte_Eur}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Interrogation des comptes rendus",
+          "description": "Interrogation des comptes rendus",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CPT_Sub_MS_Interrogation_Des_Comptes_Rendus",
+              "stepName": "Interrogation_Des_Comptes_Rendus",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Querying / Reviewing the reports.
+
+MENU COMPTABLE → MENU TRAVAUX COMPTABLES → Interrogation des comptes rendus
+
+Test Case: Interrogate Account Reports",
+              "inputs": {},
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Interrogation des CRE en anomalie",
+          "description": "Interrogation des CRE en anomalie",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CPT_Sub_MS_Interrogation_Des_CRE_En_Anomalie",
+              "stepName": "Interrogation_Des_CRE_En_Anomalie",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Identification of Anomalies of CRE.
+
+MENU COMPTABLE → MENU TRAVAUX COMPTABLES → Interrogation des CRE en anomalie
+Test Case: Interrogate Anomalous CRE",
+              "inputs": {},
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Grand Livre",
+          "description": "Grand Livre",
+          "groupingSteps": [
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU COMPTABLE -> MENU EDITIONS COMPTABLE -> Grand livre",
+              "name": "Open Menu"
+            },
+            {
+              "type": "sab",
+              "name": "Grand_Livre"
+            },
+            {
+              "type": "tmenubar",
+              "menu": "sab",
+              "item": "MENU EDITIONS COMPTABLE -> MENU COMPTABLE",
+              "name": "Close Menu"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Journal des Mouvements",
+          "description": "Journal des Mouvements",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CPT_Sub_MS_Journal_Des_Mouvements",
+              "stepName": "Journal_Des_Mouvements",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Journal book:
+
+MENU COMPTABLE → MENU EDITIONS COMPTABLE → Journal des Mouvements
+Test Case: Generate Journal des Mouvements",
+              "inputs": {
+                "day": "@{var=Day}",
+                "matrice": "@{var=Matrice}",
+                "month": "@{var=Month}",
+                "year": "@{var=Year}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Gestion des schémas",
+          "description": "Gestion des schémas",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "CPT_SUB_MS_Gestion_Des_Schemas",
+              "stepName": "Gestion_Des_Schemas",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Manage Accounting Schemas (Gestion des Schémas)
+
+Verify that a user can correctly navigate to the “Gestion des Schémas” option within the Accounting Menu, input the required data, submit the form, move to the next screen, and validate the operation successfully.",
+              "inputs": {
+                "client_douteux": "@{var=Client_Douteux}",
+                "envement": "@{var=Evenement_1}",
+                "nature_du_dossier_de_credit": "@{var=Nature_Du_Dossier}",
+                "operation": "@{var=Operation_1}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "New Section",
+      "description": "",
+      "groupingSteps": []
+    }
+  ]
+}
