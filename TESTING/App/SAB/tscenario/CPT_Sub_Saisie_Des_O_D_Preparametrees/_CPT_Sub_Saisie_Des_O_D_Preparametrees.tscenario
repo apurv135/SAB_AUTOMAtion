@@ -43,25 +43,65 @@ Evenement=MA",
     },
     {
       "type": "if",
-      "name": "Unix is Y",
-      "description": "Flow for R&D",
-      "condition": "'@{var=unix}' == 'Y'",
+      "name": "BANK is FINIFAC",
+      "description": "Flow when BANk is FINIFAC",
+      "condition": "'@{config=Bank}'=='FINIFAC'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Saisie_Des_O_D_Preparametrees_MV"
+          "type": "if",
+          "name": "Unix is Y",
+          "description": "Flow for R&D",
+          "condition": "'@{var=unix}' == 'Y'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_O_D_Preparametrees_MV2"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Unix is N",
+          "description": "Flow for MS",
+          "condition": "'@{var=unix}' == 'N'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_O_D_Preparametrees_MV11"
+            }
+          ]
         }
       ]
     },
     {
       "type": "if",
-      "name": "Unix is N",
-      "description": "Flow for MS",
-      "condition": "'@{var=unix}' == 'N'",
+      "name": "BANK not FINIFAC",
+      "description": "Flow when BANk is FINIFAC",
+      "condition": "'@{config=Bank}'!='FINIFAC'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Saisie_Des_O_D_Preparametrees_MV1"
+          "type": "if",
+          "name": "Unix is Y",
+          "description": "Flow for R&D",
+          "condition": "'@{var=unix}' == 'Y'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_O_D_Preparametrees_MV"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Unix is N",
+          "description": "Flow for MS",
+          "condition": "'@{var=unix}' == 'N'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_O_D_Preparametrees_MV1"
+            }
+          ]
         }
       ]
     },

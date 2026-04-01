@@ -17,6 +17,71 @@
       "description": "Data driven for providing test data",
       "groupingSteps": [
         {
+          "type": "tsetup",
+          "scenario": "Compte=@{number=random(0000000001,9999999999)}EUR;
+Numero_De_Plan=1;
+Operation=FC;
+Evenement=001;
+Today=@{date=_today};
+Day=@{date=day($Today)};\t
+Month=@{date=month($Today)};\t
+Year=@{date=year($Today)};\t
+CurrentDate=@{var=Today|_DATE[dd/MM/yyyy]};
+Montant_Ht=@{number=random(10,1000)};
+Montant_Tva=;
+Compte_De_Produits=1200322XCCEUR;
+Compte_Client=1200321XCCEUR;
+Numero_De_Facture=FAC NUM TNR;
+Client_1=10040;
+Numero_De_Compte=1200320XCCEUR;
+Intitule=ACCOUNT TNR CPT;
+Devise=EUR;
+Rubrique_Comptable=251500;
+Numero_De_Compte_1=1110000000EUR;
+Code_Operation=*FL;
+Numero_De_Operation=3043;
+Compte_Eur=0067050578;
+Client=0100213;
+Matrice=GENE;
+Operation_1=CRE;
+Evenement_1=ECH;
+Nature_De_Pret=AUT;
+Client_Douteux=2;
+
+",
+          "campaign": "",
+          "name": "Dry_run",
+          "file": ""
+        },
+        {
+          "type": "tjython",
+          "name": "New",
+          "description": "",
+          "script": "import random
+
+# 1. Generate the random number (Montant)
+# Using randint(10, 1000) matches your @{number=random(10,1000)} logic
+montant_value = random.randint(10, 1000)
+
+# 2. Calculate 20% TVA
+# We use float multiplication and then round to 2 decimal places
+tva_value = round(montant_value * 0.20, 2)
+
+# 3. Export values to the Testing Tool's memory
+# This step is CRITICAL. Without this, the setup file stays blank.
+
+    # Standard syntax for many Jython-based tools
+ttool.setVariable(\"Montant_Ht\", str(montant_value))
+ttool.setVariable(\"Montant_Tva\", str(tva_value))
+
+    # Fallback if your tool uses 'context' or 'vars'
+
+
+# 4. Logging for your execution report (Python 2.7 compatible)
+print \"Generated Montant_Ht: %s\" % montant_value
+print \"Calculated Montant_Tva: %s\" % tva_value"
+        },
+        {
           "type": "section",
           "name": "Saisie_Des_OD_Preparametrees",
           "description": "Section for Saisie_Des_OD_Preparametrees",
@@ -276,6 +341,12 @@ Verify that a user can correctly navigate to the “Gestion des Schémas” opti
           ]
         }
       ]
+    },
+    {
+      "type": "section",
+      "name": "New Section",
+      "description": "",
+      "groupingSteps": []
     }
   ]
 }
