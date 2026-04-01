@@ -2,6 +2,15 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario 020: Transfert clientèle avec banque de couverture sur Swift
+
+Steps:
+
+1. Accounting date updation
+2. Change Agency
+3. Creation of Operation using TRF and CLT
+4. Running the Batch Process (5SW SWI SWIFT)
+5. Download file from Server",
   "versionNumber": 2,
   "steps": [
     {
@@ -71,7 +80,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     {
       "type": "section",
       "name": "Saisie opérat.- Validat.avec compta",
-      "description": "MENU CHANGE/TRANSFERT ->  MENU GESTION CHANGE -> Saisie opérat.- Validat.avec compta",
+      "description": "Saisie opérat.- Validat.avec compta",
       "groupingSteps": [
         {
           "type": "ddtGrouping",
@@ -92,8 +101,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
               "stepName": "Saisie opérat.- Validat.avec compta",
               "application": "SAB",
               "technicalGroup": "SAB",
-              "parentDescription": "This transactions aims to do transaction entry - Validation with accounting
-Done on the basis of - Direction of flow - Vente(Sale) ",
+              "parentDescription": "This transactions aims to do transaction entry - Validation with accounting",
               "inputs": {
                 "banque_BIC": "@{var=Banque_BIC}",
                 "banque_type": "@{var=Banque_type}",
@@ -114,7 +122,6 @@ Done on the basis of - Direction of flow - Vente(Sale) ",
                 "month": "@{var=Month}",
                 "nature_operation": "@{var=Nature_Operation}",
                 "nom": "@{var=Nom}",
-                "numoperation": "@{var=NumOperation}",
                 "reglement": "@{var=Reglement_Reception_C}",
                 "sens_de_operation": "@{var=Sens_De_Operation}",
                 "type_select_message": "@{var=Type_select_message}"
@@ -141,10 +148,10 @@ Done on the basis of - Direction of flow - Vente(Sale) ",
             {
               "type": "subscenario",
               "name": "FWK_Sub_Batch_Execution",
-              "stepName": "P60 ÉPURATION CLI",
+              "stepName": "5SW",
               "application": "SAB",
               "technicalGroup": "SAB",
-              "parentDescription": "This sub-scenario executes batch P60 ÉPURATION CLI, where Processing Code is JOUR.",
+              "parentDescription": "This sub-scenario executes batch 5SW ENVOI DES SWIFTS AU FORMAT XML SWI SWIFT, where Processing Code is JOURBA",
               "inputs": {
                 "code_Traitement": "@{var=Code_Traitement}",
                 "numero_D_Option": "@{var=Numero_d_option}",
@@ -164,7 +171,7 @@ Done on the basis of - Direction of flow - Vente(Sale) ",
       "groupingSteps": [
         {
           "type": "tshell",
-          "name": "New",
+          "name": "Retrieve the latest file generated",
           "description": "",
           "command": "find /data/sab/sabcore/SABSTD/fichiers_externes/SWI/SO -type f -name \"SWI*.xml\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
           "variableResult": "Status",
@@ -173,8 +180,8 @@ Done on the basis of - Direction of flow - Vente(Sale) ",
         },
         {
           "type": "tdownfile",
-          "name": "Download XML file from server",
-          "description": "",
+          "name": "Download XML file from server based on Reference message retrieved from abpve operation",
+          "description": "Download XML file from server based on Reference message retrieved from abpve operation",
           "server": "bes",
           "remoteFilePath": "/data/sab/sabcore/SABSTD/fichiers_externes/SWI/SO",
           "variablePath": "path",
@@ -182,6 +189,64 @@ Done on the basis of - Direction of flow - Vente(Sale) ",
             "fileContent": "@{var=Reference_message_retrieved}",
             "nameContent": "@{var=File}"
           }
+        },
+        {
+          "type": "tshell",
+          "name": "New",
+          "description": "",
+          "command": "xmllint --xpath \"//*[local-name()='Message' and ./*[local-name()='SenderReference']='0001/9999/MP/MP/TRF/000001044']/*[local-name()='NetworkInfo']/*[local-name()='SWIFTNetNetworkInfo']/*[local-name()='RequestSubtype']/text()\" @{var=File}",
+          "variableResult": "TEST",
+          "serverName": "bes",
+          "stdOutVariable": "File1"
+        },
+        {
+          "type": "tjython",
+          "name": "New",
+          "description": "",
+          "script": "from java.io import File
+from javax.xml.parsers import DocumentBuilderFactory
+from org.w3c.dom import Node
+
+def get_request_subtype(xml_file, target_sender_ref):
+    # Parse the XML file
+    factory = DocumentBuilderFactory.newInstance()
+    factory.setNamespaceAware(True)
+    builder = factory.newDocumentBuilder()
+    doc = builder.parse(File(xml_file))
+
+    # Normalize document
+    doc.getDocumentElement().normalize()
+
+    # Get all Message elements
+    messages = doc.getElementsByTagName(\"Message\")
+
+    # Loop through all <Message> nodes
+    for i in range(messages.getLength()):
+        msg = messages.item(i)
+
+        # Look for SenderReference
+        sender_nodes = msg.getElementsByTagName(\"SenderReference\")
+        if sender_nodes.getLength() > 0:
+            sr = sender_nodes.item(0).getTextContent().strip()
+
+            # Check if it matches target
+            if sr == target_sender_ref:
+                # Find RequestSubtype inside this <Message>
+                request_nodes = msg.getElementsByTagName(\"RequestSubtype\")
+                if request_nodes.getLength() > 0:
+                    return request_nodes.item(0).getTextContent().strip()
+
+    return None
+
+# Example usage
+xml_file = \"/data/sab/sabcore/SABSTD/fichiers_externes/SWI/SO/SWI000000000008579.xml\"
+target = \"0001/9999/MP/MP/TRF/000001026\"
+value = get_request_subtype(xml_file, target)
+
+if value:
+    print(\"RequestSubtype:\", value)
+else:
+    print(\"RequestSubtype not found for sender reference:\", target)"
         }
       ]
     }

@@ -66,6 +66,10 @@ TRF has below mentioned Nature of operations
     "check_vos_references",
     "code_autorisation",
     "numoperation",
+    "type_select_message",
+    "code_contrepartie",
+    "bque_du_beneficiaire_BIC",
+    "beneficiaire_BIC",
     "banque_BIC",
     "banque_type",
     "client_code",
@@ -99,6 +103,7 @@ TRF has below mentioned Nature of operations
     "nos_References",
     "iban_Account",
     "vos_References"
+    "type_message"
   ],
   "results": [
     "numoperation",
@@ -225,13 +230,18 @@ if __name__ == \"__main__\":
             {
               "type": "if",
               "name": "Nature of Operation is NOS ",
-              "condition": "@{var=nature_operation} == 'CLT'",
+              "condition": "'@{var=nature_operation}' == 'NOS'",
               "groupingSteps": [
                 {
                   "type": "if",
                   "name": "Type select message is 1",
-                  "condition": "@{var=type_select_message}=='1'",
-                  "groupingSteps": []
+                  "condition": "'@{var=type_select_message}'=='1'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Validat_Avec_Compta_TRF_Eims"
+                    }
+                  ]
                 },
                 {
                   "type": "if",
