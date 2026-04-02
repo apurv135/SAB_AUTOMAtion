@@ -2,7 +2,9 @@
   "type": "subscenario",
   "description": "This sub scenrio used for Entry of pre-configured O.D",
   "versionNumber": 2,
-  "parameters": [],
+  "parameters": [
+    "unix"
+  ],
   "results": [],
   "steps": [
     {
@@ -12,8 +14,33 @@
       "name": "Open Menu"
     },
     {
-      "type": "sab",
-      "name": "Workflow_For_Comptabilisation_O_D_Par_Lots"
+      "type": "if",
+      "name": "Unix is Y",
+      "condition": "'@{var=unix}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Workflow_For_Comptabilisation_O_D_Par_Lots"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Unix is N",
+      "condition": "'@{var=unix}' == 'N'",
+      "groupingSteps": [
+        {
+          "type": "if",
+          "name": "When bank is FINIFAC",
+          "condition": "'@{config=Bank}'=='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "New"
+            }
+          ]
+        }
+      ]
     },
     {
       "type": "tmenubar",

@@ -18,7 +18,24 @@
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Compte=@{number=random(0000000001,9999999999)}EUR;
+          "scenario": "--Compte=ASSO10000000000@{number=random(00,99)};
+--Operation=LB;
+--Evenement=LIB;
+Montant=@{number=random(10,1000)};
+Compte_Debit=ASSO1000000000001;
+Compte_Credit=ASSO1000000000006;
+Libelle=TEST TNR CPT;
+--Numero_De_Compte=ASSO1000000000002;
+--Intitule=ASSO TNR CPT;
+--Rubrique_Comptable=251190;
+--Numero_De_Compte_1=ASSO1000000000005;
+--Code_Operation=CRE;
+--Numero_De_Operation=30400;
+--Compte_Eur=EUR00010008;
+--Client=0010008;
+--Matrice=SABM;
+Nature_Du_Dossier=EQU;
+Compte=@{number=random(0000000001,9999999999)}EUR;
 Numero_De_Plan=1;
 Operation=FC;
 Evenement=001;
@@ -40,18 +57,18 @@ Rubrique_Comptable=251500;
 Numero_De_Compte_1=1110000000EUR;
 Code_Operation=*FL;
 Numero_De_Operation=3043;
-Compte_Eur=0067050578;
+Compte_Eur=00067050578;
 Client=0100213;
 Matrice=GENE;
 Operation_1=CRE;
 Evenement_1=ECH;
 Nature_De_Pret=AUT;
 Client_Douteux=2;
-
 ",
           "campaign": "",
           "name": "Dry_run",
-          "file": ""
+          "file": "",
+          "disabled": true
         },
         {
           "type": "tjython",
@@ -93,16 +110,42 @@ print \"Calculated Montant_Tva: %s\" % tva_value"
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
+                "client_1": "@{var=Client_1}",
                 "compte_Crediter": "@{var=Compte_Credit}",
                 "compte_Debiter": "@{var=Compte_Debit}",
+                "compte_client": "@{var=Compte_Client}",
+                "compte_de_product": "@{var=Compte_De_Produits}",
                 "day": "@{var=Day}",
+                "devise": "@{var=Devise}",
                 "evenement": "@{var=Evenement}",
                 "libelle": "@{var=Libelle}",
+                "montant_HT": "@{var=Montant_Ht}",
                 "montant_TTC": "@{var=Montant}",
+                "montant_TVA": "@{var=Montant_Tva}",
+                "montant_ht": "@{var=Montant_Ht}",
                 "month": "@{var=Month}",
+                "numero_de_facture": "@{var=Numero_De_Facture}",
                 "operation": "@{var=Operation}",
                 "unix": "N",
                 "year": "@{var=Year}"
+              },
+              "outputs": {}
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Comptabilisation O.D. par lots",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "FWK_Sub_Comptabilisation_O_D_Par_Lots",
+              "stepName": "CPT_Sub_Comptabilisation_O_D_Par_Lots",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "inputs": {
+                "unix": "N"
               },
               "outputs": {}
             }
@@ -120,6 +163,8 @@ print \"Calculated Montant_Tva: %s\" % tva_value"
               "application": "SAB",
               "technicalGroup": "SAB",
               "inputs": {
+                "compte_client": "@{var=Compte_Client}",
+                "compte_de_produits": "@{var=Compte_De_Produits}",
                 "numcpt": "@{var=Compte_Debit}",
                 "numcpt_1": "@{var=Compte_Credit}",
                 "unix": "N"
@@ -333,6 +378,7 @@ Verify that a user can correctly navigate to the “Gestion des Schémas” opti
               "inputs": {
                 "client_douteux": "@{var=Client_Douteux}",
                 "envement": "@{var=Evenement_1}",
+                "nature_de_prets": "@{var=Nature_De_Pret}",
                 "nature_du_dossier_de_credit": "@{var=Nature_Du_Dossier}",
                 "operation": "@{var=Operation_1}"
               },
@@ -341,12 +387,6 @@ Verify that a user can correctly navigate to the “Gestion des Schémas” opti
           ]
         }
       ]
-    },
-    {
-      "type": "section",
-      "name": "New Section",
-      "description": "",
-      "groupingSteps": []
     }
   ]
 }

@@ -6,7 +6,8 @@
     "operation",
     "envement",
     "nature_du_dossier_de_credit",
-    "client_douteux"
+    "client_douteux",
+    "nature_de_prets"
   ],
   "results": [],
   "steps": [
@@ -17,8 +18,26 @@
       "name": "Open Menu"
     },
     {
-      "type": "sab",
-      "name": "Gestion_Des_Schemas"
+      "type": "if",
+      "name": "BANK is FINIFAC",
+      "condition": "'@{config=Bank}'=='FINIFAC'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Gestion_Des_Schemas"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "BANK NOT FINIFAC",
+      "condition": "'@{config=Bank}'!='FINIFAC'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Gestion_Des_Schemas1"
+        }
+      ]
     },
     {
       "type": "tmenubar",
