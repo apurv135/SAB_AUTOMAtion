@@ -6,7 +6,9 @@
     "numcpt",
     "check_Operation",
     "numcpt_1",
-    "unix"
+    "unix",
+    "compte_de_produits",
+    "compte_client"
   ],
   "results": [
     "montant_Retrieved",
@@ -47,8 +49,26 @@
       "condition": "'@{var=unix}' == 'N'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Store_And_Check_Balance_And_Montant1"
+          "type": "if",
+          "name": "Bank is FINIFAC",
+          "condition": "'@{config=Bank}'=='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Store_And_Check_Balance_And_Montant1"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Bank NOT FINIFAC",
+          "condition": "'@{config=Bank}'!='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Store_And_Check_Balance_And_Montant11"
+            }
+          ]
         }
       ]
     },
