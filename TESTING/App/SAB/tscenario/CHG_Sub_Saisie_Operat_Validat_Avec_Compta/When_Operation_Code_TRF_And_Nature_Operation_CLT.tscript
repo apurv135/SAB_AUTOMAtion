@@ -60,14 +60,41 @@
               "value": "@{var=montant}"
             },
             {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMB_ABCON_R09C032']",
+              "value": "@{var=nom}"
+            },
+            {
               "type": "select",
               "locator": "//*[@title='COMB_FMB_SENOP_R07C026']",
               "value": "@{var=sens_de_operation}"
+            },
+            {
+              "type": "inputdate",
+              "locator": "//*[@title='DFLD_FMB_DTENG_R05C019']",
+              "date": {
+                "day": "@{var=day}",
+                "month": "@{var=month}",
+                "year": "@{var=year}"
+              }
+            },
+            {
+              "type": "inputdate",
+              "locator": "//*[@title='DFLD_FMB_DTEC1_R05C073']",
+              "date": {
+                "day": "@{var=day}",
+                "month": "@{var=month}",
+                "year": "@{var=year}"
+              }
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF19_Ecransuivant (link)"
+          }
             }
           ]
-        }
-      ]
-    },
+    };
     {
       "screenName": "CHG_Saisie_Operat_Validat_Avec_Compta_08",
       "description": "",
@@ -90,15 +117,6 @@
           "validatePage": {
             "type": "sbflinkbutton",
             "name": "ABTN_ActionF19_Ecransuivant (link)"
-          },
-          "closure": {
-            "sendKeys": [
-              {
-                "locator": "//*[@title='TFLD_FML_CREG2_R19C060' and @class='x3Text']",
-                "value": "ENTER",
-                "type": "INPUT"
-              }
-            ]
           }
         }
       ]
@@ -113,8 +131,18 @@
           "inputs": [
             {
               "type": "simple",
+              "locator": "//*[@title='TFLD_FMB_VOSRE_R04C007']",
+              "value": "@{var=vos_References}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMB_NOSRE_R04C046']",
+              "value": "@{var=nos_References}"
+            },
+            {
+              "type": "simple",
               "locator": "//*[@title='TFLD_FMB_ABANBE_R10C031']",
-              "value": "@{var=banque_BIC}"
+              "value": "@{var=beneficary_Code}"
             },
             {
               "type": "simple",
@@ -122,33 +150,34 @@
               "value": "@{var=client_Code}"
             },
             {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMB_ABENEF_R12C029']",
+              "value": "@{var=destinataire_Code}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMB_NBENEF_R12C047']",
+              "value": "@{var=iban_Account}"
+            },
+            {
               "type": "select",
               "locator": "//*[@title='COMB_FMB_TBANBE_R10C021']",
-              "value": "BIC"
+              "value": "@{var=banque_Type}"
             },
             {
               "type": "select",
               "locator": "//*[@title='COMB_FMB_TBENEF_R12C019']",
               "value": "@{var=client_Type}"
+            },
+            {
+              "type": "select",
+              "locator": "//*[@title='COMB_FMB_CPRIB_R12C045']",
+              "value": "@{var=iban}"
             }
           ],
           "validatePage": {
             "type": "sbflinkbutton",
             "name": "ABTN_ActionF19_Ecransuivant (link)"
-          },
-          "closure": {
-            "sendKeys": [
-              {
-                "locator": "//*[@title='TFLD_FMB_ABANBE_R10C031']",
-                "value": "ENTER",
-                "type": "INPUT"
-              },
-              {
-                "locator": "//*[@title='TFLD_FMB_CBENEF_R12C021']",
-                "value": "ENTER",
-                "type": "INPUT"
-              }
-            ]
           }
         }
       ]
@@ -160,6 +189,28 @@
         {
           "_iteration": "________ iteration ________",
           "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMC_MOTIF1_R07C005']",
+              "value": "@{var=detail_du_paiments1}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMC_MOTIF2_R07C043']",
+              "value": "@{var=detail_du_paiments2}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMC_MOTIF3_R08C005']",
+              "value": "@{var=detail_du_paiments3}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMC_MOTIF4_R08C043']",
+              "value": "@{var=detail_du_paiments4}"
+            }
+          ],
           "validatePage": {
             "type": "sbflinkbutton",
             "name": "ABTN_ActionF19_Ecransuivant (link)"
@@ -211,13 +262,8 @@
               {
                 "type": "CheckBoxTableValue",
                 "locator": "//*[@title='TABL_SF1_R14C002']",
-                "element": "CHECKBOX",
-                "lineValues": [
-                  {
-                    "headerElement": "Type message",
-                    "value": "@{var=type_message}"
-                  }
-                ]
+                "rowNumber": "1",
+                "element": "CHECKBOX"
               }
             ]
           }
@@ -234,7 +280,7 @@
       "iterations": [
         {
           "_iteration": "________ iteration ________",
-          "name": "Iteration 0",
+          "name": "Iteration 1",
           "validatePage": {
             "type": "sbflinkbutton",
             "name": "ABTN_ActionF5_Poursuivre (link)"
