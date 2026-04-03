@@ -2,6 +2,8 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Test Case: Validation of Accounting Management Operations Across Multiple Functional Modules
+This test case verifies several core accounting functionalities within the MENU COMPTABLE > MENU GESTION COMPTABLE module. It covers predefined OD entry, balance/movement interrogation, account duplication, management of rubrics and general accounts, interrogation of accounting documents, and consultation of minute positions",
   "versionNumber": 2,
   "steps": [
     {
@@ -17,62 +19,8 @@
       "description": "Data driven for providing test data",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "--Compte=ASSO10000000000@{number=random(00,99)};
---Operation=LB;
---Evenement=LIB;
-Montant=@{number=random(10,1000)};
-Compte_Debit=ASSO1000000000001;
-Compte_Credit=ASSO1000000000006;
-Libelle=TEST TNR CPT;
---Numero_De_Compte=ASSO1000000000002;
---Intitule=ASSO TNR CPT;
---Rubrique_Comptable=251190;
---Numero_De_Compte_1=ASSO1000000000005;
---Code_Operation=CRE;
---Numero_De_Operation=30400;
---Compte_Eur=EUR00010008;
---Client=0010008;
---Matrice=SABM;
-Nature_Du_Dossier=EQU;
-Compte=@{number=random(0000000001,9999999999)}EUR;
-Numero_De_Plan=1;
-Operation=FC;
-Evenement=001;
-Today=@{date=_today};
-Day=@{date=day($Today)};\t
-Month=@{date=month($Today)};\t
-Year=@{date=year($Today)};\t
-CurrentDate=@{var=Today|_DATE[dd/MM/yyyy]};
-Montant_Ht=@{number=random(10,1000)};
-Montant_Tva=;
-Compte_De_Produits=1200322XCCEUR;
-Compte_Client=1200321XCCEUR;
-Numero_De_Facture=FAC NUM TNR;
-Client_1=10040;
-Numero_De_Compte=1200320XCCEUR;
-Intitule=ACCOUNT TNR CPT;
-Devise=EUR;
-Rubrique_Comptable=251500;
-Numero_De_Compte_1=1110000000EUR;
-Code_Operation=*FL;
-Numero_De_Operation=3043;
-Compte_Eur=00067050578;
-Client=0100213;
-Matrice=GENE;
-Operation_1=CRE;
-Evenement_1=ECH;
-Nature_De_Pret=AUT;
-Client_Douteux=2;
-",
-          "campaign": "",
-          "name": "Dry_run",
-          "file": "",
-          "disabled": true
-        },
-        {
           "type": "tjython",
-          "name": "New",
+          "name": "Script to calculate Montant_Tva",
           "description": "",
           "script": "import random
 
@@ -109,6 +57,20 @@ print \"Calculated Montant_Tva: %s\" % tva_value"
               "stepName": "CPT_SUB_MS_Saisie_Des_OD_Preparametrees ",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "1. Saisie des OD Préparamétrées (Entry of Preparameterized OD)
+Begin by navigating to the Gestion Comptable area and selecting the option for Saisie des OD préparamétrées.
+Once the screen opens:
+Enter Numéro de plan = 1.
+Provide Opération = LB.
+Enter Événement = LIB.
+Submit the form using the Soumettre button.
+After submission, the system displays the OD entry page:
+Set the date valeur to today’s date.
+Enter a random transaction amount between 10 and 1000, and store this amount as #montant for later verification.
+Provide Compte débit = ASSO1000000000001.
+Provide Compte crédit = ASSO1000000000006.
+Enter the libellé = TEST TNR CPT.
+Complete the OD entry as required.",
               "inputs": {
                 "client_1": "@{var=Client_1}",
                 "compte_Crediter": "@{var=Compte_Credit}",
@@ -144,6 +106,7 @@ print \"Calculated Montant_Tva: %s\" % tva_value"
               "stepName": "CPT_Sub_Comptabilisation_O_D_Par_Lots",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "This sub scenrio used for Entry of pre-configured O.D",
               "inputs": {
                 "unix": "N"
               },
@@ -162,6 +125,21 @@ print \"Calculated Montant_Tva: %s\" % tva_value"
               "stepName": "CPT_SUB_MS_Interrogation_Des_Soldes_Et_Mouvements ",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "2. Interrogation des Soldes et Mouvements
+Navigate again through MENU COMPTABLE > MENU GESTION COMPTABLE, selecting Interrogation des soldes et mouvements.
+2.1 Verification for Debit Account
+Enter Compte = ASSO1000000000001.
+In the au field, provide the date one day before today.
+Press Soumettre.
+Confirm that the system displays a Montant exactly equal to the previously stored #montant.
+Exit the screen using Abandonner.
+2.2 Verification for Credit Account
+Repeat the above steps for the credit account:
+Enter Compte = ASSO1000000000006.
+Enter au = today – 1 day.
+Press Soumettre.
+Validate that the Montant matches #montant.
+Exit using Quitter.",
               "inputs": {
                 "compte_client": "@{var=Compte_Client}",
                 "compte_de_produits": "@{var=Compte_De_Produits}",
@@ -184,6 +162,17 @@ print \"Calculated Montant_Tva: %s\" % tva_value"
               "stepName": "CPT_SUB_MS_Duplication_De_Comptes",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "3. Duplication de Comptes
+From the same accounting menu, choose Duplication de comptes.
+Enter Numéro de plan = 1.
+Enter Numéro de compte = ASSO1000000000002.
+Select Soumettre.
+In the next screen:
+Enter the duplicated Compte = ASSO1000000000002.
+Provide the Intitulé = ASSO TNR CPT.
+Set the Devise = EUR.
+Validate the duplication by clicking Valider.
+Exit via Quitter.",
               "inputs": {
                 "compte": "@{var=Compte}",
                 "devise": "@{var=Devise}",
@@ -206,6 +195,13 @@ print \"Calculated Montant_Tva: %s\" % tva_value"
               "stepName": "CPT_SUB_MS_Gestion_Des_Rubriques_Comptables",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "4. Gestion des Rubriques Comptables
+Navigate to Gestion des rubriques comptables.
+Enter Numéro de plan = 1.
+Provide Rubrique comptable = 251190.
+Submit using Soumettre.
+Validate the information with Valider.
+Exit with Quitter.",
               "inputs": {
                 "numero_De_Plan": "@{var=Numero_De_Plan}",
                 "rubrique": "@{var=Rubrique_Comptable}"
@@ -225,6 +221,13 @@ print \"Calculated Montant_Tva: %s\" % tva_value"
               "stepName": "CPT_SUB_MS_Gestion_Des_Comptes_Generaux",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "5. Gestion des Comptes Généraux
+Select Gestion des comptes généraux.
+Enter Numéro de plan = 1.
+Provide Numéro de compte = ASSO1000000000005.
+Press Soumettre.
+Validate the account using Valider.
+Exit via Quitter.",
               "inputs": {
                 "numero_De_Compte": "@{var=Numero_De_Compte_1}",
                 "numero_De_Plan": "@{var=Numero_De_Plan}"
@@ -244,6 +247,13 @@ print \"Calculated Montant_Tva: %s\" % tva_value"
               "stepName": "CPT_SUB_MS_Interrogation_Des_Pieces_Comptables",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "6. Interrogation des Pièces Comptables
+Open Interrogation des pièces comptables.
+Enter Numéro de plan = 1.
+Provide Code opération = CRE.
+Press Valider, and the system displays Numéro d’opération = 30400.
+Submit the operation via Soumettre.
+Cancel by clicking Abandonner, then exit via Quitter.",
               "inputs": {
                 "code_Operation": "@{var=Code_Operation}",
                 "numero_De_Operation": "@{var=Numero_De_Operation}",
@@ -264,6 +274,26 @@ print \"Calculated Montant_Tva: %s\" % tva_value"
               "stepName": "CPT_SUB_MS_Consultation_De_La_Position_Minute",
               "application": "SAB",
               "technicalGroup": "SAB",
+              "parentDescription": "Consultation de la Position Minute
+Select Consultation de la position minute from the same menu.
+Enter Numéro de plan = 1.
+Enter Compte = EUR00010008$n.
+Enter Client = 10008.
+Submit using Soumettre.
+Once the detailed screen loads, navigate through all available submenus:
+Open Detail compte, then close with Abandonner.
+Open Gestionnaire, then Abandonner.
+Open Mandataire, then Abandonner.
+Open Adresse, then Abandonner.
+Open Apporteur, followed by Abandonner.
+Open Comptes, then Abandonner.
+Open Relevé, then Abandonner.
+Open Cptes titul, then Abandonner.
+Open Pièces, then Abandonner.
+Finally, select Commentaire.
+This produces the message: BAS9021 – Rien à lister.
+Close the pop‑up using Fermer.
+Exit the module via Abandonner, then Quitter.",
               "inputs": {
                 "client": "@{var=Client}",
                 "compte_eur": "@{var=Compte_Eur}"
