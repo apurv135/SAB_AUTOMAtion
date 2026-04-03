@@ -189,64 +189,6 @@ It will pull the latest date from unix server  and update the same on SAB env.",
             "fileContent": "@{var=Reference_message_retrieved}",
             "nameContent": "@{var=File}"
           }
-        },
-        {
-          "type": "tshell",
-          "name": "New",
-          "description": "",
-          "command": "xmllint --xpath \"//*[local-name()='Message' and ./*[local-name()='SenderReference']='0001/9999/MP/MP/TRF/000001044']/*[local-name()='NetworkInfo']/*[local-name()='SWIFTNetNetworkInfo']/*[local-name()='RequestSubtype']/text()\" @{var=File}",
-          "variableResult": "TEST",
-          "serverName": "bes",
-          "stdOutVariable": "File1"
-        },
-        {
-          "type": "tjython",
-          "name": "New",
-          "description": "",
-          "script": "from java.io import File
-from javax.xml.parsers import DocumentBuilderFactory
-from org.w3c.dom import Node
-
-def get_request_subtype(xml_file, target_sender_ref):
-    # Parse the XML file
-    factory = DocumentBuilderFactory.newInstance()
-    factory.setNamespaceAware(True)
-    builder = factory.newDocumentBuilder()
-    doc = builder.parse(File(xml_file))
-
-    # Normalize document
-    doc.getDocumentElement().normalize()
-
-    # Get all Message elements
-    messages = doc.getElementsByTagName(\"Message\")
-
-    # Loop through all <Message> nodes
-    for i in range(messages.getLength()):
-        msg = messages.item(i)
-
-        # Look for SenderReference
-        sender_nodes = msg.getElementsByTagName(\"SenderReference\")
-        if sender_nodes.getLength() > 0:
-            sr = sender_nodes.item(0).getTextContent().strip()
-
-            # Check if it matches target
-            if sr == target_sender_ref:
-                # Find RequestSubtype inside this <Message>
-                request_nodes = msg.getElementsByTagName(\"RequestSubtype\")
-                if request_nodes.getLength() > 0:
-                    return request_nodes.item(0).getTextContent().strip()
-
-    return None
-
-# Example usage
-xml_file = \"/data/sab/sabcore/SABSTD/fichiers_externes/SWI/SO/SWI000000000008579.xml\"
-target = \"0001/9999/MP/MP/TRF/000001026\"
-value = get_request_subtype(xml_file, target)
-
-if value:
-    print(\"RequestSubtype:\", value)
-else:
-    print(\"RequestSubtype not found for sender reference:\", target)"
         }
       ]
     }
