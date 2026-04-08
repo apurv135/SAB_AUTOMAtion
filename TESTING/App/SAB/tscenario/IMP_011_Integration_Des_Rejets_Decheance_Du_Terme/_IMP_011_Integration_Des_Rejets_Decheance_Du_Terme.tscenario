@@ -332,6 +332,19 @@ Issuance_country=;
 --<ns:fileEnd>--;
 Sequence_number99=99;
 Occurrence_number=1;
+
+--str add
+Room=009;
+Floor=14;
+BuildingName=BUILD01;
+BuildingNumber=BUILDNU09;
+StreetType=AUT;
+StreetName=TEST001;
+MailboxType=CS;
+Mailbox=123;
+DistrictName=DIST01;
+Region=VANNES;
+CityCode=PARIS;
  
 --Output variable
 Identifiant=;
@@ -378,6 +391,8 @@ Request : create",
                 "birthStateDescription": "@{var=Birth_state_description}",
                 "birthStateNumber": "@{var=Birth_state_number}",
                 "branchCode": "@{var=Branch_code}",
+                "buildingName": "@{var=BuildingName}",
+                "buildingNumber": "@{var=BuildingNumber}",
                 "businessLine": "@{var=Business_line}",
                 "businessPhoneNumber": "@{var=Business_phone_number}",
                 "changeDate": "@{var=Change_date}",
@@ -386,6 +401,7 @@ Request : create",
                 "chequebookBarringSource": "@{var=Chequebook_barring_source}",
                 "childrenNumber": "@{var=Children_number}",
                 "city": "@{var=City}",
+                "cityCode": "@{var=CityCode}",
                 "civilCode": "@{var=Civil_code}",
                 "clientCategoryCode": "@{var=Client_category_code}",
                 "clientCode": "@{var=Client_code}",
@@ -416,6 +432,7 @@ Request : create",
                 "date4": "@{var=Date4}",
                 "dependentNumber": "@{var=Dependent_number}",
                 "districtContinuation": "@{var=District_continuation}",
+                "districtName": "@{var=DistrictName}",
                 "documentCode": "@{var=Document_code}",
                 "documentType": "@{var=Document_type}",
                 "domiciledSalary": "@{var=Domiciled_salary}",
@@ -434,6 +451,7 @@ Request : create",
                 "familySituation": "@{var=Family_situation}",
                 "favoriteContact": "@{var=Favorite_contact}",
                 "firstName": "@{var=First_name}",
+                "floor": "@{var=Floor}",
                 "flowName": "@{var=Flow_name}",
                 "freeField1": "@{var=Free_field1}",
                 "freeField10": "@{var=Free_field10}",
@@ -479,6 +497,8 @@ Request : create",
                 "linkedClientNumber": "@{var=Linked_client_number}",
                 "linkedCompany": "@{var=Linked_company}",
                 "maidenName": "@{var=Maiden_name}",
+                "mailbox": "@{var=Mailbox}",
+                "mailboxType": "@{var=MailboxType}",
                 "matrimonialRegime": "@{var=Matrimonial_regime}",
                 "modificationCode": "@{var=Modification_code}",
                 "nameExtension": "@{var=Name_extension}",
@@ -507,12 +527,14 @@ Request : create",
                 "referenceCode": "@{var=Reference_code}",
                 "referenceDate": "@{var=Reference_date}",
                 "referenceThirdParty": "@{var=Reference_third_party}",
+                "region": "@{var=Region}",
                 "registerNumber": "@{var=Register_number}",
                 "registrationDate": "@{var=Registration_date}",
                 "regulatoryActivitySector": "@{var=Regulatory_activity_sector}",
                 "relationshipStartDate": "@{var=Relationship_start_date}",
                 "relationshipType": "@{var=Relationship_type}",
                 "relationshipType1": "@{var=Relationship_type1}",
+                "room": "@{var=Room}",
                 "securityClass": "@{var=Security_class}",
                 "sequenceNumber": "@{var=Sequence_number}",
                 "sequenceNumber01": "@{var=Sequence_number01}",
@@ -541,6 +563,8 @@ Request : create",
                 "startRelationshipReason": "@{var=Start_relationship_reason}",
                 "statusCode": "@{var=Status_code}",
                 "statusCode_Negative": "@{var=Status_code_negative}",
+                "streetName": "@{var=StreetName}",
+                "streetType": "@{var=StreetType}",
                 "surname": "@{var=Surname}",
                 "taxAttribute": "@{var=Tax_attribute}",
                 "taxIdentification": "@{var=Tax_identification}",
@@ -569,7 +593,8 @@ Request : create",
                 "clientNumber_created": "Identifiant"
               }
             }
-          ]
+          ],
+          "disabled": true
         },
         {
           "type": "section",
@@ -579,7 +604,7 @@ Request : create",
             {
               "type": "tsetup",
               "scenario": "AccountNumber=;
-
+Identifiant=0012555;
 Lang=1;
 Session=;
 Token=;
@@ -975,11 +1000,12 @@ Request : create",
 Type_autorisation=Compte;
 Ligne_echeance=;
 Autorization=N;
---Client =0012472;
+Client =0012555;
 Devise=EUR;
 --Compte=010012472CA;
 Montant=100;
 Type_de_controle=Message bloquant;
+Identifiant=0012555;
 
 --Input Variables
 NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
@@ -1028,7 +1054,8 @@ YearPlus365=@{date=year($Date365after)};",
           "type": "tsetup",
           "scenario": "Devise_de_reglement=EUR;
 Mode_de_reglement=INT;
-Authorisation_de_prelevement=Oui;",
+Authorisation_de_prelevement=Oui;
+Identifiant=0012555;",
           "campaign": "",
           "name": "",
           "file": ""
@@ -1063,7 +1090,8 @@ Authorisation_de_prelevement=Oui;",
           "groupingSteps": [
             {
               "type": "tsetup",
-              "scenario": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+              "scenario": "Identifiant=0012555;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
 Date35after = @{date=after($NewDate, 35)};
 DayPlus35=@{date=day($Date35after)};
 MonthPlus35=@{date=month($Date35after)};
@@ -1409,7 +1437,8 @@ YearPlus60=@{date=year($Date60after)};",
           },
           "outputs": {}
         }
-      ]
+      ],
+      "disabled": true
     },
     {
       "type": "section",
@@ -1428,7 +1457,8 @@ YearPlus60=@{date=year($Date60after)};",
           },
           "outputs": {}
         }
-      ]
+      ],
+      "disabled": true
     },
     {
       "type": "section",
