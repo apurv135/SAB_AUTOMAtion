@@ -2,6 +2,134 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "1. Gestion_Des_Taux
+Objective:
+Verify that users can retrieve and manage rate information based on Taux + Devise.
+Key Steps:
+ 
+Enter Code Taux = Ester
+Enter Code Devise = EUR
+Click Soumettre
+Click Valider
+Click Quitter
+ 
+Expected Outcome:
+System fetches and displays correct rate details without error; validation succeeds and screen closes correctly.
+ 
+2. Mise_A_Jour_Des_Taux
+Objective:
+Validate rate update, recalculation, and historical logging.
+Key Steps:
+ 
+Enter Code Taux = Ester
+Enter Code Devise = EUR
+Enter Today’s Date
+Click Soumettre → Store #Valuer_1
+Update value = #Valuer_1 + 1000 → Store #Updated_Valuer
+Click Valider and again Soumettre
+Open Historique
+Verify Row 1 contains: Today’s Date & #Updated_Valuer
+Click Abandonner and Quitter
+ 
+Expected Outcome:
+System updates rate correctly and historical table logs the updated rate as latest entry.
+ 
+3. Saisie_De_Taux_Journalier
+Objective:
+Validate entry and confirmation of daily rate changes.
+Key Steps:
+ 
+Click Soumettre
+Select line → enter new \"Nouvelle valeur\"
+Click Valider
+Close pop‑up
+Click Confirmer
+Click Valider
+Click Quitter
+ 
+Expected Outcome:
+Daily rate is updated, confirmed, and stored successfully.
+ 
+4. Consultation_Valeurs_Des_Taux
+Objective:
+Validate display of latest updated values from historical records.
+Key Steps:
+ 
+Select Taux = Ester
+Click Historique
+Validate Row 1 → #Updated_Valuer
+Click Quitter
+ 
+Expected Outcome:
+Latest updated rate appears correctly in historical view.
+ 
+5. Calcul_De_Taux
+Objective:
+Validate rate calculation for multiple dates.
+Key Steps:
+ 
+Enter Taux = Ester
+Devise = EUR
+Date = Today → Valider → Result = #Updated_Value
+Date = 01/01/2026 → Valider → Result = #Updated_Value1
+Click Quitter
+ 
+Expected Outcome:
+Rate is calculated correctly for each date.
+ 
+6. Calcul_Taux_Moyen_Sur_Une_Periode
+Objective:
+Validate weighted average rate calculation over a defined period.
+Key Steps:
+ 
+Code Devise = EUR
+Code Taux = ESTER
+Period Start = Jan 1 of the year
+Period End = Today
+Click Valider
+Result = #Average_Amt
+Click Quitter
+ 
+Expected Outcome:
+System computes correct average weighted rate for the period.
+ 
+7. Calcul_De_Taux_Equivalents
+Objective:
+Validate calculation of equivalent and nominal rate based on date range and base rate.
+Key Steps:
+ 
+Enter Taux = 1.930
+Period Start = Jan 1
+End = Today
+Click Soumettre
+Check:
+ 
+Nombre de jours = total days
+Taux Equivalent
+Taux Nominall
+ 
+ 
+Click Soumettre
+Click Quitter
+ 
+Expected Outcome:
+System returns correct days count and derived equivalent and nominal rates.
+ 
+8. Calcul_Du_Taux_Actuariel
+Objective:
+Verify actuarial rate calculation.
+Key Steps:
+ 
+Taux = 2
+Perception = Precompte
+Period Start = Jan 1
+End = Today
+Base = 360
+Click Valider → Result = #Actual_Taux
+Click Quitter
+ 
+Expected Outcome:
+System displays correct actuarial rate according to formula.",
   "versionNumber": 2,
   "steps": [
     {
@@ -14,6 +142,9 @@
       "type": "tsetup",
       "scenario": "Taux=ESTER;
 Devise=EUR;
+Valuer=@{number=random(0.1,10)};
+Valuer_1=@{number=calculate($Valuer*1.1)};
+Nouvelle_valeur=@{number=random(01,10)}
 Taux_Value=1,930;
 Taux_Value_1=2;
 Perception=Précompté;
@@ -39,14 +170,24 @@ Year=@{date=year($Today)};",
     {
       "type": "section",
       "name": "Gestion_Des_Taux",
-      "description": "Section for entering tax and currency",
+      "description": "Module: MENU BASE → MENU BASE/TAUX → Gestion_Des_Taux
+Objective: Validate the rate retrieval and management workflow.",
       "groupingSteps": [
         {
           "type": "subscenario",
           "name": "BAS_Sub_MS_Gestion_Des_Taux",
           "stepName": "BAS_Sub_MS_Gestion_Des_Taux",
-          "application": "sab",
-          "inputs": {},
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Module: MENU BASE → MENU BASE/TAUX → Gestion_Des_Taux
+Objective: Validate the rate retrieval and management workflow.
+ Pre‑Conditions
+User is logged in.
+Taux (\"Ester\") exists for Devise (\"EUR\").",
+          "inputs": {
+            "code_devise": "@{var=Devise}",
+            "code_taux": "@{var=Taux}"
+          },
           "outputs": {}
         }
       ]
@@ -54,14 +195,28 @@ Year=@{date=year($Today)};",
     {
       "type": "section",
       "name": "Mise_A_Jour_Des_Taux",
-      "description": "Section for rate update",
+      "description": "Module: MENU BASE → MENU BASE/TAUX → Mise_A_Jour_Des_Taux
+Objective: Validate the workflow for updating an existing rate and verifying its historical record.",
       "groupingSteps": [
         {
           "type": "subscenario",
           "name": "BAS_Sub_MS_Mise_A_Jour_Des_Taux",
           "stepName": "BAS_Sub_MS_Mise_A_Jour_Des_Taux",
-          "application": "sab",
-          "inputs": {},
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Module: MENU BASE → MENU BASE/TAUX → Mise_A_Jour_Des_Taux
+Objective: Validate the workflow for updating an existing rate and verifying its historical record.
+✅ Pre‑Conditions
+Rate exists for Ester / EUR.
+Today’s date is available and system calendar is correct.",
+          "inputs": {
+            "day": "@{var=Day}",
+            "devise": "@{var=Devise}",
+            "month": "@{var=Month}",
+            "taux": "@{var=Taux}",
+            "valuer": "@{var=Valuer_1}",
+            "year": "@{var=Year}"
+          },
           "outputs": {}
         }
       ]
@@ -69,14 +224,23 @@ Year=@{date=year($Today)};",
     {
       "type": "section",
       "name": "Saisie_De_Taux_Journalier",
-      "description": "Section for daily rate entry",
+      "description": "Module: MENU BASE → MENU BASE/TAUX → Saisie_De_Taux_Journalier
+Objective: Validate the ability to enter and confirm a new daily rate value.",
       "groupingSteps": [
         {
           "type": "subscenario",
           "name": "BAS_Sub_MS_Saisie_De_Taux_Journalier",
           "stepName": "BAS_Sub_MS_Saisie_De_Taux_Journalier",
-          "application": "sab",
-          "inputs": {},
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Module: MENU BASE → MENU BASE/TAUX → Saisie_De_Taux_Journalier
+Objective: Validate the ability to enter and confirm a new daily rate value.
+✅ Pre‑Conditions
+Daily rates exist for selection.
+System displays list on \"Soumettre\".",
+          "inputs": {
+            "nouvelle_Valeur": "@{var=Nouvelle_valeur}"
+          },
           "outputs": {}
         }
       ]
@@ -84,15 +248,132 @@ Year=@{date=year($Today)};",
     {
       "type": "section",
       "name": "Consultation_Valeurs_Des_Taux",
-      "description": "Section for consultation of rates",
+      "description": "Module: MENU BASE → MENU BASE/TAUX → Consultation_Valeurs_Des_Taux
+Objective: Validate search and display of rate values, including historical values.",
       "groupingSteps": [
         {
           "type": "subscenario",
           "name": "BAS_Sub_MS_Consultation_Valeurs_Des_Taux",
           "stepName": "BAS_Sub_MS_Consultation_Valeurs_Des_Taux",
-          "application": "sab",
-          "inputs": {},
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Module: MENU BASE → MENU BASE/TAUX → Consultation_Valeurs_Des_Taux
+Objective: Validate search and display of rate values, including historical values.
+✅ Pre‑Conditions
+An updated value #Updated_Valuer exists in the history table from previous test case.
+Rate type = “Ester”",
+          "inputs": {
+            "code_devise": "@{var=Devise}",
+            "code_taux": "@{var=Taux}",
+            "valeur": "@{var=Nouvelle_valeur}"
+          },
           "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Calcul_De_Taux",
+      "description": "Calcul_De_Taux",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "BAS_Sub_MS_Calcul_De_Taux",
+          "stepName": "Sub_MS_Calcul_De_Taux",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "BAS_MS_Sub_MS_Calcul_De_Taux",
+          "inputs": {
+            "day": "@{var=Day}",
+            "devise": "@{var=Devise}",
+            "month": "@{var=Month}",
+            "taux": "@{var=Taux}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {
+            "resultant_date": "Resultant_date",
+            "resultant_date1": "Resultant_date1",
+            "resultant_valuer": "Resultant_valuer",
+            "resultant_valuer1": "Resultant_valuer1"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Calcul_Taux_Moyen_Sur_Une_Periode",
+      "description": "Calcul_Taux_Moyen_Sur_Une_Periode",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "BAS_Sub_MS_Calcul_Taux_Moyen_Sur_Une_Periode",
+          "stepName": "Sub_MS_Calcul_Taux_Moyen_Sur_Une_Periode",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "BAS_MS_Sub_MS_Calcul_Taux_Moyen_Sur_Une_Periode",
+          "inputs": {
+            "day": "@{var=Day}",
+            "devise": "@{var=Devise}",
+            "month": "@{var=Month}",
+            "taux": "@{var=Taux}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {
+            "moyenne": "Moyenne"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Calcul_De_Taux_Equivalents",
+      "description": "Calcul_De_Taux_Equivalents",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "BAS_Sub_MS_Calcul_De_Taux_Equivalents",
+          "stepName": "Sub_MS_Calcul_De_Taux_Equivalents",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Sub_MS_Calcul_De_Taux_Equivalents",
+          "inputs": {
+            "day": "@{var=Day}",
+            "month": "@{var=Month}",
+            "taux_value": "@{var=Taux_Value}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {
+            "no_of_days": "No_of_days",
+            "taux_equivalent": "Taux_equivalent",
+            "taux_nominal": "Taux_nominal"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Calcul_Du_Taux_Actuariel",
+      "description": "Calcul_Du_Taux_Actuariel",
+      "groupingSteps": [
+        {
+          "type": "subscenario",
+          "name": "BAS_Sub_MS_Calcul_Du_Taux_Actuariel",
+          "stepName": "Sub_MS_Calcul_Du_Taux_Actuariel",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Sub_MS_Calcul_Du_Taux_Actuariel",
+          "inputs": {
+            "base": "@{var=Base}",
+            "day": "@{var=Day}",
+            "month": "@{var=Month}",
+            "perception": "@{var=Perception}",
+            "taux_value_1": "@{var=Taux_Value_1}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {
+            "no_of_days_actual": "No_of_days_actual",
+            "taux_actual": "Taux_actual"
+          }
         }
       ]
     }

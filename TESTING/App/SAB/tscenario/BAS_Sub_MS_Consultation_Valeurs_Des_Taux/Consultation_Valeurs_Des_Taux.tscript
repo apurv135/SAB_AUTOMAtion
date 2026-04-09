@@ -1,3 +1,93 @@
 {
-  "screens": []
+  "description": "Test Steps & Expected Results
+Step 1: Select Row for Code Taux
+Action: Select → Ester
+Expected: Highlight selection.
+Step 2: Click “Historique”
+Expected:
+Historical table opens.
+Latest record (Row 1) displays the last update.
+Step 3: Validate Row 1
+Expected:
+Value = #Updated_Valuer
+Date = Most recent update date
+Step 4: Click “Quitter”
+Expected: Window closes.",
+  "screens": [
+    {
+      "screenName": "BAS_Consultation_Valeurs_Des_Taux01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_SF1_CDDEVISE_R05C013']",
+              "value": "@{var=code_devise}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_SF1_CDTAUX_R05C027']",
+              "value": "@{var=code_taux}"
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_TABL_SF1_R06C003 (link)"
+          }
+        },
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 1",
+          "closure": {
+            "tableActions": [
+              {
+                "type": "CheckBoxTableValue",
+                "locator": "//*[@title='TABL_SF1_R06C003']",
+                "rowNumber": "1",
+                "element": "CHECKBOX"
+              }
+            ]
+          }
+        },
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 2",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_TABL_SF1_R06C003_1 (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "BAS_Consultation_Valeurs_Des_Taux_02",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "values": [
+                {
+                  "headerElement": "Valeur",
+                  "value": "@{var=valeur}"
+                }
+              ],
+              "lineValues": [],
+              "locator": "//*[@title='TABL_SF1_R09C022']",
+              "type": "table"
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF3_Quitter (link)"
+          }
+        }
+      ]
+    }
+  ]
 }

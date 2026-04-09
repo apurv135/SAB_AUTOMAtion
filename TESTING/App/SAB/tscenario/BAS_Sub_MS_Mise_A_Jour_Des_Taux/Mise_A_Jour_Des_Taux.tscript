@@ -1,3 +1,137 @@
 {
-  "screens": []
+  "description": "Test Steps & Expected Results
+Step 1: Enter Code Taux
+Action: Input → Ester
+Expected: Valid.
+Step 2: Enter Code Devise
+Action: Input → EUR
+Expected: Accepted.
+Step 3: Enter Date
+Action: Input today’s date.
+Expected: Accepted.
+Step 4: Click “Soumettre”
+Expected Result:
+System fetches current rate value.
+Displayed value stored as → #Valuer_1
+Step 5: Modify the Value
+Action: Enter a new value:
+New Value = #Valuer_1 + 1000
+Expected:
+System updates field.
+Store new value → #Updated_Valuer
+Step 6: Click “Valider”
+Expected: System updates the rate successfully.
+Step 7: Click “Soumettre”
+Expected: System reloads updated data.
+Step 8: Click “Historique”
+Expected:
+Table displays the latest record on Row 1
+Date = Today
+Value = #Updated_Valuer
+Step 9: Click “Abandonner”
+Expected: Return to previous screen.
+Step 10: Click “Quitter”
+Expected: Close module.",
+  "screens": [
+    {
+      "screenName": "BAS_Mise_A_Jour_Des_Taux_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMA_TAUX_R04C057']",
+              "value": "@{var=taux}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMA_DEVIS_R06C060']",
+              "value": "@{var=devise}"
+            },
+            {
+              "type": "inputdate",
+              "locator": "//*[@title='DFLD_FMA_DAVAL_R08C053']",
+              "date": {
+                "day": "@{var=day}",
+                "month": "@{var=month}",
+                "year": "@{var=year}"
+              }
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF0_Soumettre (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "BAS_Mise_A_Jour_Des_Taux_02",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMB_VALEUR_R15C049']",
+              "value": "@{var=valuer}"
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF5_Valider (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "BAS_Mise_A_Jour_Des_Taux_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF0_Soumettre (link)"
+          }
+        }
+      ]
+    },
+    {
+      "screenName": "BAS_Mise_A_Jour_Des_Taux_02",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF4_Historique (link)"
+          }
+        },
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 1",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF12_Abandonner (link)"
+          }
+        },
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 2",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF3_Quitter (link)"
+          }
+        }
+      ]
+    }
+  ]
 }
