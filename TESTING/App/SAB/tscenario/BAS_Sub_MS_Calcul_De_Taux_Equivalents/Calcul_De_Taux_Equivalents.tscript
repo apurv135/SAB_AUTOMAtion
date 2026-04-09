@@ -1,0 +1,71 @@
+{
+  "description": "Calcul_De_Taux_Equivalents",
+  "screens": [
+    {
+      "screenName": "BAS_Calcul_De_Taux_Equivalents_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMA_TAUX_R07C050']",
+              "value": "@{var=taux_value}"
+            },
+            {
+              "type": "inputdate",
+              "locator": "//*[@title='DFLD_FMA_DADEB_R09C037']",
+              "date": {
+                "day": "01",
+                "month": "01",
+                "year": "@{var=year}"
+              }
+            },
+            {
+              "type": "inputdate",
+              "locator": "//*[@title='DFLD_FMA_DAFIN_R09C051']",
+              "date": {
+                "day": "@{var=day}",
+                "month": "@{var=month}",
+                "year": "@{var=year}"
+              }
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF0_Soumettre (link)"
+          }
+        },
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 1",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF3_Quitter (link)"
+          },
+          "beforeControl": {
+            "stores": [
+              {
+                "type": "field",
+                "variableName": "no_of_days",
+                "expression": "//*[@title='NFLD_FMA_NBJOU_R11C057']"
+              },
+              {
+                "type": "field",
+                "variableName": "taux_equivalent",
+                "expression": "//*[@title='STAT_FMA_TAEQU_R15C050']"
+              },
+              {
+                "type": "field",
+                "variableName": "taux_nominal",
+                "expression": "//*[@title='STAT_FMA_TANOM_R17C050']"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

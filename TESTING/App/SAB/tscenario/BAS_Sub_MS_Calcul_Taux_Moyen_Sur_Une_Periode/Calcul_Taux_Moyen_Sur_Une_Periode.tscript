@@ -1,0 +1,66 @@
+{
+  "description": "Calcul_Taux_Moyen_Sur_Une_Periode",
+  "screens": [
+    {
+      "screenName": "BAS_Calcul_Taux_Moyen_Sur_Une_Periode_01",
+      "description": "",
+      "iterations": [
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 0",
+          "inputs": [
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMA_DEVIS_R05C036']",
+              "value": "@{var=devise}"
+            },
+            {
+              "type": "simple",
+              "locator": "//*[@title='TFLD_FMA_TAUX_R05C069']",
+              "value": "@{var=taux}"
+            },
+            {
+              "type": "inputdate",
+              "locator": "//*[@title='DFLD_FMA_DTDEB_R07C051']",
+              "date": {
+                "day": "01",
+                "month": "01",
+                "year": "@{var=year}"
+              }
+            },
+            {
+              "type": "inputdate",
+              "locator": "//*[@title='DFLD_FMA_DTFIN_R07C065']",
+              "date": {
+                "day": "@{var=day}",
+                "month": "@{var=month}",
+                "year": "@{var=year}"
+              }
+            }
+          ],
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF5_Valider (link)"
+          }
+        },
+        {
+          "_iteration": "________ iteration ________",
+          "name": "Iteration 1",
+          "validatePage": {
+            "type": "sbflinkbutton",
+            "name": "ABTN_ActionF3_Quitter (link)"
+          },
+          "beforeControl": {
+            "stores": [
+              {
+                "type": "field",
+                "variableName": "moyenne",
+                "expression": "//*[@title='STAT_FMA_VALEU_R13C059']"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
