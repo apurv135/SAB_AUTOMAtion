@@ -139,56 +139,35 @@ System displays correct actuarial rate according to formula.",
       "name": "Login SAB"
     },
     {
-      "type": "tsetup",
-      "scenario": "Taux=ESTER;
-Devise=EUR;
-Valuer=@{number=random(0.1,10)};
-Valuer_1=@{number=calculate($Valuer*1.1)};
-Nouvelle_valeur=@{number=random(01,10)}
-Taux_Value=1,930;
-Taux_Value_1=2;
-Perception=Précompté;
-Base=360;
-Resultant_valuer=;
-Resultant_date=;
-Resultant_valuer1=;
-Resultant_date1=;
-Moyenne=;
-No_of_days=;
-No_of_days_actual=;
-Taux_equivalent=;
-Taux_nominal=;
-Taux_actual=;
-Today=@{date=_today};
-Day= @{date=day($Today)};
-Month=@{date=month($Today)};
-Year=@{date=year($Today)};",
-      "campaign": "",
-      "name": "",
-      "file": ""
-    },
-    {
       "type": "section",
       "name": "Gestion_Des_Taux",
       "description": "Module: MENU BASE → MENU BASE/TAUX → Gestion_Des_Taux
 Objective: Validate the rate retrieval and management workflow.",
       "groupingSteps": [
         {
-          "type": "subscenario",
-          "name": "BAS_Sub_MS_Gestion_Des_Taux",
-          "stepName": "BAS_Sub_MS_Gestion_Des_Taux",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "Module: MENU BASE → MENU BASE/TAUX → Gestion_Des_Taux
+          "type": "ddtGrouping",
+          "dataSet": "BAS_MS_001_Calculation_Of_TAUX",
+          "name": "BAS_MS_001_Calculation_Of_TAUX",
+          "description": "This data driven iterator holds input values to run BAS_MS_001_Calculation_Of_TAUX",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "BAS_Sub_MS_Gestion_Des_Taux",
+              "stepName": "BAS_Sub_MS_Gestion_Des_Taux",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "Module: MENU BASE → MENU BASE/TAUX → Gestion_Des_Taux
 Objective: Validate the rate retrieval and management workflow.
  Pre‑Conditions
 User is logged in.
 Taux (\"Ester\") exists for Devise (\"EUR\").",
-          "inputs": {
-            "code_devise": "@{var=Devise}",
-            "code_taux": "@{var=Taux}"
-          },
-          "outputs": {}
+              "inputs": {
+                "code_devise": "@{var=Devise}",
+                "code_taux": "@{var=Taux}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
@@ -217,7 +196,9 @@ Today’s date is available and system calendar is correct.",
             "valuer": "@{var=Valuer_1}",
             "year": "@{var=Year}"
           },
-          "outputs": {}
+          "outputs": {
+            "updated_valuer": "Updated_Valuer"
+          }
         }
       ]
     },
@@ -265,7 +246,7 @@ Rate type = “Ester”",
           "inputs": {
             "code_devise": "@{var=Devise}",
             "code_taux": "@{var=Taux}",
-            "valeur": "@{var=Nouvelle_valeur}"
+            "valeur": "@{var=Updated_Valuer}"
           },
           "outputs": {}
         }
@@ -274,7 +255,9 @@ Rate type = “Ester”",
     {
       "type": "section",
       "name": "Calcul_De_Taux",
-      "description": "Calcul_De_Taux",
+      "description": "Calcul_De_Taux
+
+Validate the calculation of the rate (“Taux”) for different dates.",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -282,7 +265,13 @@ Rate type = “Ester”",
           "stepName": "Sub_MS_Calcul_De_Taux",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "BAS_MS_Sub_MS_Calcul_De_Taux",
+          "parentDescription": "Module: MENU BASE → MENU BASE/TAUX → Calcul_De_Taux
+Objective: Validate the calculation of the rate (“Taux”) for different dates.
+
+Pre‑Conditions:
+User is logged into the system.
+Access rights to MENU BASE/TAUX are available.
+Today’s date is correctly displayed by the system.",
           "inputs": {
             "day": "@{var=Day}",
             "devise": "@{var=Devise}",
@@ -302,7 +291,9 @@ Rate type = “Ester”",
     {
       "type": "section",
       "name": "Calcul_Taux_Moyen_Sur_Une_Periode",
-      "description": "Calcul_Taux_Moyen_Sur_Une_Periode",
+      "description": "Calcul_Taux_Moyen_Sur_Une_Periode
+
+Validate computation of average weighted rate over a period.",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -310,7 +301,12 @@ Rate type = “Ester”",
           "stepName": "Sub_MS_Calcul_Taux_Moyen_Sur_Une_Periode",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "BAS_MS_Sub_MS_Calcul_Taux_Moyen_Sur_Une_Periode",
+          "parentDescription": "Module: MENU BASE → MENU BASE/TAUX → Calcul_Taux_Moyen_Sur_Une_Periode
+Objective: Validate computation of average weighted rate over a period.
+
+Pre‑Conditions:
+User logged in.
+EUR/ESTER rate history exists for the date range.",
           "inputs": {
             "day": "@{var=Day}",
             "devise": "@{var=Devise}",
@@ -327,7 +323,9 @@ Rate type = “Ester”",
     {
       "type": "section",
       "name": "Calcul_De_Taux_Equivalents",
-      "description": "Calcul_De_Taux_Equivalents",
+      "description": "Calcul_De_Taux_Equivalents
+
+Validate calculation of equivalent interest rates based on period and rate.",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -335,7 +333,12 @@ Rate type = “Ester”",
           "stepName": "Sub_MS_Calcul_De_Taux_Equivalents",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "Sub_MS_Calcul_De_Taux_Equivalents",
+          "parentDescription": "Module: MENU BASE → MENU BASE/TAUX → Calcul_De_Taux_Equivalents
+Objective: Validate calculation of equivalent interest rates based on period and rate.
+
+Pre‑Conditions:
+User logged in.
+Valid ESTER daily/monthly rates exist.",
           "inputs": {
             "day": "@{var=Day}",
             "month": "@{var=Month}",
@@ -353,7 +356,9 @@ Rate type = “Ester”",
     {
       "type": "section",
       "name": "Calcul_Du_Taux_Actuariel",
-      "description": "Calcul_Du_Taux_Actuariel",
+      "description": "Calcul_Du_Taux_Actuariel
+
+Validate actuarial rate calculation.",
       "groupingSteps": [
         {
           "type": "subscenario",
@@ -361,7 +366,12 @@ Rate type = “Ester”",
           "stepName": "Sub_MS_Calcul_Du_Taux_Actuariel",
           "application": "SAB",
           "technicalGroup": "SAB",
-          "parentDescription": "Sub_MS_Calcul_Du_Taux_Actuariel",
+          "parentDescription": "Module: MENU BASE → MENU BASE/TAUX → Calcul_Du_Taux_Actuariel
+Objective: Validate actuarial rate calculation.
+
+Pre‑Conditions:
+User logged in.
+Taux history and actuarial formulas configured.",
           "inputs": {
             "base": "@{var=Base}",
             "day": "@{var=Day}",
