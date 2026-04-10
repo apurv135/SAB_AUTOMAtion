@@ -263,6 +263,48 @@ Code_pointage=Pièce reçue (complète);
     },
     {
       "type": "section",
+      "name": "Modification of environment date with the credit installation date of the operation",
+      "description": "Modification of environment date with the credit installation date of the operation",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "Retrieve the Credit installation date of the operation",
+          "description": "This SQL queru is used to retrieve the credit installation date of the operation",
+          "script": "IDFMVTMEP_DB=SELECT IDFMVTMEP FROM sabstd.zidfmvt0 WHERE IDFMVTETA=0001 AND idfmvtser='01' AND idfmvtssv= '01' AND idfmvtdos = '@{var=N_Dossier_Retrieved}';"
+        },
+        {
+          "type": "tjython",
+          "name": "Jython script to convert the date retieved from DB into day month and year format",
+          "description": "This script is used to convert next value date retrieved from database into day month and year.",
+          "script": "IDFMVTMEP_DB=ttool.getVariable('IDFMVTMEP_DB');
+Day2=IDFMVTMEP_DB[5]+IDFMVTMEP_DB[6];
+ttool.setVariable('Day2', Day2);
+Month2=IDFMVTMEP_DB[3]+IDFMVTMEP_DB[4];
+ttool.setVariable('Month2', Month2);
+Year2='20'+IDFMVTMEP_DB[1]+IDFMVTMEP_DB[2];
+ttool.setVariable('Year2', Year2);
+NextDate=Day2+'/'+Month2+'/'+Year2;
+ttool.setVariable('NextDate', NextDate);
+ttool.print(Day2);
+ttool.print(Month2);
+ttool.print(Year2);"
+        },
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Consultation_Date_Comptable_Modification",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sunsceanrio is used to update the accounting date to the new date retrieved from SQL query.",
+          "inputs": {
+            "accountingDate": "@{var=NextDate}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
       "name": "Process Center - Credit installation",
       "description": "Process Center - Credit installation",
       "groupingSteps": [
