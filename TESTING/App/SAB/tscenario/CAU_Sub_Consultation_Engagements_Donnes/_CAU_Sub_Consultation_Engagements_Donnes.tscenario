@@ -102,8 +102,28 @@
           "condition": "'@{var=unix}' == 'N'",
           "groupingSteps": [
             {
-              "type": "sab",
-              "name": "Consultation_Engagements_Donnes_Amortissement111"
+              "type": "if",
+              "name": "IF BANK IS FINIFAC",
+              "description": "This is condition will be executed when we have Bank type FINIFAC.",
+              "condition": "'@{config=Bank}'=='FINIFAC'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Consultation_Engagements_Donnes_Amortissement111"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "name": "IF BANK IS OTHER THAN FINIFAC",
+              "description": "This is condition will be executed when we do not have Bank type as FINIFAC.",
+              "condition": "'@{config=Bank}'!='FINIFAC'",
+              "groupingSteps": [
+                {
+                  "type": "sab",
+                  "name": "Consultation_Engagements_Donnes_Amortissement1112"
+                }
+              ]
             }
           ]
         },

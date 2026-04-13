@@ -39,17 +39,46 @@
       "condition": "'@{var=unix}' == 'N'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Saisie_Des_Engagements_Donnes1"
+          "type": "if",
+          "name": "IF BANK IS FINIFAC",
+          "description": "This is condition will be executed when we have Bank type FINIFAC.",
+          "condition": "'@{config=Bank}'=='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Engagements_Donnes1"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Engagements_Donnes11"
+            }
+          ]
         },
         {
-          "type": "tpause",
-          "description": "",
-          "timeout": 5
-        },
-        {
-          "type": "sab",
-          "name": "Saisie_Des_Engagements_Donnes11"
+          "type": "if",
+          "name": "IF BANK IS OTHER THAN FINIFAC",
+          "description": "This is condition will be executed when we do not have Bank type as FINIFAC.",
+          "condition": "'@{config=Bank}'!='FINIFAC'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Engagements_Donnes12"
+            },
+            {
+              "type": "tpause",
+              "description": "",
+              "timeout": 5
+            },
+            {
+              "type": "sab",
+              "name": "Saisie_Des_Engagements_Donnes111"
+            }
+          ]
         }
       ]
     },
