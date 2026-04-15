@@ -5,27 +5,28 @@
   "description": "Scenario: IMP_011_Integration_Des_Rejets_Decheance_Du_Terme 
 
 Steps: 
-1. Login to SAB Application
-2. Consultation date comptable
-3. Client Creation
-4. Account Creation
-5. Saisie de dossier de crédit
-6. Saisie des mises à disposition
-7. Creating the Autorisation
-8. Traitement des échéances/dossier
-9. Historique événements d'un prêt
-10. Consultation date comptable
-11. Traitement des échéances/dossier
-12. Historique événements d'un prêt
-13. Consultation date comptable
-14. Traitement des échéances/dossier
-15. Intégration des rejets
-16. Gestion de l'historique
-17. Traitement Par Dossier
-18. Modification informations dossiers
-19. Modification informations dossiers
-20. Consultation de Dossier
-",
+- Login to SAB Application
+- Consultation date comptable
+- Client Creation
+- Account Creation
+- Creating the Autorisation
+- Modify the payment
+- Saisie de dossier de crédit
+- Saisie des mises à disposition
+- Creating the Autorisation
+- Traitement des échéances/dossier
+- Historique événements d'un prêt
+- Consultation date comptable
+- Traitement des échéances/dossier
+- Historique événements d'un prêt
+- Consultation date comptable
+- Traitement des échéances/dossier
+- Intégration des rejets
+- Gestion de l'historique
+- Traitement Par Dossier
+- Modification informations dossiers
+- Modification informations dossiers
+- Consultation de Dossier",
   "versionNumber": 2,
   "steps": [
     {
@@ -153,7 +154,7 @@ Barring_limit_date=@{var=Date};
 Chequebook_barring_source=;
 Register_number=;
 Commercial_register_city=;
-Principal_amount=75000;
+Principal_amount=75001;
 Principal_currency=EUR;
 Principal_modification_date=@{var=Date};
 Company_creation_date=@{var=Date};
@@ -332,7 +333,25 @@ Issuance_country=;
 --<ns:fileEnd>--;
 Sequence_number99=99;
 Occurrence_number=1;
- 
+
+--str add
+Room=009;
+Floor=14;
+BuildingName=BUILD01;
+BuildingNumber=BUILDNU09;
+StreetType=AUT;
+StreetName=TEST001;
+MailboxType=CS;
+Mailbox=123;
+DistrictName=DIST01;
+Region=VANNES;
+CityCode=PARIS;
+ Address_city=PARIS;
+Address_countrycode=FR;
+SequenceNumber4A=4A;
+SequenceNumber4B=4B;
+SequenceNumber4C=4C;
+
 --Output variable
 Identifiant=;
 User=;",
@@ -360,12 +379,17 @@ Request : create",
                 "address4": "@{var=Address4}",
                 "addressCode": "@{var=Address_code}",
                 "addressForm": "@{var=Address_form}",
+                "address_City": "@{var=Address_city}",
+                "address_CountryCode": "@{var=Address_countrycode}",
+                "address_ValidityLimitDate": "2027-@{var=Month}-@{var=Day}",
+                "address_ValidityStartDate": "@{var=Year}-@{var=Month}-@{var=Day}",
                 "amount1": "@{var=Amount1}",
                 "amount2": "@{var=Amount2}",
                 "amount3": "@{var=Amount3}",
                 "amount4": "@{var=Amount4}",
                 "areaCode": "@{var=Area_code}",
                 "atThisAddressSince": "@{var=At_this_address_since}",
+                "at_this_AddressSince": "@{var=Year}-@{var=Month}-@{var=Day}",
                 "authorisationLink": "@{var=Authorisation_link}",
                 "autoDeclaredPep": "@{var=Auto_declared_pep}",
                 "bankCode": "@{var=Bank_code}",
@@ -378,6 +402,8 @@ Request : create",
                 "birthStateDescription": "@{var=Birth_state_description}",
                 "birthStateNumber": "@{var=Birth_state_number}",
                 "branchCode": "@{var=Branch_code}",
+                "buildingName": "@{var=BuildingName}",
+                "buildingNumber": "@{var=BuildingNumber}",
                 "businessLine": "@{var=Business_line}",
                 "businessPhoneNumber": "@{var=Business_phone_number}",
                 "changeDate": "@{var=Change_date}",
@@ -386,6 +412,7 @@ Request : create",
                 "chequebookBarringSource": "@{var=Chequebook_barring_source}",
                 "childrenNumber": "@{var=Children_number}",
                 "city": "@{var=City}",
+                "cityCode": "@{var=CityCode}",
                 "civilCode": "@{var=Civil_code}",
                 "clientCategoryCode": "@{var=Client_category_code}",
                 "clientCode": "@{var=Client_code}",
@@ -416,6 +443,7 @@ Request : create",
                 "date4": "@{var=Date4}",
                 "dependentNumber": "@{var=Dependent_number}",
                 "districtContinuation": "@{var=District_continuation}",
+                "districtName": "@{var=DistrictName}",
                 "documentCode": "@{var=Document_code}",
                 "documentType": "@{var=Document_type}",
                 "domiciledSalary": "@{var=Domiciled_salary}",
@@ -434,6 +462,7 @@ Request : create",
                 "familySituation": "@{var=Family_situation}",
                 "favoriteContact": "@{var=Favorite_contact}",
                 "firstName": "@{var=First_name}",
+                "floor": "@{var=Floor}",
                 "flowName": "@{var=Flow_name}",
                 "freeField1": "@{var=Free_field1}",
                 "freeField10": "@{var=Free_field10}",
@@ -479,6 +508,8 @@ Request : create",
                 "linkedClientNumber": "@{var=Linked_client_number}",
                 "linkedCompany": "@{var=Linked_company}",
                 "maidenName": "@{var=Maiden_name}",
+                "mailbox": "@{var=Mailbox}",
+                "mailboxType": "@{var=MailboxType}",
                 "matrimonialRegime": "@{var=Matrimonial_regime}",
                 "modificationCode": "@{var=Modification_code}",
                 "nameExtension": "@{var=Name_extension}",
@@ -507,12 +538,14 @@ Request : create",
                 "referenceCode": "@{var=Reference_code}",
                 "referenceDate": "@{var=Reference_date}",
                 "referenceThirdParty": "@{var=Reference_third_party}",
+                "region": "@{var=Region}",
                 "registerNumber": "@{var=Register_number}",
                 "registrationDate": "@{var=Registration_date}",
                 "regulatoryActivitySector": "@{var=Regulatory_activity_sector}",
                 "relationshipStartDate": "@{var=Relationship_start_date}",
                 "relationshipType": "@{var=Relationship_type}",
                 "relationshipType1": "@{var=Relationship_type1}",
+                "room": "@{var=Room}",
                 "securityClass": "@{var=Security_class}",
                 "sequenceNumber": "@{var=Sequence_number}",
                 "sequenceNumber01": "@{var=Sequence_number01}",
@@ -527,6 +560,9 @@ Request : create",
                 "sequenceNumber20": "@{var=Sequence_number20}",
                 "sequenceNumber29": "@{var=Sequence_number29}",
                 "sequenceNumber31": "@{var=Sequence_number31}",
+                "sequenceNumber4A": "@{var=SequenceNumber4A}",
+                "sequenceNumber4B": "@{var=SequenceNumber4B}",
+                "sequenceNumber4C": "@{var=SequenceNumber4C}",
                 "sequenceNumber99": "@{var=Sequence_number99}",
                 "shareRatio": "@{var=Share_ratio}",
                 "sharesNumber": "@{var=Shares_number}",
@@ -541,6 +577,8 @@ Request : create",
                 "startRelationshipReason": "@{var=Start_relationship_reason}",
                 "statusCode": "@{var=Status_code}",
                 "statusCode_Negative": "@{var=Status_code_negative}",
+                "streetName": "@{var=StreetName}",
+                "streetType": "@{var=StreetType}",
                 "surname": "@{var=Surname}",
                 "taxAttribute": "@{var=Tax_attribute}",
                 "taxIdentification": "@{var=Tax_identification}",
@@ -579,7 +617,7 @@ Request : create",
             {
               "type": "tsetup",
               "scenario": "AccountNumber=;
-
+--Identifiant=0012557;
 Lang=1;
 Session=;
 Token=;
@@ -966,29 +1004,18 @@ Request : create",
           "dataSet": "Saisie_autorisations",
           "name": "Saisie des autorisations clients",
           "description": "",
-          "groupingSteps": [],
-          "disabled": true
+          "groupingSteps": []
         },
         {
           "type": "tsetup",
-          "scenario": "CustomMode=C;
-Type_autorisation=Compte;
-Ligne_echeance=;
-Autorization=N;
---Client =0012472;
-Devise=EUR;
---Compte=010012472CA;
-Montant=100;
-Type_de_controle=Message bloquant;
-
---Input Variables
+          "scenario": "--Input Variables
 NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
 Date365after = @{date=after($NewDate, 365)};
 DayPlus365=@{date=day($Date365after)};
 MonthPlus365=@{date=month($Date365after)};
 YearPlus365=@{date=year($Date365after)};",
           "campaign": "",
-          "name": "",
+          "name": "Define the input variable for",
           "file": ""
         },
         {
@@ -1022,31 +1049,31 @@ YearPlus365=@{date=year($Date365after)};",
     {
       "type": "section",
       "name": "Modification Payment ",
-      "description": "",
+      "description": "This section used to modify payment Methode for client",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Devise_de_reglement=EUR;
-Mode_de_reglement=INT;
-Authorisation_de_prelevement=Oui;",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "IMP_Sub_Saisie_Modif_Mode_De_Reglement",
-          "stepName": "New",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {
-            "authorisation_de_Prelevement": "@{var=Authorisation_de_prelevement}",
-            "compte_de_Reglement": "@{var=Numcpt}",
-            "devise_de_Reglement": "@{var=Devise_de_reglement}",
-            "identifiant": "@{var=Identifiant}",
-            "mode_de_Reglement": "@{var=Mode_de_reglement}"
-          },
-          "outputs": {}
+          "type": "ddtGrouping",
+          "dataSet": "Modification_Payment",
+          "name": "Modification Payment",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "subscenario",
+              "name": "IMP_Sub_Saisie_Modif_Mode_De_Reglement",
+              "stepName": "Saisie_Modif_Mode_De_Reglement",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This section used to modify payment Methode for client as input provide client number and account number ",
+              "inputs": {
+                "authorisation_de_Prelevement": "@{var=Authorisation_de_prelevement}",
+                "compte_de_Reglement": "@{var=Numcpt}",
+                "devise_de_Reglement": "@{var=Devise_de_reglement}",
+                "identifiant": "@{var=Identifiant}",
+                "mode_de_Reglement": "@{var=Mode_de_reglement}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
@@ -1081,8 +1108,7 @@ Day_au=@{date=day($EndOfYear)};
 Month_au=@{date=month($EndOfYear)};
 DayPlus547=@{date=day($EndOfYear)};
 MonthPlus547=@{date=month($EndOfYear)};
-Numero_dossier_Retrieved=;
-Reference_Beneficare=Y;",
+Numero_dossier_Retrieved=;",
               "campaign": "",
               "name": "Define Input Variables",
               "file": ""
@@ -1348,7 +1374,7 @@ Nature du pret: IMO",
           "groupingSteps": [
             {
               "type": "tsetup",
-              "scenario": "Date_echeance=;
+              "scenario": "Date_echeance1=;
 ",
               "campaign": "",
               "name": "Define the input variables",
@@ -1373,7 +1399,7 @@ Nature du pret: IMO",
                 "updation": "@{var=Updation}"
               },
               "outputs": {
-                "date_Echeance": "Date_echeance"
+                "date_Echeance": "Date_echeance1"
               }
             }
           ]

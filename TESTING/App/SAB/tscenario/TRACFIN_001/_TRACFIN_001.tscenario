@@ -1,0 +1,277 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Releves_Des_Operations_TRACFIN",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "TRAC_Sub_Releves_Des_Operations_TRACFIN",
+          "stepName": "Releves_Des_Operations_TRACFIN",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {},
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Negative Scenrios",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "MENU COMPTABLE->RELEVES TRACFIN->MENU GESTION TRACFIN->Relevés des opérations TRACFIN",
+          "name": "Open the menu"
+        },
+        {
+          "type": "section",
+          "name": "Start date ",
+          "description": "Start date not entered",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "",
+              "file": ""
+            },
+            {
+              "type": "sab",
+              "name": "Start_Date"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Start date >Today Date",
+          "description": "Start date >Today Date",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+CurrentDate=03/04/2026;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date1after = @{date=after($NewDate, 1)};
+DayPlus1=@{date=day($Date1after)};
+MonthPlus1=@{date=month($Date1after)};
+YearPlus1=@{date=year($Date1after)};",
+              "campaign": "",
+              "name": "",
+              "file": ""
+            },
+            {
+              "type": "sab",
+              "name": "Start_Date1"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "End date ",
+          "description": "End date not entered",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "",
+              "file": ""
+            },
+            {
+              "type": "sab",
+              "name": "End_Date"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "End date >Today Date",
+          "description": "End date >Today Date",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "--Input Variables
+CurrentDate=03/04/2026;
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date1after = @{date=after($NewDate, 1)};
+DayPlus1=@{date=day($Date1after)};
+MonthPlus1=@{date=month($Date1after)};
+YearPlus1=@{date=year($Date1after)};",
+              "campaign": "",
+              "name": "",
+              "file": ""
+            },
+            {
+              "type": "sab",
+              "name": "END_Date1"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Extraire Value",
+          "description": "Extraire Value is blank",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;
+Extraire_le_details=Oui;",
+              "campaign": "",
+              "name": "",
+              "file": ""
+            },
+            {
+              "type": "sab",
+              "name": "Extraire"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Client and account blank",
+          "description": "Client and account blank",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "",
+              "file": ""
+            },
+            {
+              "type": "sab",
+              "name": "Client_Account"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Unknown Client",
+          "description": "Unknown Client",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Identifiant=0091190;
+EmptyVar=;",
+              "campaign": "",
+              "name": "",
+              "file": ""
+            },
+            {
+              "type": "sab",
+              "name": "Unknown_Client"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Unknown Account",
+          "description": "Unknown Account",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Numcpt=010012500CA;
+EmptyVar=;
+Ou_plan=1;",
+              "campaign": "",
+              "name": "",
+              "file": ""
+            },
+            {
+              "type": "sab",
+              "name": "Unknown_Acc"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "name": "Unknown ProductCode Account",
+          "description": "Unknown Account",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Numcpt=010012500CA;
+EmptyVar=;
+Ou_plan=1;",
+              "campaign": "",
+              "name": "",
+              "file": ""
+            },
+            {
+              "type": "sab",
+              "name": "Unknown_Pro_Code_Acc"
+            }
+          ]
+        },
+        {
+          "type": "tmenubar",
+          "menu": "sab",
+          "item": "RELEVES TRACFIN->MENU GESTION TRACFIN->RELEVES TRACFIN->MENU COMPTABLE",
+          "name": "Close the menu"
+        }
+      ]
+    }
+  ]
+}
