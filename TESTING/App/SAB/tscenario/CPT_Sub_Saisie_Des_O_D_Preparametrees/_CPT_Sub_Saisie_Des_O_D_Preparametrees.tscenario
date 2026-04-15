@@ -22,12 +22,28 @@ Evenement=MA",
     "montant_TVA",
     "month",
     "operation",
-    "year"
+    "if ttool.getVariable('comptabiliser') is None: \tttool.setVariable('comptabiliser', 'Y') if ttool.getVariable('valider') is None: \tttool.setVariable('valider', 'N')",
+    "compte_Debit",
+    "montant_Debit",
+    "montant_Credit",
+    "valider",
+    "identifiant",
+    "compte_Credit",
+    "comptabiliser"
   ],
   "results": [
     "numero_Operation"
   ],
   "steps": [
+    {
+      "type": "tjython",
+      "name": "Set Default Values",
+      "description": "",
+      "script": "if ttool.getVariable('comptabiliser') is None:
+\tttool.setVariable('comptabiliser', 'Y')
+if ttool.getVariable('valider') is None:
+\tttool.setVariable('valider', 'N')"
+    },
     {
       "type": "tpause",
       "description": "Pause for 5 sec",
@@ -40,8 +56,26 @@ Evenement=MA",
       "name": "Saisie_Des_O_D_Preparametrees Menu"
     },
     {
-      "type": "sab",
-      "name": "Saisie_Des_O_D_Preparametrees_MV"
+      "type": "if",
+      "name": "Comptabiliser Needed ",
+      "condition": "'@{var=comptabiliser}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Saisie_Des_O_D_Preparametrees_MV"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "name": "Valider Needed ",
+      "condition": "'@{var=valider}' == 'Y'",
+      "groupingSteps": [
+        {
+          "type": "sab",
+          "name": "Saisie_Des_O_D_Preparametrees"
+        }
+      ]
     },
     {
       "type": "tmenubar",
