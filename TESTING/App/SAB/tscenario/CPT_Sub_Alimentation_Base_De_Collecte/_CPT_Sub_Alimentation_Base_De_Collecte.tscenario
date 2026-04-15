@@ -1,0 +1,50 @@
+{
+  "type": "subscenario",
+  "versionNumber": 2,
+  "parameters": [
+    "month_firstDay",
+    "month",
+    "month_lastDay",
+    "year"
+  ],
+  "results": [],
+  "steps": [
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU COMPTABLE -> MENU E-FACTURATION (E-REPORTING) -> MENU GESTION E-FACTURATION -> Alimentation base de collecte",
+      "name": "Open Menu"
+    },
+    {
+      "type": "sab",
+      "name": "Alimentation_Base_De_Collecte"
+    },
+    {
+      "type": "tmenubar",
+      "menu": "sab",
+      "item": "MENU GESTION E-FACTURATION ->MENU E-FACTURATION (E-REPORTING) ->MENU COMPTABLE",
+      "name": "Close Menu"
+    },
+    {
+      "type": "tsql",
+      "name": "To check whether the row count is greater than 0",
+      "description": "",
+      "script": "Current_date=SELECT '1' || TO_CHAR(SYSDATE, 'YYMMDD') AS formatted_date FROM dual;
+
+CPTRFAPIE_Generated=Select cptrfapie from sabstd.zcptrfa0  where CPTRFADTE=@{var=Current_date};
+Row_Count_RFA=SELECT COUNT(*) FROM sabstd.zcptrfa0 where CPTRFAPIE=@{var=CPTRFAPIE_Generated};
+assert @{var=Row_Count_RFA} >= 1;
+
+
+CPTTVAPIE_Generated=Select cpttvapie from sabstd.zcpttva0 where CPTTVADTE=@{var=Current_date} FETCH FIRST 1 ROW ONLY;
+Row_Count_TVA=SELECT COUNT(*) FROM sabstd.zcpttva0 where CPTTVAPIE=@{var=CPTTVAPIE_Generated};
+assert @{var=Row_Count_TVA} >=1
+
+
+Row_Count_EFA=Select COUNT(*) from sabstd.zcptefa0 ;
+assert @{var=Row_Count_EFA} >= 1; 
+",
+      "disabled": true
+    }
+  ]
+}
