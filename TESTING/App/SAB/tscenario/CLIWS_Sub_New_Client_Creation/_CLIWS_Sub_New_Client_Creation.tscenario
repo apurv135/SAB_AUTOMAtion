@@ -246,9 +246,46 @@ Request : create",
   "steps": [
     {
       "type": "if",
-      "name": "Flow is Positive",
+      "name": "Flow is Positive 1",
       "condition": "'@{config=webservicesflow}' == 'Positive'",
       "groupingSteps": [
+        {
+          "type": "tjython",
+          "name": "Set Default Variables",
+          "description": "",
+          "script": "if ttool.getVariable('room') is None:
+\tttool.setVariable('room', '009'),
+if ttool.getVariable('floor') is None:
+\tttool.setVariable('floor', '14'),
+if ttool.getVariable('buildingName') is None:
+\tttool.setVariable('buildingName', 'BUILD01'),
+if ttool.getVariable('buildingNumber') is None:
+\tttool.setVariable('buildingNumber', 'BUILDNU09'),
+if ttool.getVariable('streetName') is None:
+\tttool.setVariable('streetName', 'TEST001'),
+if ttool.getVariable('streetType') is None:
+\tttool.setVariable('streetType', 'AUT'),
+if ttool.getVariable('mailboxType') is None:
+\tttool.setVariable('mailboxType', 'CS'),
+if ttool.getVariable('mailbox') is None:
+\tttool.setVariable('mailbox', '123'),
+if ttool.getVariable('districtName') is None:
+\tttool.setVariable('districtName', 'DIST01'),
+if ttool.getVariable('region') is None:
+\tttool.setVariable('region', 'VANNES'),
+if ttool.getVariable('cityCode') is None:
+\tttool.setVariable('cityCode', 'PARIS'),
+if ttool.getVariable('address_City') is None:
+\tttool.setVariable('address_City', 'PARIS'),
+if ttool.getVariable('address_CountryCode') is None:
+\tttool.setVariable('address_CountryCode', 'FR'),
+if ttool.getVariable('sequenceNumber4A') is None:
+\tttool.setVariable('sequenceNumber4A', '4A'),
+if ttool.getVariable('sequenceNumber4B') is None:
+\tttool.setVariable('sequenceNumber4B', '4B'),
+if ttool.getVariable('sequenceNumber4C') is None:
+\tttool.setVariable('sequenceNumber4C', '4C')"
+        },
         {
           "type": "tsoap",
           "name": "Create_Client",
