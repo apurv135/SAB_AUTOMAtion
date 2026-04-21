@@ -231,19 +231,35 @@ Request : create",
     "streetName",
     "streetType",
     "address_City",
-    "address_CountryCode",
-    "address_ValidityLimitDate",
-    "address_ValidityStartDate",
-    "at_this_AddressSince",
     "sequenceNumber4B",
     "sequenceNumber4C",
-    "sequenceNumber4A"
+    "sequenceNumber4A",
+    "address_CountryCode",
+    "day",
+    "month",
+    "year"
   ],
   "results": [
     "clientNumber_created",
     "error_message_Retrived"
   ],
   "steps": [
+    {
+      "type": "tsetup",
+      "scenario": "Current_date=@{date=_today};
+day1=@{date=day($Current_date)};
+month1=@{date=month($Current_date)};
+year1=@{date=year($Current_date)};
+
+at_this_AddressSince=@{var=year1}-@{var=month1}-@{var=day1};
+address_ValidityStartDate=@{var=year1}-@{var=month1}-@{var=day1};
+
+yearp=@{number=calculate($year1+1)};
+address_ValidityLimitDate=@{var=year1}-@{var=month1}-@{var=day1};",
+      "campaign": "",
+      "name": "Date Default Variables",
+      "file": ""
+    },
     {
       "type": "if",
       "name": "Flow is Positive 1",
