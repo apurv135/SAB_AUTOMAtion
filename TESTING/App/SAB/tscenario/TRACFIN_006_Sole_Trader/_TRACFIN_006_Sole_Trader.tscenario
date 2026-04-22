@@ -72,8 +72,9 @@ Client_DB=SELECT TITULACLI FROM sabstd.Ztitula0 WHERE titulatpr = '0' AND titula
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Client=Y;
+          "scenario": "Client=N;
 Extraire_le_details=Oui;
+Plan=1;
 
 NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
 Date1before=@{date=before($NewDate,1)};
@@ -91,9 +92,55 @@ Year1before=@{date=year($Date1before)};",
           "application": "SAB",
           "technicalGroup": "SAB",
           "inputs": {
-            "identifier": "@{var=Identifiant}"
+            "client": "@{var=Client}",
+            "day_Au": "@{var=Day1before}",
+            "extraire_le_Details": "@{var=Extraire_le_details}",
+            "month_Au": "@{var=Month1before}",
+            "numcpt": "@{var=NumCpt_DB}",
+            "plan": "@{var=Plan}",
+            "year_Au": "@{var=Year1before}"
           },
           "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download Folder and files",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path= /data/sab/sabcore/SABSTD/fichiers_externes/TRF/Releve/Csv/etab0001;
+
+--Name of the download files with current date
+FileName=FR77XXCA84_*.csv;
+
+Nom=GALDI;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "tshell",
+          "name": "Process to find the latest file generatedx for FR52XXCA",
+          "description": "Process to find the latest file generatedx for FR52XXCA",
+          "command": "find @{var=Download_Path} -type f -name \"FR77XXCA84_*.csv\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "variableResult": "Status",
+          "serverName": "bes",
+          "stdOutVariable": "File"
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download the FR52XXCA file ",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=Download_Path}",
+          "variablePath": "path",
+          "criteria": {
+            "fileContent": "@{var=Nom}",
+            "nameContent": "@{var=File}"
+          }
         }
       ]
     }
