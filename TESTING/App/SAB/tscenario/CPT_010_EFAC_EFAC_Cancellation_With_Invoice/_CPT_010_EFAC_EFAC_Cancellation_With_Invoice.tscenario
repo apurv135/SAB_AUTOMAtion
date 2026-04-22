@@ -267,7 +267,7 @@ assert @{var=ZCPTRFA0_DB_1} >0
     {
       "type": "section",
       "name": "Annulation operation par ODs",
-      "description": "",
+      "description": "Annulation operation par ODs",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -293,9 +293,10 @@ Sous_service_operation_dorigine=01;",
         {
           "type": "subscenario",
           "name": "CPT_Sub_Annulation_Operation_Par_Ods",
-          "stepName": "New",
+          "stepName": "Annulation_Operation_Par_Ods",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario Annulation opération par ODS refers to canceling a transaction or operation using an Order/Operational Data System (ODS). It reverses or invalidates previously processed data to ensure corrections are reflected in the system.In short, it is used to properly cancel and rollback operations within the e-facturation flow.",
           "inputs": {
             "Create new variable to use as parameter": "@{var=Numero_operation}",
             "Numero_operation": "@{var=Numero_Operation_Annulation}",
@@ -325,7 +326,7 @@ Sous_service_operation_dorigine=01;",
     {
       "type": "section",
       "name": "Parametrage_General_E_Facturation",
-      "description": "",
+      "description": "Parametrage_General_E_Facturation",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -365,9 +366,11 @@ ttool.setVariable('Year', year)"
         {
           "type": "subscenario",
           "name": "CPT_Sub_Parametrage_General_E_Facturation",
-          "stepName": "New",
+          "stepName": "Parametrage_General_E_Facturation",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario “Paramétrage général e-facturation” defines the global configuration settings required for the e-invoicing system.
+It sets rules, formats, and parameters to ensure proper processing and compliance of all invoices.",
           "inputs": {
             "Year": "@{var=Year}",
             "last_Day": "@{var=Last_day}",
@@ -381,7 +384,7 @@ ttool.setVariable('Year', year)"
     {
       "type": "section",
       "name": "To create EFAC folder",
-      "description": "",
+      "description": "To check and create EFAC Folder",
       "groupingSteps": [
         {
           "type": "tshell",
@@ -417,7 +420,7 @@ ttool.setVariable('Year', year)"
     {
       "type": "section",
       "name": "To create FLUX8 folder",
-      "description": "",
+      "description": "To check and create FLUX8 Folder",
       "groupingSteps": [
         {
           "type": "tshell",
@@ -453,7 +456,7 @@ ttool.setVariable('Year', year)"
     {
       "type": "section",
       "name": "To create FLUX9 folder",
-      "description": "",
+      "description": "To check and create FLUX9 Folder",
       "groupingSteps": [
         {
           "type": "tshell",
@@ -489,7 +492,7 @@ ttool.setVariable('Year', year)"
     {
       "type": "section",
       "name": "To create FLUX6 folder",
-      "description": "",
+      "description": "To check and create FLUX6 Folder",
       "groupingSteps": [
         {
           "type": "tshell",
@@ -525,7 +528,7 @@ ttool.setVariable('Year', year)"
     {
       "type": "section",
       "name": "To create FLUX101 folder",
-      "description": "",
+      "description": "To check and create FLUX101 Folder",
       "groupingSteps": [
         {
           "type": "tshell",
@@ -561,7 +564,7 @@ ttool.setVariable('Year', year)"
     {
       "type": "section",
       "name": "To create FLUX102 folder",
-      "description": "",
+      "description": "To check and create FLUX102 Folder",
       "groupingSteps": [
         {
           "type": "tshell",
@@ -596,8 +599,8 @@ ttool.setVariable('Year', year)"
     },
     {
       "type": "section",
-      "name": "Alimentation Base Declarative",
-      "description": "",
+      "name": "Alimentation Base Collecte",
+      "description": "Alimentation Base Collecte",
       "groupingSteps": [
         {
           "type": "tjython",
@@ -642,9 +645,11 @@ ttool.setVariable('Year', next_year_str)"
         {
           "type": "subscenario",
           "name": "CPT_Sub_Alimentation_Base_De_Collecte",
-          "stepName": "New",
+          "stepName": "Alimentation_Base_De_Collecte",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario Alimentation base de collecte loads invoice data from the source system into the e-invoicing collection database. It is the initial step that prepares data for validation and invoice processing
+",
           "inputs": {
             "month": "@{var=Current_month}",
             "month_firstDay": "@{var=First_day}",
@@ -706,6 +711,8 @@ ttool.setVariable('Year', next_year_str)"
           "stepName": "New",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario Alimentation base déclarative loads the prepared and validated invoice data into the declarative database used for reporting. It enables the data to be used for tax declarations and submission to authorities.
+",
           "inputs": {
             "month": "@{var=Current_month}",
             "month_firstDay": "@{var=First_day}",
@@ -719,7 +726,7 @@ ttool.setVariable('Year', next_year_str)"
     {
       "type": "section",
       "name": "Génération des flux de transactions ",
-      "description": "",
+      "description": "Génération des flux de transactions ",
       "groupingSteps": [
         {
           "type": "tjython",
@@ -764,9 +771,11 @@ ttool.setVariable('Year', next_year_str)"
         {
           "type": "subscenario",
           "name": "CPT_Sub_Generation_De_Flux_De_Transaction",
-          "stepName": "New",
+          "stepName": "Generation_De_Flux_De_Transaction",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario Génération de flux de transaction generates a structured transaction file from processed invoice data in a standard format. This flow is used to transmit or integrate data with external systems or authorities.
+",
           "inputs": {
             "month": "@{var=Current_month}",
             "month_firstDay": "@{var=First_day}",
@@ -780,7 +789,7 @@ ttool.setVariable('Year', next_year_str)"
     {
       "type": "section",
       "name": "Checking XML9 ",
-      "description": "",
+      "description": "To check the Generation of XML9 file",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -803,7 +812,7 @@ ttool.setVariable('Year', next_year_str)"
     {
       "type": "section",
       "name": "Checking XML8",
-      "description": "",
+      "description": "To check the Generation of XML8 file",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -871,9 +880,11 @@ ttool.setVariable('Year', next_year_str)"
         {
           "type": "subscenario",
           "name": "CPT_Sub_Generation_De_Flux_Paiements",
-          "stepName": "New",
+          "stepName": "Generation_De_Flux_Paiements",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subscenario Génération de flux paiements generates a structured payment file/stream from validated financial transactions. This file is used to process and transmit payment instructions to banking or payment systems. In short, it prepares payment data for execution and external settlement.
+",
           "inputs": {
             "month": "@{var=Current_month}",
             "month_firstDay": "@{var=First_day}",
@@ -887,7 +898,7 @@ ttool.setVariable('Year', next_year_str)"
     {
       "type": "section",
       "name": "Checking XML6",
-      "description": "",
+      "description": "To check the Generation of XML8 file",
       "groupingSteps": [
         {
           "type": "tsetup",
