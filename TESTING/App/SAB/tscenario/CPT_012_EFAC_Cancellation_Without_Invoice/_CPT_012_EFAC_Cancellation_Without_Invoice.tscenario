@@ -1,0 +1,971 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Launch the URL"
+    },
+    {
+      "type": "section",
+      "name": "Consultation_Date_Compatable",
+      "description": "Consultation_Date_Compatable",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "EmptyVar=;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Consultation_Date_Compatable",
+          "stepName": "Consultation_Date_Compatable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+          "inputs": {},
+          "outputs": {
+            "day": "Day",
+            "month": "Month",
+            "year": "Year",
+            "": "CurrentDate",
+            "formatted_date": "CurrentDate"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Date calculation, Numcli and Numcpt ",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "NewDate=@{date=convertfromto($CurrentDate,input,output)};
+Date60after = @{date=after($NewDate, 60)};
+DayPlus60=@{date=day($Date60after)};
+MonthPlus60=@{date=month($Date60after)};
+YearPlus60=@{date=year($Date60after)};
+Next60DayAccountingDate=@{var=YearPlus60}@{var=MonthPlus60}@{var=DayPlus60};
+Next60day=@{var=DayPlus60}@{var=MonthPlus60}@{var=YearPlus60};
+",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "tjython",
+          "name": "To fetch the date",
+          "description": "",
+          "script": "# Input date in ddmmyyyy format
+
+input_date = ttool.getVariable('Next60day')
+
+# Extract parts
+dd = input_date[0:2]
+mm = input_date[2:4]
+yyyy = input_date[4:8]
+
+# Convert year to 1y (take last two digits and prefix with '1')
+yy = yyyy[2:4]
+new_year = \"1\" + yy
+
+# Construct new format: 1yymmdd
+output_date = new_year + mm + dd
+
+print(output_date)
+ttool.setVariable('Next60days', output_date)"
+        },
+        {
+          "type": "tsql",
+          "name": "Fetch Numcli, Numcpt and Numero D Operation",
+          "description": "",
+          "script": "Numcli=SELECT CPTEFLCLI, CPTEFLCPT FROM SABSTD.zcptefl0 WHERE CPTEFLDTC = @{var=Next60DayAccountingDate} AND ROWNUM = 1;
+
+Numcpt=SELECT CPTEFLCPT FROM SABSTD.zcptefl0 WHERE CPTEFLDTC = @{var=Next60DayAccountingDate} AND ROWNUM = 1;
+
+Numero_operation=SELECT MOUVEMNUM  FROM sabstd.zmouvea0  WHERE mouvemope = '*MV'  AND mouvemeve = 'MV' AND MOUVEMDTR=@{var=Next60days} AND ROWNUM = 1;"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Update the accouting date to 60 days later",
+      "description": "Update the accouting date to 30 days later",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "NewDate=@{date=convertfromto($CurrentDate,input,output)};
+Date60after = @{date=after($NewDate, 60)};
+DayPlus60=@{date=day($Date60after)};
+MonthPlus60=@{date=month($Date60after)};
+YearPlus60=@{date=year($Date60after)};
+AccountingDate=@{var=DayPlus60}/@{var=MonthPlus60}/@{var=YearPlus60};",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Consultation_Date_Comptable_Modification",
+          "stepName": "Consultation date comptable",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "Updating env date to one month later date",
+          "inputs": {
+            "accountingDate": "@{var=AccountingDate}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Cancellation of Pre-defined O.D. (M.T.)",
+      "description": "Thi section is to cancel the previous accounted OD of Physical person",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Compte_debiter=0000001ATT1EUREUR;
+Devise=EUR;
+Montant_TTC=150;
+Montant_HT=100;
+Montant_TVA=50;
+Operation=MV;
+Evenement=MA;
+Libelle=TEST ANN. OD @{var=Numero_Operation} NRT AUTO;
+Numero_Operation_Annulation=;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CPT_Sub_Saisie_Des_O_D_Preparametrees",
+          "stepName": "Saisie_Des_O_D_Preparametrees",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to make the cancellation of Pre-defined O.D. operation for Physical person.",
+          "inputs": {
+            "compte_Crediter": "@{var=Numcpt}",
+            "compte_Debiter": "@{var=Compte_debiter}",
+            "day": "@{var=DayPlus30}",
+            "devise": "@{var=Devise}",
+            "evenement": "@{var=Evenement}",
+            "libelle": "@{var=Libelle}",
+            "montant_HT": "@{var=Montant_HT}",
+            "montant_TTC": "@{var=Montant_TTC}",
+            "montant_TVA": "@{var=Montant_TVA}",
+            "month": "@{var=MonthPlus30}",
+            "numcli": "@{var=Numcli}",
+            "operation": "@{var=Operation}",
+            "year": "@{var=YearPlus30}"
+          },
+          "outputs": {
+            "numero_Operation": "Numero_Operation_Annulation"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Batch - Accounting 8C1",
+      "description": "Processing of the operation - Accounting 8C1",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Code_Traitement=JOURBM;
+Retrieved_Numero_D_Option1=;
+Option_Traiter_En_Batch=Oui;
+Periodicite_Controler=Non;
+File_Dattente_Batch=QBATCH;
+Montant_DB=-150;
+Retrieve_Numero_D_Option1=;
+Numero_de_tache_a_creer=3000;",
+          "campaign": "",
+          "name": "Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Batch_Execution",
+          "stepName": "8C1 - Accounting Batch",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario executes batch 8C1 Accounting Traitement , where Processing Code is JOURBM.",
+          "inputs": {
+            "code_Traitement": "@{var=Code_Traitement}",
+            "numero_D_Option": "@{var=Numero_de_tache_a_creer}",
+            "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
+            "periodicite_Controler": "@{var=Periodicite_Controler}"
+          },
+          "outputs": {
+            "retrieve_Numero_D_Option": "Retrieved_Numero_D_Option1"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Verify DB status after 8C1",
+      "description": "Verify DB status after batch run",
+      "groupingSteps": [
+        {
+          "type": "tjython",
+          "name": "Get date in format - '1AAMMJJ'  ",
+          "description": "Formatted date for DB",
+          "script": "from datetime import datetime, timedelta
+
+# Get current date
+today = datetime.today()
+
+# Format the year as YY
+formatted_year = today.strftime(\"%y\")
+formatted_prev_year = (datetime.today()-timedelta(days=365)).strftime(\"%y\")
+ttool.setVariable('formattedYear', formatted_year)
+ttool.setVariable('formattedPreviousYear', formatted_prev_year)
+
+# Format the date as YYMMDD
+formatted_date = today.strftime(\"%y%m%d\")
+
+# Add '1' at the beginning
+final_date = \"1\" + formatted_date
+
+print(\"final_date\",final_date)
+ttool.setVariable('appendedDate', final_date)"
+        },
+        {
+          "type": "tsql",
+          "name": "ZMOUJRS0- DB Check",
+          "description": "",
+          "script": "ZMOUJRS0_DB_1=Select count(*) from sabstd.zmoujrs0 where MOUJRSDTR='@{var=appendedDate}';
+
+
+assert @{var=ZMOUJRS0_DB_1} >0
+"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Batch RF3",
+      "description": "Processing of the operation - Batch RF3",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Code_Traitement=JOURBM;
+Option_Traiter_En_Batch=Oui;
+Periodicite_Controler=Non;
+File_Dattente_Batch=QBATCH;
+Retrieved_Numero_D_Option2=;
+Retrieve_Numero_D_Option2=;
+Numero_de_tache_a_creer1=3200;",
+          "campaign": "",
+          "name": "Input Variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "FWK_Sub_Batch_Execution",
+          "stepName": "RF3 extraction batch ",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This sub-scenario executes batch RF3 Extraction Traitement , where Processing Code is JOURBM.",
+          "inputs": {
+            "code_Traitement": "@{var=Code_Traitement}",
+            "numero_D_Option": "@{var=Numero_de_tache_a_creer1}",
+            "option_Traiter_En_Batch": "@{var=Option_Traiter_En_Batch}",
+            "periodicite_Controler": "@{var=Periodicite_Controler}"
+          },
+          "outputs": {
+            "retrieve_Numero_D_Option": "Retrieved_Numero_D_Option2"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Verify DB status after RF3 Batch",
+      "description": "Verify DB status after batch run",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "ZCPTRFA0 - DB Check",
+          "description": "",
+          "script": "ZCPTRFA0_DB_1=Select count(*) from sabstd.ZCPTRFA0;
+
+assert @{var=ZCPTRFA0_DB_1} >0
+"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Annulation operation par ODs",
+      "description": "Annulation operation par ODs",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Type_dannulation_globale=Oui;
+Plan_od_dannulation=1;
+Operation_od_dannulation=*MV;
+Numero_od_dannulation=35;
+Evenement_od_dannulation=MA;
+Agence_od_dannulation=1;
+Service_od_dannulation=01;
+Sous_service_od_dannulation=01;
+Plan_operation_dorigine=1;
+Operation_operation_dorigine=*MV;
+Numero_operation_dorigine=34;
+Evenement_operation_dorigine=MV;
+Agence_operation_dorigine=1;
+Service_operation_dorigine=01;
+Sous_service_operation_dorigine=01;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "CPT_Sub_Annulation_Operation_Par_Ods",
+          "stepName": "Annulation_Operation_Par_Ods",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario Annulation opération par ODS refers to canceling a transaction or operation using an Order/Operational Data System (ODS). It reverses or invalidates previously processed data to ensure corrections are reflected in the system.In short, it is used to properly cancel and rollback operations within the e-facturation flow.",
+          "inputs": {
+            "Create new variable to use as parameter": "@{var=Numero_operation}",
+            "Numero_operation": "@{var=Numero_Operation_Annulation}",
+            "agence_od_Dannulation": "@{var=Agence_od_dannulation}",
+            "agence_operation_Dorigine": "@{var=Agence_operation_dorigine}",
+            "evenement_od_Dannulation": "@{var=Evenement_od_dannulation}",
+            "evenement_operation_Dorigine": "@{var=Evenement_operation_dorigine}",
+            "numcpt": "@{var=Numcpt}",
+            "numero_Operation": "@{var=Numero_operation}",
+            "numero_od_Dannulation": "@{var=Numero_od_dannulation}",
+            "numero_operation_Annulation": "@{var=Numero_Operation_Annulation}",
+            "numero_operation_Dorigine": "@{var=Numero_operation_dorigine}",
+            "operation_od_Dannulation": "@{var=Operation_od_dannulation}",
+            "operation_operation_Dorigine": "@{var=Operation_operation_dorigine}",
+            "plan_od_Dannulation": "@{var=Plan_od_dannulation}",
+            "plan_operation_Dorigine": "@{var=Plan_operation_dorigine}",
+            "service_od_Dannulation": "@{var=Service_od_dannulation}",
+            "service_operation_Dorigine": "@{var=Service_operation_dorigine}",
+            "sous_service_od_Dannulation": "@{var=Sous_service_od_dannulation}",
+            "sous_service_operation_Dorigine": "@{var=Sous_service_operation_dorigine}",
+            "type_dannulation_Globale": "@{var=Type_dannulation_globale}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Parametrage_General_E_Facturation",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Type_de_facture_B2B_international=Avec_facture;",
+          "campaign": "",
+          "name": "Define the input variables",
+          "file": ""
+        },
+        {
+          "type": "tjython",
+          "name": "To fetch last month date ",
+          "description": "",
+          "script": "import datetime
+import calendar
+
+today = datetime.date.today()
+
+# ---------- NEXT TO NEXT MONTH ----------
+if today.month >= 11:
+    next2_month = (today.month + 2) % 12
+    if next2_month == 0:
+        next2_month = 12
+    next2_year = today.year + 1
+else:
+    next2_month = today.month + 2
+    next2_year = today.year
+
+# ---------- LAST DAY ----------
+last_day = calendar.monthrange(next2_year, next2_month)[1]
+
+# ---------- FORMAT ----------
+next2_last_day = \"%02d\" % last_day
+next2_month_str = \"%02d\" % next2_month
+next2_year_str = str(next2_year)
+
+# Custom format: 1yymmdd
+yy = next2_year_str[2:4]
+formatted_last_date = \"1\" + yy + next2_month_str + next2_last_day
+
+# ---------- STORE ----------
+ttool.setVariable('Last_day', next2_last_day)
+ttool.setVariable('Last_month', next2_month_str)
+ttool.setVariable('Year', next2_year_str)
+ttool.setVariable('Last_date_custom', formatted_last_date)"
+        },
+        {
+          "type": "subscenario",
+          "name": "CPT_Sub_Parametrage_General_E_Facturation",
+          "stepName": "Parametrage_General_E_Facturation",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario “Paramétrage général e-facturation” defines the global configuration settings required for the e-invoicing system.It sets rules, formats, and parameters to ensure proper processing and compliance of all invoices.",
+          "inputs": {
+            "Year": "@{var=Year}",
+            "last_Day": "@{var=Last_day}",
+            "last_Month": "@{var=Last_month}",
+            "type_de_facture_B2B_International": "@{var=Type_de_facture_B2B_international}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "To create EFAC folder",
+      "description": "To check and create EFAC folder",
+      "groupingSteps": [
+        {
+          "type": "tshell",
+          "name": "To check whether EFAC folder is present in the directory",
+          "description": "",
+          "command": "[ -d /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/ ] && echo \"Folder exists\" || echo \"Folder not found\"",
+          "serverName": "bes",
+          "stdOutVariable": "EFAC_Folder"
+        },
+        {
+          "type": "if",
+          "name": "To check EFAC folder is present",
+          "condition": "'@{var=EFAC_Folder}' != 'Folder exists'",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "To create EFAC folder",
+              "description": "",
+              "command": "mkdir /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC",
+              "serverName": "bes"
+            },
+            {
+              "type": "tshell",
+              "name": "To give the permission",
+              "description": "",
+              "command": "chmod 777 /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC",
+              "serverName": "bes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "To create FLUX8 folder",
+      "description": "To check and create FLUX8 folder",
+      "groupingSteps": [
+        {
+          "type": "tshell",
+          "name": "To check whether FLUX8 folder is present in the directory",
+          "description": "",
+          "command": "[ -d /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX8/ ] && echo \"Folder exists\" || echo \"Folder not found\"",
+          "serverName": "bes",
+          "stdOutVariable": "FLUX8_Folder"
+        },
+        {
+          "type": "if",
+          "name": "To check FLUX8 folder is present",
+          "condition": "'@{var=FLUX8_Folder}' != 'Folder exists'",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "To create FLUX8 folder",
+              "description": "",
+              "command": "mkdir /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX8",
+              "serverName": "bes"
+            },
+            {
+              "type": "tshell",
+              "name": "To give the permission",
+              "description": "",
+              "command": "chmod 777 /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX8",
+              "serverName": "bes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "To create FLUX9 folder",
+      "description": "To check and create FLUX9 Folder",
+      "groupingSteps": [
+        {
+          "type": "tshell",
+          "name": "To check whether FLUX9 folder is present in the directory",
+          "description": "",
+          "command": "[ -d /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX9/ ] && echo \"Folder exists\" || echo \"Folder not found\"",
+          "serverName": "bes",
+          "stdOutVariable": "FLUX9_Folder"
+        },
+        {
+          "type": "if",
+          "name": "To check FLUX9 folder is present",
+          "condition": "'@{var=FLUX9_Folder}' != 'Folder exists'",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "To create FLUX9 folder",
+              "description": "",
+              "command": "mkdir /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX9",
+              "serverName": "bes"
+            },
+            {
+              "type": "tshell",
+              "name": "To give the permission",
+              "description": "",
+              "command": "chmod 777 /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX9",
+              "serverName": "bes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "To create FLUX6 folder",
+      "description": "To check and create FLUX6 folder",
+      "groupingSteps": [
+        {
+          "type": "tshell",
+          "name": "To check whether FLUX6 folder is present in the directory",
+          "description": "",
+          "command": "[ -d /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX6/ ] && echo \"Folder exists\" || echo \"Folder not found\"",
+          "serverName": "bes",
+          "stdOutVariable": "FLUX6_Folder"
+        },
+        {
+          "type": "if",
+          "name": "To check FLUX6 folder is present",
+          "condition": "'@{var=FLUX6_Folder}' != 'Folder exists'",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "To create FLUX6 folder",
+              "description": "",
+              "command": "mkdir /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX6",
+              "serverName": "bes"
+            },
+            {
+              "type": "tshell",
+              "name": "To give the permission",
+              "description": "",
+              "command": "chmod 777 /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX6",
+              "serverName": "bes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "To create FLUX101 folder",
+      "description": "To check and create FLUX101 folder",
+      "groupingSteps": [
+        {
+          "type": "tshell",
+          "name": "To check whether FLUX101 folder is present in the directory",
+          "description": "",
+          "command": "[ -d /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX101/ ] && echo \"Folder exists\" || echo \"Folder not found\"",
+          "serverName": "bes",
+          "stdOutVariable": "FLUX101_Folder"
+        },
+        {
+          "type": "if",
+          "name": "To check FLUX101 folder is present",
+          "condition": "'@{var=FLUX101_Folder}' != 'Folder exists'",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "To create FLUX101 folder",
+              "description": "",
+              "command": "mkdir /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX101",
+              "serverName": "bes"
+            },
+            {
+              "type": "tshell",
+              "name": "To give the permission",
+              "description": "",
+              "command": "chmod 777 /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX101",
+              "serverName": "bes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "To create FLUX102 folder",
+      "description": "To check and create FLUX102 folder",
+      "groupingSteps": [
+        {
+          "type": "tshell",
+          "name": "To check whether FLUX102 folder is present in the directory",
+          "description": "",
+          "command": "[ -d /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX102/ ] && echo \"Folder exists\" || echo \"Folder not found\"",
+          "serverName": "bes",
+          "stdOutVariable": "FLUX102_Folder"
+        },
+        {
+          "type": "if",
+          "name": "To check FLUX102 folder is present",
+          "condition": "'@{var=FLUX102_Folder}' != 'Folder exists'",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "To create FLUX102 folder",
+              "description": "",
+              "command": "mkdir /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX102",
+              "serverName": "bes"
+            },
+            {
+              "type": "tshell",
+              "name": "To give the permission",
+              "description": "",
+              "command": "chmod 777 /data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX102",
+              "serverName": "bes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Alimentation Base Collecte",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tjython",
+          "name": "To print first and last date ",
+          "description": "",
+          "script": "import datetime
+import calendar
+
+# ---------- NEXT MONTH ----------
+today = datetime.date.today()
+
+if today.month == 12:
+    next_month = 1
+    next_year = today.year + 1
+else:
+    next_month = today.month + 3
+    next_year = today.year
+
+# First day of next month
+next_first = datetime.date(next_year, next_month, 1)
+
+# Last day of next month
+last_day = calendar.monthrange(next_year, next_month)[1]
+next_last = datetime.date(next_year, next_month, last_day)
+
+# ---------- FORMAT ----------
+next_first_date = next_first.strftime(\"%d/%m/%Y\")
+next_last_date = next_last.strftime(\"%d/%m/%Y\")
+
+next_first_day = \"%02d\" % next_first.day
+next_last_day = \"%02d\" % next_last.day
+next_month_str = \"%02d\" % next_month
+next_year_str = str(next_year)
+
+# ---------- PRINT ----------
+
+ttool.setVariable('First_day', next_first_day)
+ttool.setVariable('Last_day', next_last_day)
+ttool.setVariable('Current_month', next_month_str)
+ttool.setVariable('Year', next_year_str)"
+        },
+        {
+          "type": "subscenario",
+          "name": "CPT_Sub_Alimentation_Base_De_Collecte",
+          "stepName": "Alimentation_Base_De_Collecte",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario Alimentation base de collecte loads invoice data from the source system into the e-invoicing collection database. It is the initial step that prepares data for validation and invoice processing
+",
+          "inputs": {
+            "month": "@{var=Current_month}",
+            "month_firstDay": "@{var=First_day}",
+            "month_lastDay": "@{var=Last_day}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Alimentation base déclarative",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tjython",
+          "name": "To print first and last date ",
+          "description": "",
+          "script": "import datetime
+import calendar
+
+# ---------- NEXT MONTH ----------
+today = datetime.date.today()
+
+if today.month == 12:
+    next_month = 1
+    next_year = today.year + 1
+else:
+    next_month = today.month + 3
+    next_year = today.year
+
+# First day of next month
+next_first = datetime.date(next_year, next_month, 1)
+
+# Last day of next month
+last_day = calendar.monthrange(next_year, next_month)[1]
+next_last = datetime.date(next_year, next_month, last_day)
+
+# ---------- FORMAT ----------
+next_first_date = next_first.strftime(\"%d/%m/%Y\")
+next_last_date = next_last.strftime(\"%d/%m/%Y\")
+
+next_first_day = \"%02d\" % next_first.day
+next_last_day = \"%02d\" % next_last.day
+next_month_str = \"%02d\" % next_month
+next_year_str = str(next_year)
+
+# ---------- PRINT ----------
+
+ttool.setVariable('First_day', next_first_day)
+ttool.setVariable('Last_day', next_last_day)
+ttool.setVariable('Current_month', next_month_str)
+ttool.setVariable('Year', next_year_str)"
+        },
+        {
+          "type": "subscenario",
+          "name": "CPT_Sub_Alimentation_Base_Declarative",
+          "stepName": "Alimentation_Base_Declarative",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario Alimentation base déclarative loads the prepared and validated invoice data into the declarative database used for reporting. It enables the data to be used for tax declarations and submission to authorities.",
+          "inputs": {
+            "month": "@{var=Current_month}",
+            "month_firstDay": "@{var=First_day}",
+            "month_lastDay": "@{var=Last_day}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Génération des flux de transactions ",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tjython",
+          "name": "To print first and last date ",
+          "description": "",
+          "script": "import datetime
+import calendar
+
+# ---------- NEXT MONTH ----------
+today = datetime.date.today()
+
+if today.month == 12:
+    next_month = 1
+    next_year = today.year + 1
+else:
+    next_month = today.month + 3
+    next_year = today.year
+
+# First day of next month
+next_first = datetime.date(next_year, next_month, 1)
+
+# Last day of next month
+last_day = calendar.monthrange(next_year, next_month)[1]
+next_last = datetime.date(next_year, next_month, last_day)
+
+# ---------- FORMAT ----------
+next_first_date = next_first.strftime(\"%d/%m/%Y\")
+next_last_date = next_last.strftime(\"%d/%m/%Y\")
+
+next_first_day = \"%02d\" % next_first.day
+next_last_day = \"%02d\" % next_last.day
+next_month_str = \"%02d\" % next_month
+next_year_str = str(next_year)
+
+# ---------- PRINT ----------
+
+ttool.setVariable('First_day', next_first_day)
+ttool.setVariable('Last_day', next_last_day)
+ttool.setVariable('Current_month', next_month_str)
+ttool.setVariable('Year', next_year_str)"
+        },
+        {
+          "type": "subscenario",
+          "name": "CPT_Sub_Generation_De_Flux_De_Transaction",
+          "stepName": "Generation_De_Flux_De_Transaction",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario Génération de flux de transaction generates a structured transaction file from processed invoice data in a standard format. This flow is used to transmit or integrate data with external systems or authorities.
+",
+          "inputs": {
+            "month": "@{var=Current_month}",
+            "month_firstDay": "@{var=First_day}",
+            "month_lastDay": "@{var=Last_day}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Checking XML9 ",
+      "description": "To check whether XML9 file got generated",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path_XML9=/data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX9;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "tshell",
+          "name": "To get the latest file generated",
+          "description": "",
+          "command": "find @{var=Download_Path_XML9} -type f -name \"FLUX9_*_*00100001.xml\" -printf \"%f\\n\" | sort -r | head -n 1 ",
+          "variableResult": "",
+          "serverName": "bes",
+          "stdOutVariable": "XML9_FileName"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Checking XML8",
+      "description": "To check whether XML8 file got generated",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path_XML8=/data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX8;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "tshell",
+          "name": "To get the latest file generated",
+          "description": "",
+          "command": "find @{var=Download_Path_XML8} -type f -name \"FLUX8_*_*00100001.xml\" -printf \"%f\\n\" | sort -r | head -n 1 ",
+          "variableResult": "",
+          "serverName": "bes",
+          "stdOutVariable": "XML8_FileName"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Génération des flux de paiements ",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tjython",
+          "name": "To print first and last date ",
+          "description": "",
+          "script": "import datetime
+import calendar
+
+# ---------- NEXT MONTH ----------
+today = datetime.date.today()
+
+if today.month == 12:
+    next_month = 1
+    next_year = today.year + 1
+else:
+    next_month = today.month + 3
+    next_year = today.year
+
+# First day of next month
+next_first = datetime.date(next_year, next_month, 1)
+
+# Last day of next month
+last_day = calendar.monthrange(next_year, next_month)[1]
+next_last = datetime.date(next_year, next_month, last_day)
+
+# ---------- FORMAT ----------
+next_first_date = next_first.strftime(\"%d/%m/%Y\")
+next_last_date = next_last.strftime(\"%d/%m/%Y\")
+
+next_first_day = \"%02d\" % next_first.day
+next_last_day = \"%02d\" % next_last.day
+next_month_str = \"%02d\" % next_month
+next_year_str = str(next_year)
+
+# ---------- PRINT ----------
+
+ttool.setVariable('First_day', next_first_day)
+ttool.setVariable('Last_day', next_last_day)
+ttool.setVariable('Current_month', next_month_str)
+ttool.setVariable('Year', next_year_str)"
+        },
+        {
+          "type": "subscenario",
+          "name": "CPT_Sub_Generation_De_Flux_Paiements",
+          "stepName": "Generation_De_Flux_Paiements",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "This subscenario Génération de flux paiements generates a structured payment file/stream from validated financial transactions. This file is used to process and transmit payment instructions to banking or payment systems. In short, it prepares payment data for execution and external settlement.
+",
+          "inputs": {
+            "month": "@{var=Current_month}",
+            "month_firstDay": "@{var=First_day}",
+            "month_lastDay": "@{var=Last_day}",
+            "year": "@{var=Year}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Checking XML6",
+      "description": "To check whether XML6 file got generated",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path_XML6=/data/sab/sabcore/SABSTD/fichiers_externes/CPT/E-FAC/FLUX6;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "tshell",
+          "name": "To get the latest file generated",
+          "description": "",
+          "command": "find @{var=Download_Path_XML6} -type f -name \"FLUX6_*_*00100001.xml\" -printf \"%f\\n\" | sort -r | head -n 1 ",
+          "variableResult": "",
+          "serverName": "bes",
+          "stdOutVariable": "XML6_FileName"
+        }
+      ]
+    }
+  ]
+}
