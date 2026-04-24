@@ -2,6 +2,13 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario 006: Sole Trader data extraction
+
+Steps:
+1. Consultation date comptable
+2. Retrieve client and account from DB
+3. TRACFIN Transaction Statements
+4. Download latest csv file",
   "versionNumber": 2,
   "steps": [
     {
@@ -53,27 +60,29 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     },
     {
       "type": "section",
-      "name": "Retrieve EIMR client form database",
-      "description": "",
+      "name": "Retrieve EIMR client and account form database",
+      "description": "Retrieve EIMR client and account form database",
       "groupingSteps": [
         {
           "type": "tsql",
-          "name": "SQL query to retrieve the account from the database",
-          "description": "",
+          "name": "SQL query to retrieve the client and account from the database",
+          "description": "SQL query to retrieve the client and account from the database",
           "script": "NumCpt_DB=SELECT TITULACOM FROM sabstd.Ztitula0 WHERE titulatpr = '0' AND titulacom IN (SELECT comptecom FROM sabstd.zcompte0 WHERE comptefon = '0') AND TITULACLI IN (SELECT CLIENACLI FROM sabstd.ZCLIENA0 WHERE CLIENAETA = 'EIMR') FETCH FIRST 1 ROW ONLY;
+
 Client_DB=SELECT TITULACLI FROM sabstd.Ztitula0 WHERE titulatpr = '0' AND titulacom IN (SELECT comptecom FROM sabstd.zcompte0 WHERE comptefon = '0') AND TITULACLI IN (SELECT CLIENACLI FROM sabstd.ZCLIENA0 WHERE CLIENAETA = 'EIMR') FETCH FIRST 1 ROW ONLY;"
         }
       ]
     },
     {
       "type": "section",
-      "name": "Releves_Des_Operations_TRACFIN",
-      "description": "",
+      "name": "Releves Des Operations TRACFIN",
+      "description": "TRACFIN Transaction Statements",
       "groupingSteps": [
         {
           "type": "tsetup",
-          "scenario": "Client=Y;
+          "scenario": "Client=N;
 Extraire_le_details=Oui;
+Plan=1;
 
 NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
 Date1before=@{date=before($NewDate,1)};
@@ -90,10 +99,57 @@ Year1before=@{date=year($Date1before)};",
           "stepName": "Releves_Des_Operations_TRACFIN",
           "application": "SAB",
           "technicalGroup": "SAB",
+          "parentDescription": "This subsceanrio is used to extract the data based on Account.",
           "inputs": {
-            "identifier": "@{var=Identifiant}"
+            "client": "@{var=Client}",
+            "day_Au": "@{var=Day1before}",
+            "extraire_le_Details": "@{var=Extraire_le_details}",
+            "month_Au": "@{var=Month1before}",
+            "numcpt": "@{var=NumCpt_DB}",
+            "plan": "@{var=Plan}",
+            "year_Au": "@{var=Year1before}"
           },
           "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download Folder and files",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path= /data/sab/sabcore/SABSTD/fichiers_externes/TRF/Releve/Csv/etab0001;
+
+--Name of the download files with current date
+FileName=FR77XXCA84_*.csv;
+
+Nom=GALDI;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "tshell",
+          "name": "Process to find the latest file generatedx for FR52XXCA",
+          "description": "Process to find the latest file generated for the FR77XXCA84 file ",
+          "command": "find @{var=Download_Path} -type f -name \"FR77XXCA84_*.csv\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "variableResult": "Status",
+          "serverName": "bes",
+          "stdOutVariable": "File"
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download the FR77XXCA84 file ",
+          "description": "Download the FR77XXCA84 file ",
+          "server": "bes",
+          "remoteFilePath": "@{var=Download_Path}",
+          "variablePath": "path",
+          "criteria": {
+            "fileContent": "@{var=Nom}",
+            "nameContent": "@{var=File}"
+          }
         }
       ]
     }
