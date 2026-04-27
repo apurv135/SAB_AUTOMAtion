@@ -58,8 +58,7 @@ For every client type we have have added sperate if conditions to executed on th
     "statut_check",
     "lien",
     "check_statut",
-    "numero_tiers",
-    "taux_de_repartition",
+    "numero_tiers1",
     "nombre_de_parts",
     "check_lien",
     "nsecurite_Social",
@@ -75,7 +74,16 @@ For every client type we have have added sperate if conditions to executed on th
     "motifdentreeenRelation",
     "raisonSocial",
     "day",
-    "year"
+    "year",
+    "coholder",
+    "premonth",
+    "preday",
+    "preyear",
+    "current_date_Client",
+    "taux_de_repartition1",
+    "taux_de_repartition2",
+    "taux_de_repartition",
+    "numero_tiers2"
   ],
   "results": [
     "statut",
@@ -128,7 +136,11 @@ if ttool.getVariable('montant_du_Revenu') is None:
 if ttool.getVariable('type_de_Revenue') is None:
 \tttool.setVariable('type_de_Revenue' , 'REVENU')
 if ttool.getVariable('budget') is None:
-\tttool.setVariable('budget' , 'N')\t"
+\tttool.setVariable('budget' , 'N')
+if ttool.getVariable('coholder') is None:
+\tttool.setVariable('coholder' , '1')
+if ttool.getVariable('current_date_Client') is None:
+\tttool.setVariable('current_date_Client' , 'Y')"
     },
     {
       "type": "if",
@@ -595,8 +607,56 @@ ville=L'ABERGEMENT-CLEMENCIAT;",
               "condition": "'@{var=civilte}' == 'TCO'",
               "groupingSteps": [
                 {
+                  "type": "if",
+                  "name": "Client is created on Cuurent Date",
+                  "condition": "'@{var=current_date_Client}' == 'Y'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Client_Type_TCO112"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "Client is created on Back Date",
+                  "condition": "'@{var=current_date_Client}' == 'N'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Client_Type_TCO1121"
+                    }
+                  ]
+                },
+                {
                   "type": "sab",
                   "name": "Client_Type_TCO11"
+                },
+                {
+                  "type": "if",
+                  "name": "When only 1 Co-holder",
+                  "condition": "'@{var=coholder}' =='1'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Client_Type_TCO1111"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "name": "When 2 Co-holder are present",
+                  "condition": "'@{var=coholder}' =='2'",
+                  "groupingSteps": [
+                    {
+                      "type": "sab",
+                      "name": "Client_Type_TCO11111"
+                    }
+                  ]
+                },
+                {
+                  "type": "sab",
+                  "name": "Client_Type_TCO111"
                 }
               ]
             },
