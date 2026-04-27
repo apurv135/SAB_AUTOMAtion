@@ -1,0 +1,229 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Modification Clients Comptes CAV",
+      "description": "Modification Clients Comptes CAV",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Output Variables
+Raison_Sociale=;
+Code_Etat=;
+Ref_Interne=;
+--INPUT 
+Mandataire=0010152;
+Montant=100;
+Commentaires=Commentaires1;\t
+Code_Relation=AMI;
+Reference_De_Procuration=123;
+Plan=01;
+Numcpt=010004920CC;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": "Define the input values for Client Modification"
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Modification_Clients_Comptes",
+          "stepName": "Modification_Clients_Comptes",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "User modifies data for CAV Client",
+          "inputs": {
+            "code_relation": "@{var=Code_Relation}",
+            "commentaires": "@{var=Commentaires}",
+            "compte": "@{var=Numcpt}",
+            "mandataire": "@{var=Mandataire}",
+            "montant": "@{var=Montant}",
+            "plan": "@{var=Plan}",
+            "reference_de_procuration": "@{var=Reference_De_Procuration}"
+          },
+          "outputs": {
+            "rais_sociale": "Raison_Sociale",
+            "code_etat": "Code_Etat",
+            "ref_interne": "Ref_Interne"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Modification Clients Comptes CAV",
+      "description": "Modification Clients Comptes CAV",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "--Output Variables
+Raison_Sociale=;
+Code_Etat=;
+Ref_Interne=;
+--INPUT 
+Mandataire=0011068;
+Montant=100;
+Commentaires=Commentaires2;\t
+Code_Relation=AMI;
+Reference_De_Procuration=1234;
+Plan=01;
+Numcpt=010004920CC;",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": "Define the input values for Client Modification"
+        },
+        {
+          "type": "subscenario",
+          "name": "CLI_Sub_Modification_Clients_Comptes",
+          "stepName": "Modification_Clients_Comptes",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "parentDescription": "User modifies data for CAV Client",
+          "inputs": {
+            "code_relation": "@{var=Code_Relation}",
+            "commentaires": "@{var=Commentaires}",
+            "compte": "@{var=Numcpt}",
+            "mandataire": "@{var=Mandataire}",
+            "montant": "@{var=Montant}",
+            "plan": "@{var=Plan}",
+            "reference_de_procuration": "@{var=Reference_De_Procuration}"
+          },
+          "outputs": {
+            "rais_sociale": "Raison_Sociale",
+            "code_etat": "Code_Etat",
+            "ref_interne": "Ref_Interne"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Releves_Des_Operations_TRACFIN",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Client=N;
+Extraire_le_details=Oui;
+Plan=1;
+Numcpt=010004920CC;
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date1before=@{date=before($NewDate,1)};
+Day1before=@{date=day($Date1before)};
+Month1before=@{date=month($Date1before)};
+Year1before=@{date=year($Date1before)};",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "TRAC_Sub_Releves_Des_Operations_TRACFIN",
+          "stepName": "Releves_Des_Operations_TRACFIN",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "client": "@{var=Client}",
+            "day_Au": "@{var=Day1before}",
+            "extraire_le_Details": "@{var=Extraire_le_details}",
+            "month_Au": "@{var=Month1before}",
+            "numcpt": "@{var=Numcpt}",
+            "plan": "@{var=Plan}",
+            "year_Au": "@{var=Year1before}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download Folder and files",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path= /data/sab/sabcore/SABSTD/fichiers_externes/TRF/Releve/Csv/etab0001;
+
+--Name of the download files with current date
+FileName=FR34XXCC79_*.csv;
+
+Nom=2JOSEPH;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "tshell",
+          "name": "Process to find the latest file generatedx for FR34XXCC79",
+          "description": "Process to find the latest file generatedx for FR34XXCC79",
+          "command": "find @{var=Download_Path} -type f -name \"FR34XXCC79_*.csv\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "variableResult": "Status",
+          "serverName": "bes",
+          "stdOutVariable": "File"
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download the FR34XXCC79 file ",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=Download_Path}",
+          "variablePath": "path",
+          "criteria": {
+            "fileContent": "@{var=Nom}",
+            "nameContent": "@{var=File}"
+          }
+        }
+      ]
+    }
+  ]
+}

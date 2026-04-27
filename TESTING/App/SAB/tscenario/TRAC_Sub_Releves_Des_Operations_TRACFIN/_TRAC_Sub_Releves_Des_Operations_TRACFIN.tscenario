@@ -13,7 +13,7 @@
     "plan",
     "year_Au",
     "year_Du",
-    "account"
+    "delete"
   ],
   "results": [],
   "steps": [
@@ -40,8 +40,26 @@
       "condition": "'@{var=client}' == 'N'",
       "groupingSteps": [
         {
-          "type": "sab",
-          "name": "Account"
+          "type": "if",
+          "name": "Delete account N",
+          "condition": "'@{var=delete}' == 'N'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Account"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "name": "Delete account Y",
+          "condition": "'@{var=delete}' == 'Y'",
+          "groupingSteps": [
+            {
+              "type": "sab",
+              "name": "Account2"
+            }
+          ]
         }
       ]
     },

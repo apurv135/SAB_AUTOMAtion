@@ -1,0 +1,173 @@
+{
+  "subType": "Regression Test",
+  "timeBased": false,
+  "dataDriven": false,
+  "versionNumber": 2,
+  "steps": [
+    {
+      "type": "tswitch",
+      "channel": "SAB",
+      "profile": "officer",
+      "name": "Login to SAB Application"
+    },
+    {
+      "type": "section",
+      "name": "Prerequisite",
+      "description": "This section includes 
+1. Consultation_Date_Compatable
+2. Client Creation
+3. Account Creation",
+      "groupingSteps": [
+        {
+          "type": "section",
+          "name": "Consultation_Date_Compatable",
+          "description": "Consultation_Date_Compatable",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "EmptyVar=;",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "CLI_Sub_Consultation_Date_Compatable",
+              "stepName": "Consultation_Date_Compatable",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This sub scenario will update the date of the env to the system date. 
+It will pull the latest date from unix server  and update the same on SAB env.",
+              "inputs": {},
+              "outputs": {
+                "day": "Day",
+                "month": "Month",
+                "year": "Year",
+                "": "CurrentDate",
+                "formatted_date": "CurrentDate"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Releves_Des_Operations_TRACFIN",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Client=Y;
+Extraire_le_details=Oui;
+Identifier=0000331;
+
+NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+Date1before=@{date=before($NewDate,1)};
+Day1before=@{date=day($Date1before)};
+Month1before=@{date=month($Date1before)};
+Year1before=@{date=year($Date1before)};",
+          "campaign": "",
+          "name": "Define the input values",
+          "file": ""
+        },
+        {
+          "type": "subscenario",
+          "name": "TRAC_Sub_Releves_Des_Operations_TRACFIN",
+          "stepName": "Releves_Des_Operations_TRACFIN",
+          "application": "SAB",
+          "technicalGroup": "SAB",
+          "inputs": {
+            "client": "@{var=Client}",
+            "day_Au": "@{var=Day1before}",
+            "extraire_le_Details": "@{var=Extraire_le_details}",
+            "identifier": "@{var=Identifier}",
+            "month_Au": "@{var=Month1before}",
+            "year_Au": "@{var=Year1before}"
+          },
+          "outputs": {}
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download Folder and files (FR80XXCA14)",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path= /data/sab/sabcore/SABSTD/fichiers_externes/TRF/Releve/Csv/etab0001;
+Identifier=0000331;
+--Name of the download files with current date
+FileName=FR80XXCA14_*.csv;
+
+Raison_sociale=DISTRIB CORP;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "tshell",
+          "name": "Process to find the latest file generatedx for FR80XXCA14",
+          "description": "Process to find the latest file generatedx for FR80XXCA14",
+          "command": "find @{var=Download_Path} -type f -name \"FR80XXCA14_*.csv\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "variableResult": "Status",
+          "serverName": "bes",
+          "stdOutVariable": "File"
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download the FR80XXCA14 file ",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=Download_Path}/@{var=Identifier}",
+          "variablePath": "path",
+          "criteria": {
+            "fileContent": "@{var=Raison_sociale}",
+            "nameContent": "@{var=File}"
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download Folder and files (FR64XXCA64)",
+      "description": "",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path= /data/sab/sabcore/SABSTD/fichiers_externes/TRF/Releve/Csv/etab0001;
+Identifier=0000331;
+--Name of the download files with current date
+FileName=FR64XXCA64_*.csv;
+
+Distrib_corp=FR64XXCA64;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": ""
+        },
+        {
+          "type": "tshell",
+          "name": "Process to find the latest file generatedx for FR64XXCA64",
+          "description": "Process to find the latest file generatedx for FR64XXCA64",
+          "command": "find @{var=Download_Path} -type f -name \"FR64XXCA64_*.csv\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+          "variableResult": "Status",
+          "serverName": "bes",
+          "stdOutVariable": "File"
+        },
+        {
+          "type": "tdownfile",
+          "name": "Download the FR64XXCA64 file ",
+          "description": "",
+          "server": "bes",
+          "remoteFilePath": "@{var=Download_Path}/@{var=Identifier}",
+          "variablePath": "path",
+          "criteria": {
+            "fileContent": "@{var=Distrib_corp}",
+            "nameContent": "@{var=File}"
+          }
+        }
+      ]
+    }
+  ]
+}
