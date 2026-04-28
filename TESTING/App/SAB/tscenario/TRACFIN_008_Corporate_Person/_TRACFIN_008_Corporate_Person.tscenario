@@ -2,12 +2,19 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "Scenario: TRACFIN_008_Corporate_Person
+
+Steps:
+1. Update accounting date to current date
+2. Execute Releves Des Operations TRACFIN operation on Client
+3. Download .csv files from server",
   "versionNumber": 2,
   "steps": [
     {
       "type": "tswitch",
       "channel": "SAB",
-      "profile": "officer"
+      "profile": "officer",
+      "name": "Login to SAB Application"
     },
     {
       "type": "section",
@@ -23,7 +30,7 @@
               "type": "tsetup",
               "scenario": "EmptyVar=;",
               "campaign": "",
-              "name": "",
+              "name": "Define the input variable",
               "file": ""
             },
             {
@@ -50,38 +57,44 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     {
       "type": "section",
       "name": "Releves_Des_Operations_TRACFIN",
-      "description": "",
+      "description": "Releves_Des_Operations_TRACFIN",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Client=Y;
-Identifiant=0004909;
-Extraire_le_details=Oui;
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+          "type": "ddtGrouping",
+          "dataSet": "TRACFIN",
+          "name": "Releves_Des_Operations_TRACFIN",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
 Date1before=@{date=before($NewDate,1)};
 Day1before=@{date=day($Date1before)};
 Month1before=@{date=month($Date1before)};
 Year1before=@{date=year($Date1before)};",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "TRAC_Sub_Releves_Des_Operations_TRACFIN",
-          "stepName": "Releves_Des_Operations_TRACFIN",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {
-            "account": "@{var=EmptyVar}",
-            "client": "@{var=Client}",
-            "day_Au": "@{var=Day1before}",
-            "extraire_le_Details": "@{var=Extraire_le_details}",
-            "identifier": "@{var=Identifiant}",
-            "month_Au": "@{var=Month1before}",
-            "year_Au": "@{var=Year1before}"
-          },
-          "outputs": {}
+              "campaign": "",
+              "name": "Define the input variables",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "TRAC_Sub_Releves_Des_Operations_TRACFIN",
+              "stepName": "Releves_Des_Operations_TRACFIN",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This subsceanrio is used to extract the data based on Client",
+              "inputs": {
+                "account": "@{var=EmptyVar}",
+                "client": "@{var=Client}",
+                "day_Au": "@{var=Day1before}",
+                "extraire_le_Details": "@{var=Extraire_le_details}",
+                "identifier": "@{var=Identifiant}",
+                "month_Au": "@{var=Month1before}",
+                "year_Au": "@{var=Year1before}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
@@ -91,25 +104,56 @@ Year1before=@{date=year($Date1before)};",
       "description": "Download file from server",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Download_Path= /data/sab/sabcore/SABSTD/fichiers_externes/TRF/Releve/Csv/etab0001/@{var=Identifier};
-
-File=FR52XXCA53_@{var=Current_Date}-12-19_recap_sous-compte.csv",
-          "campaign": "",
-          "name": "",
-          "file": ""
-        },
-        {
-          "type": "tdownfile",
-          "name": "Download XML file from server from above operation",
+          "type": "ddtGrouping",
+          "dataSet": "File_Downlaod",
+          "name": "File Download",
           "description": "",
-          "server": "bes",
-          "remoteFilePath": "@{var=Download_path}",
-          "variablePath": "path",
-          "criteria": {
-            "fileContent": "",
-            "nameContent": "@{var=File}"
-          }
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "Download_path= /data/sab/sabcore/SABSTD/fichiers_externes/TRF/Releve/Csv/etab0001/@{var=Identifiant};
+
+File1=FR95XXCA52_*_recap_sous-compte.csv;
+File2=FR95XXCA52_*.csv;
+File3=FR92XXV120_*.csv;",
+              "campaign": "",
+              "name": "Define the input variables",
+              "file": ""
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download XML file from server from above operation",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_path}",
+              "variablePath": "path",
+              "fileName": "@{var=File1}"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download XML file from server from above operation",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_path}",
+              "variablePath": "path",
+              "criteria": {
+                "fileContent": "@{var=SIREN}",
+                "nameContent": "@{var=File2}"
+              }
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download XML file from server from above operation",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_path}",
+              "variablePath": "path",
+              "criteria": {
+                "fileContent": "",
+                "nameContent": "@{var=File3}"
+              }
+            }
+          ]
         }
       ]
     }
