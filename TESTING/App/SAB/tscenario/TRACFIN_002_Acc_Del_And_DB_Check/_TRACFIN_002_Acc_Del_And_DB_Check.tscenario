@@ -2,6 +2,13 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "TRACFIN_002_Acc_Del_And_DB_Check:
+Account delete and and ZCLIENA0 table check 
+
+- Set system date to current date .
+- Fetch client number from DB table sabstd.zcompte0  .
+- Delete account from client list and validate .
+ - Enter the existing Customer Number in the database (ZCLIENA0) and then validate client's accounts . ",
   "versionNumber": 2,
   "steps": [
     {
@@ -54,7 +61,7 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     {
       "type": "section",
       "name": "Retrieve client form database",
-      "description": "",
+      "description": "Retrieve client form database",
       "groupingSteps": [
         {
           "type": "tsql",
@@ -67,48 +74,53 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     {
       "type": "section",
       "name": "Delete Account",
-      "description": "",
+      "description": "Delete Account",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Client=N;
-Delete=Y;
-Extraire_le_details=Oui;
-Plan=01;
-
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+          "type": "ddtGrouping",
+          "dataSet": "Releves_Des_Operations",
+          "name": "Releves_Des_Operations Data-Driven Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
 Date1before=@{date=before($NewDate,1)};
 Day1before=@{date=day($Date1before)};
 Month1before=@{date=month($Date1before)};
 Year1before=@{date=year($Date1before)};",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "TRAC_Sub_Releves_Des_Operations_TRACFIN",
-          "stepName": "Releves_Des_Operations_TRACFIN",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {
-            "client": "@{var=Client}",
-            "day_Au": "@{var=Day1before}",
-            "delete": "@{var=Delete}",
-            "extraire_le_Details": "@{var=Extraire_le_details}",
-            "month_Au": "@{var=Month1before}",
-            "numcpt": "@{var=Numcpt_DB}",
-            "plan": "@{var=Plan}",
-            "year_Au": "@{var=Year1before}"
-          },
-          "outputs": {}
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "TRAC_Sub_Releves_Des_Operations_TRACFIN",
+              "stepName": "Releves_Des_Operations_TRACFIN",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This section used to extract data according to start date and end date based on client number /account number.
+In this test case used condition 2.1 : Delete account condition added in Account extraction condition . select the account need to delete  and validate.",
+              "inputs": {
+                "client": "@{var=Client}",
+                "day_Au": "@{var=Day1before}",
+                "delete": "@{var=Delete}",
+                "extraire_le_Details": "@{var=Extraire_le_details}",
+                "month_Au": "@{var=Month1before}",
+                "numcpt": "@{var=Numcpt_DB}",
+                "plan": "@{var=Plan}",
+                "year_Au": "@{var=Year1before}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
     {
       "type": "section",
       "name": "Check ZCLIENA0 DB table",
-      "description": "",
+      "description": "Check ZCLIENA0 DB table",
       "groupingSteps": [
         {
           "type": "tsql",
@@ -121,61 +133,6 @@ Acc_Count_DB=select count(*) from sabstd.ZCLIENA0 where CLIENACLI='@{var=CLIENAC
 assert @{var=Acc_Count_DB}> 0"
         }
       ]
-    },
-    {
-      "type": "section",
-      "name": "Fetch closed account",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "tsql",
-          "name": "SQL query to retrieve the account from the database",
-          "description": "",
-          "script": "Acc_Closed__DB=select mouvemcom from sabstd.zmouvea0 where  mouvemdco < 1160101 FETCH FIRST 1 ROW ONLY; 
-"
-        }
-      ],
-      "disabled": true
-    },
-    {
-      "type": "section",
-      "name": "Closed Account",
-      "description": "",
-      "groupingSteps": [
-        {
-          "type": "tsetup",
-          "scenario": "Client=N;
-Delete=N;
-Extraire_le_details=Oui;
-Plan=01;
-
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date1before=@{date=before($NewDate,1)};
-Day1before=@{date=day($Date1before)};
-Month1before=@{date=month($Date1before)};
-Year1before=@{date=year($Date1before)};",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
-        },
-        {
-          "type": "tmenubar",
-          "menu": "sab",
-          "item": "MENU COMPTABLE->RELEVES TRACFIN->MENU GESTION TRACFIN->Relevés des opérations TRACFIN",
-          "name": "Open the menu"
-        },
-        {
-          "type": "sab",
-          "name": "Closed_Account"
-        },
-        {
-          "type": "tmenubar",
-          "menu": "sab",
-          "item": "RELEVES TRACFIN->MENU GESTION TRACFIN->RELEVES TRACFIN->MENU COMPTABLE",
-          "name": "Close the menu"
-        }
-      ],
-      "disabled": true
     }
   ]
 }

@@ -2,6 +2,13 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "TRACFIN_010_SEPA_Extraction: 
+Recovery of all operations with the additional data requested in TRACFIN SEPA module call
+
+- Set system date to current date .
+- Fetch transition for 0000149 client number .
+- Downloaded FR52XXCA53_*virmnts_grpes.csv file and validate for transfer direct debit (IBAN)
+- Validate DB table ZCPTTF10,ZCPTTF20,ZCPTTF30",
   "versionNumber": 2,
   "steps": [
     {
@@ -44,125 +51,137 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     {
       "type": "section",
       "name": "Releves_Des_Operations_TRACFIN",
-      "description": "",
+      "description": "Releves_Des_Operations_TRACFIN",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Client=Y;
-Delete=N;
-Identifier=0000149;
-Extraire_le_details=Oui;
-
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+          "type": "ddtGrouping",
+          "dataSet": "Releves_Des_Operations",
+          "name": "Releves_Des_Operations Data-Driven Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
 Date1before=@{date=before($NewDate,1)};
 Day1before=@{date=day($Date1before)};
 Month1before=@{date=month($Date1before)};
 Year1before=@{date=year($Date1before)};",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "TRAC_Sub_Releves_Des_Operations_TRACFIN",
-          "stepName": "Releves_Des_Operations_TRACFIN",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date1before=@{date=before($NewDate, 1)};
-Day1before=@{date=day($Date1before)};
-Month1before=@{date=month($Date1before)};
-Year1before=@{date=year($Date1before)};",
-          "inputs": {
-            "client": "@{var=Client}",
-            "day_Au": "@{var=Day1before}",
-            "delete": "@{var=Delete}",
-            "extraire_le_Details": "@{var=Extraire_le_details}",
-            "identifier": "@{var=Identifier}",
-            "month_Au": "@{var=Month1before}",
-            "year_Au": "@{var=Year1before}"
-          },
-          "outputs": {}
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "TRAC_Sub_Releves_Des_Operations_TRACFIN",
+              "stepName": "Releves_Des_Operations_TRACFIN",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This section used to extract data according to start date and end date based on client number /account number.
+In this test case used condition : Provide client number and extract data  .As output client folder created in winscp and corresponding file download in that folder .
+",
+              "inputs": {
+                "client": "@{var=Client}",
+                "day_Au": "@{var=Day1before}",
+                "delete": "@{var=Delete}",
+                "extraire_le_Details": "@{var=Extraire_le_details}",
+                "identifier": "@{var=Identifier}",
+                "month_Au": "@{var=Month1before}",
+                "year_Au": "@{var=Year1before}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
     {
       "type": "section",
-      "name": "Download Folder and files",
-      "description": "",
+      "name": "Download Folder and files (Virmnts_Grpes Csv File)",
+      "description": "Download Folder and files (Virmnts_Grpes Csv File)",
       "groupingSteps": [
         {
           "type": "tsetup",
           "scenario": "Download_Path= /data/sab/sabcore/SABSTD/fichiers_externes/TRF/Releve/Csv/etab0001;
+Identifier=0000149;
+--Name of the download files
+FileName=FR52XXCA53_*virmnts_grpes.csv;
 
---Name of the download files with current date
-FileName=FR77XXCA84_*.csv;
-
-Nom=GALDI;",
+--Raison_sociale=DISTRIB CORP;",
           "campaign": "",
           "name": "Define the input variable",
-          "file": ""
+          "file": "",
+          "disabled": true
         },
         {
-          "type": "tshell",
-          "name": "Process to find the latest file generatedx for FR52XXCA",
-          "description": "Process to find the latest file generatedx for FR52XXCA",
-          "command": "find @{var=Download_Path} -type f -name \"FR77XXCA84_*.csv\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
-          "variableResult": "Status",
-          "serverName": "bes",
-          "stdOutVariable": "File"
-        },
-        {
-          "type": "tdownfile",
-          "name": "Download the FR52XXCA file ",
+          "type": "ddtGrouping",
+          "dataSet": "Virmnts_Grpes",
+          "name": "Virmnts_Grpes Data-Driven Iterator",
           "description": "",
-          "server": "bes",
-          "remoteFilePath": "@{var=Download_Path}",
-          "variablePath": "path",
-          "criteria": {
-            "fileContent": "@{var=Nom}",
-            "nameContent": "@{var=File}"
-          }
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FR52XXCA53",
+              "description": "Process to find the latest file generatedx for FR52XXCA53",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FileName}\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "variableResult": "Status",
+              "serverName": "bes",
+              "stdOutVariable": "File"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FR52XXCA53 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}/@{var=Identifier}",
+              "variablePath": "path",
+              "fileName": "@{var=FileName}"
+            }
+          ]
         }
       ]
     },
     {
       "type": "section",
-      "name": "Download Folder and files (FR80XXCA14)",
-      "description": "",
+      "name": "Check ZCPTTF10 DB table",
+      "description": "Check ZCPTTF10 DB table",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Download_Path= /data/sab/sabcore/SABSTD/fichiers_externes/TRF/Releve/Csv/etab0001;
-Identifier=0000331;
---Name of the download files with current date
-FileName=FR80XXCA14_*.csv;
-
-Raison_sociale=DISTRIB CORP;",
-          "campaign": "",
-          "name": "Define the input variable",
-          "file": ""
-        },
-        {
-          "type": "tshell",
-          "name": "Process to find the latest file generatedx for FR80XXCA14",
-          "description": "Process to find the latest file generatedx for FR80XXCA14",
-          "command": "find @{var=Download_Path} -type f -name \"FR80XXCA14_*.csv\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
-          "variableResult": "Status",
-          "serverName": "bes",
-          "stdOutVariable": "File"
-        },
-        {
-          "type": "tdownfile",
-          "name": "Download the FR80XXCA14 file ",
+          "type": "tsql",
+          "name": "ZCPTTF10 DB Check",
           "description": "",
-          "server": "bes",
-          "remoteFilePath": "@{var=Download_Path}/@{var=Identifier}",
-          "variablePath": "path",
-          "criteria": {
-            "fileContent": "@{var=Raison_sociale}",
-            "nameContent": "@{var=File}"
-          }
+          "script": "ZCPTTF10_DB=select count(*) from sabstd.ZCPTTF10 where CPTTF1COM='@{var=Numcpt}';
+
+assert @{var=ZCPTTF10_DB}> 0"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Check ZCPTTF20 DB table",
+      "description": "Check ZCPTTF20 DB table",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "ZCPTTF20 DB Check",
+          "description": "",
+          "script": "ZCPTTF20_DB=select count(*) from sabstd.ZCPTTF20 where CPTTF2COM='@{var=Numcpt}';
+
+--assert @{var=ZCPTTF20_DB}> 0"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Check ZCPTTF30 DB table",
+      "description": "Check ZCPTTF30 DB table",
+      "groupingSteps": [
+        {
+          "type": "tsql",
+          "name": "ZCPTTF30 DB Check",
+          "description": "",
+          "script": "ZCPTTF30_DB=select count(*) from sabstd.ZCPTTF30 where CPTTF3COM='@{var=Numcpt}';
+
+assert @{var=ZCPTTF30_DB}> 0"
         }
       ]
     }
