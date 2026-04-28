@@ -2,6 +2,13 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "TRACFIN_011_CHG_Extraction: 
+Recovery of all operations with the additional data requested in TRACFIN for Change/Transfer Module Call
+
+- Set system date to current date .
+- Fetch transition for 0000331 client number .
+- Downloaded FR80XXCA148*.csv file and validate 
+- Downloaded FR64XXCA64*.csv file and validate",
   "versionNumber": 2,
   "steps": [
     {
@@ -54,45 +61,52 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     {
       "type": "section",
       "name": "Releves_Des_Operations_TRACFIN",
-      "description": "",
+      "description": "This section used to extract data according to start date and end date",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Client=Y;
-Extraire_le_details=Oui;
-Identifier=0000331;
-
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+          "type": "ddtGrouping",
+          "dataSet": "Releves_Des_Operations",
+          "name": "My Data-Driven Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
 Date1before=@{date=before($NewDate,1)};
 Day1before=@{date=day($Date1before)};
 Month1before=@{date=month($Date1before)};
 Year1before=@{date=year($Date1before)};",
-          "campaign": "",
-          "name": "Define the input values",
-          "file": ""
-        },
-        {
-          "type": "subscenario",
-          "name": "TRAC_Sub_Releves_Des_Operations_TRACFIN",
-          "stepName": "Releves_Des_Operations_TRACFIN",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "inputs": {
-            "client": "@{var=Client}",
-            "day_Au": "@{var=Day1before}",
-            "extraire_le_Details": "@{var=Extraire_le_details}",
-            "identifier": "@{var=Identifier}",
-            "month_Au": "@{var=Month1before}",
-            "year_Au": "@{var=Year1before}"
-          },
-          "outputs": {}
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "TRAC_Sub_Releves_Des_Operations_TRACFIN",
+              "stepName": "Releves_Des_Operations_TRACFIN",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This section used to extract data according to start date and end date based on client number /account number.
+Here using client condition
+",
+              "inputs": {
+                "client": "@{var=Client}",
+                "day_Au": "@{var=Day1before}",
+                "extraire_le_Details": "@{var=Extraire_le_details}",
+                "identifier": "@{var=Identifier}",
+                "month_Au": "@{var=Month1before}",
+                "year_Au": "@{var=Year1before}"
+              },
+              "outputs": {}
+            }
+          ]
         }
       ]
     },
     {
       "type": "section",
       "name": "Download Folder and files (FR80XXCA14)",
-      "description": "",
+      "description": "Download Folder and files (FR80XXCA14)",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -104,35 +118,44 @@ FileName=FR80XXCA14_*.csv;
 Raison_sociale=DISTRIB CORP;",
           "campaign": "",
           "name": "Define the input variable",
-          "file": ""
+          "file": "",
+          "disabled": true
         },
         {
-          "type": "tshell",
-          "name": "Process to find the latest file generatedx for FR80XXCA14",
-          "description": "Process to find the latest file generatedx for FR80XXCA14",
-          "command": "find @{var=Download_Path} -type f -name \"FR80XXCA14_*.csv\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
-          "variableResult": "Status",
-          "serverName": "bes",
-          "stdOutVariable": "File"
-        },
-        {
-          "type": "tdownfile",
-          "name": "Download the FR80XXCA14 file ",
+          "type": "ddtGrouping",
+          "dataSet": "FR80XXCA14",
+          "name": "FR80XXCA14 Data-Driven Iterator",
           "description": "",
-          "server": "bes",
-          "remoteFilePath": "@{var=Download_Path}/@{var=Identifier}",
-          "variablePath": "path",
-          "criteria": {
-            "fileContent": "@{var=Raison_sociale}",
-            "nameContent": "@{var=File}"
-          }
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FR80XXCA14",
+              "description": "Process to find the latest file generatedx for FR80XXCA14",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FileName}\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "variableResult": "Status",
+              "serverName": "bes",
+              "stdOutVariable": "File"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FR80XXCA14 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}/@{var=Identifier}",
+              "variablePath": "path",
+              "criteria": {
+                "fileContent": "@{var=Raison_sociale}",
+                "nameContent": "@{var=File}"
+              }
+            }
+          ]
         }
       ]
     },
     {
       "type": "section",
       "name": "Download Folder and files (FR64XXCA64)",
-      "description": "",
+      "description": "Download Folder and files (FR64XXCA64)",
       "groupingSteps": [
         {
           "type": "tsetup",
@@ -144,28 +167,37 @@ FileName=FR64XXCA64_*.csv;
 Distrib_corp=FR64XXCA64;",
           "campaign": "",
           "name": "Define the input variable",
-          "file": ""
+          "file": "",
+          "disabled": true
         },
         {
-          "type": "tshell",
-          "name": "Process to find the latest file generatedx for FR64XXCA64",
-          "description": "Process to find the latest file generatedx for FR64XXCA64",
-          "command": "find @{var=Download_Path} -type f -name \"FR64XXCA64_*.csv\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
-          "variableResult": "Status",
-          "serverName": "bes",
-          "stdOutVariable": "File"
-        },
-        {
-          "type": "tdownfile",
-          "name": "Download the FR64XXCA64 file ",
+          "type": "ddtGrouping",
+          "dataSet": "FR64XXCA64",
+          "name": "FR64XXCA64 Data-Driven Iterator",
           "description": "",
-          "server": "bes",
-          "remoteFilePath": "@{var=Download_Path}/@{var=Identifier}",
-          "variablePath": "path",
-          "criteria": {
-            "fileContent": "@{var=Distrib_corp}",
-            "nameContent": "@{var=File}"
-          }
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FR64XXCA64",
+              "description": "Process to find the latest file generatedx for FR64XXCA64",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FileName}\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "variableResult": "Status",
+              "serverName": "bes",
+              "stdOutVariable": "File"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FR64XXCA64 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}/@{var=Identifier}",
+              "variablePath": "path",
+              "criteria": {
+                "fileContent": "@{var=Distrib_corp}",
+                "nameContent": "@{var=File}"
+              }
+            }
+          ]
         }
       ]
     }

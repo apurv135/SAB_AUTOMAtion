@@ -2,6 +2,15 @@
   "subType": "Regression Test",
   "timeBased": false,
   "dataDriven": false,
+  "description": "TRACFIN_005_Global_Account :
+Verification File Recap on Global Account
+
+- Set system date to current date .
+- Fetch transition for 0000428 client number .
+- Downloaded FR64XXCA64_* recap_sous-compte.csv file and validate file name 
+- Downloaded FR96XXCA61 _*.csv file and validate Nom filed 
+- Validate DB table ZCLIENA0 for DOB of client
+",
   "versionNumber": 2,
   "steps": [
     {
@@ -44,43 +53,169 @@ It will pull the latest date from unix server  and update the same on SAB env.",
     {
       "type": "section",
       "name": "Releves_Des_Operations_TRACFIN",
-      "description": "",
+      "description": "Releves_Des_Operations_TRACFIN",
       "groupingSteps": [
         {
-          "type": "tsetup",
-          "scenario": "Client=Y;
-Identifier=0000149;
-Extraire_le_details=Oui;
-
-NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
+          "type": "ddtGrouping",
+          "dataSet": "Releves_Des_Operations",
+          "name": "Releves_Des_Operations Data-Driven Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tsetup",
+              "scenario": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
 Date1before=@{date=before($NewDate,1)};
 Day1before=@{date=day($Date1before)};
 Month1before=@{date=month($Date1before)};
 Year1before=@{date=year($Date1before)};",
+              "campaign": "",
+              "name": "Define the input values",
+              "file": ""
+            },
+            {
+              "type": "subscenario",
+              "name": "TRAC_Sub_Releves_Des_Operations_TRACFIN",
+              "stepName": "Releves_Des_Operations_TRACFIN",
+              "application": "SAB",
+              "technicalGroup": "SAB",
+              "parentDescription": "This section used to extract data according to start date and end date based on client number /account number.
+In this test case used condition : Provide client number and extract data  .As output client folder created in winscp and corresponding file download in that folder .
+",
+              "inputs": {
+                "client": "@{var=Client}",
+                "day_Au": "@{var=Day1before}",
+                "extraire_le_Details": "@{var=Extraire_le_details}",
+                "identifier": "@{var=Identifier}",
+                "month_Au": "@{var=Month1before}",
+                "year_Au": "@{var=Year1before}"
+              },
+              "outputs": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download Folder and files (FR64XXCA64)",
+      "description": "Download Folder and files (FR64XXCA64)",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path= /data/sab/sabcore/SABSTD/fichiers_externes/TRF/Releve/Csv/etab0001;
+
+Identifier=0000428;
+
+--Name of the download files with current date
+FileName=FR64XXCA64_*_recap_sous-compte.csv;",
           "campaign": "",
-          "name": "Define the input values",
+          "name": "Define the input variable",
+          "file": "",
+          "disabled": true
+        },
+        {
+          "type": "ddtGrouping",
+          "dataSet": "FR64XXCA64",
+          "name": "FR64XXCA64 Data-Driven Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FR64XXCA64",
+              "description": "Process to find the latest file generatedx for FR64XXCA64",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FileName}\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "variableResult": "Status",
+              "serverName": "bes",
+              "stdOutVariable": "File"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FR64XXCA64 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}/@{var=Identifier}",
+              "variablePath": "path",
+              "fileName": "@{var=FileName}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Download Folder and files (FR96XXCA61)",
+      "description": "Download Folder and files (FR96XXCA61)",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Download_Path= /data/sab/sabcore/SABSTD/fichiers_externes/TRF/Releve/Csv/etab0001;
+
+Identifier=0000428;
+
+--Name of the download files with current date
+FileName=FR96XXCA61_*.csv;
+
+Nom=ABED;",
+          "campaign": "",
+          "name": "Define the input variable",
+          "file": "",
+          "disabled": true
+        },
+        {
+          "type": "ddtGrouping",
+          "dataSet": "FR96XXCA61",
+          "name": "FR96XXCA61 Data-Driven Iterator",
+          "description": "",
+          "groupingSteps": [
+            {
+              "type": "tshell",
+              "name": "Process to find the latest file generatedx for FR96XXCA61",
+              "description": "Process to find the latest file generatedx for FR96XXCA61",
+              "command": "find @{var=Download_Path} -type f -name \"@{var=FileName}\" -exec ls -t {} + | head -n 1 | xargs -n 1 basename",
+              "variableResult": "Status",
+              "serverName": "bes",
+              "stdOutVariable": "File"
+            },
+            {
+              "type": "tdownfile",
+              "name": "Download the FR96XXCA61 file ",
+              "description": "",
+              "server": "bes",
+              "remoteFilePath": "@{var=Download_Path}/@{var=Identifier}",
+              "variablePath": "path",
+              "criteria": {
+                "fileContent": "@{var=Nom}",
+                "nameContent": "@{var=File}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "name": "Check ZCLIENA0 DB table",
+      "description": "Check ZCLIENA0 DB table",
+      "groupingSteps": [
+        {
+          "type": "tsetup",
+          "scenario": "Date_de_naissance=1000501;
+First_Name=ICHAM;",
+          "campaign": "",
+          "name": "Define the input variable",
           "file": ""
         },
         {
-          "type": "subscenario",
-          "name": "TRAC_Sub_Releves_Des_Operations_TRACFIN",
-          "stepName": "Releves_Des_Operations_TRACFIN",
-          "application": "SAB",
-          "technicalGroup": "SAB",
-          "parentDescription": "NewDate=@{date=convertfromto($CurrentDate,dd/MM/yyyy,output)};
-Date1before=@{date=before($NewDate, 1)};
-Day1before=@{date=day($Date1before)};
-Month1before=@{date=month($Date1before)};
-Year1before=@{date=year($Date1before)};",
-          "inputs": {
-            "client": "@{var=Client}",
-            "day_Au": "@{var=Day1before}",
-            "extraire_le_Details": "@{var=Extraire_le_details}",
-            "identifier": "@{var=Identifier}",
-            "month_Au": "@{var=Month1before}",
-            "year_Au": "@{var=Year1before}"
-          },
-          "outputs": {}
+          "type": "tsql",
+          "name": "SQL query to retrieve the ZCLIENA0 data",
+          "description": "",
+          "script": "CLIENARA2_DB=SELECT CLIENARA2 FROM sabstd.ZCLIENA0 WHERE CLIENACLI='@{var=Identifier}';
+CLIENADNA_DB=SELECT CLIENADNA FROM sabstd.ZCLIENA0 WHERE CLIENACLI='@{var=Identifier}';
+
+
+
+assert @{var=CLIENARA2_DB}==@{var=First_Name};
+assert @{var=CLIENADNA_DB}==@{var=Date_de_naissance};"
         }
       ]
     }
